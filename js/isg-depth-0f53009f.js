@@ -301,8 +301,10 @@ function isgLakeMapDepth(get) {
 
     /* the legend slides along the map's edges, stacked or in one row, to the spot that hides the least water, road and lettering */
     function place() {
-      var b = box.getBoundingClientRect(), C = 10;
+      var b = box.getBoundingClientRect(), C = b.width < 600 ? 6 : 10;
       if (b.width < 100) return;
+      /* a phone map is short: smaller legend, closer to the edge */
+      var small = b.width < 600 && b.height < 400 ? ' is-small' : '';
       var m = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint(), nx = Math.ceil(b.width / C), ny = Math.ceil(b.height / C), cell = [], best = null;
       var other = [].slice.call(svg.querySelectorAll('.isg-wmap__ow')), road = [].slice.call(svg.querySelectorAll('path[fill="none"][stroke="#fff"]:not([vector-effect])'));
       for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
@@ -317,7 +319,8 @@ function isgLakeMapDepth(get) {
         for (var j = Math.max(0, Math.floor((r.top - b.top - 4) / C)); j < Math.min(ny, (r.bottom - b.top + 4) / C); j++)
           for (var i = Math.max(0, Math.floor((r.left - b.left - 4) / C)); i < Math.min(nx, (r.right - b.left + 4) / C); i++) cell[j * nx + i] += 8;
       });
-      ['', ' is-row'].forEach(function (shape, si) {
+      ['', ' is-row', ' is-row is-wrap'].forEach(function (shape, si) {
+        shape += small;
         key.className = 'isg-wdk' + shape;
         var w = key.offsetWidth, h = key.offsetHeight, X = b.width - w - C, Y = b.height - h - C;
         function test(x, y) {
@@ -355,7 +358,8 @@ function isgLakeMapDepth(get) {
       st.textContent = '.isg-wdk{position:absolute;z-index:2;max-width:calc(100% - 20px);box-sizing:border-box;width:max-content;background:#eee;padding:6px 8px;color:#0C0F24;font:400 13px/18px Roboto,sans-serif;pointer-events:none;text-align:left}' +
         '.isg-wdk b{display:block;font-weight:500}.isg-wdk small{display:block;font-size:11px;line-height:15px;color:#55535f;max-width:150px}' +
         '.isg-wdk-set{display:flex;flex-direction:column;margin:2px 0 4px}.isg-wdk-set span{display:flex;align-items:center;gap:6px}' +
-        '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}.isg-wdk.is-row small{max-width:none}';
+        '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}.isg-wdk.is-row small{max-width:none}.isg-wdk.is-wrap small{max-width:150px}' +
+        '.isg-wdk.is-small{padding:3px 6px;font-size:12px;line-height:16px}.isg-wdk.is-small small{font-size:10px;line-height:12px}.isg-wdk.is-small svg{width:24px}.isg-wdk.is-small .isg-wdk-set{margin:1px 0 2px}.isg-wdk.is-small.is-row .isg-wdk-set{gap:0 8px}.isg-wdk.is-small .isg-wdk-set span{gap:4px}';
       document.head.appendChild(st);
       draw(svg, rec.map, d);
     });
