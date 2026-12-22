@@ -1,0 +1,91 @@
+<script id="isg-ld-align">
+/* Listing and sold detail pages, /buyers/ and /our-sales/, every width (Alex 2026-12-21: how the logo lines up with the content, "No compromising").
+   Rule: the navy eXp square's left edge IS the content's left edge; the grey hangs outside it. The ISG logo's right edge
+   IS the content's right edge.
+   992px and up: the header row sets both edges. The lockup is nudged so its square sits exactly on the row's left edge,
+   and the page's sections are set to the row's width.
+   Under 992px the lockup spans the screen, so the square's own left edge sets the margin, the same on both sides.
+   The square starts 300/9600 into the lockup image. Backslash-free. Rollback: delete this block. */
+(function () {
+  var p = location.pathname;
+  var buy = p.indexOf('/buyers') === 0 || p.indexOf('/our-sales') === 0;
+  if (!buy && p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
+  var H = document.documentElement, K = 300 / 9600, n = 0, same = 0, last = '';
+  /* the nudge lives in a style rule, because the header's own script clears inline styles whenever it re-measures */
+  var st = document.createElement('style');
+  st.textContent = '@media (min-width:992px){html.isg-lk body .sp-header .cbl__widget:has(img[src*="Lockup"]){margin-left:var(--isg-lkm) !important}}';
+  /* /buyers/ and /our-sales/: hero text, search bar, map and cards on the same edges; the fallbacks are the header's own sums, so nothing shifts on load */
+  if (buy) st.textContent += 'html body{--isg-ef:3.125vw}@media (min-width:992px){html body{--isg-ef:max(calc(5vw + 8.1px),calc((100vw - 1410px)/2))}}' +
+    'html body #isg-buyers .lofty-listing-page.lofty-listing-page{padding-left:var(--isg-ea,var(--isg-ef)) !important;padding-right:var(--isg-eb,var(--isg-ef)) !important}' +
+    'html body #isg-buyers .isgb-hero.isgb-hero{margin-left:0 !important;margin-right:0 !important;max-width:none !important;width:auto !important;padding-left:var(--isg-ea,var(--isg-ef)) !important;padding-right:var(--isg-eb,var(--isg-ef)) !important}';
+  document.head.appendChild(st);
+  var ro = window.ResizeObserver ? new ResizeObserver(function () { edges(); }) : null, seen = null;
+  function set(e, k, v) { v = v.toFixed(2) + 'px'; if (e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v, 'important'); }
+  function num(v) { return parseFloat(v) || 0; }
+  function edges() {
+    var im = null, dw = H.clientWidth;
+    Array.prototype.forEach.call(document.querySelectorAll('.sp-header img[src*="Lockup"]'), function (i) { var r = i.getBoundingClientRect(); if (!im && r.width > 100 && r.height > 20) im = i; });
+    if (!im) return null;
+    if (ro && seen !== im) { if (seen) ro.unobserve(seen); seen = im; ro.observe(im); }
+    var r = im.getBoundingClientRect(), sq = r.left + r.width * K;
+    if (window.innerWidth < 992) return { a: sq, b: dw - sq };
+    var row = im.closest('.cbl__row'), w = im.closest('.cbl__widget');
+    if (!row || !w) return null;
+    var q = row.getBoundingClientRect();
+    if (Math.abs(sq - q.left) > 0.05 && Math.abs(sq - q.left) < 40) { H.style.setProperty('--isg-lkm', (num(getComputedStyle(w).marginLeft) - (sq - q.left)).toFixed(2) + 'px'); H.classList.add('isg-lk'); }
+    return { a: q.left, b: q.right };
+  }
+  function ink(e) {
+    /* the first letter's own ink sits on the edge, not its side bearing */
+    var c = getComputedStyle(e); if (c.textAlign === 'right' || c.textAlign === 'end') { e.style.removeProperty('text-indent'); return; }
+    var t = (e.textContent || '').trim(); if (!t) return;
+    var g = (ink.c = ink.c || document.createElement('canvas')).getContext('2d'), f = e, x = e.firstElementChild;
+    while (x && (x.textContent || '').trim() && t.indexOf((x.textContent || '').trim()) === 0) { f = x; x = x.firstElementChild; }
+    var s = getComputedStyle(f); g.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    var d = g.measureText(t.charAt(0)).actualBoundingBoxLeft;
+    if (Math.abs(d) < 5) set(e, 'text-indent', d);
+  }
+  function place() {
+    var ed = edges(); if (!ed) return '';
+    var dw = H.clientWidth;
+    if (buy) { H.style.setProperty('--isg-ea', ed.a.toFixed(2) + 'px'); H.style.setProperty('--isg-eb', (dw - ed.b).toFixed(2) + 'px'); return ed.a.toFixed(1) + ',' + ed.b.toFixed(1); }
+    H.style.setProperty('--isg-cm', ed.a.toFixed(2) + 'px');
+    Array.prototype.forEach.call(document.querySelectorAll('.lofty-listing-detail-page .lofty-detail-info'), function (e) {
+      if (e.parentElement.closest('.lofty-detail-info')) return;
+      var r = e.getBoundingClientRect(); if (r.width < 50) return;
+      if (e.classList.contains('lofty-flex') && H.classList.contains('isg-ldm')) { /* touch tablets: the head alone carries the edges, as in isg-ld-mobile */
+        var h = e.querySelector('.isg-ld-head'); if (!h) return; var hr = h.getBoundingClientRect(), hc = getComputedStyle(h);
+        if (Math.abs(hr.left - ed.a) > 0.05) set(h, 'margin-left', num(hc.marginLeft) + ed.a - hr.left);
+        if (Math.abs(hr.right - ed.b) > 0.05) set(h, 'margin-right', num(hc.marginRight) + hr.right - ed.b);
+        return;
+      }
+      var c = getComputedStyle(e), l = r.left + num(c.paddingLeft), t = r.right - num(c.paddingRight);
+      if (Math.abs(l - ed.a) < 0.05 && Math.abs(t - ed.b) < 0.05) return;
+      e.style.setProperty('max-width', 'none', 'important'); e.style.setProperty('width', 'auto', 'important');
+      r = e.getBoundingClientRect(); c = getComputedStyle(e); l = r.left + num(c.paddingLeft); t = r.right - num(c.paddingRight);
+      set(e, 'margin-left', num(c.marginLeft) + ed.a - l); set(e, 'margin-right', num(c.marginRight) + t - ed.b);
+    });
+    var bar = document.querySelector('.lofty-request-tour-mobile');
+    if (bar && window.innerWidth < 768) { set(bar, 'padding-left', ed.a); set(bar, 'padding-right', dw - ed.b); }
+    Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-head > .lofty-detail-address, .isg-ld-head > .lofty-mls-price, .isg-ld-head > .lofty-price-box'), function (e) {
+      if (Math.abs(e.getBoundingClientRect().left - ed.a) < 2) ink(e);
+    });
+    var hd = document.querySelector('.isg-ld-head');
+    return ed.a.toFixed(1) + ',' + ed.b.toFixed(1) + ',' + (hd ? hd.getBoundingClientRect().left.toFixed(1) : '');
+  }
+  /* works while the page is still hidden; stops once it has shown and held still for 3 seconds (20 seconds at most) */
+  function start() {
+    n = 0; same = 0; clearInterval(start.iv);
+    start.iv = setInterval(function () {
+      n++; var v = document.body ? place() : '';
+      same = v && v === last && document.querySelector(buy ? '#isg-buyers' : '.isg-ld-head') && !H.classList.contains('isg-ldh') ? same + 1 : 0; last = v;
+      if (n > 400 || same > 60) clearInterval(start.iv);
+    }, 50);
+  }
+  start();
+  /* a scrollbar coming or going changes the page width without a resize */
+  var cw = 0; if (window.ResizeObserver) new ResizeObserver(function () { if (H.clientWidth !== cw) { cw = H.clientWidth; if (document.body) { place(); start(); } } }).observe(H);
+  var w = window.innerWidth;
+  window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; place(); start(); } });
+})();
+</script>
