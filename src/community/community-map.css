@@ -122,7 +122,7 @@ body .isg-sec .isg-amap__find input{width:100%;height:44px;margin:0;padding:0 12
 .isg-amap__list{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 22px 14px}
 .isg-amap__map{position:relative;min-width:0;background:#e4e4e8}
 .isg-amap__map .mapboxgl-map{position:absolute;inset:0}
-.isg-amap__list h4{margin:16px 0 2px;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24}
+body .isg-sec .isg-amap__list h4{margin:18px 0 2px!important;padding:0;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24}
 .isg-amap__list p{margin:16px 0 6px;font:400 14px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left}
 .isg-amap__list p.isg-amap__src{margin:12px 0 0;font-size:12px;color:#686672}
 body .isg-sec .isg-amap__list button.isg-amap__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none}
@@ -133,6 +133,6 @@ body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0}
 .isg-amap__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444}
 .isg-amap__row:hover b,.isg-amap__row.is-on b{text-decoration:underline;text-underline-offset:3px}
 .isg-amap__row b.isg-amap__min{font-weight:700;text-decoration:none!important}
-.isg-amap :focus-visible{outline:2px solid #283362;outline-offset:2px}
+body .isg-sec .isg-amap :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
 @media (max-width:1199px){.isg-amap{grid-template-columns:320px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.isg-amap{transition:none}}

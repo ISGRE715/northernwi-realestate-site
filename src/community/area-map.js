@@ -231,7 +231,7 @@ function isgAreaMap(hm, d, back) {
   function open() {
     if (!ui) panel(); wide = true; if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
     row.style.minHeight = '600px'; ui.box.classList.add('is-on'); ui.box.style.transition = 'none'; ui.box.style.clipPath = seat(); ui.box.offsetWidth;
-    ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px)'; ready(); ui.x.focus({ preventScroll: true });
+    ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ready(); ui.x.focus({ preventScroll: true });
   }
   function close(now) {
     if (!wide) return; wide = false; map = null; ui.box.style.clipPath = seat(); back();

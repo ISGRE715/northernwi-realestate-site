@@ -238,7 +238,7 @@ function isgCommunityMap(host, data, feed) {
       var has = {}; lots.forEach(function (o) { (o.l.z || []).forEach(function (z) { has[z[0]] = 1; }); });
       var rows = tight || W < 420 ? [] : [['B', 'Building area'], ['V', 'View corridor'], ['N', 'Clear zone'], ['E', 'Landscape easement']].filter(function (q) { return has[q[0]]; });
       var ft = [2000, 1000, 500, 200, 100].filter(function (f) { return f * FT * k <= 110; })[0]; if (!ft) return;
-      var bar = ft * FT * k, w = Math.max(rows.length ? 146 : 0, bar + 62), h = rows.length * 19 + 16, g = 14;
+      var bar = ft * FT * k, w = Math.max(rows.length ? 34 + Math.max.apply(0, rows.map(function (q) { return wide(q[1], '400 12px Roboto'); })) : 0, bar + 62), h = rows.length * 19 + 16, g = 14;
       var spot = [[W - w - g, H - h - g], [g, H - h - g], [W - w - g, g], [g, g]].filter(function (c) {
         var b = [c[0] - 6, c[1] - 6, c[0] + w + 6, c[1] + h + 6];
         for (var x = b[0]; x <= b[2]; x += 12) for (var y = b[1]; y <= b[3]; y += 9) if (lots.some(function (o) { return inside([x, y], o.ring.map(at)); })) return false;
