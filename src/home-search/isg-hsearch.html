@@ -3,8 +3,9 @@
    The bundle sends typed text as a keyword, and Lofty's keyword search finds nothing once an address carries its town,
    state or zip, or a county is typed as "X County". Here the text is looked up in the same suggestions the box shows and
    sent as the real address or county. Everything else goes through the bundle unchanged. No backslashes in this block.
-   Area guides (Alex 2026-12-22): places with a page under /wi/ are suggested in their own navy block with a map icon and
-   "View guide", the /wi/ map tap card's look; rows that open a listing search keep the white look and get a magnifier.
+   Area guides (Alex 2026-12-22): places with a page under /wi/ are suggested in their own pale blue block, each with a
+   round icon for its kind (town, county, lake, homes) and an arrow (a navy block was "too high contrast", Alex the same day);
+   rows that open a listing search stay white with a magnifier.
    The list is data/area-guides.json in the site repo; pages published after it are picked up from WordPress. */
 (function(){
   if(window.__isgHSearch)return;window.__isgHSearch=1;
@@ -77,7 +78,17 @@
     var same=out.filter(function(x){return x.r===0;}).length;
     return out.slice(0,Math.max(same,window.innerWidth<768?3:4));
   }
-  var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>';
+  var SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">',W='c2.4-2.2 4.7-2.2 7.1 0s4.7 2.2 7.1 0 3.4-1.9 4.8-1.2';
+  var ICONS={
+    area:'<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20"></path>',
+    town:'<path d="M12 21.5c4.5-5 7-8.6 7-12a7 7 0 0 0-14 0c0 3.4 2.5 7 7 12z"></path><circle cx="12" cy="9.5" r="2.5"></circle>',
+    homes:'<path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-6h4v6"></path>',
+    lake:'<path d="M2.5 8'+W+'M2.5 13.5'+W+'M2.5 19'+W+'"></path>'
+  };
+  function icon(g){
+    var k=g.lake?'lake':/^(County in Wisconsin|State|Area guide)$/.test(g.s)?'area':/^Condominium/.test(g.s)||(/^Community in /.test(g.s)&&!/ County$/.test(g.s))?'homes':'town';
+    return SV+ICONS[k]+'</svg>';
+  }
   var ARROW='<svg class="isg-hx__ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"></path></svg>';
   function draw(){
     var l=document.querySelector('.isg-hx__s .isg-hx__l');if(!l)return;
@@ -89,7 +100,7 @@
     l.setAttribute('data-gk',key);if(!hit.length)return;
     var f=document.createDocumentFragment(),h=document.createElement('h6');h.className='isg-hx__gh';h.textContent='Area guides';f.appendChild(h);
     hit.forEach(function(x){
-      var a=document.createElement('a');a.className='isg-hx__kw isg-hx__gd';a.href=x.g.u;a.innerHTML=ICON+'<span class="isg-hx__gt"><b></b><small></small></span><em>View guide '+ARROW+'</em>';
+      var a=document.createElement('a');a.className='isg-hx__kw isg-hx__gd';a.href=x.g.u;a.innerHTML=icon(x.g)+'<span class="isg-hx__gt"><b></b><small></small></span><em>'+ARROW+'</em>';
       a.querySelector('b').textContent=x.g.n;a.querySelector('small').textContent=x.g.s;f.appendChild(a);
     });
     l.insertBefore(f,kw.nextSibling);
@@ -99,17 +110,17 @@
     var c=document.createElement('style');c.id='isg-hsearch-css';c.textContent=
       P+'a{position:relative}'+
       P+'a:not(.isg-hx__gd)::before{content:"";position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:18px;height:18px;margin-top:-9px;background:'+M+' center/contain no-repeat}'+
-      P+'h6.isg-hx__gh.isg-hx__gh{background:#0c0f24!important;color:#ffffff!important;margin-top:6px!important;padding-top:14px!important}'+
-      P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd{display:flex!important;align-items:center;gap:16px;background:#0c0f24!important;color:#ffffff!important;padding-top:9px!important;padding-bottom:9px!important}'+
-      P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd:hover,'+P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd.on{background:#262a48!important}'+
-      P+'a.isg-hx__gd>svg{position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:20px;height:20px;margin-top:-10px}'+
+      P+'h6.isg-hx__gh.isg-hx__gh{background:#f2f4f9!important;color:#5a6282!important;margin-top:0!important;padding-top:14px!important;padding-bottom:6px!important}'+
+      P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd{display:flex!important;align-items:center;gap:16px;background:#f2f4f9!important;color:#283362!important;padding-top:8px!important;padding-bottom:8px!important}'+
+      P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd:hover,'+P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd.on{background:#e4e8f2!important}'+
+      P+'a.isg-hx__gd>svg{position:absolute;box-sizing:border-box;left:calc(var(--isg-hx-ic,18px) - 9px);top:50%;width:38px;height:38px;margin-top:-19px;padding:9px;background:#ffffff;border-radius:50%;box-shadow:0 1px 3px rgba(40,51,98,.14)}'+
       P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+
-      P+'.isg-hx__gt b{display:block;font:600 16px/1.35 Manrope,sans-serif;color:#ffffff}'+
-      P+'.isg-hx__gt small{display:block;font:400 14px/1.35 Roboto,Arial,sans-serif;color:#d5d7e0}'+
-      P+'a.isg-hx__gd em{flex:none;font:500 13px/1 Roboto,sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}'+
-      P+'svg.isg-hx__ar{width:17px;height:17px;margin-left:6px;vertical-align:-4px}'+
+      P+'.isg-hx__gt b{display:block;font:600 16px/1.35 Manrope,sans-serif;color:#0c0f24}'+
+      P+'.isg-hx__gt small{display:block;font:400 14px/1.35 Roboto,Arial,sans-serif;color:#5a6282}'+
+      P+'a.isg-hx__gd em{flex:none;line-height:0}'+
+      P+'svg.isg-hx__ar{width:20px;height:20px}'+
       P+'a.isg-hx__gd:last-child{margin-bottom:-10px}'+
-      '@media (max-width:767px){'+P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd{padding-right:44px!important}'+P+'a.isg-hx__gd em{font-size:0;letter-spacing:0}'+P+'svg.isg-hx__ar{width:20px;height:20px;margin:0}}';
+      '@media (max-width:767px){'+P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd{padding-right:44px!important}}';
     document.head.appendChild(c);
     var seen=null;
     function hook(){
