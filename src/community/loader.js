@@ -23,6 +23,7 @@
 
   function build(d, hm) {
     var st = document.createElement('style'); st.id = 'isg-community-css'; st.textContent = CSS; document.head.appendChild(st);
+    var el = hm.classList.contains('mapboxgl-map') ? hm : hm.querySelector('.mapboxgl-map') || hm, area = isgAreaMap(hm, el, d);
     /* a section, because the page stays hidden until its sections, headings and images hold still */
     var host = document.createElement('section'); host.className = 'isg-cmhost'; hm.appendChild(host);
     var tabs = document.createElement('div'); tabs.className = 'isg-wtabs isg-cmtabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Map view');
@@ -34,7 +35,7 @@
     function show(lots) {
       host.style.display = lots ? '' : 'none'; hm.classList.toggle('isg-cmon', lots);
       on.forEach(function (b, i) { b.classList.toggle('is-on', !i === lots); b.setAttribute('aria-pressed', !i === lots); });
-      if (!lots) window.dispatchEvent(new Event('resize'));
+      if (lots) hm.classList.remove('isg-cmarea'); else area.open();
     }
     var bare = !hm.classList.contains('isg-heromap');
     /* the page's phone fit moves the map between the text and the buttons; the names go with it */

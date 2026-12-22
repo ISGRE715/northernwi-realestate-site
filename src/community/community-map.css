@@ -100,3 +100,15 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 .isg-cmfacts.is-rows .isg-cmfact{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-left:0;border-top:1.5px solid #dcdce0}
 .isg-cmfacts.is-rows .isg-cmfact:first-child{border-top:0}
 }
+/* the Area Map's own row of choices, in the plain capital words the tabs use, on a white band along the map's bottom edge */
+.isg-areabar{display:none;position:absolute;left:0;right:0;bottom:0;height:44px;z-index:60;background:#fff;border-top:1.5px solid #dcdce0;align-items:center;justify-content:space-between;gap:20px;padding:0 16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.isg-areabar::-webkit-scrollbar{display:none}
+body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;height:44px;margin:0;padding:0;border:0;background:none;color:#686672;font:400 13px/44px Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer}
+body .isg-sec .isg-areabar button.is-on{color:#000;box-shadow:inset 0 -3px 0 #000}
+.isg-areacard{display:none;position:absolute;left:0;bottom:44px;z-index:59;max-width:100%;box-sizing:border-box;background:#fff;color:#0C0F24;padding:10px 16px;font:400 14px/1.35 Roboto,Arial,sans-serif}
+.isg-areacard b{display:block;font:800 16px/1.3 Manrope,Arial,sans-serif}
+.isg-areacard span,.isg-areacard i{display:block;font-style:normal}
+.isg-cmarea > .isg-areabar{display:flex}
+.isg-cmarea > .isg-areacard.is-on{display:block}
+.isg-cmarea .isg-maplegend{display:none!important}
+.isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:46px}
