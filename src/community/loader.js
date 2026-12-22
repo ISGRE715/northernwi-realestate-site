@@ -56,7 +56,7 @@
     function comma(n) { return String(n).replace(/([0-9])(?=([0-9]{3})+(?![0-9]))/g, '$1,'); }
     var sec = mk('div', 'isg-sec isg-cmlots cbl cbl__block'), box = mk('div', 'cbl__container container', sec); sec.id = 'isg-sec-lots';
     mk('h2', 'cb-title h2', box, (d.heading || 'Lots') + ' in ' + d.name).setAttribute('aria-level', '2');
-    if (d.facts) { var g = mk('div', 'isg-cmfacts', box); d.facts.forEach(function (f) { var c = mk('div', 'isg-cmfact', g); if (d.facts.length < 4) c.classList.add('is-row'); mk('div', 'isg-cm__k', c, f[0]); mk('div', 'isg-cm__v', c, f[1]); }); }
+    if (d.facts) { var g = mk('div', 'isg-cmfacts', box); d.facts.forEach(function (f) { var c = mk('div', 'isg-cmfact', g); if (d.facts.length < 4) g.classList.add('is-rows'); mk('div', 'isg-cm__k', c, f[0]); mk('div', 'isg-cm__v', c, f[1]); }); }
     var built = d.lots.some(function (l) { return l.ba; }), up = d.lots.some(function (l) { return l.up; });
     var tb = mk('table', 'isg-cmtable', box), hr = mk('tr', '', mk('thead', '', tb)), body = mk('tbody', '', tb);
     [[d.lots.some(function (l) { return l.n; }) ? 'Lot' : 'Address', ''], ['Lot size', ''], built ? ['Building area', ''] : null, up ? ['Above lake', 'is-wide'] : null, ['Status', '']].forEach(function (h) { if (h) mk('th', h[1], hr, h[0]).setAttribute('scope', 'col'); });
@@ -66,11 +66,16 @@
       mk('td', '', tr, l.ac.toFixed(2) + ' ac'); if (built) mk('td', '', tr, l.ba ? comma(l.ba) + ' sq ft' : ''); if (up) mk('td', 'is-wide', tr, l.up ? comma(l.up) + ' ft' : '');
       var st = mk('td', 'isg-cmst', tr); tr.addEventListener('click', function () { go(i); }); return { o: o, tr: tr, st: st, i: i };
     });
+    /* a long plat opens on what is for sale and what sold last, the rest behind one button */
+    var MOST = 30, FIRST = 12, all = rows.length <= MOST;
+    if (!all) { var more = mk('button', 'isg-cmmore', box, 'Show All ' + rows.length + ' Lots'); more.type = 'button'; more.addEventListener('click', function () { all = true; more.remove(); order(); }); }
     after.parentNode.insertBefore(sec, after.nextSibling);
-    return function () {
+    function order() {
+      function last(r) { return r.o.sold[0] ? String(r.o.sold[0].on) : ''; }
       /* for sale first, then the order on the map */
-      rows.slice().sort(function (a, b) { return !!b.o.live - !!a.o.live || a.i - b.i; }).forEach(function (r) { r.st.textContent = map.status(r.o); r.tr.classList.toggle('is-live', !!r.o.live); body.appendChild(r.tr); });
-    };
+      rows.slice().sort(function (a, b) { return !!b.o.live - !!a.o.live || (all ? 0 : last(b) > last(a) ? 1 : last(b) < last(a) ? -1 : 0) || a.i - b.i; }).forEach(function (r, n) { r.st.textContent = map.status(r.o); r.tr.classList.toggle('is-live', !!r.o.live); r.tr.style.display = all || n < FIRST ? '' : 'none'; body.appendChild(r.tr); });
+    }
+    return order;
   }
   function start() {
     var n = 0;
