@@ -78,14 +78,14 @@
     row(mid, 'County', take(/^county$/i)); row(mid, 'Type', take(/^property type$/i)); row(mid, 'Sub Type', take(/^sub type$/i));
     if (upd.indexOf('·') > 0) row(mid, 'On Market', upd.split('·')[1].replace(' on market', '').trim());
     head.querySelectorAll('.lofty-mls-info').forEach(function (x) { x.innerText.split(String.fromCharCode(10)).forEach(function (l) { l = l.trim(); var m = l.match(/^(Listed by|Bought with) (.+)$/i); if (m) row(mid, m[1], m[2]); }); });
-    if (IDX) { var said = {}; head.querySelectorAll('.mls-provided').forEach(function (x) { x.innerText.split(String.fromCharCode(10)).forEach(function (l) { var m = l.replace(/\s+/g, ' ').trim().match(/^(Listed by|Bought with|Listing Agent|Selling Agent):? (.+)$/i); if (m && !said[m[1]]) { said[m[1]] = 1; row(mid, m[1], m[2]); } }); }); }
+    if (IDX) { var said = {}; head.querySelectorAll('.mls-provided').forEach(function (x) { x.innerText.split(String.fromCharCode(10)).forEach(function (l) { var m = l.replace(/\s*•\s*/g, ' • ').replace(/\s+/g, ' ').trim().match(/^(Listed by|Bought with|Listing Agent|Selling Agent):? (.+)$/i); if (m && !said[m[1]]) { said[m[1]] = 1; row(mid, m[1], m[2]); } }); }); }
     if (hasMap) { var mp = mk('img', '', one); mp.alt = ''; mp.crossOrigin = 'anonymous'; mp.src = 'https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+0c0f24(' + c.map(function (v) { return v.toFixed(5); }).join(',') + ')/' + c.map(function (v) { return v.toFixed(5); }).join(',') + ',12.5,0/390x390@2x?access_token=' + tok; mp.onerror = function () { mp.remove(); one.classList.add('no-map'); }; }
 
     /* the feed repeats some facts under two names */
     [[/^architectural style$/i, /^style$/i], [/^high schools?$/i, /^school district$/i]].forEach(function (q) {
       var a = F.filter(function (f) { return q[0].test(f.k); })[0], b = F.filter(function (f) { return q[1].test(f.k); })[0]; if (a && b && a.v === b.v) used[a.k] = 1;
     });
-    F.forEach(function (f) { if (/^(bedrooms|square footage|state|area|source|property sub-type|purchase type|listing terms)$/i.test(f.k)) used[f.k] = 1; });
+    F.forEach(function (f) { if (/^(bedrooms|square footage|state|area|source|property sub-type|purchase type|listing terms|sold price|sold date)$/i.test(f.k)) used[f.k] = 1; });
     var feat = /interior|exterior|rooms|others|community|water|utilit/i, G = F.filter(function (f) { return !used[f.k] && !feat.test(f.sec); }), H = F.filter(function (f) { return !used[f.k] && feat.test(f.sec); });
     function cols(name, L) { if (!L.length) return null; var d = mk('div', 's-cols', bar(name)); L.forEach(function (f) { row(d, f.k, f.v); }); return d; }
     /* directions run long: they close the sheet's facts, on a full row, and are the first to go when space is short */
