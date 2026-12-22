@@ -30,6 +30,7 @@
   var NEVER = /smoke ?shop|tobacco|vape|vapor|cigar|liquor/i;
   /* the big home stores, however far, as long as the drive is under two hours (Alex 2026-12-22) */
   var BIG = [['Menards', /^menards/i], ['The Home Depot', /^the home depot/i], ["Lowe's", /^lowe.?s( home improvement)?$/i]], BIGMAX = 7200;
+  function calm(a) { return a && a === a.toUpperCase() ? a.replace(/[A-Z]{3,}/g, function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); }) : a; }
   var DPI = 'https://services8.arcgis.com/o4NJgD3NfeHnWy06/arcgis/rest/services/';
   var CSS = '.isg-near{color:#0C0F24;font-family:Roboto,Arial,sans-serif}' +
     '.isg-near__bar{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 18px}' +
@@ -107,7 +108,7 @@
       return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
         var had = {};
         return (j.features || []).filter(function (f) { var n = f.properties.name, a = f.properties.address || n; if (NEVER.test(n + ' ' + (f.properties.poi_category || []).slice(0, 1)) || had[n] || had[a] || (k[3] && !k[3].test(n)) || (k[4] && k[4].test(n)) || flat(f.geometry.coordinates) > k[2]) return false; had[n] = had[a] = 1; return true; })
-          .map(function (f) { return { name: f.properties.name, at: f.geometry.coordinates, sub: [f.properties.address, (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; })
+          .map(function (f) { return { name: f.properties.name, at: f.geometry.coordinates, sub: [calm(f.properties.address), (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; })
           .sort(function (a, b) { return flat(a.at) - flat(b.at); });
       });
     }
@@ -118,7 +119,7 @@
         var out = [];
         (j.features || []).map(function (f) {
           var p = f.properties, town = (p.place_formatted || '').split(',')[0];
-          return { name: p.name, at: f.geometry.coordinates, sub: [p.address, town].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', '), door: (String(p.address || '').match(/^[A-Z]?[0-9]+/i) || [''])[0] + '|' + town, bare: bare.test(p.name) };
+          return { name: p.name, at: f.geometry.coordinates, sub: [calm(p.address), town].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', '), door: (String(p.address || '').match(/^[A-Z]?[0-9]+/i) || [''])[0] + '|' + town, bare: bare.test(p.name) };
         }).filter(function (p) { return k[3].test(p.name) && !k[4].test(p.name) && !NEVER.test(p.name) && flat(p.at) <= k[2]; })
           .sort(function (a, b) { return a.bare - b.bare; }).forEach(function (p) {
             var twin = out.some(function (q) { return (p.door.charAt(0) !== '|' && q.door === p.door) || (/^(true value|do it best)$/i.test(p.name) && Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69) < .12); });
@@ -131,7 +132,7 @@
       return Promise.all(BIG.map(function (q) {
         return get('search/searchbox/v1/forward?q=' + encodeURIComponent(q[0]) + '&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=5&country=us&types=poi&language=en').then(function (j) {
           return timed((j.features || []).filter(function (f) { return q[1].test(f.properties.name) && flat(f.geometry.coordinates) < 115; })
-            .map(function (f) { return { name: q[0], at: f.geometry.coordinates, sub: (f.properties.place_formatted || '').split(',').slice(0, 1).join('') }; }).sort(function (a, b) { return flat(a.at) - flat(b.at); }).slice(0, 2));
+            .map(function (f) { return { name: q[0], far: 1, at: f.geometry.coordinates, sub: (f.properties.place_formatted || '').split(',').slice(0, 1).join('') }; }).sort(function (a, b) { return flat(a.at) - flat(b.at); }).slice(0, 2));
         }).then(function (L) { return L.filter(function (p) { return p.route && p.route.duration < BIGMAX; }).slice(0, 1); }).catch(function () { return []; });
       })).then(function (q) { return [].concat.apply([], q).sort(function (a, b) { return a.route.duration - b.route.duration; }); });
     }
@@ -201,7 +202,7 @@
     }
     function paint(fit) {
       if (!ready) return;
-      set('isg-near-way', now === 0 ? shown.filter(function (p) { return p.route; }).map(function (p) { return { type: 'Feature', geometry: p.route.geometry, properties: {} }; }) : []);
+      set('isg-near-way', shown.some(function (p) { return p.far; }) || now === 0 ? shown.filter(function (p) { return p.route && (now === 0 || p.far); }).map(function (p) { return { type: 'Feature', geometry: p.route.geometry, properties: {} }; }) : []);
       set('isg-near-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
       if (fit && shown.length) frame(shown); else if (fit) map.easeTo({ center: home, zoom: 12 });
     }
