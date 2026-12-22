@@ -15,7 +15,7 @@ for m in re.finditer(r'([a-z-]+):([^:]+):(City|Village|Town|Community):(\w+)(?: 
     if c=='STONE': c=stone
     if n in C: rows.append(['/wi/%s/'%s,'City of '+n,c+' County'])
     else: rows.append(['/wi/%s/'%s,n,'%s in %s County'%(k,c)])
-for c in C: rows.append(['/wi/%s-county/'%c.lower(),c+' County','County'])
+for c in C: rows.append(['/wi/%s-county/'%c.lower(),c+' County','County in Wisconsin'])
 B='/wi/bayfield/'
 rows+=[['/wi/','Wisconsin','State'],['/wi/lake-superior/','Lake Superior','Great Lake'],
 ['/wi/la-pointe/','Madeline Island','Town of La Pointe, Ashland County'],
