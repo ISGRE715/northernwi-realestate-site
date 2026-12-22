@@ -111,9 +111,9 @@ function isgAreaMap(hm, d, back) {
 
   /* ---- the list ---- */
   function line(p, first) {
-    var b = mk('button', 'isg-area__row' + (first ? ' is-first' : ''), ui.list), l = mk('span', '', b), r = mk('span', '', b); b.type = 'button';
+    var b = mk('button', 'isg-amap__row' + (first ? ' is-first' : ''), ui.list), l = mk('span', '', b), r = mk('span', '', b); b.type = 'button';
     mk('b', '', l, p.name); if (p.sub) mk('i', '', l, p.sub);
-    if (p.route) { mk('b', 'isg-area__min', r, time(p.route.duration)); mk('i', '', r, miles(p.route.distance)); }
+    if (p.route) { mk('b', 'isg-amap__min', r, time(p.route.duration)); mk('i', '', r, miles(p.route.distance)); }
     p.row = b; b.addEventListener('click', function () { pick(p); });
   }
   function note(s) { say(wide ? '' : s); if (ui) { ui.list.innerHTML = ''; mk('p', '', ui.list, s); } }
@@ -126,7 +126,7 @@ function isgAreaMap(hm, d, back) {
     if (t !== turn) return; groups = groups.filter(function (g) { return g[1].length; });
     shown = [].concat.apply([], groups.map(function (g) { return g[1]; }));
     if (!shown.length) note(none);
-    else { say(); if (ui) { ui.list.innerHTML = ''; groups.forEach(function (g) { mk('h4', '', ui.list, g[0]); g[1].forEach(function (p, i) { line(p, !i); }); }); mk('p', 'isg-area__src', ui.list, now === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.'); } }
+    else { say(); if (ui) { ui.list.innerHTML = ''; groups.forEach(function (g) { mk('h4', '', ui.list, g[0]); g[1].forEach(function (p, i) { line(p, !i); }); }); mk('p', 'isg-amap__src', ui.list, now === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.'); } }
     paint();
   }
   function begin(i) {
@@ -216,14 +216,14 @@ function isgAreaMap(hm, d, back) {
 
   /* ---- opening across the row, and closing ---- */
   function panel() {
-    ui = { box: mk('div', 'isg-area', row) }; ui.box.setAttribute('role', 'region'); ui.box.setAttribute('aria-label', 'Area map of ' + d.name);
-    var top = mk('div', 'isg-area__top', ui.box); ui.x = mk('button', 'isg-area__x', top); ui.x.type = 'button'; ui.x.setAttribute('aria-label', 'Close the area map');
+    ui = { box: mk('div', 'isg-amap', row) }; ui.box.setAttribute('role', 'region'); ui.box.setAttribute('aria-label', 'Area map of ' + d.name);
+    var top = mk('div', 'isg-amap__top', ui.box); ui.x = mk('button', 'isg-amap__x', top); ui.x.type = 'button'; ui.x.setAttribute('aria-label', 'Close the area map');
     ui.x.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M1.5 1.5L16.5 16.5M16.5 1.5L1.5 16.5" stroke="currentColor" stroke-width="2"/></svg>'; ui.x.addEventListener('click', close);
-    choices(mk('div', 'isg-area__bar', top));
-    var side = mk('div', 'isg-area__side', ui.box), form = mk('form', 'isg-area__find', side), wait = 0; ui.find = mk('input', '', form); ui.find.type = 'search'; ui.find.placeholder = 'Search places near here'; ui.find.setAttribute('aria-label', 'Search places near ' + d.name); ui.find.autocomplete = 'off';
+    choices(mk('div', 'isg-amap__bar', top));
+    var side = mk('div', 'isg-amap__side', ui.box), form = mk('form', 'isg-amap__find', side), wait = 0; ui.find = mk('input', '', form); ui.find.type = 'search'; ui.find.placeholder = 'Search places near here'; ui.find.setAttribute('aria-label', 'Search places near ' + d.name); ui.find.autocomplete = 'off';
     function go() { clearTimeout(wait); var q = ui.find.value.trim(); if (q.length > 2 && q !== ui.last) { ui.last = q; search(q); } else if (!q && now === -2) { ui.last = ''; choose(0); } }
     form.addEventListener('submit', function (e) { e.preventDefault(); go(); }); ui.find.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(go, 700); });
-    ui.list = mk('div', 'isg-area__list', side); ui.list.setAttribute('aria-live', 'polite'); ui.map = mk('div', '', mk('div', 'isg-area__map', ui.box));
+    ui.list = mk('div', 'isg-amap__list', side); ui.list.setAttribute('aria-live', 'polite'); ui.map = mk('div', '', mk('div', 'isg-amap__map', ui.box));
     ui.box.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
   /* it grows out of the map's own place, and goes back into it */
