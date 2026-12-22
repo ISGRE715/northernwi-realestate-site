@@ -130,17 +130,7 @@ html.isg-scrolled .isg-fold-cue{display:none !important;}
   }
   document.addEventListener('DOMContentLoaded',function(){if(!ready())fit(true);});
 })();
-function isgPz(){try{var h=location.hash
-if(h==='#pz-off'){localStorage.setItem('isg_pz','0')}if(h==='#pz'){localStorage.removeItem('isg_pz')}return localStorage.getItem('isg_pz')!=='0'}catch(e){return true}}
-(function(){
-if(isgPz()){return}
-var st=null;
-function vw(){var c=window.ISG&&window.ISG.wiCrop;return c?c.VW:0}
-function lab(svg){var W=vw();if(!W){return}var vb=(svg.getAttribute('viewBox')||'').split(' ').map(Number);if(vb.length<4||!vb[2]){return}var z=vb[2]/W,on=z<0.995;[].forEach.call(svg.querySelectorAll('text.isg-wi__t'),function(t){if(!t.__isgb){t.style.fontSize='';t.style.strokeWidth='';var cs=getComputedStyle(t);t.__isgb=[parseFloat(cs.fontSize)||0,parseFloat(cs.strokeWidth)||0]}var b=t.__isgb;if(on&&b[0]){t.style.fontSize=(b[0]*z)+'px';if(b[1]){t.style.strokeWidth=(b[1]*z)+'px'}}else{t.style.fontSize='';t.style.strokeWidth=''}})}
-function take(svg){var tr=svg.style.transform;if(!tr||!st||tr.indexOf('scale(')<0){return}var a=tr.split('translate(')[1]||'0,0',n=parseFloat(a)||0,m=parseFloat(a.split(',')[1])||0,sc=parseFloat(tr.split('scale(')[1])||1,v=st.vb,r=st.r;var w=v[2]/sc,h=v[3]/sc,x=v[0]-n*w/r.width,y=v[1]-m*h/r.height;svg.style.transform='';svg.setAttribute('viewBox',[x,y,w,h].map(function(q){return Math.round(q*10)/10}).join(' '))}
-function hook(svg){if(svg.__isgpf){return}svg.__isgpf=1;svg.addEventListener('touchstart',function(e){if(e.touches.length===2){st={vb:(svg.getAttribute('viewBox')||'').split(' ').map(Number),r:svg.getBoundingClientRect()}}},{passive:true,capture:true});svg.addEventListener('touchend',function(e){if(e.touches.length<2){st=null}},{passive:true});new MutationObserver(function(ms){var s=0,l=0;ms.forEach(function(x){if(x.type==='attributes'&&x.attributeName==='style'){s=1}else{l=1}});if(s){take(svg)}if(l){lab(svg)}}).observe(svg,{attributes:true,attributeFilter:['style','viewBox'],childList:true,subtree:true});lab(svg)}
-var k=0,iv=setInterval(function(){var s=document.querySelector('svg.isg-wi__svg');if(s&&s.__pz){hook(s)}if(++k>60){clearInterval(iv)}},500);
-})();
+try{localStorage.removeItem('isg_pz')}catch(e){}
 (function(){
 // isg-wi GL renderer: draws the still map layers with WebGL. Fills by stencil (exact fill rule, no triangulation),
 // strokes as screen-width quads (same line width at every zoom), forest pattern from a texture tile, bottom fade.
@@ -286,7 +276,6 @@ var bX=gl.createBuffer()
 return {gl:gl,build:build,draw:draw,setTile:setTile,lost:function(){return gl.isContextLost()}}}
 
 
-if(!isgPz()){return}
 // isg-wi-fold p, phone map drawing (2026-12-13). Phones only (the bundle adds pinch only where hover is none).
 // The still layers of the /wi/ map (land, water, forest dots, roads, rivers, borders) are drawn as vectors onto two canvases,
 // one under the tap highlights and one over them, in the map's own layer order. Both are redrawn sharp at every frame of a
@@ -534,7 +523,6 @@ if(s&&s.__pz){clearInterval(iv)
 hook(s)}if(++k>120){clearInterval(iv)}},500)
 })();
 ;(function(){
-if(!isgPz()){return}
 var D=document,W=window
 function ev(svg,type,pts){var e=new Event(type,{bubbles:true,cancelable:true}),l=pts.map(function(p,i){return {identifier:90+i,clientX:p[0],clientY:p[1],pageX:p[0],pageY:p[1]+W.scrollY,target:svg}})
 Object.defineProperty(e,'touches',{value:type==='touchend'?[]:l})
