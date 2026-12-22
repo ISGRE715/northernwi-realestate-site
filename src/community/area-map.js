@@ -94,8 +94,8 @@ function isgAreaMap(hm, el, d) {
     open: function () {
       hm.classList.add('isg-cmarea'); if (!find()) return;
       map.setMaxBounds(null); map.setMinZoom(5);
-      function go() { layers(); if (now < 0) choose(0); }
-      if (map.isStyleLoaded()) go(); else map.once('idle', go);
+      /* a source can only be added once the style is in; asking the map whether it is ready also says no while tiles load */
+      var tries = 0; (function go() { try { layers(); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; } if (now < 0) choose(0); })();
     }
   };
 }
