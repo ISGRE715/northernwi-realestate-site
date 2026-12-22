@@ -70,9 +70,9 @@ function isgDepthMap(host, data, home) {
   /* the property is an open pin drawn with the shore's own line and a landing a small square badge, so they differ by shape and size, not color */
   function pin(g, x, y) {
     var d = 'M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z', at = 'translate(' + x + ' ' + (y - 1) + ')';
-    el('path', { d: d, transform: at, fill: '#fff', stroke: '#fff', 'stroke-width': 6, 'stroke-linejoin': 'round' }, g);
-    el('path', { d: d, transform: at, fill: '#eee', stroke: '#000', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
-    el('circle', { cx: x, cy: y - 25.3, r: 5, fill: '#000' }, g);
+    /* solid brand blue, no outline: only black and white things are outlined */
+    el('path', { d: d, transform: at, fill: '#283362' }, g);
+    el('circle', { cx: x, cy: y - 25.3, r: 5, fill: '#fff' }, g);
   }
   function badge(g, x, y, kind) {
     var b = el('g', { transform: 'translate(' + (x - 9) + ' ' + (y - 9) + ')' }, g), ramp = kind !== 'c';
@@ -222,7 +222,7 @@ function isgDepthMap(host, data, home) {
     return best;
   }
 
-  /* the roads the waterfront lots are on, and highways (chosen when the lake file is built): a pale band with grey edges, as on a printed map, so never mistaken for a shore (one black line) or a dashed depth line.
+  /* the roads the waterfront lots are on, and highways (chosen when the lake file is built): a thick pale grey line without edges, so never mistaken for a shore (one black line) or a dashed depth line.
      They only use space the lake leaves free: none runs under text, across the water or past the frame. */
   /* an outline without the edges that are open water */
   function banks(r, open, X, Y) {
@@ -303,12 +303,10 @@ function isgDepthMap(host, data, home) {
     if (!data.road) return;
     var REACH = 400, g = el('g', { 'class': 'isg-dm-roads' }, svg), id = 'dr' + Math.random().toString(36).slice(2);
     var walls = fade(id, W, L.H, water.map(path).join(''), REACH * s, g);
-    var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
-    /* all the edges first, then all the pale middles, so roads open into each other where they meet */
-    var edges = el('g', { stroke: '#8e8e96' }, pens), middles = el('g', { stroke: '#eee' }, pens);
+    var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', stroke: '#eee', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
     var list = data.road.map(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);
-      return { name: r[0], big: r[1], pen: [el('path', { d: curve(p), 'stroke-width': r[1] ? 7 : 5 }, edges), el('path', { d: curve(p), 'stroke-width': r[1] ? 4.6 : 2.8 }, middles)], lots: r[3] || 0, p: p };
+      return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 7 : 5 }, pens), lots: r[3] || 0, p: p };
     });
     marks.forEach(function (k) { var b = k[1], x = X(k[0]), y = Y(k[0]); walls.push([x - b[0] - 3, y - b[1] - 3, x + b[2] + 3, y + b[3] + 3]); });
     walls = walls.concat(nameBoxes);
@@ -320,7 +318,7 @@ function isgDepthMap(host, data, home) {
       over: function (x, y) { return wet(next.map(function (n) { return n.ring; }), x, y); },
       banks: [].concat.apply([], next.map(function (n) { return dense(n.ring.map(function (p) { return [X(p), Y(p)]; }), 5); }))
     });
-    list.forEach(function (r) { if (names.scraps.indexOf(r.name) >= 0) r.pen.forEach(function (e) { e.remove(); }); });
+    list.forEach(function (r) { if (names.scraps.indexOf(r.name) >= 0) r.pen.remove(); });
     /* plain turned text: letters set along a path each paint their white edge over the letter before */
     names.forEach(function (t) {
       var a = t.line[0], b = t.line[1], x = ((a[0] + b[0]) / 2).toFixed(1), y = ((a[1] + b[1]) / 2).toFixed(1);
