@@ -132,7 +132,9 @@
     var o = [];
     Object.keys(I.COUNTIES || {}).forEach(function (k) {
       if (NM.map(function (n) { return n.toLowerCase(); }).indexOf(k.split('-')[0]) < 0) { return; }
-      String(I.COUNTIES[k].o || '').split(';').filter(Boolean).forEach(function (r) { var p = r.split('|').map(function (x) { return x.split(',').map(Number); }); p.push(p[0]); o.push([p]); });
+      String(I.COUNTIES[k].o || '').split(';').filter(Boolean).forEach(function (g) {
+        o.push(g.split('|').map(function (r) { var e = r.split(','), L = [], x = 0, y = 0; for (var a = 0; a + 1 < e.length; a += 2) { x += +e[a]; y += +e[a + 1]; L.push([x / 1e4, y / 1e4]); } L.push(L[0]); return L; }));
+      });
     });
     return o;
   };
