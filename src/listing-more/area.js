@@ -19,11 +19,17 @@
   /* label, Mapbox category, farthest miles, names to keep, names to drop: the Area Map's own table */
   var KINDS = [['Drive Times'], ['Schools'],
     ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
+    ['Hardware', 'hardware_store', 45, /hardware|hank|true value|do it best|fleet|lumber|building center|home center|harbor freight|northern tool/i, /bissell|rug doctor|menards|home depot|lowe.?s|re-?builders/i],
     ['Dining', 'restaurant', 18, null, null],
     ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial/i],
     ['Gas', 'gas_station', 25, null, null],
     ['Marinas', 'marina', 20, /marina/i, /park|association|storage/i],
     ['Golf', 'golf_course', 30, null, null]];
+  function kind(name) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === name) return i; }
+  /* never shown, whatever list they turn up in (Alex 2026-12-22) */
+  var NEVER = /smoke ?shop|tobacco|vape|vapor|cigar|liquor/i;
+  /* the big home stores, however far, as long as the drive is under two hours (Alex 2026-12-22) */
+  var BIG = [['Menards', /^menards/i], ['The Home Depot', /^the home depot/i], ["Lowe's", /^lowe.?s( home improvement)?$/i]], BIGMAX = 7200;
   var DPI = 'https://services8.arcgis.com/o4NJgD3NfeHnWy06/arcgis/rest/services/';
   var CSS = '.isg-near{color:#0C0F24;font-family:Roboto,Arial,sans-serif}' +
     '.isg-near__bar{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 18px}' +
@@ -41,7 +47,7 @@
     '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
     '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
     '@media (max-width:991px){.isg-near__body{display:block;height:auto}.isg-near__map{height:min(80vw,400px)}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}}' +
-    '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__list{padding-right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
+    '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar.is-nine{grid-template-columns:repeat(3,auto)}.isg-near__list{padding-right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
     '.isg-near-off{display:none!important}';
 
   function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
@@ -71,6 +77,7 @@
     var title = host.querySelector('.lofty-detail-title'); if (title) title.textContent = 'What’s Nearby';
     var box = mk('div', 'isg-near', host), bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), list = mk('div', 'isg-near__list', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
     if (matchMedia('(max-width:991px)').matches) { body.appendChild(hold); body.appendChild(list); } else { body.appendChild(list); body.appendChild(hold); }
+    if (st === 'WI') bar.classList.add('is-nine');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby'); list.setAttribute('aria-live', 'polite');
     var el = mk('div', '', hold);
     var keys = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var b = mk('button', 'isg-near__k', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
@@ -99,10 +106,34 @@
     function places(k) {
       return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
         var had = {};
-        return (j.features || []).filter(function (f) { var n = f.properties.name, a = f.properties.address || n; if (had[n] || had[a] || (k[3] && !k[3].test(n)) || (k[4] && k[4].test(n)) || flat(f.geometry.coordinates) > k[2]) return false; had[n] = had[a] = 1; return true; })
+        return (j.features || []).filter(function (f) { var n = f.properties.name, a = f.properties.address || n; if (NEVER.test(n + ' ' + (f.properties.poi_category || []).slice(0, 1)) || had[n] || had[a] || (k[3] && !k[3].test(n)) || (k[4] && k[4].test(n)) || flat(f.geometry.coordinates) > k[2]) return false; had[n] = had[a] = 1; return true; })
           .map(function (f) { return { name: f.properties.name, at: f.geometry.coordinates, sub: [f.properties.address, (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; })
           .sort(function (a, b) { return flat(a.at) - flat(b.at); });
       });
+    }
+    /* a store listed twice, once by its own name and once by the co-op it buys from, is one store: keep its own name */
+    function stores() {
+      var bare = /^(true value|do it best|ace hardware|hardware hank)$/i, k = KINDS[kind('Hardware')];
+      return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
+        var out = [];
+        (j.features || []).map(function (f) {
+          var p = f.properties, town = (p.place_formatted || '').split(',')[0];
+          return { name: p.name, at: f.geometry.coordinates, sub: [p.address, town].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', '), door: (String(p.address || '').match(/^[A-Z]?[0-9]+/i) || [''])[0] + '|' + town, bare: bare.test(p.name) };
+        }).filter(function (p) { return k[3].test(p.name) && !k[4].test(p.name) && !NEVER.test(p.name) && flat(p.at) <= k[2]; })
+          .sort(function (a, b) { return a.bare - b.bare; }).forEach(function (p) {
+            var twin = out.some(function (q) { return (p.door.charAt(0) !== '|' && q.door === p.door) || (/^(true value|do it best)$/i.test(p.name) && Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69) < .12); });
+            if (!twin) out.push(p);
+          });
+        return out.sort(function (a, b) { return flat(a.at) - flat(b.at); });
+      });
+    }
+    function bigStores() {
+      return Promise.all(BIG.map(function (q) {
+        return get('search/searchbox/v1/forward?q=' + encodeURIComponent(q[0]) + '&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=5&country=us&types=poi&language=en').then(function (j) {
+          return timed((j.features || []).filter(function (f) { return q[1].test(f.properties.name) && flat(f.geometry.coordinates) < 115; })
+            .map(function (f) { return { name: q[0], at: f.geometry.coordinates, sub: (f.properties.place_formatted || '').split(',').slice(0, 1).join('') }; }).sort(function (a, b) { return flat(a.at) - flat(b.at); }).slice(0, 2));
+        }).then(function (L) { return L.filter(function (p) { return p.route && p.route.duration < BIGMAX; }).slice(0, 1); }).catch(function () { return []; });
+      })).then(function (q) { return [].concat.apply([], q).sort(function (a, b) { return a.route.duration - b.route.duration; }); });
     }
     function towns() {
       var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), near = by.filter(function (t) { return !t[3]; }).slice(0, 3).filter(function (t, i) { return !i || flat([t[1], t[2]]) < 45; }), big = by.filter(function (t) { return t[3]; }).slice(0, 1);
@@ -137,7 +168,7 @@
       function done(fill, all) { if (t !== turn) return; list.innerHTML = ''; fill(); shown = all; paint(true); }
       function none(s) { done(function () { mk('p', '', list, s).style.marginTop = '16px'; }, []); }
       if (i === 0) {
-        Promise.all([timed(towns()), places(KINDS[4]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; }), places(KINDS[2]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; })]).then(function (q) {
+        Promise.all([timed(towns()), places(KINDS[kind('Hospital')]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; }), places(KINDS[kind('Groceries')]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; })]).then(function (q) {
           var h = q[1].slice(0, 1), g = q[2].slice(0, 1);
           if (!q[0].some(function (p) { return p.route; })) return none('Drive times could not be loaded.');
           done(function () { group('Towns', q[0]); if (h.length) group('Nearest hospital', h); if (g.length) group('Nearest groceries', g); }, q[0].concat(h, g));
@@ -147,6 +178,11 @@
           if (!s.ds.length) { var d = keyOf('school district'); return none(d ? 'School district: ' + d : 'No school district found for this address.'); }
           return timed(s.list).then(function (L) { done(function () { group(s.ds.map(function (d) { return d.DISTRICT; }).join(' and ') + ' School District', L); }, L); });
         }).catch(function () { var d = keyOf('school district'); none(d ? 'School district: ' + d : 'Schools could not be loaded.'); });
+      } else if (k[0] === 'Hardware') {
+        Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) {
+          if (!q[0].length && !q[1].length) return none('None within a two hour drive.');
+          done(function () { if (q[0].length) group('Hardware', q[0]); if (q[1].length) group('Large home stores', q[1]); }, q[0].concat(q[1]));
+        });
       } else {
         places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { if (!L.length) return none('None within ' + k[2] + ' miles.'); done(function () { group(k[0], L); }, L); }).catch(function () { none('This list could not be loaded.'); });
       }
