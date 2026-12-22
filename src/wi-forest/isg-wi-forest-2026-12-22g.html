@@ -1,0 +1,185 @@
+<script id="isg-wi-forest">
+(function(){
+// isg-wi-forest 2026-12-04 b: a new picture is swapped in only after it has loaded (no blank frame), and an unchanged view is never redrawn. 2026-12-04: picture stays up through size redraws when it still covers the view (no slow vector stretch). 2026-12-03: the dotted forest layer on the /wi/ map is drawn once as a picture (same pixels), so hover highlights stop redrawing thousands of dots. Vector forest returns while the map moves or resizes, then the picture is redrawn.
+var W=window,D=document,NS='http://www.w3.org/2000/svg';
+var P=location.pathname;if(P!=='/wi/'&&P!=='/wi'){return}
+var busy=0,key='',t=0,url='',fb=null;
+function els(){var box=D.querySelector('.isg-wi.is-live:not(.is-home)'),svg=box&&box.querySelector('svg.isg-wi__svg'),f=svg&&svg.querySelector('g.isg-wi__forest');return f?{svg:svg,f:f}:null}
+function vector(f){[].forEach.call(f.querySelectorAll('image.isg-wi__fimg'),function(im){im.style.display='none'});[].forEach.call(f.querySelectorAll('path'),function(p){p.style.display=''});if(f.dataset.fm){f.setAttribute('mask',f.dataset.fm)}}
+function bake(){
+  var e=els();if(!e||busy){return}
+  var svg=e.svg,f=e.f,vb=svg.viewBox.baseVal,r=svg.getBoundingClientRect();
+  if(!vb||!vb.width||!r.width){return}
+  var dpr=Math.min(W.devicePixelRatio||1,2),k2=[vb.x,vb.y,vb.width,vb.height,Math.round(r.width),dpr].join('|');
+  var im0=f.querySelector('image.isg-wi__fimg');if(k2===key&&im0&&im0.style.display!=='none'){return}
+  var b=fb;if(!b){try{var g=f.getBBox();b=fb={x:g.x,y:g.y,width:g.width,height:g.height}}catch(x){return}}
+  var x0=Math.max(vb.x,b.x),y0=Math.max(vb.y,b.y),x1=Math.min(vb.x+vb.width,b.x+b.width),y1=Math.min(vb.y+vb.height,b.y+b.height);
+  if(x1<=x0||y1<=y0){return}
+  var pat=D.getElementById('isgwi-tree'),fg=D.getElementById('isgwi-fg'),fm=D.getElementById('isgwi-fade');if(!pat){return}
+  var k=r.width/vb.width*dpr,Wd=Math.ceil((x1-x0)*k),Ht=Math.ceil((y1-y0)*k);
+  if(Wd*Ht>3e7){return}
+  var paths=[].slice.call(f.querySelectorAll('path'));
+  var mask=f.getAttribute('mask')||f.dataset.fm||'';
+  var s='<svg xmlns="'+NS+'" width="'+Wd+'" height="'+Ht+'" viewBox="'+x0+' '+y0+' '+(x1-x0)+' '+(y1-y0)+'"><defs>'+pat.outerHTML+(fg?fg.outerHTML:'')+(fm?fm.outerHTML:'')+'</defs><g'+(mask&&fm?' mask="'+mask+'"':'')+'>'+paths.map(function(p){return '<path d="'+p.getAttribute('d')+'" fill="url(#isgwi-tree)" fill-rule="'+W.getComputedStyle(p).fillRule+'"/>'}).join('')+'</g></svg>';
+  busy=1;
+  var u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'})),im=new Image();
+  im.onerror=function(){busy=0;URL.revokeObjectURL(u)};
+  im.onload=function(){
+    var cv=D.createElement('canvas');cv.width=Wd;cv.height=Ht;cv.getContext('2d').drawImage(im,0,0,Wd,Ht);URL.revokeObjectURL(u);
+    cv.toBlob(function(bl){
+      if(!bl){busy=0;return}
+      var nu=URL.createObjectURL(bl),pre=new Image();
+      pre.onload=function(){
+        var e2=els();if(!e2||e2.f!==f){busy=0;URL.revokeObjectURL(nu);return}
+        var cur=svg.viewBox.baseVal;if([cur.x,cur.y,cur.width,cur.height].join('|')!==[vb.x,vb.y,vb.width,vb.height].join('|')){busy=0;URL.revokeObjectURL(nu);soon(400);return}
+        var old=[].slice.call(f.querySelectorAll('image.isg-wi__fimg')),el=D.createElementNS(NS,'image'),ou=url;
+        el.setAttribute('class','isg-wi__fimg');el.setAttribute('x',x0);el.setAttribute('y',y0);el.setAttribute('width',x1-x0);el.setAttribute('height',y1-y0);el.setAttribute('preserveAspectRatio','none');el.setAttribute('aria-hidden','true');el.style.pointerEvents='none';
+        el.addEventListener('error',function(){if(el.parentNode){el.parentNode.removeChild(el)}URL.revokeObjectURL(nu);busy=0});
+        el.addEventListener('load',function(){old.forEach(function(o){if(o.parentNode){o.parentNode.removeChild(o)}});paths.forEach(function(p){p.style.display='none'});if(f.getAttribute('mask')){f.dataset.fm=f.getAttribute('mask');f.removeAttribute('mask')}if(ou&&ou!==nu){URL.revokeObjectURL(ou)}url=nu;key=k2;busy=0});
+        el.setAttribute('href',nu);f.appendChild(el);
+      };
+      pre.src=nu;
+    },'image/png');
+  };
+  im.src=u;
+}
+// 2026-12-04: county shading box drawn only over its county (was a 6000-unit square under a mask), and on a county change the shaded zip and the card switch in the same frame as the county.
+var MX=0,MY=0;D.addEventListener('mousemove',function(ev){MX=ev.clientX;MY=ev.clientY},true);
+function lxfit(svg){[].forEach.call(svg.querySelectorAll('rect.isg-wi__lx'),function(r){if(+r.getAttribute('width')<6000){return}var id=(r.getAttribute('mask')||'').replace(/^url\(#|\)$/g,''),m=D.getElementById(id),p=m&&m.querySelector(':scope > path');if(!p){return}var b;try{b=p.getBBox()}catch(x){return}if(!b.width){return}var a=[Math.floor(b.x-4),Math.floor(b.y-4),Math.ceil(b.width+8),Math.ceil(b.height+8)];['x','y','width','height'].forEach(function(k,i){r.setAttribute(k,a[i]);m.setAttribute(k,a[i])})})}
+function hook(){var I=W.ISG,U=I&&I.wiZon,h0=I&&I.wiHook;if(!U||!h0||h0.__isg){return}
+  var h=function(L){h0(L);if(!L){return}var e=els();if(!e){return}var g=e.svg.querySelector('g.isg-wi__c[data-slug="'+L+'"]');if(!g){return}
+    var z=U.__z;if(z&&!g.querySelector('[data-z="'+z+'"]')){clearTimeout(U.__o);if(U.__p===z){U.__p=null}U.__s(null)}
+    var o={bubbles:true,clientX:MX,clientY:MY,view:W},zp=null,a=D.elementsFromPoint?D.elementsFromPoint(MX,MY):[];
+    for(var i=0;i<a.length&&!zp;i++){if(a[i].classList&&a[i].classList.contains('isg-wi__zp')&&g.contains(a[i])){zp=a[i]}}
+    if(zp){if(zp.getAttribute('data-z')!==U.__p){zp.dispatchEvent(new MouseEvent('mouseover',o))}}else{var ca=e.svg.querySelector('.isg-wi__ca[data-c="'+L+'"]');if(ca){ca.dispatchEvent(new MouseEvent('mouseover',o))}}};
+  h.__isg=1;I.wiHook=h}
+// 2026-12-08 e: the map's still drawing is painted once onto two fixed canvases (one under the highlights, one over them) on their own screen layers, and the names and outlines sit on a third layer. A hover then repaints only the highlight layer; the dots, water and hero text are never redrawn (before, Chrome redrew the big pictures on each hover and skipped them while busy, so dots and fine water flickered). Built right after load, even while the mouse moves; rebuilt after the map moves or resizes.
+var SK='isg-wi__lay',SD=/(^|\s)isg-wi__(lxs|zos|gcl|shs|labels)(\s|$)/,SP=['fill','fill-opacity','fill-rule','stroke','stroke-width','stroke-opacity','stroke-linejoin','stroke-linecap','stroke-dasharray','stroke-dashoffset','stroke-miterlimit','opacity','display','mix-blend-mode','paint-order','vector-effect','stop-color','stop-opacity','shape-rendering','mask','clip-path','clip-rule','filter','color'];
+var sv=null,st=0,sBusy=0,sOn=null,sMo=null,sRf=[],sCss=null,sGen=0;
+function sDyn(c){if(c.tagName==='defs'||c.tagName==='style'){return true}var k=c.getAttribute('class')||'';if(SD.test(k)){return true}return !!(c.querySelector&&c.querySelector('.isg-wi__c'))}
+function sKids(svg){return [].filter.call(svg.children,function(c){return !(c.tagName==='image'&&/isg-wi__still/.test(c.getAttribute('class')||''))})}
+function sPlan(svg){var k=sKids(svg),runs=[],cur=null,top=[];k.forEach(function(c){if(c.tagName==='defs'||c.tagName==='style'){return}if(sDyn(c)){cur=null;if(runs.length===2){top.push(c)}return}if(runs.length===2&&top.length){top=null}if(!cur){cur=[];runs.push(cur)}cur.push(c)});if(runs.length!==2||!top||!top.length){return null}return {a:runs[0],b:runs[1],c:top}}
+function sInl(a,b){var cs=W.getComputedStyle(a),s='';for(var i=0;i<SP.length;i++){var v=cs.getPropertyValue(SP[i]);if(v){s+=SP[i]+':'+v+';'}}b.setAttribute('style',s);var x=a.children,y=b.children;for(var j=0;j<x.length&&j<y.length;j++){sInl(x[j],y[j])}}
+function sRefs(node,set){var q=[node];while(q.length){var n=q.pop();if(n.nodeType!==1){continue}for(var i=0;i<n.attributes.length;i++){var v=n.attributes[i].value,m,re=/url\(\s*["']?#([^)"']+)["']?\s*\)/g;while((m=re.exec(v))){if(!set[m[1]]){var d=D.getElementById(m[1]);if(d){set[m[1]]=d;q.push(d)}}}if(/href$/.test(n.attributes[i].name)&&v.charAt(0)==='#'){var d2=D.getElementById(v.slice(1));if(d2&&!set[v.slice(1)]){set[v.slice(1)]=d2;q.push(d2)}}}for(var c=0;c<n.children.length;c++){q.push(n.children[c])}}}
+function sStyle(){if(sCss){return}sCss=D.createElement('style');sCss.textContent='.isg-wi.is-lay .isg-wi__svg{position:relative;z-index:1;will-change:transform}.isg-wi.is-lay .isg-wi__svg>[data-lay]{visibility:hidden!important}.isg-wi.is-lay .isg-wi__svg>[data-lay=a],.isg-wi.is-lay .isg-wi__svg>[data-lay=a] *{pointer-events:painted}.isg-wi.is-lay .isg-wi__svg>image.isg-wi__still{display:none!important}.'+SK+'{position:absolute;pointer-events:none;will-change:transform}.isg-wi.is-lay .isg-wi-ov,.isg-wi.is-lay .isg-wi-head__txt{will-change:transform}';D.head.appendChild(sCss)}
+function sDrop(){if(!sOn){return}var o=sOn;sOn=null;if(o.nm){o.nm.disconnect()}o.box.classList.remove('is-lay');o.els.forEach(function(e){if(e.parentNode){e.parentNode.removeChild(e)}});o.marked.forEach(function(c){c.removeAttribute('data-lay')});if(sMo){sMo.takeRecords()}}
+function sSoon(ms){clearTimeout(st);st=setTimeout(sBake,ms||600)}
+function sView(svg){var r=svg.getBoundingClientRect(),m=svg.getScreenCTM();if(!m||!r.width){return null}m=m.inverse();var a=new DOMPoint(r.left,r.top).matrixTransform(m),b=new DOMPoint(r.right,r.bottom).matrixTransform(m);return {x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y,pw:r.width,ph:r.height,r:r}}
+function sUrl(h){return fetch(h).then(function(x){return x.blob()}).then(function(bl){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.readAsDataURL(bl)})})}
+function sOne(run,v,dpr){
+  var Wd=Math.round(v.pw*dpr),Ht=Math.round(v.ph*dpr);
+  var c=D.createElementNS(NS,'svg');c.setAttribute('xmlns',NS);c.setAttribute('width',Wd);c.setAttribute('height',Ht);c.setAttribute('viewBox',[v.x,v.y,v.w,v.h].join(' '));c.setAttribute('preserveAspectRatio','none');
+  var set={};run.forEach(function(e){sRefs(e,set)});Object.keys(set).forEach(function(id){if(sRf.indexOf(set[id])<0){sRf.push(set[id])}});var df=D.createElementNS(NS,'defs');Object.keys(set).forEach(function(id){var o=set[id],k=o.cloneNode(true);sInl(o,k);if(/^(mask|clipPath|pattern|linearGradient|radialGradient|filter)$/.test(o.tagName)){k.removeAttribute('style')}df.appendChild(k)});c.appendChild(df);
+  run.forEach(function(e){var k=e.cloneNode(true);sInl(e,k);k.style.visibility='visible';c.appendChild(k)});
+  [].forEach.call(c.querySelectorAll('image'),function(im){if(im.style.display==='none'){im.parentNode.removeChild(im)}});
+  var ims=[].slice.call(c.querySelectorAll('image'));
+  return Promise.all(ims.map(function(im){var h=im.getAttribute('href')||im.getAttribute('xlink:href')||'';if(!h||h.indexOf('data:')===0){return null}return sUrl(h).then(function(du){im.setAttribute('href',du);im.removeAttribute('xlink:href')})})).then(function(){
+    var u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'})),im=new Image();
+    return new Promise(function(res,rej){im.onload=res;im.onerror=rej;im.src=u}).then(function(){var cv=D.createElement('canvas');cv.width=Wd;cv.height=Ht;cv.getContext('2d').drawImage(im,0,0,Wd,Ht);URL.revokeObjectURL(u);return cv})
+  });
+}
+function sBake(){
+  var e=els();if(!e||sBusy){return}
+  var im0=e.f.querySelector('image.isg-wi__fimg');if(!im0||im0.style.display==='none'){sSoon(300);return}
+  var svg=e.svg,box=svg.parentNode,v=sView(svg);if(!v||!box){return}
+  var pl=sPlan(svg);if(!pl){return}
+  var dpr=Math.min(W.devicePixelRatio||1,2);while(v.pw*v.ph*dpr*dpr>2.4e7&&dpr>1){dpr-=.25}
+  var vk=[v.x,v.y,v.w,v.h,v.pw,v.ph].join('|'),g=++sGen;
+  sBusy=1;sRf=[];
+  sOne(pl.a,v,dpr).then(function(ca){return new Promise(function(r){setTimeout(r,30)}).then(function(){return sOne(pl.b,v,dpr)}).then(function(cb){return [ca,cb]})}).then(function(cs){
+    sBusy=0;if(g!==sGen){return}
+    var v2=sView(svg);if(!v2||[v2.x,v2.y,v2.w,v2.h,v2.pw,v2.ph].join('|')!==vk){sSoon(600);return}
+    sStyle();sDrop();
+    var br=box.getBoundingClientRect(),r=v2.r,pos='left:'+(r.left-br.left)+'px;top:'+(r.top-br.top)+'px;width:'+r.width+'px;height:'+r.height+'px;';
+    var ca=cs[0],cb=cs[1];ca.className=SK;cb.className=SK;ca.setAttribute('aria-hidden','true');cb.setAttribute('aria-hidden','true');ca.style.cssText=pos+'z-index:0';cb.style.cssText=pos+'z-index:2';
+    var o=D.createElementNS(NS,'svg');o.setAttribute('class',SK);o.setAttribute('aria-hidden','true');o.setAttribute('viewBox',svg.getAttribute('viewBox'));o.setAttribute('preserveAspectRatio',svg.getAttribute('preserveAspectRatio')||'xMidYMid meet');o.style.cssText=pos+'z-index:3;overflow:hidden';
+    pl.c.forEach(function(c,j){if(!c.id){c.id='isgwi-lay'+j}var u=D.createElementNS(NS,'use');u.setAttribute('href','#'+c.id);o.appendChild(u)});
+    var marked=[];pl.a.forEach(function(c){c.setAttribute('data-lay','a');marked.push(c)});pl.b.forEach(function(c){c.setAttribute('data-lay','b');marked.push(c)});pl.c.forEach(function(c){c.setAttribute('data-lay','c');marked.push(c)});
+    svg.parentNode.insertBefore(ca,svg);svg.parentNode.insertBefore(cb,svg.nextSibling);cb.parentNode.insertBefore(o,cb.nextSibling);
+    box.classList.add('is-lay');sOn={box:box,els:[ca,cb,o],marked:marked};nUp(sOn,svg,o,v2,dpr,0);if(sMo){sMo.takeRecords()}
+  },function(){sBusy=0;sSoon(1500)});
+}
+function sHit(t){for(var i=0;i<sRf.length;i++){if(sRf[i].contains(t)){return true}}return false}
+function sWatch(svg){
+  if(sv===svg){return}sv=svg;
+  sMo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i],t=m.target;
+    if(t===svg){if(m.attributeName==='viewBox'){sGen++;sDrop();sSoon(600);return}continue}
+    if(m.type==='attributes'&&(m.attributeName==='data-lay'||m.attributeName==='style')&&m.target.parentNode===svg){continue}
+    var top=t;while(top&&top.parentNode!==svg){top=top.parentNode}if(!top){continue}
+    if(top.tagName==='image'&&/isg-wi__still/.test(top.getAttribute('class')||'')){continue}
+    if(!sDyn(top)||(top.tagName==='defs'&&sHit(t))){sGen++;if(sOn){sDrop()}sSoon(600);return}}});
+  sMo.observe(svg,{subtree:true,attributes:true,childList:true,characterData:true});
+}
+// 2026-12-09 f: the grey under the header logo is moved by the browser's own scrolling (a scroll-linked animation run off the page's main thread), not by a script after each scroll, so it can never fall behind the grey column under strain.
+var hg2=null;
+// 2026-12-22 g: the town names and road shields are painted onto their own canvas. They used to be a live vector layer over the whole
+// map, and on fast hovers Chrome dropped parts of it while redrawing, so names blinked out. Now a hover repaints only the names that
+// change, in the same frame. While names or shields are still fading in after load, the vector layer stays up.
+var nT=0,nFonts=0;
+function nLook(t){if(t.__nl){return t.__nl}var c=W.getComputedStyle(t);return t.__nl={f:c.fontStyle+' '+c.fontWeight+' '+c.fontSize+' '+c.fontFamily,z:parseFloat(c.fontSize)||10,c:c.fill,s:c.stroke,w:c.stroke==='none'?0:parseFloat(c.strokeWidth)||0,l:c.letterSpacing==='normal'?'0px':c.letterSpacing,a:c.textAnchor==='middle'?'center':'left',o:parseFloat(c.opacity)}}
+function nSeen(e,top){for(var n=e;n&&n!==top.parentNode;n=n.parentNode){if(n.style&&n.style.display==='none'){return false}if(n.classList.contains('is-off')){return false}if(n.classList.contains('isg-wi__cl')&&!n.classList.contains('is-on')){return false}}return true}
+function nFade(){var g=D.getElementById('isgwi-fg');if(!g){return function(){return 1}}var st=[].map.call(g.querySelectorAll('stop'),function(q){var c=W.getComputedStyle(q),v=(c.stopColor.match(/[0-9.]+/g)||[255]).map(Number),o=q.getAttribute('offset')||'0';return [o.indexOf('%')>0?parseFloat(o)/100:parseFloat(o),v[0]/255*(v.length>3?v[3]:1)*(parseFloat(c.stopOpacity))]});var a=parseFloat(g.getAttribute('y1'))||0,b=parseFloat(g.getAttribute('y2')),u=g.getAttribute('gradientUnits')==='userSpaceOnUse';if(!u||!(b>a)||st.length<2){return null}
+  return function(y){var p=(y-a)/(b-a);if(p<=st[0][0]){return st[0][1]}for(var i=1;i<st.length;i++){if(p<=st[i][0]){var q=(p-st[i-1][0])/((st[i][0]-st[i-1][0])||1);return st[i-1][1]+(st[i][1]-st[i-1][1])*q}}return st[st.length-1][1]}}
+function nItems(N){var out=[];
+  [].forEach.call(N.sh.children,function(g){if(!nSeen(g,N.sh)){return}var x=+g.getAttribute('data-x'),y=+g.getAttribute('data-y'),k=parseFloat((g.getAttribute('transform')||'').split('scale(')[1])||1;out.push({e:g,x:x,y:y,k:k,b:[x-24*k,y-18*k,x+24*k,y+18*k]})});
+  [].forEach.call(N.lb.querySelectorAll('text'),function(t){if(!nSeen(t,N.lb)){return}var x=+t.getAttribute('x'),y=+t.getAttribute('y'),q=nLook(t),w=t.__nw;if(w==null){N.c.font=q.f;N.c.letterSpacing=q.l;w=t.__nw=N.c.measureText(t.textContent).width}w=w/2+q.w+2;out.push({e:t,x:x,y:y,k:0,b:[x-w,y-q.z*1.1-q.w,x+w,y+q.z*.4+q.w]})});return out}
+function nPaint(N,i){var c=N.c;if(i.k){c.save();c.translate(i.x,i.y);c.scale(i.k,i.k);c.globalAlpha=Math.max(0,Math.min(1,N.fade(i.y)));[].forEach.call(i.e.children,function(p){var q=nLook(p);c.fillStyle=q.c;if(p.tagName==='path'){c.fill(p.__p2||(p.__p2=new Path2D(p.getAttribute('d'))))}else if(p.tagName==='rect'){var x=+p.getAttribute('x')||0,y=+p.getAttribute('y')||0,w=+p.getAttribute('width'),h=+p.getAttribute('height'),r=+p.getAttribute('rx')||0;c.beginPath();if(c.roundRect){c.roundRect(x,y,w,h,r)}else{c.rect(x,y,w,h)}c.fill()}else if(p.tagName==='text'){c.font=q.f;c.letterSpacing=q.l;c.textAlign=q.a;c.fillText(p.textContent,+p.getAttribute('x')||0,+p.getAttribute('y')||0)}});c.restore();return}
+  var q=nLook(i.e);c.font=q.f;c.letterSpacing=q.l;c.textAlign=q.a;c.lineJoin='miter';c.miterLimit=4;if(q.w){c.strokeStyle=q.s;c.lineWidth=q.w;c.strokeText(i.e.textContent,i.x,i.y)}c.fillStyle=q.c;c.fillText(i.e.textContent,i.x,i.y)}
+function nDraw(N,all){var now=nItems(N),old=N.was||[],m=new Map(),dirty=[];old.forEach(function(i){m.set(i.e,i)});
+  now.forEach(function(i){var o=m.get(i.e);if(o&&o.x===i.x&&o.y===i.y&&o.k===i.k&&o.b[0]===i.b[0]){m.delete(i.e)}else{dirty.push(i.b)}});m.forEach(function(i){dirty.push(i.b)});N.was=now;
+  var c=N.c;if(!all&&!dirty.length){return}
+  c.save();if(!all){c.beginPath();dirty.forEach(function(b){c.rect(b[0],b[1],b[2]-b[0],b[3]-b[1])});c.clip()}
+  c.clearRect(N.v.x,N.v.y,N.v.w,N.v.h);
+  now.forEach(function(i){if(all||dirty.some(function(b){return b[0]<i.b[2]&&b[2]>i.b[0]&&b[1]<i.b[3]&&b[3]>i.b[1]})){nPaint(N,i)}});c.restore()}
+function nSolid(e){for(var n=e;n&&n.nodeType===1&&n.tagName!=='svg';n=n.parentNode){if(parseFloat(W.getComputedStyle(n).opacity)<1){return false}}return true}
+// swap the vector names for the canvas once nothing is fading
+function nUp(on,svg,o,v,dpr,tries){clearTimeout(nT);if(sOn!==on||(W.matchMedia&&W.matchMedia('(hover: none)').matches)){return}
+  var sh=svg.querySelector('g.isg-wi__shs'),lb=svg.querySelector('g.isg-wi__labels'),fade=sh&&nFade();if(!sh||!lb||!fade){return}
+  if(!nSolid(sh)||!nSolid(lb)||(D.fonts&&D.fonts.status!=='loaded')||[].some.call(sh.children,function(g){return g.getAnimations&&g.getAnimations().length||parseFloat(W.getComputedStyle(g).opacity)<1})){if(tries<60){nT=setTimeout(function(){nUp(on,svg,o,v,dpr,tries+1)},300)}return}
+  var cv=D.createElement('canvas');cv.width=Math.round(v.pw*dpr);cv.height=Math.round(v.ph*dpr);cv.className=SK+' isg-wi__nm';cv.setAttribute('aria-hidden','true');cv.style.cssText=o.style.cssText;
+  var c=cv.getContext('2d');c.setTransform(cv.width/v.w,0,0,cv.height/v.h,-v.x*cv.width/v.w,-v.y*cv.height/v.h);
+  var N={c:c,sh:sh,lb:lb,v:v,fade:fade};nDraw(N,true);o.parentNode.insertBefore(cv,o.nextSibling);on.els.push(cv);
+  on.nm=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].type==='childList'){[].forEach.call(lb.querySelectorAll('text'),function(t){t.__nl=t.__nw=null});break}}nDraw(N,false)});
+  [sh,lb].forEach(function(g){on.nm.observe(g,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','x','y','transform']})});
+  requestAnimationFrame(function(){requestAnimationFrame(function(){if(sOn!==on){return}[].slice.call(o.children).forEach(function(u){var h=u.getAttribute('href');if(h==='#'+sh.id||h==='#'+lb.id){o.removeChild(u)}})})})}
+function hgSync(){
+  var h=D.querySelector('.isg-wi-hg'),svg=D.querySelector('.isg-wi svg.isg-wi__svg'),g=D.getElementById('isgwi-gcr');
+  if(!h||!svg||!g||!W.CSS||!CSS.supports('animation-timeline','scroll()')){return}
+  if(!hg2||hg2.h!==h){
+    if(hg2&&hg2.box.parentNode){hg2.box.parentNode.removeChild(hg2.box)}
+    var cs=D.createElement('style');cs.id='isg-hg2-css';cs.textContent='@keyframes isgHg2{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-100000px,0)}}.isg-hg2{position:absolute;overflow:hidden;pointer-events:none;z-index:1}.isg-hg2__in{position:absolute;will-change:transform;animation:isgHg2 linear both;animation-timeline:scroll(root block);animation-range:0px 100000px}.isg-hg2__in svg{display:block;width:100%;height:100%;overflow:visible}html.isg-hg2-on .isg-wi-hg>svg{visibility:hidden!important}';
+    if(!D.getElementById('isg-hg2-css')){D.head.appendChild(cs)}
+    var box=D.createElement('div');box.className='isg-hg2';box.setAttribute('aria-hidden','true');
+    var inn=D.createElement('div');inn.className='isg-hg2__in';
+    var s=D.createElementNS(NS,'svg'),u=D.createElementNS(NS,'use');u.setAttribute('href','#isgwi-gcr');s.appendChild(u);inn.appendChild(s);box.appendChild(inn);
+    h.parentNode.insertBefore(box,h.nextSibling);
+    hg2={h:h,box:box,inn:inn,s:s};
+    new MutationObserver(hgSoon).observe(h,{attributes:true,attributeFilter:['style','class']});
+    if(W.ResizeObserver){new ResizeObserver(hgSoon).observe(D.body)}
+    W.addEventListener('resize',hgSoon);
+  }
+  var de=D.documentElement;
+  var hc=W.getComputedStyle(h),b=hg2.box;
+  var pr=h.parentNode.getBoundingClientRect(),hl=parseFloat(h.style.left)||0,ht=parseFloat(h.style.top)||0;b.style.left=hl+'px';b.style.top=ht+'px';b.style.width=h.style.width;b.style.height=Math.max(0,pr.height-ht)+'px';
+  b.style.display=hc.display;b.style.opacity=hc.opacity;b.style.visibility=hc.visibility;b.style.clipPath=hc.clipPath==='none'?'':hc.clipPath;
+  var hr={left:pr.left+hl,top:pr.top+ht},sr=svg.getBoundingClientRect(),sy=W.scrollY||de.scrollTop||0,i=hg2.inn.style;
+  if(!sr.width){return}
+  i.left=(sr.left-hr.left)+'px';i.top=(sr.top+sy-hr.top)+'px';i.width=sr.width+'px';i.height=sr.height+'px';
+  hg2.s.setAttribute('viewBox',svg.getAttribute('viewBox'));var par=svg.getAttribute('preserveAspectRatio');if(par){hg2.s.setAttribute('preserveAspectRatio',par)}else{hg2.s.removeAttribute('preserveAspectRatio')}
+  de.classList.add('isg-hg2-on');
+}
+var hgT=0;function hgSoon(){if(hgT){return}hgT=W.requestAnimationFrame(function(){hgT=0;hgSync()})}
+function soon(ms){clearTimeout(t);t=setTimeout(bake,ms||600)}
+function covers(e){var im=e.f.querySelector('image.isg-wi__fimg');if(!im||im.style.display==='none'||!fb){return false}var vb=e.svg.viewBox.baseVal,ix=+im.getAttribute('x'),iy=+im.getAttribute('y'),iw=+im.getAttribute('width'),ih=+im.getAttribute('height');var x0=Math.max(vb.x,fb.x),y0=Math.max(vb.y,fb.y),x1=Math.min(vb.x+vb.width,fb.x+fb.width),y1=Math.min(vb.y+vb.height,fb.y+fb.height);return x0>=ix-.5&&y0>=iy-.5&&x1<=ix+iw+.5&&y1<=iy+ih+.5}
+function change(){var e=els();if(e){lxfit(e.svg);hook();if(!covers(e)){vector(e.f)}sWatch(e.svg)}sGen++;sDrop();sSoon(900);soon(500);hgSoon()}
+function start(){
+  hgSoon();
+  var e=els();if(!e){setTimeout(start,400);return}
+  lxfit(e.svg);hook();soon(200);sWatch(e.svg);sSoon(300);
+  new MutationObserver(change).observe(e.svg,{attributes:true,attributeFilter:['viewBox']});
+  if(W.ResizeObserver){var w0=0;new ResizeObserver(function(){var w=Math.round(e.svg.getBoundingClientRect().width);if(w!==w0){w0=w;change()}}).observe(e.svg)}
+}
+[600,1500,3000,6000].forEach(function(ms){setTimeout(hgSoon,ms)});W.addEventListener('load',hgSoon);
+start();
+})();
+</script>
