@@ -1,5 +1,5 @@
 .isg-cm{position:relative;overflow:hidden;background:#eee;font-family:Roboto,Arial,sans-serif;color:#0C0F24}
-.isg-cm__svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.isg-cm .isg-cm__svg{position:absolute;inset:0;width:100%;height:100%!important;display:block;float:none}
 .isg-cm__svg *{vector-effect:non-scaling-stroke}
 .isg-cm__con path{fill:none;stroke:#dadade;stroke-width:1}
 .isg-cm__con .is-hundred{stroke:#c6c6cc;stroke-width:1.4}

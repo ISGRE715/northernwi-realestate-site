@@ -60,7 +60,8 @@ function isgCommunityMap(host, data, feed) {
 
   host.classList.add('isg-cm');
   host.innerHTML = '';
-  var svg = el('svg', { 'class': 'isg-cm__svg', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
+  /* slick-slide: the site's section spacing measures every shape on the page, off the edge of the frame too, and skips these */
+  var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   function pattern(name, size, turn, draw) { var p = el('pattern', { id: uid + name, width: size, height: size, patternUnits: 'userSpaceOnUse' }, defs); p.turn = turn; draw(p); return p; }
   var pats = [
