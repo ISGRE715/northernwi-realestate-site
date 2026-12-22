@@ -29,7 +29,7 @@
     ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial/i],
     ['Gas', 'gas_station', 25, null, null],
     ['Marinas', 'marina', 20, /marina/i, /park|association|storage/i],
-    ['Golf', 'golf_course', 30, null, null]];
+    ['Golf', 'golf_course', 30, null, null], ['Similar Listings']];
   function kind(name) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === name) return i; }
   /* never shown, whatever list they turn up in (Alex 2026-12-22) */
   var NEVER = /smoke ?shop|tobacco|vape|vapor|cigar|liquor/i;
@@ -46,9 +46,11 @@
     '.isg-near__map{position:relative;background:#e4e4e8;min-width:0}.isg-near__map .mapboxgl-map{position:absolute;inset:0}' +
     '.isg-near__list h4{margin:16px 0 2px;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24}' +
     '.isg-near__list p{margin:0 0 6px;font:400 13px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left}' +
-    '.isg-near__list button.isg-near__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none}' +
+    '.isg-near__list button.isg-near__row,.isg-near__list a.isg-near__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none}' +
     '.isg-near__list .isg-near__row.is-first{border-top:0}.isg-near__row span{display:block;min-width:0}.isg-near__row b{display:block;font:500 15px/1.3 Roboto,Arial,sans-serif}' +
     '.isg-near__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444}.isg-near__row span+span{flex:0 0 auto;text-align:right}.isg-near__row:hover b,.isg-near__row.is-on b:first-child{text-decoration:underline;text-underline-offset:3px}' +
+    '.isg-near__list a.isg-near__row{text-decoration:none!important;align-items:flex-start}.isg-near__list a.isg-near__row img,.isg-near__list a.isg-near__row u{flex:0 0 76px;width:76px;height:57px;object-fit:cover;background:#dcdce0;display:block;margin:2px 0 0;border-radius:0}' +
+    '.isg-near__list a.isg-near__row span:nth-child(2){flex:1 1 auto}.isg-near__list a.isg-near__row i.isg-near__by{font-size:12px;color:#686672}' +
     '.isg-near__row b.isg-near__min{font-weight:700;text-decoration:none!important}' +
     '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
     '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
@@ -101,7 +103,7 @@
     if (st === 'WI') bar.classList.add('is-nine');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby'); list.setAttribute('aria-live', 'polite');
     var el = mk('div', '', hold);
-    var keys = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var b = mk('button', 'isg-near__k', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
+    var keys = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var b = mk('button', 'isg-near__k', bar, k[0] === 'Similar Listings' ? 'Similar ' + sort().word : k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
 
     function get(url, abs) {
       var id = 'isg-near:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
@@ -156,6 +158,67 @@
         }).then(function (L) { return L.filter(function (p) { return p.route && p.route.duration < BIGMAX; }).slice(0, 1); }).catch(function () { return []; });
       })).then(function (q) { return [].concat.apply([], q).sort(function (a, b) { return a.route.duration - b.route.duration; }); });
     }
+    /* ---- similar listings for sale nearby (Alex 2026-12-22): the same product first (type, water, price, then size), then the closest ---- */
+    function num(v) { v = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return v > 0 ? v : 0; }
+    function sort() { var t = keyOf('property type'); return { type: t, word: /land|lot|acre/i.test(t) ? 'Land' : /single|condo|town|multi|manufactured|mobile|residential|home|cabin/i.test(t) ? 'Homes' : 'Listings' }; }
+    function subject() {
+      var p = document.querySelector(IDX ? '.detail-info-header .price-number, .md-sold-detail .first-price' : '.isg-ld-head .lofty-mls-price'), lot = keyOf('acres'), m = p && p.textContent.match(/[$][0-9,]+/);
+      var wet = keyOf('waterfront description') || (/^yes|^true/i.test(keyOf('water front y/n') || keyOf('waterfront')) ? 'Yes' : '');
+      return { price: num(m && m[0]), secondaryType: keyOf('sub type'), sqft: num(keyOf('square footage')), acres: num(lot), bedrooms: num(keyOf('bedrooms')), wet: wet && !/^none|^no$/i.test(wet), big: /superior/i.test(keyOf('body of water') + wet), zip: zip };
+    }
+    function shape(x) {
+      var wet = /^yes/i.test(x.waterfrontFlag || '') || (x.waterfrontDescription && !/^none|^no$/i.test(x.waterfrontDescription));
+      return { price: num(x.price), secondaryType: x.secondaryType || '', sqft: num(x.sqft), acres: num(x.lotSize) / 43560, bedrooms: num(x.bedrooms), wet: !!wet, big: /superior/i.test((x.waterfrontDescription || '') + (x.waterBody || '')), zip: String(x.zipCode || '') };
+    }
+    function apart(a, b, most) { return a && b ? Math.min(most, Math.abs(Math.log(a / b))) : .3; }
+    function unlike(a, b, land, far) {
+      return 2 * apart(a.price, b.price, 3) + (land ? .8 * apart(a.acres, b.acres, 2) : .8 * apart(a.sqft, b.sqft, 2) + .15 * Math.min(4, Math.abs(a.bedrooms - b.bedrooms))) +
+        (a.wet !== b.wet ? 1.2 : a.wet && a.big !== b.big ? .8 : 0) + (a.secondaryType && b.secondaryType && a.secondaryType !== b.secondaryType ? .6 : 0) + ((a.zip === '54850') !== (b.zip === '54850') ? 1 : 0) + far / 25;
+    }
+    function forSale(type, r) {
+      var ring = []; for (var d = 0; d <= 360; d += 20) ring.push({ lat: +(home[1] + Math.sin(d * Math.PI / 180) * r / 69.05).toFixed(5), lng: +(home[0] + Math.cos(d * Math.PI / 180) * r / (69.17 * cos)).toFixed(5) });
+      var c = encodeURIComponent(JSON.stringify({ location: { mapPath: ring }, propertyType: [type] }));
+      function page(n) {
+        return fetch(IDX ? '/api-site/search/realTimeListings?page=' + n + '&pageSize=50&listingSource=all%20listings&condition=' + c :
+          '/wp-admin/admin-ajax.php?action=lofty_idx_api&path=' + encodeURIComponent('/search/realTimeListings') + '&condition=' + c + '&pageSize=50&page=' + n + '&currPage=' + n + '&listingSort=RELEVANCE&listingType=all-listing', { credentials: 'same-origin' })
+          .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); }).then(function (j) { j = j.data && !Array.isArray(j.data) ? j.data : j; return { L: j.listings || [], n: Number(j.counts) || 0 }; });
+      }
+      return page(1).then(function (a) {
+        if (a.n <= 50) return a.L;
+        return Promise.all([2, 3, 4].filter(function (n) { return (n - 1) * 50 < a.n; }).map(function (n) { return page(n).then(function (b) { return b.L; }).catch(function () { return []; }); })).then(function (q) { return [].concat.apply(a.L, q); });
+      });
+    }
+    var alike = null;
+    function similar() {
+      if (alike) return alike;
+      var me = (location.pathname.match(/detail[/]([0-9]+)/) || [])[1], kind = sort(), land = kind.word === 'Land', a = subject();
+      if (!kind.type || !a.price) return Promise.resolve([]);
+      function look(rs) {
+        return forSale(kind.type, rs[0]).then(function (L) {
+          var had = {}, mine = L.filter(function (x) { return String(x.id) === me; })[0]; if (mine) { mine = shape(mine); if (!mine.acres) mine.acres = a.acres; a = mine; }
+          var out = L.filter(function (x) {
+            var k = x.streetAddress + '|' + x.city; if (String(x.id) === me || had[k] || !/^(active|coming|back|price|reactivated|offer show)/i.test(x.listingStatus || 'Active') || /under contract/i.test(x.listingStatus || '') || String(x.detailUrl).indexOf('/listing-detail/') !== 0 || !Number(x.longitude)) return false;
+            var q = num(x.price) / a.price; had[k] = 1; return q > .55 && q < 1.8;
+          }).map(function (x) {
+            var at = [Number(x.longitude), Number(x.latitude)], b = shape(x), far = flat(at);
+            var facts = land ? [b.acres ? (b.acres < 10 ? +b.acres.toFixed(2) : Math.round(b.acres)) + ' acres' : ''] : [b.bedrooms ? b.bedrooms + ' bd' : '', num(x.bathrooms) ? num(x.bathrooms) + ' ba' : '', b.sqft ? b.sqft.toLocaleString('en-US') + ' sqft' : ''];
+            if (/^coming/i.test(x.listingStatus || '')) facts.unshift('Coming soon'); if (b.wet) facts.push('waterfront');
+            return { name: calm(x.streetAddress) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), sub: x.city + (facts.filter(Boolean).length ? ' · ' + facts.filter(Boolean).join(', ') : ''), pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
+          }).sort(function (p, q) { return p.score - q.score; });
+          var good = out.filter(function (p) { return p.score < 2.1; });
+          if (good.length < 4 && rs.length > 1) return look(rs.slice(1));
+          return (good.length > 2 ? good : out.filter(function (p) { return p.score < 3; })).slice(0, 6).sort(function (p, q) { return p.far1 - q.far1; });
+        });
+      }
+      alike = look([10, 22, 45]); alike.catch(function () { alike = null; }); return alike;
+    }
+    function homeRow(p, first) {
+      var a = mk('a', 'isg-near__row' + (first ? ' is-first' : ''), list), im = mk(p.pic ? 'img' : 'u', '', a), l = mk('span', '', a), t = mk('span', '', a); a.href = p.url;
+      if (p.pic) { im.alt = ''; im.loading = 'lazy'; im.onerror = function () { var u = mk('u', ''); if (im.src.indexOf('/w300_original_') > 0) im.src = im.src.replace('/w300_original_', '/original_'); else if (im.parentNode) im.parentNode.replaceChild(u, im); }; im.src = p.pic; }
+      mk('b', '', l, p.name); mk('i', '', l, p.sub); if (p.by) mk('i', 'isg-near__by', l, 'Listed by ' + p.by);
+      mk('b', 'isg-near__min', t, p.price); mk('i', '', t, miles(p.far1 * 1609.344)); p.row = a;
+      a.addEventListener('mouseenter', function () { shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); }); });
+    }
     function towns() {
       var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), near = by.filter(function (t) { return !t[3]; }).slice(0, 3).filter(function (t, i) { return !i || flat([t[1], t[2]]) < 45; }), big = by.filter(function (t) { return t[3]; }).slice(0, 1);
       return near.concat(big).filter(function (t) { return flat([t[1], t[2]]) < 160; }).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
@@ -199,6 +262,11 @@
           if (!s.ds.length) { var d = keyOf('school district'); return none(d ? 'School district: ' + d : 'No school district found for this address.'); }
           return timed(s.list).then(function (L) { done(function () { group(s.ds.map(function (d) { return d.DISTRICT; }).join(' and ') + ' School District', L); }, L); });
         }).catch(function () { var d = keyOf('school district'); none(d ? 'School district: ' + d : 'Schools could not be loaded.'); });
+      } else if (k[0] === 'Similar Listings') {
+        similar().then(function (L) {
+          if (!L.length) return none('No similar listings for sale nearby right now.');
+          done(function () { mk('h4', '', list, 'Similar ' + sort().word.toLowerCase() + ' for sale'); L.forEach(function (p, j) { homeRow(p, !j); }); src.textContent = 'Closest matches by type, price and size. Distances are in a straight line.'; }, L);
+        }).catch(function () { none('This list could not be loaded.'); });
       } else if (k[0] === 'Hardware') {
         Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) {
           if (!q[0].length && !q[1].length) return none('None within a two hour drive.');
@@ -223,7 +291,7 @@
     function paint(fit) {
       if (!ready) return;
       set('isg-near-way', shown.some(function (p) { return p.far; }) || now === 0 ? shown.filter(function (p) { return p.route && (now === 0 || p.far); }).map(function (p) { return { type: 'Feature', geometry: p.route.geometry, properties: {} }; }) : []);
-      set('isg-near-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
+      set('isg-near-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.price ? p.price : p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
       if (fit && shown.length) frame(shown); else if (fit) map.easeTo({ center: home, zoom: 12 });
     }
     function layers() {
