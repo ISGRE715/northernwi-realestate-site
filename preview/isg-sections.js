@@ -149,7 +149,10 @@
     var two2 = X.two(c); two2.classList.add('is-last');
     [hero, grid, cty, X.typeRow(k), two2].forEach(function (e) { host.appendChild(e); });
     NM.forEach(function (n) { q(cond(t.c, two(n))).then(function (d) { var a = cty.querySelector('[data-c="' + n + '"]'); if (!a) { return; } a.querySelector('.isgx__n').textContent = d.counts ? num(d.counts) + ' for sale' : 'None for sale'; if (!d.counts) { a.removeAttribute('href'); a.classList.add('o'); } }); });
-    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'all-listing', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN, polys: X.polys() }; W.ISG_MAP(); }
+    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'all-listing', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN, polys: X.polys() };
+      /* the ten counties need a wider view than the bundle's floor of 8 */
+      var tr = 0, iv = setInterval(function () { var G = W.__isgGL; if (G && G.Map && !G.Map.prototype.isgx) { var p = G.Map.prototype, o = p.setMinZoom; p.isgx = 1; p.setMinZoom = function (z) { return o.call(this, z > 5.5 ? 5.5 : z); }; } if (G || ++tr > 200) { clearInterval(iv); } }, 20);
+      W.ISG_MAP(); }
     return X.all(c, 'MLS_LIST_DATE_L_DESC').then(function (r) {
       var cut = Date.now() / 1000 - 30 * 86400, set = function (s, v) { hero.querySelector('[data-s=' + s + ']').textContent = v; };
       set('n', num(r.n)); set('w', num(r.L.filter(function (l) { return Number(l.mlsListDateL) > cut; }).length));
