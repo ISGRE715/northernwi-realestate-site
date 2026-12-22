@@ -469,14 +469,14 @@ function isgDepthMap(host, data, home, address) {
       var a = t.line[0], b = t.line[1], x = ((a[0] + b[0]) / 2).toFixed(1), y = ((a[1] + b[1]) / 2).toFixed(1);
       el('text', { x: x, y: y, dy: '.35em', 'text-anchor': 'middle', transform: 'rotate(' + (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toFixed(1) + ' ' + x + ' ' + y + ')', 'class': 'isg-dm-road', style: 'font-size:' + (t.size || 12) + 'px' }, g, t.rows && t.rows.length > 1 ? '' : t.name).append(...(t.rows && t.rows.length > 1 ? twoLines(t.rows, x) : []));
     });
-    return names.bare.length + unnamed.length + (OWN && !names.some(function (t) { return t.name === OWN; }) ? 100 : 0);
+    return names.bare.length + unnamed.length + names.filter(function (t) { return t.tie; }).length / 20 + (OWN && !names.some(function (t) { return t.name === OWN; }) ? 100 : 0);
   }
 
   function draw() {
     var W = frame.clientWidth;
     if (!W || W === lastW) return;
     lastW = W;
-    /* the first layout that names the property's own road and every other road drawn; else the one that names the most */
+    /* the first layout that names the property's own road and every other road on the road itself; else the one that names the most, with the fewest names on a thin line */
     var tries = ROOMS.map(function (p) { return [p, null]; }), best = null, set = false;
     for (var i = 0; i < tries.length; i++) {
       var miss = render(W, tries[i][0], tries[i][1], true);
@@ -503,7 +503,7 @@ function isgDepthMap(host, data, home, address) {
     cols[1].style.top = t + 2 * b + legend.offsetHeight + 'px';
     left.slice(1).forEach(function (e) { e.style.marginTop = b + 'px'; });
   }
-  /* draws the map; with `test`, stops after the roads and returns how many went without a name, the property's own counting for 100 */
+  /* draws the map; with `test`, stops after the roads and returns how many went without a name, the property's own counting for 100 and a name on a thin line for a twentieth */
   function render(W, pad, skirt, test) {
     keepRoom(pad, skirt);
     if (svg) svg.remove();

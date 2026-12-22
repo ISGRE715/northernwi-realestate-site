@@ -90,12 +90,12 @@ function isgJoin(list) {
   });
   return out;
 }
-/* the widest row in px, measured with the letters themselves: an estimate per letter ran a quarter too wide and refused names that fit */
+/* the site's typeface, Roboto 400: width of each character from space to ~, in hundredths of the type size. Written down rather than measured,
+   because a page measured before its typeface arrives lays the names out differently from one load to the next */
+var ISG_WIDTHS = [25, 26, 32, 62, 56, 73, 62, 17, 34, 35, 43, 57, 20, 28, 26, 41, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 24, 21, 51, 55, 52, 47, 90, 65, 62, 65, 66, 57, 55, 68, 71, 27, 55, 63, 54, 87, 71, 69, 63, 69, 62, 59, 60, 65, 64, 89, 63, 60, 60, 27, 41, 27, 42, 45, 31, 54, 56, 52, 56, 53, 35, 56, 55, 24, 24, 51, 24, 88, 55, 57, 56, 57, 34, 52, 33, 55, 48, 75, 50, 47, 50, 34, 24, 34, 68];
 function isgWide(rows, size) {
-  var pen = isgWide.pen || (isgWide.pen = document.createElement('canvas').getContext('2d')), got = isgWide.got || (isgWide.got = {});
   return Math.max.apply(0, rows.map(function (t) {
-    if (!got[t]) { pen.font = '400 100px Roboto, Arial, sans-serif'; got[t] = pen.measureText(t).width / 100; }
-    return got[t] * size;
+    return t.split('').reduce(function (sum, c) { return sum + (ISG_WIDTHS[c.charCodeAt(0) - 32] || 60); }, 0) * size / 100;
   }));
 }
 /* distance to the nearest of many points, up to `most`; looked up by 16 px squares and kept for each 2 px spot, so a phone can afford it */
