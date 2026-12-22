@@ -9,9 +9,14 @@
     bare.textContent = '.isg-wmap text.isg-wl--mb{visibility:hidden!important}'; document.head.appendChild(bare);
     isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get);
   }
+  /* a page that shows several lakes together keeps every name */
+  var here = location.pathname.replace(/[/]*$/, '/'), chain = CHAINS.filter(function (c) { return c[1] === here; })[0];
+  if (chain) return isgLakeMapDepth(get, here.split('/').slice(-2)[0]);
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
   var NAMED = 300;    /* the same, when the listing itself names the lake: a lot set back from the water */
+
+  var SECOND = 100;   /* a second lake this close is drawn with its own depths too: the home stands between two lakes */
 
   /* WGS84 to Wisconsin Transverse Mercator (EPSG:3071), metres */
   function wtm(lat, lon) {
@@ -65,12 +70,21 @@
     if (!P || document.querySelector('.isg-dm')) return show();
     function near(keys, reach) {
       return Promise.all(keys.map(function (k) { return get(k + '.json'); })).then(function (all) {
-        var best = null;
+        var hits = [];
         all.forEach(function (d) {
           if (!d) return;
           var h = [P[0] - d.at[0], d.at[1] - P[1]], m = Math.min.apply(0, d.shore.map(function (r) { return toShore(h, r); }));
-          if (m <= reach && (!best || m < best.m)) best = { m: m, d: d, h: h };
+          if (m <= Math.max(reach, SECOND)) hits.push({ m: m, d: d, h: h });
         });
+        hits.sort(function (a, b) { return a.m - b.m; });
+        var best = hits[0];
+        if (!best || best.m > reach) return null;
+        /* the water beside the home is a lake we have a page for but no depth map: the lake next door is never shown in its place */
+        if ((best.d.next || []).some(function (n) {
+          for (var i = 0, r = []; i < n[2].length; i += 2) r.push([n[2][i], n[2][i + 1]]);
+          return n[1] && !hits.some(function (o) { return o.d.page === n[1]; }) && toShore(best.h, r) < Math.min(best.m, ONSHORE);
+        })) return null;
+        if (hits[1] && hits[1].m <= SECOND) best.d.twin = hits[1].d;
         return best;
       });
     }
@@ -78,7 +92,7 @@
       if (!ix) return null;
       return near(Object.keys(ix).filter(function (k) {
         var b = ix[k];
-        return P[0] > b[0] - ONSHORE && P[0] < b[0] + b[2] + ONSHORE && P[1] < b[1] + ONSHORE && P[1] > b[1] - b[3] - ONSHORE;
+        return P[0] > b[0] - SECOND && P[0] < b[0] + b[2] + SECOND && P[1] < b[1] + SECOND && P[1] > b[1] - b[3] - SECOND;
       }), ONSHORE).then(function (best) {
         return best || named(ix).then(function (k) { return k ? near([k], NAMED) : null; });
       });

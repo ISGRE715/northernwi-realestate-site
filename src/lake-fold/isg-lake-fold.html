@@ -18,7 +18,8 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
 (function(){
   var p=location.pathname.replace(/[/]+$/,'');
   var seg=p.split('/').pop()||'';
-  if(p.indexOf('/wi/')!==0||!/^[0-9]{5,}$/.test(seg.split('-').pop()))return;
+  /* a lake's own page, or a page that shows several lakes together (/wi/town/chain/); any other page has no map buttons, so nothing below runs there */
+  if(p.indexOf('/wi/')!==0||!(/^[0-9]{5,}$/.test(seg.split('-').pop())||p.split('/').length===4))return;
   var de=document.documentElement,done=false,W=0,spacer=null,cueEl=null;
   function phone(){return window.matchMedia&&window.matchMedia('(max-width: 767px)').matches;}
   function q(s){return document.querySelector(s);}
@@ -50,7 +51,7 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
     if(vh<F[2]*h/w){vw=F[3]*w/h;}
     var cy=F[1]+F[3]/2,cx=F[0]+F[2]/2;
     try{
-      var t=[svg.querySelector('.isg-wmap__mb'),svg.querySelector('.isg-wl--mb')].filter(Boolean).map(function(e){return e.getBBox();});
+      var t=[].slice.call(svg.querySelectorAll('.isg-wmap__mb,.isg-wl--mb')).map(function(e){return e.getBBox();});
       if(t.length){
         var y0=Math.min.apply(null,t.map(function(b){return b.y;})),y1=Math.max.apply(null,t.map(function(b){return b.y+b.height;}));
         var x0=Math.min.apply(null,t.map(function(b){return b.x;})),x1=Math.max.apply(null,t.map(function(b){return b.x+b.width;}));
@@ -76,7 +77,7 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
   function need(P,w){
     var svg=P.svg,F=svg.__isgFull;
     try{
-      var t=[svg.querySelector('.isg-wmap__mb'),svg.querySelector('.isg-wl--mb')].filter(Boolean).map(function(e){return e.getBBox();});
+      var t=[].slice.call(svg.querySelectorAll('.isg-wmap__mb,.isg-wl--mb')).map(function(e){return e.getBBox();});
       if(!t.length||!F)return 0;
       var y0=Math.min.apply(null,t.map(function(b){return b.y;})),y1=Math.max.apply(null,t.map(function(b){return b.y+b.height;}));
       return Math.ceil((y1-y0)*1.06*w/F[2]+16);

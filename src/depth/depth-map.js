@@ -246,6 +246,8 @@ function isgDepthMap(host, data, home, address) {
           if (side) {
             if (ox + w + over[2] + GAP > W - side.w) return;
             H = Math.max(H, side.h);
+            /* a column under the title can be the tallest thing here: its height counts before the lake is centred */
+            if (split) H = Math.max(H, bh + 24 + side.low);
             /* spare height is shared above and below the lake */
             oy += Math.max(0, (H - oy - h - over[3] - EDGE) / 2);
             /* the legend under the lake moves down with it */
@@ -334,7 +336,13 @@ function isgDepthMap(host, data, home, address) {
       /* near the frame its shore has faded: a name goes by the part that can be seen, and an arc that is all fade is left out */
       var clear = seen.filter(function (p) { return p[0] > 12 && p[0] < W - 12 && p[1] > 12 && p[1] < L.M - 12; });
       if (clear.length < 8) return;
-      el('path', { d: ways.map(function (w) { return 'M' + w.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join(''), fill: 'none', stroke: '#a3a3aa', 'stroke-width': 1.2, 'stroke-linejoin': 'round', mask: 'url(#' + id + ')' }, g);
+/* a home between two lakes: the second one gets the same bold shore and its own depth lines, as far as it shows */
+      var twin = data.twin && n.page && data.twin.page === n.page ? data.twin : null;
+      el('path', { d: ways.map(function (w) { return 'M' + w.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }).join(''), fill: 'none', stroke: twin ? '#000' : '#a3a3aa', 'stroke-width': twin ? 2.2 : 1.2, 'stroke-linejoin': 'round', mask: 'url(#' + id + ')' }, g);
+      if (twin) twin.lines.forEach(function (l) {
+        if (DEPTHS.indexOf(l[0]) < 0) return;   /* only depths the legend names */
+        el('path', Object.assign({ d: path(l[1].map(function (p) { return [p[0] + twin.at[0] - data.at[0], p[1] + data.at[1] - twin.at[1]]; })), fill: 'none', stroke: '#000', 'stroke-linejoin': 'round', mask: 'url(#' + id + ')' }, style(l[0])), g);
+      });
       var words = n.name.split(' '), sets = [[n.name]].concat(words.length > 1 ? [words] : []), px = dense(n.ring.map(function (p) { return [X(p), Y(p)]; }), 5), best = null;
       if (!n.name) return;
       var mine = isgWithin([pixels(n.ring)], W, L.M);
