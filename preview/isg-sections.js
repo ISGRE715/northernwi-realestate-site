@@ -92,6 +92,12 @@
     ks.forEach(function (k) { q(cond(T[k].c)).then(function (d) { e.querySelector('[data-k=' + k + '] .isgx__n').textContent = num(d.counts) + ' for sale'; }); });
     return e;
   };
+  X.typeRow = function (skip) {
+    var ks = Object.keys(T).filter(function (k) { return k !== skip; });
+    var e = X.sec('isgx-types', X.head('By Property Type') + '<div class="isgx__cty">' + ks.map(function (k) { return '<a data-k="' + k + '" href="' + url(cond(T[k].c)) + '"><b>' + T[k].t + '</b><span class="isgx__n">&nbsp;</span></a>'; }).join('') + '</div>');
+    ks.forEach(function (k) { q(cond(T[k].c)).then(function (d) { e.querySelector('[data-k=' + k + '] .isgx__n').textContent = num(d.counts) + ' for sale'; }); });
+    return e;
+  };
   X.newest = function (c, title, max) {
     var e = X.sec('isgx-new', X.head(title, url(c), 'View Listings') + '<div class="isgx__slot"></div>' + X.more(url(c), 'View Listings'));
     return q(c, 40, 'MLS_LIST_DATE_L_DESC').then(function (d) {
@@ -122,18 +128,26 @@
     };
     return go(1);
   };
+  X.polys = function () {
+    var o = [];
+    Object.keys(I.COUNTIES || {}).forEach(function (k) {
+      if (NM.map(function (n) { return n.toLowerCase(); }).indexOf(k.split('-')[0]) < 0) { return; }
+      String(I.COUNTIES[k].o || '').split(';').filter(Boolean).forEach(function (r) { var p = r.split('|').map(function (x) { return x.split(',').map(Number); }); p.push(p[0]); o.push([p]); });
+    });
+    return o;
+  };
   X.type = function (k, host) {
     X.css(); var t = T[k], c = cond(t.c), lc = t.t.toLowerCase();
     var hero = X.sec('isgx-hero', '<div class="isgx__hero"><div class="isgx__tx"><p class="cb-title h2 isg-kicker">Northern Wisconsin</p><h1 class="cb-title h1">' + t.t + '</h1><div class="isgx__lead">' +
       (X.COPY[k] || [t.d]).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div><div class="isg-cta2"><a class="btn btn-spark btn-spark--square" href="' + url(c) + '">Browse Listings</a><a class="btn btn-spark btn-spark--square isg-ghost" href="/evaluation/">Sell with us</a></div>' +
       '<div class="isgx__st"><div><span>For sale</span><b data-s="n">&nbsp;</b></div><div><span>New in 30 days</span><b data-s="w">&nbsp;</b></div><div><span>Median price</span><b data-s="m">&nbsp;</b></div></div></div>' +
       '<div class="isgx__map"><div class="isg-heromap"><div class="isg-maplist-map"></div></div></div></div>');
-    var grid = X.sec('isgx-list', X.head(t.t + ' For Sale', url(c), 'View All') + '<div class="isgx__grid isgx__slot"></div>' + X.more(url(c), 'View All'));
-    var cty = X.sec('isgx-cty', X.head(t.t + ' By County') + '<div class="isgx__cty">' + NM.map(function (n) { var u = cond(t.c, two(n)); return '<a data-c="' + n + '" href="' + url(u) + '"><b>' + n + '</b><span class="isgx__n">&nbsp;</span></a>'; }).join('') + '</div>');
+    var grid = X.sec('isgx-list', X.head('For Sale', url(c), 'View All') + '<div class="isgx__grid isgx__slot"></div>' + X.more(url(c), 'View All'));
+    var cty = X.sec('isgx-cty', X.head('By County') + '<div class="isgx__cty">' + NM.map(function (n) { var u = cond(t.c, two(n)); return '<a data-c="' + n + '" href="' + url(u) + '"><b>' + n + ' County</b><span class="isgx__n">&nbsp;</span></a>'; }).join('') + '</div>');
     var two2 = X.two(c); two2.classList.add('is-last');
-    [hero, grid, cty, X.types(k, 'Other Property Types'), two2].forEach(function (e) { host.appendChild(e); });
+    [hero, grid, cty, X.typeRow(k), two2].forEach(function (e) { host.appendChild(e); });
     NM.forEach(function (n) { q(cond(t.c, two(n))).then(function (d) { var a = cty.querySelector('[data-c="' + n + '"]'); if (!a) { return; } a.querySelector('.isgx__n').textContent = d.counts ? num(d.counts) + ' for sale' : 'None for sale'; if (!d.counts) { a.removeAttribute('href'); a.classList.add('o'); } }); });
-    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'all-listing', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN }; W.ISG_MAP(); }
+    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'all-listing', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN, polys: X.polys() }; W.ISG_MAP(); }
     return X.all(c, 'MLS_LIST_DATE_L_DESC').then(function (r) {
       var cut = Date.now() / 1000 - 30 * 86400, set = function (s, v) { hero.querySelector('[data-s=' + s + ']').textContent = v; };
       set('n', num(r.n)); set('w', num(r.L.filter(function (l) { return Number(l.mlsListDateL) > cut; }).length));
