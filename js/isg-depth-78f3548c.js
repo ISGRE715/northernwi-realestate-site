@@ -1,4 +1,4 @@
-(function(){var CSS=".isg-dm{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif} .isg-dm-frame{position:relative} .isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible} .isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%} .isg-dm-name{font:800 20px/28px Manrope,sans-serif} .isg-dm-sub{font-size:14px;line-height:20px;color:#333} .isg-dm-legend{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111} .isg-dm-keys,.isg-dm-set{display:flex} .isg-dm-col{width:190px} .isg-dm-col .isg-dm-keys,.isg-dm-col .isg-dm-set{flex-direction:column;gap:6px} .isg-dm-row{width:100%} .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px} .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111} .isg-dm-src{margin-top:10px;font-size:12px;line-height:18px;color:#686672}";
+(function(){var CSS=".isg-dm{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif} .isg-dm-frame{position:relative} .isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible} .isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%} .isg-dm-name{font:800 20px/28px Manrope,sans-serif} .isg-dm-sub{font-size:14px;line-height:20px;color:#333} .isg-dm-legend{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111} .isg-dm-keys,.isg-dm-set{display:flex} .isg-dm-col{width:190px} .isg-dm-col .isg-dm-keys,.isg-dm-col .isg-dm-set{flex-direction:column;gap:6px} .isg-dm-row{width:100%} .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px} .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111}";
 /* Lake depth map for a listing page. isgDepthMap(host, data, home)
    data: {name, at:[left, top] in EPSG:3071 metres, shore:[rings], lines:[[depth, ring]], max, src,
    land:[[x, y, 'r' ramp or 'c' carry-in]]}; rings and points are metres from `at`, y down.
@@ -99,7 +99,6 @@ function isgDepthMap(host, data, home) {
   DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
   });
-  div('isg-dm-src', legend, 'Source: ' + data.src + '. Not for navigation.');
   var svg = null, lastW = 0;
 
   /* outline points used for the room test, thinned to what a screen can show */
@@ -282,7 +281,7 @@ function isgLakeMapDepth(get) {
     while (last.parentNode !== svg) last = last.parentNode;
     svg.insertBefore(g, last.nextSibling);
 
-    var key = document.createElement('div'), head = document.createElement('b'), set = document.createElement('div'), src = document.createElement('small');
+    var key = document.createElement('div'), head = document.createElement('b'), set = document.createElement('div');
     key.className = 'isg-wdk';
     head.textContent = 'Depth in feet';
     key.appendChild(head);
@@ -295,8 +294,6 @@ function isgLakeMapDepth(get) {
       set.appendChild(s);
     });
     key.appendChild(set);
-    src.textContent = (lakes.length === 1 ? lakes[0].src.replace(/^Wisconsin /, '') : 'DNR lake surveys') + '. Not for navigation.';
-    key.appendChild(src);
     box.appendChild(key);
 
     /* the legend slides along the map's edges, stacked or in one row, to the spot that hides the least water, road and lettering */
@@ -319,7 +316,7 @@ function isgLakeMapDepth(get) {
         for (var j = Math.max(0, Math.floor((r.top - b.top - 4) / C)); j < Math.min(ny, (r.bottom - b.top + 4) / C); j++)
           for (var i = Math.max(0, Math.floor((r.left - b.left - 4) / C)); i < Math.min(nx, (r.right - b.left + 4) / C); i++) cell[j * nx + i] += 8;
       });
-      ['', ' is-row', ' is-row is-wrap'].forEach(function (shape, si) {
+      ['', ' is-row'].forEach(function (shape, si) {
         shape += small;
         key.className = 'isg-wdk' + shape;
         var w = key.offsetWidth, h = key.offsetHeight, X = b.width - w - C, Y = b.height - h - C;
@@ -356,10 +353,10 @@ function isgLakeMapDepth(get) {
       var st = document.createElement('style');
       st.id = 'isg-lakedepth-css';
       st.textContent = '.isg-wdk{position:absolute;z-index:2;max-width:calc(100% - 20px);box-sizing:border-box;width:max-content;background:#fff;border:1.5px solid #0C0F24;padding:6px 8px;color:#0C0F24;font:400 13px/18px Roboto,sans-serif;pointer-events:none;text-align:left}' +
-        '.isg-wdk b{display:block;font-weight:500}.isg-wdk small{display:block;font-size:11px;line-height:15px;color:#55535f;max-width:150px}' +
+        '.isg-wdk b{display:block;font-weight:500}' +
         '.isg-wdk-set{display:flex;flex-direction:column;margin:2px 0 4px}.isg-wdk-set span{display:flex;align-items:center;gap:6px}' +
-        '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}.isg-wdk.is-row small{max-width:none}.isg-wdk.is-wrap small{max-width:150px}' +
-        '.isg-wdk.is-small{padding:3px 6px;font-size:12px;line-height:16px}.isg-wdk.is-small small{font-size:10px;line-height:12px}.isg-wdk.is-small svg{width:24px}.isg-wdk.is-small .isg-wdk-set{margin:1px 0 2px}.isg-wdk.is-small.is-row .isg-wdk-set{gap:0 8px}.isg-wdk.is-small .isg-wdk-set span{gap:4px}';
+        '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}' +
+        '.isg-wdk.is-small{padding:3px 6px;font-size:12px;line-height:16px}.isg-wdk.is-small svg{width:24px}.isg-wdk.is-small .isg-wdk-set{margin:1px 0 2px}.isg-wdk.is-small.is-row .isg-wdk-set{gap:0 8px}.isg-wdk.is-small .isg-wdk-set span{gap:4px}';
       document.head.appendChild(st);
       draw(svg, rec.map, d);
     });

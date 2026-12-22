@@ -12,4 +12,3 @@
 .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px}
 .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111}
-.isg-dm-src{margin-top:10px;font-size:12px;line-height:18px;color:#686672}

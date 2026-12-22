@@ -98,7 +98,6 @@ function isgDepthMap(host, data, home) {
   DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
   });
-  div('isg-dm-src', legend, 'Source: ' + data.src + '. Not for navigation.');
   var svg = null, lastW = 0;
 
   /* outline points used for the room test, thinned to what a screen can show */
