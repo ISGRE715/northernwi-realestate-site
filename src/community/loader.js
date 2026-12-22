@@ -1,7 +1,7 @@
 /* Subdivision pages: the hero map gets two views, Community Map (the lots) and Area Map (the page's own Mapbox map).
    PAGES names the pages that have a lot file in community/. LIVE false keeps it to browsers that opened a page with #cmap (#cmap-off ends it). */
 (function () {
-  var LIVE = false, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe' };
+  var LIVE = false, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek' };
   var here = location.pathname.replace(/[/]+$/, ''), slug = PAGES[here];
   if (!slug) return;
   try {
@@ -54,14 +54,14 @@
     function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
     function comma(n) { return String(n).replace(/([0-9])(?=([0-9]{3})+(?![0-9]))/g, '$1,'); }
     var sec = mk('div', 'isg-sec isg-cmlots cbl cbl__block'), box = mk('div', 'cbl__container container', sec); sec.id = 'isg-sec-lots';
-    mk('h2', 'cb-title h2', box, (d.t || 'Lots').replace(/^Lot$/, 'Lots') + ' in ' + d.name).setAttribute('aria-level', '2');
-    if (d.facts) { var g = mk('div', 'isg-cmfacts', box); d.facts.forEach(function (f) { var c = mk('div', 'isg-cmfact', g); mk('div', 'isg-cm__k', c, f[0]); mk('div', 'isg-cm__v', c, f[1]); }); }
+    mk('h2', 'cb-title h2', box, (d.heading || 'Lots') + ' in ' + d.name).setAttribute('aria-level', '2');
+    if (d.facts) { var g = mk('div', 'isg-cmfacts', box); d.facts.forEach(function (f) { var c = mk('div', 'isg-cmfact', g); if (d.facts.length < 4) c.classList.add('is-row'); mk('div', 'isg-cm__k', c, f[0]); mk('div', 'isg-cm__v', c, f[1]); }); }
     var built = d.lots.some(function (l) { return l.ba; }), up = d.lots.some(function (l) { return l.up; });
     var tb = mk('table', 'isg-cmtable', box), hr = mk('tr', '', mk('thead', '', tb)), body = mk('tbody', '', tb);
-    [['Lot', ''], ['Lot size', ''], built ? ['Building area', ''] : null, up ? ['Above lake', 'is-wide'] : null, ['Status', '']].forEach(function (h) { if (h) mk('th', h[1], hr, h[0]).setAttribute('scope', 'col'); });
+    [[d.lots.some(function (l) { return l.n; }) ? 'Lot' : 'Address', ''], ['Lot size', ''], built ? ['Building area', ''] : null, up ? ['Above lake', 'is-wide'] : null, ['Status', '']].forEach(function (h) { if (h) mk('th', h[1], hr, h[0]).setAttribute('scope', 'col'); });
     var rows = map.lots.map(function (o, i) {
       var l = o.l, tr = mk('tr', '', body), c = mk('td', 'isg-cmlot', tr), b = mk('button', '', c, o.name); b.type = 'button';
-      var sub = l.addr || l.where || (l.s ? 'Survey map ' + l.s : ''); if (sub) mk('span', '', c, sub);
+      var sub = [l.n ? l.addr : '', l.s ? (/^[0-9]+$/.test(l.s) ? (l.addr ? '' : 'Survey map ' + l.s) : l.s) : ''].filter(Boolean).join(', '); if (sub) mk('span', '', c, sub);
       mk('td', '', tr, l.ac.toFixed(2) + ' ac'); if (built) mk('td', '', tr, l.ba ? comma(l.ba) + ' sq ft' : ''); if (up) mk('td', 'is-wide', tr, l.up ? comma(l.up) + ' ft' : '');
       var st = mk('td', 'isg-cmst', tr); tr.addEventListener('click', function () { go(i); }); return { o: o, tr: tr, st: st, i: i };
     });
