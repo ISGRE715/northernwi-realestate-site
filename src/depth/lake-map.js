@@ -221,7 +221,7 @@ function isgLakeMapDepth(get) {
       /* highways carry a badge; here they only keep names and lines off them */
       badges.forEach(function (g) { g.line.forEach(function (l) { list.push({ name: '', big: 1, lots: 0, p: l.map(px) }); }); });
       var got = isgRoadNames(list, { size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return fine(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
-        wet: function (x, y) { return within(x, y, mine); }, over: function (x, y) { return near.some(function (o) { return within(x, y, o.rings); }); },
+        wet: isgWithin(mine, W, H), over: isgWithin([].concat.apply([], near.map(function (o) { return o.rings; })), W, H),
         banks: [].concat.apply([], near.map(function (o) { return o.pts; })) });
       list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; });
       got.forEach(function (n) {
