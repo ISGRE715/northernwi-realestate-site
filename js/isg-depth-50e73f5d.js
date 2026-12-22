@@ -272,6 +272,12 @@ function isgDepthMap(host, data, home) {
     }
     return m;
   }
+  /* the page already waits for its photo (html.isg-ldh, about 2 s); this keeps it waiting for the map too, so nothing moves once it shows */
+  var H = document.documentElement, hold = document.createElement('style');
+  hold.textContent = 'html.isg-dmh body{opacity:0 !important}'; document.head.appendChild(hold);
+  if (H.classList.contains('isg-ldh')) H.classList.add('isg-dmh');
+  function show() { H.classList.remove('isg-dmh'); }
+  setTimeout(show, 2500);
   function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function where() {
     var hit = null;
@@ -284,10 +290,11 @@ function isgDepthMap(host, data, home) {
   function spot() {
     return [].filter.call(document.querySelectorAll('.lofty-info-title'), function (e) { return /^key details$/i.test(e.textContent.trim()); })[0];
   }
+  var index = get('index.json');
   function start() {
     var P = where();
-    if (!P || document.querySelector('.isg-dm')) return;
-    get('index.json').then(function (ix) {
+    if (!P || document.querySelector('.isg-dm')) return show();
+    index.then(function (ix) {
       if (!ix) return;
       return Promise.all(Object.keys(ix).filter(function (k) {
         var b = ix[k];
@@ -306,7 +313,7 @@ function isgDepthMap(host, data, home) {
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
       isgDepthMap(host, best.d, best.h);
-    });
+    }).then(show, show);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
