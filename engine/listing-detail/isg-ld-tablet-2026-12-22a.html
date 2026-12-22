@@ -1,0 +1,35 @@
+<script id="isg-ld-tablet">
+/* Listing and sold detail pages on tablets (Alex 2026-12-22: landscape should be closer to the desktop design, portrait can stay the big phone version).
+   The listing plugin picks its phone or desktop version once, while the page loads, from the browser's name. A tablet held in landscape
+   (992px and wider, wider than tall or close to square, as an unfolded phone is) is presented as a computer, so it gets the desktop page:
+   side column with tour card and contact form, full-size photo view, no bottom bar. In portrait it is presented as a tablet, iPads included
+   (they call themselves Macs), so it gets the big phone version. Turning or unfolding the device across that line reloads the page once
+   in the other version, never while something is typed or a window is open. Computers, touch screen laptops and phones are untouched.
+   Must stay ahead of the plugin's code. Backslash-free. Rollback: delete this block. */
+(function () {
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  var N = navigator, ua = N.userAgent, H = document.documentElement;
+  var droid = /Android/.test(ua), pad = /iPad/.test(ua) || (/Macintosh/.test(ua) && N.maxTouchPoints > 1);
+  if (!droid && !pad) return;
+  function mode() { var w = window.innerWidth, h = window.innerHeight; return w >= 992 && w >= h * 0.95 ? 'desk' : (w >= 768 ? 'tab' : 'phone'); }
+  function say(s) { try { Object.defineProperty(N, 'userAgent', { get: function () { return s; }, configurable: true }); } catch (e) {} }
+  var m = mode(), w0 = window.innerWidth;
+  if (m === 'desk') {
+    if (droid) say(ua.replace(/[(][^)]*Android[^)]*[)]/, '(X11; Linux x86_64)').replace(' Mobile ', ' '));
+    else if (/iPad/.test(ua)) say(ua.replace(/[(]iPad[^)]*[)]/, '(Macintosh; Intel Mac OS X 10_15_7)').replace(/ Mobile[/][0-9A-Z]+/, ''));
+    H.classList.add('isg-ldt');
+  } else if (pad && !/iPad/.test(ua)) say(ua.replace(/[(]Macintosh[^)]*[)]/, '(iPad; CPU OS 18_0 like Mac OS X)').replace(' Safari/', ' Mobile/15E148 Safari/'));
+  function busy() {
+    if (document.querySelector('.lofty-overflow-hidden, .pop-mask, .listing-detail-preview-img')) return true;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return [].some.call(document.querySelectorAll('.lofty-listing-detail-page textarea, .lofty-listing-detail-page input[type="text"], .lofty-listing-detail-page input[type="email"], .lofty-listing-detail-page input[type="tel"]'), function (e) { return e.value !== (e.__isg0 === undefined ? e.value : e.__isg0); });
+  }
+  document.addEventListener('focusin', function (e) { var t = e.target; if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.__isg0 === undefined) t.__isg0 = t.value; }, true);
+  var timer = 0;
+  window.addEventListener('resize', function () {
+    if (Math.abs(window.innerWidth - w0) < 60) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () { var k = mode(); if ((k === 'desk') === (m === 'desk') && (k === 'phone') === (m === 'phone')) return; if (k !== 'desk' && m !== 'desk') return; if (!busy()) location.reload(); }, 350);
+  });
+})();
+</script>
