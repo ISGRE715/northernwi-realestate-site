@@ -11,6 +11,7 @@
   }
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
+  var NAMED = 300;    /* the same, when the listing itself names the lake: a lot set back from the water */
 
   /* WGS84 to Wisconsin Transverse Mercator (EPSG:3071), metres */
   function wtm(lat, lon) {
@@ -46,23 +47,42 @@
   function spot() {
     return [].filter.call(document.querySelectorAll('.lofty-info-title'), function (e) { return /^key details$/i.test(e.textContent.trim()); })[0];
   }
+  /* the lake the listing names, from the lake link under the breadcrumb; the page draws that link itself, so it is given a moment */
+  function named(ix) {
+    return new Promise(function (done) {
+      var n = 0;
+      (function look() {
+        var a = document.querySelector('.isg-crumbs .isg-water a[href]'), m = a && a.getAttribute('href').match(/-([0-9]{7})[/]?$/);
+        if (m) return done(ix[m[1]] ? m[1] : null);
+        if (++n > 15) return done(null);
+        setTimeout(look, 100);
+      })();
+    });
+  }
   var index = get('index.json');
   function start() {
     var P = where();
     if (!P || document.querySelector('.isg-dm')) return show();
+    function near(keys, reach) {
+      return Promise.all(keys.map(function (k) { return get(k + '.json'); })).then(function (all) {
+        var best = null;
+        all.forEach(function (d) {
+          if (!d) return;
+          var h = [P[0] - d.at[0], d.at[1] - P[1]], m = Math.min.apply(0, d.shore.map(function (r) { return toShore(h, r); }));
+          if (m <= reach && (!best || m < best.m)) best = { m: m, d: d, h: h };
+        });
+        return best;
+      });
+    }
     index.then(function (ix) {
-      if (!ix) return;
-      return Promise.all(Object.keys(ix).filter(function (k) {
+      if (!ix) return null;
+      return near(Object.keys(ix).filter(function (k) {
         var b = ix[k];
         return P[0] > b[0] - ONSHORE && P[0] < b[0] + b[2] + ONSHORE && P[1] < b[1] + ONSHORE && P[1] > b[1] - b[3] - ONSHORE;
-      }).map(function (k) { return get(k + '.json'); }));
-    }).then(function (all) {
-      var best = null;
-      (all || []).forEach(function (d) {
-        if (!d) return;
-        var h = [P[0] - d.at[0], d.at[1] - P[1]], m = Math.min.apply(0, d.shore.map(function (r) { return toShore(h, r); }));
-        if (m <= ONSHORE && (!best || m < best.m)) best = { m: m, d: d, h: h };
+      }), ONSHORE).then(function (best) {
+        return best || named(ix).then(function (k) { return k ? near([k], NAMED) : null; });
       });
+    }).then(function (best) {
       var key = spot();
       if (!best || !key || document.querySelector('.isg-dm')) return;
       var st = document.createElement('style'); st.id = 'isg-depth-css'; st.textContent = CSS;
