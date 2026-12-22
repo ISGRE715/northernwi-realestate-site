@@ -1,0 +1,169 @@
+<script id="isg-hsearch-js">
+/* Home page search box: the Search button, Enter and the Search "..." row find a typed address or county (Alex 2026-12-22).
+   The bundle sends typed text as a keyword, and Lofty's keyword search finds nothing once an address carries its town,
+   state or zip, or a county is typed as "X County". Here the text is looked up in the same suggestions the box shows and
+   sent as the real address or county. Everything else goes through the bundle unchanged. No backslashes in this block.
+   Area guides (Alex 2026-12-22): places with a page under /wi/ are suggested in their own navy block with a map icon and
+   "View guide", the /wi/ map tap card's look; rows that open a listing search keep the white look and get a magnifier.
+   The list is data/area-guides.json in the site repo; pages published after it are picked up from WordPress. */
+(function(){
+  if(window.__isgHSearch)return;window.__isgHSearch=1;
+  var URL_S='/wp-admin/admin-ajax.php?action=lofty_idx&path='+encodeURIComponent('/search/suggestions/listing/location')+'&key=';
+  var busy=false;
+  function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+  function go(type,values,label){location.href='/listing/?condition='+encodeURIComponent(JSON.stringify({location:(function(){var o={};o[type]=values;return o;})()}))+'&address='+encodeURIComponent(label);}
+  function look(key,cb){
+    var done=false,end=function(r){if(done)return;done=true;clearTimeout(t);cb(Array.isArray(r)?r:[]);},t=setTimeout(function(){end([]);},4000);
+    fetch(URL_S+encodeURIComponent(key)).then(function(r){return r.json();}).then(end).catch(function(){end([]);});
+  }
+  function pick(groups,type){
+    var out=[];groups.forEach(function(g){if(g.type===type&&g.list)g.list.forEach(function(e){if(/, *WI( +[0-9]{5}(-[0-9]{4})?)?$/i.test(String(e.label).trim()))out.push(e);});});return out;
+  }
+  function kind(v){
+    if(/^[0-9][0-9a-z]* +.*[a-z]/i.test(v))return 'address';
+    if(/^[a-z. ]+ county(, *(wi|wisconsin))?$/i.test(v))return 'county';
+    return v.indexOf(',')>0?'exact':''; /* e.g. a road with no house number, typed in full */
+  }
+  function run(v,k){
+    if(busy)return;busy=true;
+    var plain=function(){go('none',[v],v);};
+    if(k==='county'){
+      var name=v.replace(/ county.*$/i,'').trim();
+      look(name,function(g){
+        var m=pick(g,'county').filter(function(e){return norm(e.label)===norm(name+' WI');});
+        if(m.length)go('county',[m[0].value],name+' County, WI');else plain();
+      });
+      return;
+    }
+    look(v,function(g){
+      var a=pick(g,'streetAddress'),n=norm(v),same=a.filter(function(e){return norm(e.label)===n;});
+      if(same.length||k==='exact')a=same;
+      if(!a.length){plain();return;}
+      go('streetAddress',a.map(function(e){return e.value;}),a.length===1?a[0].label:v);
+    });
+  }
+  /* ---- area guides ---- */
+  var SRC='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@e44224c75324885aec511b5d9baa9f6c583b055a/data/area-guides.json';
+  var G=null,asked=false;
+  function words(s){return norm(String(s).replace(/['’]/g,''));}
+  function entry(r){
+    var bare=words(r[1].replace(/^City of /,'')),place=r[2].replace(/, [0-9,]+ acres$/,''),ac=r[2].match(/, ([0-9,]+) acres$/);
+    return {u:r[0],n:r[1],s:r[2],bare:bare,name:words(r[1]),all:words(r[1]+' '+place),lake:/^(Lake|Lakes|Great Lake)( |$)/.test(r[2])?1:0,
+      place:/^(City|Village|Town|Community) in .* County$|County$/.test(r[2]),ac:ac?+ac[1].replace(/,/g,''):0};
+  }
+  function load(){
+    if(asked)return;asked=true;
+    fetch(SRC).then(function(r){return r.json();}).then(function(d){
+      G=d.guides.map(entry);draw();
+      fetch('/wp-json/wp/v2/pages?per_page=100&_fields=link,title&after='+d.asOf).then(function(r){return r.json();}).then(function(p){
+        if(!Array.isArray(p))return;var t=document.createElement('textarea');
+        p.forEach(function(x){
+          var u=new URL(x.link).pathname;if(u.indexOf('/wi/')!==0||G.some(function(g){return g.u===u;}))return;
+          t.innerHTML=x.title.rendered;G.push(entry([u,t.value,/-[0-9]{5,}[/]$/.test(u)?'Lake':'Area guide']));
+        });draw();
+      }).catch(function(){});
+    }).catch(function(){asked=false;});
+  }
+  function find(v){
+    var q=words(v.replace(/,? +(wi|wisconsin)[. ]*$/i,''));if(!G||q.length<2)return [];
+    var tk=q.split(' '),out=[];
+    function has(t){var w=t.split(' ');return tk.every(function(k){return w.some(function(x){return x.indexOf(k)===0;});});}
+    G.forEach(function(g){
+      var r=g.bare===q||g.name===q?0:g.bare.indexOf(q)===0?1:has(g.name)?2:has(g.all)?3:-1;
+      if(r>=0)out.push({g:g,r:r});
+    });
+    out.sort(function(a,b){return a.r-b.r||a.g.lake-b.g.lake||b.g.ac-a.g.ac||(a.g.n<b.g.n?-1:1);});
+    var same=out.filter(function(x){return x.r===0;}).length;
+    return out.slice(0,Math.max(same,window.innerWidth<768?3:4));
+  }
+  var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>';
+  function draw(){
+    var l=document.querySelector('.isg-hx__s .isg-hx__l');if(!l)return;
+    var kw=l.querySelector('a.isg-hx__kw:not(.isg-hx__gd)'),i=l.closest('.isg-hx__s').querySelector('.isg-hx__i'),v=i.value.trim();
+    if(!kw||!G)return;
+    var hit=find(v),key=hit.map(function(x){return x.g.u;}).join();
+    if((l.getAttribute('data-gk')||'')===key&&l.querySelectorAll('.isg-hx__gd').length===hit.length)return;
+    [].forEach.call(l.querySelectorAll('.isg-hx__gd,.isg-hx__gh'),function(e){e.remove();});
+    l.setAttribute('data-gk',key);if(!hit.length)return;
+    var f=document.createDocumentFragment(),h=document.createElement('h6');h.className='isg-hx__gh';h.textContent='Area guides';f.appendChild(h);
+    hit.forEach(function(x){
+      var a=document.createElement('a');a.className='isg-hx__kw isg-hx__gd';a.href=x.g.u;a.innerHTML=ICON+'<span class="isg-hx__gt"><b></b><small></small></span><em>View guide <i aria-hidden="true">→</i></em>';
+      a.querySelector('b').textContent=x.g.n;a.querySelector('small').textContent=x.g.s;f.appendChild(a);
+    });
+    l.insertBefore(f,kw.nextSibling);
+  }
+  (function(){
+    var P='body .isg-wi.is-home .isg-hx__row .isg-hx__l ',M='url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%236b6f7d%22 stroke-width=%222.2%22%3E%3Ccircle cx=%2210.5%22 cy=%2210.5%22 r=%226.5%22/%3E%3Cpath d=%22M15.5 15.5L21 21%22/%3E%3C/svg%3E")';
+    var c=document.createElement('style');c.id='isg-hsearch-css';c.textContent=
+      P+'a{position:relative}'+
+      P+'a:not(.isg-hx__gd)::before{content:"";position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:18px;height:18px;margin-top:-9px;background:'+M+' center/contain no-repeat}'+
+      P+'h6.isg-hx__gh.isg-hx__gh{background:#0c0f24!important;color:#ffffff!important;margin-top:6px!important;padding-top:14px!important}'+
+      P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd{display:flex!important;align-items:center;gap:16px;background:#0c0f24!important;color:#ffffff!important;padding-top:9px!important;padding-bottom:9px!important}'+
+      P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd:hover,'+P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd.on{background:#262a48!important}'+
+      P+'a.isg-hx__gd svg{position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:20px;height:20px;margin-top:-10px}'+
+      P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+
+      P+'.isg-hx__gt b{display:block;font:600 16px/1.35 Manrope,sans-serif;color:#ffffff}'+
+      P+'.isg-hx__gt small{display:block;font:400 14px/1.35 Roboto,Arial,sans-serif;color:#d5d7e0}'+
+      P+'a.isg-hx__gd em{flex:none;font:500 13px/1 Roboto,sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}'+
+      P+'a.isg-hx__gd em i{font-style:normal}'+
+      '@media (max-width:767px){'+P+'a.isg-hx__gd em{font-size:0;letter-spacing:0}'+P+'a.isg-hx__gd em i{font-size:18px}}';
+    document.head.appendChild(c);
+    var seen=null;
+    function hook(){
+      var f=document.querySelector('.isg-hx__s'),l=f&&f.querySelector('.isg-hx__l');if(!l||l===seen)return !!l;seen=l;
+      new MutationObserver(function(){
+        var ic=f.querySelector('.isg-hx__ic');if(ic)l.style.setProperty('--isg-hx-ic',Math.max(8,Math.round(ic.getBoundingClientRect().left-l.getBoundingClientRect().left))+'px');
+        draw();
+      }).observe(l,{childList:true,attributes:true,attributeFilter:['hidden']});return true;
+    }
+    document.addEventListener('focusin',function(e){if(e.target.classList&&e.target.classList.contains('isg-hx__i')){hook();load();}});
+    document.addEventListener('input',function(e){if(e.target.classList&&e.target.classList.contains('isg-hx__i')){hook();load();}},true);
+    /* the arrow keys walk every row in the order shown, guides included */
+    document.addEventListener('keydown',function(e){
+      if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||!e.target.classList||!e.target.classList.contains('isg-hx__i'))return;
+      var l=e.target.closest('.isg-hx__s').querySelector('.isg-hx__l'),r=[].slice.call(l.querySelectorAll('a'));if(l.hidden||!r.length)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      var at=r.findIndex(function(a){return a.classList.contains('on');});if(at>=0)r[at].classList.remove('on');
+      at=at<0?(e.key==='ArrowDown'?0:r.length-1):(at+(e.key==='ArrowDown'?1:-1)+r.length)%r.length;
+      r[at].classList.add('on');r[at].scrollIntoView({block:'nearest'});
+    },true);
+  })();
+  /* a guide's exact name with no listing behind it: the keyword search would come up empty, so open the guide, or list the lakes that share the name */
+  function guideOr(v,form){
+    var ex=find(v).filter(function(x){return x.r===0;}).map(function(x){return x.g;});
+    if(!ex.length||ex.some(function(g){return g.place;}))return false;
+    if(busy)return true;busy=true;
+    var q=new URLSearchParams({action:'lofty_idx_api',path:'/search/realTimeListings',condition:JSON.stringify({location:{none:[v]}}),pageSize:'1',page:'1'}),done=false;
+    function end(n){
+      if(done)return;done=true;
+      if(n!==0){go('none',[v],v);return;}
+      if(ex.length===1){location.href=ex[0].u;return;}
+      busy=false;var i=form.querySelector('.isg-hx__i'),l=form.querySelector('.isg-hx__l');i.focus();setTimeout(function(){l.hidden=false;draw();},200);
+    }
+    setTimeout(end,4000);
+    fetch('/wp-admin/admin-ajax.php?'+q).then(function(r){return r.json();}).then(function(j){end(j&&j.data?j.data.counts:null);}).catch(function(){end();});
+    return true;
+  }
+  function typed(form){var i=form&&form.querySelector('.isg-hx__i');return i?i.value.trim():'';}
+  function take(e,form){
+    var v=typed(form),k=kind(v);
+    if(k!=='address'&&k!=='county'&&guideOr(v,form)){e.preventDefault();e.stopImmediatePropagation();return;}
+    if(!k)return;
+    e.preventDefault();e.stopImmediatePropagation();run(v,k);
+  }
+  document.addEventListener('submit',function(e){
+    var f=e.target;if(!f.classList||!f.classList.contains('isg-hx__s'))return;
+    var on=f.querySelector('.isg-hx__l a.on');
+    if(on&&on.classList.contains('isg-hx__gd')){e.preventDefault();e.stopImmediatePropagation();location.href=on.href;return;}
+    if(on&&!on.classList.contains('isg-hx__kw')){ /* a suggestion picked with the arrow keys */
+      e.preventDefault();e.stopImmediatePropagation();on.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0}));return;
+    }
+    take(e,f);
+  },true);
+  document.addEventListener('mousedown',function(e){
+    if(e.target.closest&&e.target.closest('.isg-hx__gd')){e.preventDefault();e.stopImmediatePropagation();return;} /* keeps the list open; the link itself opens the guide */
+    var a=e.target.closest&&e.target.closest('.isg-hx__l a.isg-hx__kw');if(a&&e.button===0)take(e,a.closest('.isg-hx__s'));
+  },true);
+  window.addEventListener('pageshow',function(){busy=false;});
+})();
+</script>
