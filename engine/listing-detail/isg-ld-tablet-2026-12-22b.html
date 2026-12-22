@@ -18,6 +18,10 @@
     if (droid) say(ua.replace(/[(][^)]*Android[^)]*[)]/, '(X11; Linux x86_64)').replace(' Mobile ', ' '));
     else if (/iPad/.test(ua)) say(ua.replace(/[(]iPad[^)]*[)]/, '(Macintosh; Intel Mac OS X 10_15_7)').replace(/ Mobile[/][0-9A-Z]+/, ''));
     H.classList.add('isg-ldt');
+    /* the accessibility button sits small in the page's right margin, so it never covers the side column */
+    var st = document.createElement('style');
+    st.textContent = 'html.isg-ldt body .mdp-readabler-trigger-button-box.mdp-readabler-trigger-button-box{left:auto !important;right:calc(2.5vw - 16px) !important;bottom:12px !important;transform-origin:right bottom !important;transform:scale(.66) !important}';
+    document.head.appendChild(st);
   } else if (pad && !/iPad/.test(ua)) say(ua.replace(/[(]Macintosh[^)]*[)]/, '(iPad; CPU OS 18_0 like Mac OS X)').replace(' Safari/', ' Mobile/15E148 Safari/'));
   function busy() {
     if (document.querySelector('.lofty-overflow-hidden, .pop-mask, .listing-detail-preview-img')) return true;
