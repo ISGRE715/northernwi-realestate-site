@@ -167,7 +167,15 @@
     X.css();
     var rv = D.querySelector('.block_1xhlyn3pe6fz');
     X.edges(function () { return D.querySelector('.isg-rw'); });
-    return Promise.all([X.newest(cond(), 'New Listings'), X.sales('Our Sales')]).then(function (r) {
+    /* wait for the top section to reach its final height, so nothing is drawn over it */
+    var still = new Promise(function (go) {
+      var h = -1, same = 0, n = 0, iv = setInterval(function () {
+        var a = D.querySelector('.block_dkt9snl1pn2'), v = a ? Math.round(a.getBoundingClientRect().height) : 0, f = D.querySelector('.isg-hp__h');
+        same = v === h && v > 400 && f && f.getBoundingClientRect().height ? same + 1 : 0; h = v;
+        if (same >= 6 || ++n > 100) { clearInterval(iv); go(); }
+      }, 100);
+    });
+    return Promise.all([X.newest(cond(), 'New Listings'), X.sales('Our Sales'), still]).then(function (r) {
       D.documentElement.classList.add('isgx-home');
       rv.prepend(X.types()); rv.prepend(r[0]);
       rv.after(r[1]); var t = X.two(); t.classList.add('is-last'); r[1].after(t); X.done();
