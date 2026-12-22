@@ -74,6 +74,7 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 .isg-cmtable{width:100%;border-collapse:collapse;border:0;margin:0;font-size:15px;line-height:1.35}
 .isg-cmtable th,.isg-cmtable td{border:0;border-top:1.5px solid #dcdce0;padding:11px 14px 11px 0;text-align:left;vertical-align:middle;background:none;color:#0C0F24}
 .isg-cmtable th{border-top:0;font-weight:400;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.isg-cmtable th,.isg-cmtable td:nth-child(2){white-space:nowrap}
 .isg-cmtable tbody tr{cursor:pointer}
 .isg-cmtable tbody tr:hover td{background:#eee}
 .isg-cmtable tr.is-live .isg-cmst{font-weight:700}
