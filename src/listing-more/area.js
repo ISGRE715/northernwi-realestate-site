@@ -1,0 +1,222 @@
+/* What's Nearby on listing and sold pages (Alex 2026-11-05: replace the plugin's map and school block with amenities, real school data,
+   and drive times). Takes the place of the plugin's "Nearby schools" block, which shows "No School Data" for most rural homes.
+   Places and drive times come live from Mapbox with the same calls, filters and rounding as the Area Map on subdivision pages
+   (project folder community-map/area-data). Schools come live from the Wisconsin Department of Public Instruction: the district the
+   home sits in, then that district's schools. Nothing is stored past the visit, and nothing is asked for until the visitor scrolls to it.
+   Backslash-free is not needed here: this file is served from the site repo, never pasted into a script box. */
+(function () {
+  if (!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname) || window.__isgNear) return;
+  window.__isgNear = 1;
+  var BOT = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);
+  /* name, lng, lat, people-of-note: 1 = a city of 25,000 or more */
+  var TOWNS = [['Bayfield', -90.8182, 46.8108], ['Washburn', -90.8948, 46.6733], ['Ashland', -90.8838, 46.5924], ['Duluth', -92.1005, 46.7867, 1],
+    ['Superior', -92.1041, 46.7208], ['Hayward', -91.4846, 46.0130], ['Spooner', -91.8893, 45.8225], ['Rice Lake', -91.7382, 45.5061], ['Barron', -91.8491, 45.4013],
+    ['Cumberland', -92.0194, 45.5322], ['Chetek', -91.6510, 45.3141], ['Ladysmith', -91.1040, 45.4630], ['Park Falls', -90.4416, 45.9344], ['Phillips', -90.4005, 45.6966],
+    ['Ironwood', -90.1710, 46.4547], ['Medford', -90.3401, 45.1386], ['Minocqua', -89.7112, 45.8713], ['Eagle River', -89.2443, 45.9172], ['Rhinelander', -89.4121, 45.6366],
+    ['Tomahawk', -89.7293, 45.4711], ['Merrill', -89.6835, 45.1805], ['Antigo', -89.1523, 45.1402], ['Crandon', -88.9029, 45.5719], ['Grantsburg', -92.6824, 45.7763],
+    ['Siren', -92.3810, 45.7858], ['St. Croix Falls', -92.6402, 45.4099], ['Amery', -92.3621, 45.3069], ['Menomonie', -91.9193, 44.8755], ['Chippewa Falls', -91.3929, 44.9369],
+    ['Eau Claire', -91.4985, 44.8113, 1], ['Wausau', -89.6301, 44.9591, 1], ['Marshfield', -90.1718, 44.6688], ['Stevens Point', -89.5746, 44.5236, 1], ['Green Bay', -88.0133, 44.5133, 1], ['Minneapolis', -93.2650, 44.9778, 1]];
+  /* label, Mapbox category, farthest miles, names to keep, names to drop: the Area Map's own table */
+  var KINDS = [['Drive Times'], ['Schools'],
+    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
+    ['Dining', 'restaurant', 18, null, null],
+    ['Hospital', 'hospital', 45, null, /emergency|clinic|bayfield county memorial/i],
+    ['Gas', 'gas_station', 25, null, null],
+    ['Marinas', 'marina', 20, /marina/i, /park|association|storage/i],
+    ['Golf', 'golf_course', 30, null, null]];
+  var DPI = 'https://services8.arcgis.com/o4NJgD3NfeHnWy06/arcgis/rest/services/';
+  var CSS = '.isg-near{color:#0C0F24;font-family:Roboto,Arial,sans-serif}' +
+    '.isg-near__bar{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 18px}' +
+    '.isg-near__bar button.isg-near__k{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer}' +
+    '.isg-near__bar button.isg-near__k:hover{color:#000;background:none}.isg-near__bar button.isg-near__k.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000}' +
+    '.isg-near__body{display:grid;grid-template-columns:380px minmax(0,1fr);height:500px}' +
+    '.isg-near__list{background:#eee;overflow-y:auto;padding:6px 22px 14px;box-sizing:border-box}' +
+    '.isg-near__map{position:relative;background:#e4e4e8;min-width:0}.isg-near__map .mapboxgl-map{position:absolute;inset:0}' +
+    '.isg-near__list h4{margin:16px 0 2px;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24}' +
+    '.isg-near__list p{margin:0 0 6px;font:400 13px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left}' +
+    '.isg-near__list button.isg-near__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none}' +
+    '.isg-near__list .isg-near__row.is-first{border-top:0}.isg-near__row span{display:block;min-width:0}.isg-near__row b{display:block;font:500 15px/1.3 Roboto,Arial,sans-serif}' +
+    '.isg-near__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444}.isg-near__row span+span{flex:0 0 auto;text-align:right}.isg-near__row:hover b,.isg-near__row.is-on b:first-child{text-decoration:underline;text-underline-offset:3px}' +
+    '.isg-near__row b.isg-near__min{font-weight:700;text-decoration:none!important}' +
+    '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
+    '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
+    '@media (max-width:991px){.isg-near__body{display:block;height:auto}.isg-near__map{height:min(80vw,400px)}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}}' +
+    '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
+    '.isg-near-off{display:none!important}';
+
+  function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function keyOf(name) {
+    var out = ''; document.querySelectorAll('.lofty-listing-detail-page .lofty-detail-key-detail-item').forEach(function (r) {
+      var k = r.querySelector('.lofty-key'), v = r.querySelector('.lofty-value'); if (!out && k && v && k.textContent.trim().toLowerCase() === name) out = v.textContent.trim(); }); return out;
+  }
+  function spot() {
+    /* the plugin writes the home's own coordinates into the page for its map */
+    var h = document.documentElement.innerHTML, i = h.indexOf('mapCenter'); if (i < 0) return null;
+    var s = h.slice(i, i + 220).split('&quot;').join('"');
+    function n(k) { var m = s.match(new RegExp('"' + k + '"\\s*:\\s*"?(-?[0-9.]+)')); return m ? parseFloat(m[1]) : NaN; }
+    var p = [n('lng'), n('lat')]; return p[1] > 41 && p[1] < 50 && p[0] < -84 && p[0] > -98 ? p : null;
+  }
+  function detailSpot() {
+    var id = (location.pathname.match(/detail\/([0-9]+)/) || [])[1]; if (!id) return Promise.resolve(null);
+    return fetch('/wp-admin/admin-ajax.php?action=lofty_idx&path=' + encodeURIComponent('/listing/detail') + '&listingId=' + id + '&isSold=' + (location.pathname.indexOf('/sold') === 0), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (j) { var d = j && j.data && j.data.info || {}, p = [Number(d.longitude), Number(d.latitude)]; return p[1] > 41 && p[1] < 50 && p[0] < -84 && p[0] > -98 ? p : null; }).catch(function () { return null; });
+  }
+
+  function build(host, home) {
+    var token = window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN); if (!token || !window.ISG || !ISG.MAP_STYLE) return;
+    var city = document.querySelector('.isg-ld-head .lofty-city-address'), st = city ? ((city.textContent.split(',')[1] || '').trim().split(' ')[0] || 'WI') : 'WI', zip = city ? (city.textContent.match(/[0-9]{5}/) || [''])[0] : '';
+    var cos = Math.cos(home[1] * Math.PI / 180), map = null, ready = false, now = -1, turn = 0, started = 0, shown = [];
+    if (!document.getElementById('isg-near-css')) { var css = mk('style', '', document.head, CSS); css.id = 'isg-near-css'; }
+    [].forEach.call(host.children, function (c) { if (!c.classList.contains('lofty-detail-title')) c.classList.add('isg-near-off'); });
+    var title = host.querySelector('.lofty-detail-title'); if (title) title.textContent = 'What’s Nearby';
+    var box = mk('div', 'isg-near', host), bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), list = mk('div', 'isg-near__list', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
+    if (matchMedia('(max-width:991px)').matches) { body.appendChild(hold); body.appendChild(list); } else { body.appendChild(list); body.appendChild(hold); }
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby'); list.setAttribute('aria-live', 'polite');
+    var el = mk('div', '', hold);
+    var keys = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var b = mk('button', 'isg-near__k', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
+
+    function get(url, abs) {
+      var id = 'isg-near:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
+      if (old) return Promise.resolve(JSON.parse(old));
+      return fetch(abs ? url : 'https://api.mapbox.com/' + url + (url.indexOf('?') < 0 ? '?' : '&') + 'access_token=' + token).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); })
+        .then(function (j) { if (j.error) throw Error('service'); try { sessionStorage.setItem(id, JSON.stringify(j)); } catch (e) { } return j; });
+    }
+    function flat(p) { return Math.hypot((p[0] - home[0]) * 69.17 * cos, (p[1] - home[1]) * 69.05); }
+    function drive(p) {
+      /* the island needs the ferry; everywhere else a ferry is never the way */
+      return get('directions/v5/mapbox/driving/' + home.map(function (v) { return v.toFixed(5); }).join(',') + ';' + (+p[0]).toFixed(5) + ',' + (+p[1]).toFixed(5) + '?geometries=geojson&overview=full' + (zip === '54850' ? '' : '&exclude=ferry'))
+        .then(function (j) { return j.routes && j.routes[0] || null; }).catch(function () { return null; });
+    }
+    function time(s) { var m = s / 60; m = m < 30 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
+    function miles(m) { m /= 1609.344; var t = m < 10 ? m.toFixed(1) : String(Math.round(m)); return t + (t === '1.0' ? ' mile' : ' miles'); }
+    /* drive to each, quickest first; a place across water, near on the map and far by road, is dropped */
+    function timed(places) {
+      return Promise.all(places.map(function (p) { return drive(p.at).then(function (r) { p.route = r; return p; }); })).then(function (all) {
+        var some = all.some(function (p) { return p.route; });
+        return all.filter(function (p) { return p.route ? p.route.distance / 1609.344 < flat(p.at) * 3 + 6 : !some; }).sort(function (a, b) { return a.route && b.route ? a.route.duration - b.route.duration : flat(a.at) - flat(b.at); });
+      });
+    }
+    function places(k) {
+      return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
+        var had = {};
+        return (j.features || []).filter(function (f) { var n = f.properties.name, a = f.properties.address || n; if (had[n] || had[a] || (k[3] && !k[3].test(n)) || (k[4] && k[4].test(n)) || flat(f.geometry.coordinates) > k[2]) return false; had[n] = had[a] = 1; return true; })
+          .map(function (f) { return { name: f.properties.name, at: f.geometry.coordinates, sub: [f.properties.address, (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; })
+          .sort(function (a, b) { return flat(a.at) - flat(b.at); });
+      });
+    }
+    function towns() {
+      var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), near = by.filter(function (t) { return !t[3]; }).slice(0, 3), big = by.filter(function (t) { return t[3]; }).slice(0, 1);
+      return near.concat(big).filter(function (t) { return flat([t[1], t[2]]) < 160; }).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
+    }
+    function grades(a) { var g = String(a.GRADE_RANGE || '').split('-').map(function (x) { return x === 'PK' || x === 'KG' ? x.replace('KG', 'K') : String(Number(x) || x); }); return g[0] ? 'Grades ' + g.filter(function (x, i) { return !i || x !== g[0]; }).join(' to ') : ''; }
+    function schools() {
+      return get(DPI + 'Wisconsin_School_Districts/FeatureServer/9/query?f=json&where=1%3D1&outFields=DISTRICT,SDID,TYPE&returnGeometry=false&geometry=' + home.map(function (v) { return v.toFixed(5); }).join(',') + '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects', 1).then(function (d) {
+        var ds = (d.features || []).map(function (f) { return f.attributes; }); if (!ds.length) return { ds: [], list: [] };
+        var where = 'SDID IN (' + ds.map(function (x) { return "'" + String(x.SDID).replace(/[^0-9]/g, '') + "'"; }).join(',') + ") AND VIRTUAL='No'";
+        return get(DPI + 'Wisconsin_Public_Schools/FeatureServer/20/query?f=json&where=' + encodeURIComponent(where) + '&outFields=SCHOOL,SCHOOLTYPE,GRADE_RANGE,CITY,LAT,LON&returnGeometry=false', 1).then(function (s) {
+          var n = {}, L = (s.features || []).map(function (f) { var a = f.attributes; return { name: a.SCHOOL, at: [a.LON, a.LAT], sub: [grades(a), a.CITY].filter(Boolean).join(', '), type: a.SCHOOLTYPE }; }).filter(function (p) { return p.at[0] && p.at[1]; })
+            .sort(function (a, b) { return flat(a.at) - flat(b.at); }).filter(function (p) { n[p.type] = (n[p.type] || 0) + 1; return n[p.type] <= 3; }).slice(0, 8);
+          return { ds: ds, list: L };
+        });
+      });
+    }
+
+    function row(p, first) {
+      var b = mk('button', 'isg-near__row' + (first ? ' is-first' : ''), list), l = mk('span', '', b), r = mk('span', '', b); b.type = 'button';
+      mk('b', '', l, p.name); if (p.sub) mk('i', '', l, p.sub);
+      if (p.route) { mk('b', 'isg-near__min', r, time(p.route.duration)); mk('i', '', r, miles(p.route.distance)); }
+      p.row = b; b.addEventListener('click', function () { pick(p); }); return b;
+    }
+    function group(name, L, note) { mk('h4', '', list, name); if (note) mk('p', '', list, note); L.forEach(function (p, i) { row(p, !i); }); }
+    function source(school) { src.textContent = (school ? 'School districts and schools: Wisconsin Department of Public Instruction. Confirm the assigned school with the district. ' : 'Places and drive times: Mapbox. ') + (zip === '54850' ? 'Drive times include the ferry crossing, not the wait for it.' : ''); }
+
+    function choose(i) {
+      var t = ++turn, k = KINDS[i]; now = i;
+      keys.forEach(function (b, j) { if (b) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j ? 'true' : 'false'); } });
+      list.innerHTML = ''; mk('p', '', list, 'Loading').style.marginTop = '16px'; list.scrollTop = 0; source(i === 1);
+      function done(fill, all) { if (t !== turn) return; list.innerHTML = ''; fill(); shown = all; paint(true); }
+      function none(s) { done(function () { mk('p', '', list, s).style.marginTop = '16px'; }, []); }
+      if (i === 0) {
+        Promise.all([timed(towns()), places(KINDS[4]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; }), places(KINDS[2]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; })]).then(function (q) {
+          var h = q[1].slice(0, 1), g = q[2].slice(0, 1);
+          if (!q[0].some(function (p) { return p.route; })) return none('Drive times could not be loaded.');
+          done(function () { group('Towns', q[0]); if (h.length) group('Nearest hospital', h); if (g.length) group('Nearest groceries', g); }, q[0].concat(h, g));
+        });
+      } else if (i === 1) {
+        schools().then(function (s) {
+          if (!s.ds.length) { var d = keyOf('school district'); return none(d ? 'School district: ' + d : 'No school district found for this address.'); }
+          return timed(s.list).then(function (L) { done(function () { group(s.ds.map(function (d) { return d.DISTRICT; }).join(' and ') + ' School District', L); }, L); });
+        }).catch(function () { var d = keyOf('school district'); none(d ? 'School district: ' + d : 'Schools could not be loaded.'); });
+      } else {
+        places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { if (!L.length) return none('None within ' + k[2] + ' miles.'); done(function () { group(k[0], L); }, L); }).catch(function () { none('This list could not be loaded.'); });
+      }
+    }
+
+    /* ---- the map ---- */
+    function pt(p, props) { return { type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: props || {} }; }
+    function set(id, f) { map.getSource(id).setData({ type: 'FeatureCollection', features: f }); }
+    function pick(p) {
+      shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); });
+      if (!ready || !p.route) return; set('isg-near-way', [{ type: 'Feature', geometry: p.route.geometry, properties: {} }]); frame([p]);
+    }
+    function frame(L) {
+      var b = new window.__isgGL.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (c) { b.extend(c); }); });
+      var small = el.clientWidth < 600; map.fitBounds(b, { padding: small ? { top: 40, bottom: 40, left: 50, right: 50 } : { top: 60, bottom: 60, left: 90, right: 110 }, maxZoom: 14, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 600 });
+    }
+    function paint(fit) {
+      if (!ready) return;
+      set('isg-near-way', now === 0 ? shown.filter(function (p) { return p.route; }).map(function (p) { return { type: 'Feature', geometry: p.route.geometry, properties: {} }; }) : []);
+      set('isg-near-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
+      if (fit && shown.length) frame(shown); else if (fit) map.easeTo({ center: home, zoom: 12 });
+    }
+    function layers() {
+      if (map.getSource('isg-near-pts')) return;
+      var font = ['Open Sans Regular', 'Arial Unicode MS Regular'], none = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+      (map.getStyle().layers || []).some(function (l) { var f = l.layout && l.layout['text-font']; if (Array.isArray(f) && typeof f[0] === 'string' && f[0] !== 'literal') { font = f; return true; } return false; });
+      map.addSource('isg-near-way', none); map.addSource('isg-near-pts', none); map.addSource('isg-near-home', { type: 'geojson', data: pt(home, { name: 'This property' }) });
+      map.addLayer({ id: 'isg-near-case', type: 'line', source: 'isg-near-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } });
+      map.addLayer({ id: 'isg-near-way', type: 'line', source: 'isg-near-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0C0F24', 'line-width': 3 } });
+      map.addLayer({ id: 'isg-near-pts', type: 'circle', source: 'isg-near-pts', paint: { 'circle-radius': 7, 'circle-color': '#0C0F24', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      map.addLayer({ id: 'isg-near-home', type: 'circle', source: 'isg-near-home', paint: { 'circle-radius': 8, 'circle-color': '#fff', 'circle-stroke-color': '#0C0F24', 'circle-stroke-width': 5 } });
+      [['isg-near-homename', 'isg-near-home'], ['isg-near-names', 'isg-near-pts']].forEach(function (q) {
+        map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1, 'text-justify': 'auto', 'text-max-width': 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+      });
+      ['isg-near-pts', 'isg-near-names'].forEach(function (id) {
+        map.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (p) { pick(p); if (p.row && list.scrollHeight > list.clientHeight + 2) list.scrollTop = Math.max(0, p.row.offsetTop - list.offsetTop - 60); } });
+        map.on('mouseenter', id, function () { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, function () { map.getCanvas().style.cursor = ''; });
+      });
+    }
+    /* the site's own copy of the map library, loaded the way the bundle loads it */
+    function gl(cb) {
+      if (window.__isgGL) return cb(); var was = window.mapboxgl, v = 'https://api.mapbox.com/mapbox-gl-js/v3.27.0/mapbox-gl', n = 0;
+      if (!document.querySelector('link[href*="v3.27.0/mapbox-gl.css"]')) { var l = mk('link', '', document.head); l.rel = 'stylesheet'; l.href = v + '.css'; }
+      if (!document.querySelector('script[src*="v3.27.0/mapbox-gl.js"]')) { var s = document.createElement('script'); s.src = v + '.js'; document.head.appendChild(s); }
+      var t = setInterval(function () { n++; if (window.mapboxgl && mapboxgl.Map && mapboxgl !== was) { window.__isgGL = mapboxgl; if (was) window.mapboxgl = was; clearInterval(t); cb(); } else if (n > 100) clearInterval(t); }, 150);
+    }
+    function start() {
+      if (started) return; started = 1; if (now < 0) choose(0);
+      gl(function () {
+        var G = window.__isgGL; G.accessToken = token;
+        try { map = new G.Map({ container: el, style: ISG.MAP_STYLE, center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
+        map.addControl(new G.NavigationControl({ showCompass: false }), 'bottom-right'); if (map.touchZoomRotate) map.touchZoomRotate.disableRotation();
+        /* a style with imports never says it is fully loaded, so try until the layers take */
+        var n = 0, t = setInterval(function () { n++; try { layers(); ready = true; clearInterval(t); paint(true); } catch (e) { if (n > 60) clearInterval(t); } }, 250);
+      });
+    }
+    source(false);
+    function look() { if (started || BOT) return; var r = box.getBoundingClientRect(); if (r.top < innerHeight + 250 && r.bottom > -250) { off(); start(); } }
+    function off() { window.removeEventListener('scroll', look); }
+    window.addEventListener('scroll', look, { passive: true });
+  }
+
+  var tries = 0, asked = 0;
+  (function find() {
+    var host = document.querySelector('.lofty-listing-detail-page .lofty-detail-map');
+    if (host && host.querySelector('.isg-near')) return;
+    if (host && window.ISG && ISG.MAP_STYLE && host.querySelector('.lofty-school-map-container')) {
+      var p = spot(); if (p) return build(host, p);
+      if (!asked) { asked = 1; detailSpot().then(function (q) { if (q) build(host, q); }); } return;
+    }
+    if (++tries < 80) setTimeout(find, 250);
+  })();
+})();
