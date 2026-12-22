@@ -1,8 +1,10 @@
 /* Listing and sold detail pages: find the lake from the listing's own location, draw its depth map above Key Details.
    A lake without a file, or a home not on it, leaves the page as it is. */
 (function () {
-  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var BASE = window.ISG_DEPTH_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'depth/')) || '';
+  function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) return isgLakeMapDepth(get);
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
 
   /* WGS84 to Wisconsin Transverse Mercator (EPSG:3071), metres */
@@ -28,7 +30,6 @@
   if (H.classList.contains('isg-ldh')) H.classList.add('isg-dmh');
   function show() { H.classList.remove('isg-dmh'); }
   setTimeout(show, 2500);
-  function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function where() {
     var hit = null;
     [].forEach.call(document.querySelectorAll('input[type=hidden]'), function (i) {

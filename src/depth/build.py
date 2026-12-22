@@ -1,7 +1,7 @@
 # src/depth/*.js + css -> js/isg-depth-{hash}.js, and depth/index.json from the lake files. Run from the repo root.
 import json,glob,hashlib,os
 css=' '.join(l.strip() for l in open('src/depth/depth-map.css'))
-js='(function(){var CSS='+json.dumps(css)+';\n'+open('src/depth/depth-map.js').read()+open('src/depth/loader.js').read()+'})();\n'
+js='(function(){var CSS='+json.dumps(css)+';\n'+open('src/depth/depth-map.js').read()+open('src/depth/lake-map.js').read()+open('src/depth/loader.js').read()+'})();\n'
 f=f"js/isg-depth-{hashlib.sha256(js.encode()).hexdigest()[:8]}.js"; open(f,'w').write(js)
 ix={}
 for p in sorted(glob.glob('depth/[0-9]*.json')):
