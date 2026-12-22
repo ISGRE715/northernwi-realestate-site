@@ -93,6 +93,12 @@
     if (over() && re) { var w = desc.split(' '); while (over() && w.length > 40) { w = w.slice(0, -8); re.textContent = w.join(' ') + ' …'; } }
     /* room left over goes to the type, up to a comfortable size */
     if (fs === 8.4) { while (!over() && fs < 9.6) size(Math.round((fs + 0.2) * 10) / 10); if (over()) size(Math.round((fs - 0.2) * 10) / 10); }
+    /* still room: the photos take it, three across and two down */
+    var pics = box.querySelector('.s-pics'), end = box.lastElementChild;
+    if (pics && pics.children.length === 6) {
+      var room = box.getBoundingClientRect().bottom - end.getBoundingClientRect().bottom;
+      if (room > 100) { pics.style.gridTemplateColumns = 'repeat(3,1fr)'; var each = Math.min(168, Math.floor((room + 82 - 12) / 2)); [].forEach.call(pics.children, function (i) { i.style.height = each + 'px'; }); }
+    }
     return S;
   }
   function loaded(S) {
