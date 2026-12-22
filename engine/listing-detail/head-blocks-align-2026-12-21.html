@@ -188,7 +188,12 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lofty-listing-detail-page .lofty-detail-info'), function (e) {
       if (e.parentElement.closest('.lofty-detail-info')) return;
       var r = e.getBoundingClientRect(); if (r.width < 50) return;
-      if (e.classList.contains('lofty-flex') && H.classList.contains('isg-ldm')) return; /* touch tablets: isg-ld-mobile sets the head from --isg-cm */
+      if (e.classList.contains('lofty-flex') && H.classList.contains('isg-ldm')) { /* touch tablets: the head alone carries the edges, as in isg-ld-mobile */
+        var h = e.querySelector('.isg-ld-head'); if (!h) return; var hr = h.getBoundingClientRect(), hc = getComputedStyle(h);
+        if (Math.abs(hr.left - ed.a) > 0.05) set(h, 'margin-left', num(hc.marginLeft) + ed.a - hr.left);
+        if (Math.abs(hr.right - ed.b) > 0.05) set(h, 'margin-right', num(hc.marginRight) + hr.right - ed.b);
+        return;
+      }
       var c = getComputedStyle(e), l = r.left + num(c.paddingLeft), t = r.right - num(c.paddingRight);
       if (Math.abs(l - ed.a) < 0.05 && Math.abs(t - ed.b) < 0.05) return;
       e.style.setProperty('max-width', 'none', 'important'); e.style.setProperty('width', 'auto', 'important');
@@ -213,7 +218,60 @@
     }, 50);
   }
   start();
+  /* a scrollbar coming or going changes the page width without a resize */
+  var cw = 0; if (window.ResizeObserver) new ResizeObserver(function () { if (H.clientWidth !== cw) { cw = H.clientWidth; if (document.body) { place(); start(); } } }).observe(H);
   var w = window.innerWidth;
   window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; place(); start(); } });
+})();
+</script>
+<script id="isg-ld-tab">
+/* Listing and sold detail pages, under 992px: the side menu tab sits lower than the photo arrows (Alex 2026-12-21).
+   Its place is 70% down the screen, or the nearest spot clear of everything at the right edge: photo arrow (24px),
+   photo count, price and Save/Share (12px). Worked out while the page is still hidden.
+   Phones: an item the bottom bar would cut in half moves down to start under the bar, so the first screen ends clean. */
+(function () {
+  var p = location.pathname;
+  if (p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
+  var H = document.documentElement, T = 52, G = 24, w = window.innerWidth, n = 0, last = '', same = 0;
+  var s = document.createElement('style');
+  s.textContent = '@media (max-width:991px){html body:not(#isg-x) .sp-header .af-header-menu-button.isg-ham{top:var(--isg-tabtop,calc(70% - 26px)) !important}}';
+  document.head.appendChild(s);
+  function place() {
+    if (window.innerWidth > 991) return;
+    var vh = window.innerHeight, floor = vh - 16, top = Math.round(vh * 0.7 - T / 2), a = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-mosaic .isg-ld-all:not(.isg-ld-prev), #lofty-listing-pictures .listingDetail-next-button'), function (e) {
+      var r = e.getBoundingClientRect(); if (r.height) a = { t: r.top + window.pageYOffset, b: r.bottom + window.pageYOffset };
+    });
+    var bar = document.querySelector('.lofty-request-tour-mobile'), br = bar && bar.getBoundingClientRect();
+    if (br && br.height && br.top > vh / 2) floor = br.top - 16;
+    top = Math.min(top, floor - T);
+    var dw = H.clientWidth, ob = a ? [[a.t - G - T, a.b + G]] : [];
+    function add(r) { if (r.height > 4 && r.width > 4 && r.right > dw - 42) ob.push([r.top + window.pageYOffset - 12 - T, r.bottom + window.pageYOffset + 12]); }
+    Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-mosaic .isg-ld-count, .isg-ld-head .lofty-detail-btns > *'), function (e) { add(e.getBoundingClientRect()); });
+    Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-head > .lofty-mls-price, .isg-ld-head > .lofty-price-box'), function (e) { var g = document.createRange(); g.selectNodeContents(e); add(g.getBoundingClientRect()); });
+    /* free stretches for the tab's top, between 60px and the floor; take the one nearest its place, centred when it is tight */
+    ob.sort(function (x, y) { return x[0] - y[0]; });
+    var free = [], from = 60, best = null; ob.forEach(function (o) { if (o[0] > from) free.push([from, Math.min(o[0], floor - T)]); from = Math.max(from, o[1]); }); if (floor - T > from) free.push([from, floor - T]);
+    free.forEach(function (f) { if (f[1] < f[0]) return; var v = f[1] - f[0] < 80 && !(top >= f[0] && top <= f[1]) ? (f[0] + f[1]) / 2 : Math.max(f[0], Math.min(f[1], top)); if (best === null || Math.abs(v - top) < Math.abs(best - top)) best = v; });
+    if (best !== null) top = best;
+    H.style.setProperty('--isg-tabtop', Math.round(top) + 'px');
+    if (window.innerWidth < 768 && br && br.height && window.pageYOffset < 5) {
+      Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-head > *'), function (e) {
+        var had = parseFloat(e.getAttribute('data-isg-push')) || 0, r = e.getBoundingClientRect(), t = r.top - had;
+        var need = r.height > 4 && r.height < 80 && t < br.top && t + r.height > br.top - 8 ? Math.ceil(br.top + 12 - t) : 0;
+        if (Math.abs(need - had) > 1) { if (need) { e.style.setProperty('margin-top', need + 'px', 'important'); e.setAttribute('data-isg-push', need); } else { e.style.removeProperty('margin-top'); e.removeAttribute('data-isg-push'); } }
+      });
+    }
+  }
+  /* keep checking until the page is showing and the place has held still for 2 seconds (15 seconds at most) */
+  var iv = setInterval(function () {
+    n++; if (document.body) place();
+    var v = H.style.getPropertyValue('--isg-tabtop');
+    same = v === last && document.querySelector('.isg-ld-mosaic, .listingDetail-next-button') && !H.classList.contains('isg-ldh') ? same + 1 : 0; last = v;
+    if (n > 300 || same > 40) clearInterval(iv);
+  }, 50);
+  /* and once more at the moment the page is shown, before it paints */
+  new MutationObserver(function () { if (document.body && !H.classList.contains('isg-ldh')) place(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; setTimeout(place, 400); } });
 })();
 </script>
