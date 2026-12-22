@@ -49,31 +49,41 @@ function isgLakeMapDepth(get) {
     key.appendChild(src);
     box.appendChild(key);
 
-    /* the legend takes the corner, and the shape, that hides the least of the map */
+    /* the legend slides along the map's edges, stacked or in one row, to the spot that hides the least water, road and lettering */
     function place() {
-      var b = box.getBoundingClientRect();
+      var b = box.getBoundingClientRect(), C = 10;
       if (b.width < 100) return;
-      var m = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint(), other = svg.querySelectorAll('.isg-wmap__ow'), best = null;
-      var solid = [].map.call(svg.querySelectorAll('text, g.isg-wb'), function (t) { return t.getBoundingClientRect(); })
-        .concat([].map.call(document.querySelectorAll('.isg-wtabs, .isg-wmap button'), function (t) { return t.getBoundingClientRect(); }))
-        .filter(function (r) { return r.width; });
+      var m = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint(), nx = Math.ceil(b.width / C), ny = Math.ceil(b.height / C), cell = [], best = null;
+      var other = [].slice.call(svg.querySelectorAll('.isg-wmap__ow')), road = [].slice.call(svg.querySelectorAll('path[fill="none"][stroke="#fff"]:not([vector-effect])'));
+      for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+        pt.x = b.left + (i + .5) * C; pt.y = b.top + (j + .5) * C;
+        var q = pt.matrixTransform(m);
+        cell.push([].some.call(own, function (p) { return p.isPointInFill(q); }) ? 6 : other.some(function (p) { return p.isPointInFill(q); }) ? 1.5 :
+          road.some(function (p) { return p.isPointInStroke(q); }) ? 1 : 0);
+      }
+      [].concat([].slice.call(svg.querySelectorAll('text, g.isg-wb')), [].slice.call(document.querySelectorAll('.isg-wtabs, .isg-wmap button'))).forEach(function (t) {
+        var r = t.getBoundingClientRect();
+        if (!r.width) return;
+        for (var j = Math.max(0, Math.floor((r.top - b.top - 4) / C)); j < Math.min(ny, (r.bottom - b.top + 4) / C); j++)
+          for (var i = Math.max(0, Math.floor((r.left - b.left - 4) / C)); i < Math.min(nx, (r.right - b.left + 4) / C); i++) cell[j * nx + i] += 8;
+      });
       ['', ' is-row'].forEach(function (shape, si) {
         key.className = 'isg-wdk' + shape;
-        var w = key.offsetWidth, h = key.offsetHeight;
-        ['bl', 'br', 'tl', 'tr'].forEach(function (c, ci) {
-          var x = b.left + (c[1] === 'l' ? 10 : b.width - w - 10), y = b.top + (c[0] === 't' ? 10 : b.height - h - 10), cost = ci * .5 + si * .2;
-          for (var i = 0; i <= 8; i++) for (var j = 0; j <= 6; j++) {
-            pt.x = x - 6 + (w + 12) * i / 8; pt.y = y - 6 + (h + 12) * j / 6;
-            var q = pt.matrixTransform(m);
-            [].forEach.call(own, function (p) { if (p.isPointInFill(q)) cost += 6; });
-            [].forEach.call(other, function (p) { if (p.isPointInFill(q)) cost += .4; });
-          }
-          solid.forEach(function (r) { if (r.left < x + w + 4 && r.right > x - 4 && r.top < y + h + 4 && r.bottom > y - 4) cost += 8; });
-          if (!best || cost < best.cost) best = { cost: cost, cls: 'isg-wdk is-' + c + shape };
-        });
+        var w = key.offsetWidth, h = key.offsetHeight, X = b.width - w - C, Y = b.height - h - C;
+        function test(x, y) {
+          var cost = si * .5 + (x > C && x < X ? .6 : 0) + (y > C && y < Y ? .6 : 0) + (y < Y ? .3 : 0);
+          for (var j = Math.floor(y / C); j < Math.min(ny, (y + h) / C); j++) for (var i = Math.floor(x / C); i < Math.min(nx, (x + w) / C); i++) cost += cell[j * nx + i];
+          if (!best || cost < best.cost - .01) best = { cost: cost, x: x, y: y, cls: 'isg-wdk' + shape };
+        }
+        if (X < C || Y < C) return;
+        for (var y = C; y <= Y; y += C) { test(C, y); test(X, y); }
+        for (var x = C; x <= X; x += C) { test(x, Y); test(x, C); }
+        test(C, Y); test(X, Y);
       });
-      key.className = best.cls;
-      key.setAttribute('data-cost', best.cost.toFixed(1));
+      key.className = best ? best.cls : 'isg-wdk is-row';
+      key.style.left = (best ? best.x : C) + 'px';
+      key.style.top = (best ? best.y : C) + 'px';
+      key.setAttribute('data-cost', best ? best.cost.toFixed(1) : '');
     }
     place();
     /* the page finishes its names and crop a little later */
@@ -92,11 +102,10 @@ function isgLakeMapDepth(get) {
       if (!d.length || svg.querySelector('.isg-wdl')) return;
       var st = document.createElement('style');
       st.id = 'isg-lakedepth-css';
-      st.textContent = '.isg-wdk{position:absolute;z-index:2;max-width:calc(100% - 20px);box-sizing:border-box;background:#eee;padding:6px 8px;color:#0C0F24;font:400 13px/18px Roboto,sans-serif;pointer-events:none;text-align:left}' +
+      st.textContent = '.isg-wdk{position:absolute;z-index:2;max-width:calc(100% - 20px);box-sizing:border-box;width:max-content;background:#eee;padding:6px 8px;color:#0C0F24;font:400 13px/18px Roboto,sans-serif;pointer-events:none;text-align:left}' +
         '.isg-wdk b{display:block;font-weight:500}.isg-wdk small{display:block;font-size:11px;line-height:15px;color:#55535f;max-width:150px}' +
         '.isg-wdk-set{display:flex;flex-direction:column;margin:2px 0 4px}.isg-wdk-set span{display:flex;align-items:center;gap:6px}' +
-        '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}.isg-wdk.is-row small{max-width:none}' +
-        '.isg-wdk.is-bl,.isg-wdk.is-br{bottom:10px}.isg-wdk.is-tl,.isg-wdk.is-tr{top:10px}.isg-wdk.is-bl,.isg-wdk.is-tl{left:10px}.isg-wdk.is-br,.isg-wdk.is-tr{right:10px}';
+        '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}.isg-wdk.is-row small{max-width:none}';
       document.head.appendChild(st);
       draw(svg, rec.map, d);
     });
