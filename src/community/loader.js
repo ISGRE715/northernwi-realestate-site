@@ -23,7 +23,8 @@
 
   function build(d, hm) {
     var st = document.createElement('style'); st.id = 'isg-community-css'; st.textContent = CSS; document.head.appendChild(st);
-    var host = document.createElement('div'); host.className = 'isg-cmhost'; hm.appendChild(host);
+    /* a section, because the page stays hidden until its sections, headings and images hold still */
+    var host = document.createElement('section'); host.className = 'isg-cmhost'; hm.appendChild(host);
     var tabs = document.createElement('div'); tabs.className = 'isg-wtabs isg-cmtabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Map view');
     /* the live map's pins and key sit above anything laid over them, so they are out of sight while the lots show */
     var on = [['Community Map', true], ['Area Map', false]].map(function (t) {
