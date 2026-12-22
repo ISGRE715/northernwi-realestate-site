@@ -3,11 +3,10 @@
 .isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible}
 .isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%}
 .isg-dm-name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em}
-.isg-dm-sub{font-size:14px;line-height:20px;color:#333}
 .isg-dm-legend{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111}
 .isg-dm-keys,.isg-dm-set{display:flex}
 .isg-dm-col{width:190px}
-.isg-dm-col .isg-dm-keys,.isg-dm-col .isg-dm-set{flex-direction:column;gap:6px}
+.isg-dm-col .isg-dm-keys,.isg-dm-col .isg-dm-set{flex-direction:column;align-items:flex-start;gap:6px}
 .isg-dm-row{width:100%}
 .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px}
 .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap}

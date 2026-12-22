@@ -105,7 +105,6 @@ function isgDepthMap(host, data, home, address) {
   host.textContent = '';
   var frame = div('isg-dm-frame', host), title = div('isg-dm-title', frame);
   div('isg-dm-name', title, data.name);
-  div('isg-dm-sub', title, 'Depth in feet. Deepest point ' + data.max + ' ft.');
   if (data.page) {
     var go = document.createElement('a');
     go.className = 'isg-dm-go'; go.href = data.page; go.textContent = 'Browse ' + data.name;
@@ -126,8 +125,13 @@ function isgDepthMap(host, data, home, address) {
   DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
   });
+  /* the deepest point is a row in the lake facts; a lake without facts yet has it under its depth lines */
+  var facts = (data.info || []).map(function (g) {
+    return g[0] === 'The lake' ? [g[0], [].concat(g[1].slice(0, 1), [['Max depth', data.max + ' ft']], g[1].slice(1))].concat(g.slice(2)) : g;
+  });
+  if (!facts.length) div('isg-dm-key', deep, 'Deepest point ' + data.max + ' ft');
   /* lake and shoreline facts, in the space the lake's shape leaves empty. On a phone the first few show and a button opens the rest. */
-  var info = null, cols = [], shut = true, groups = (data.info || []).map(function (g) {
+  var info = null, cols = [], shut = true, groups = facts.map(function (g) {
     if (!info) { info = div('isg-dm-info', frame); cols = [div('isg-dm-part', info), div('isg-dm-part', info)]; }
     var d = div('isg-dm-group', cols[g[2] ? 1 : 0]);
     var top = div('isg-dm-head', d, g[3] ? '' : g[0]);
@@ -269,7 +273,7 @@ function isgDepthMap(host, data, home, address) {
     el('path', { d: lake, fill: '#000', stroke: '#000', 'stroke-width': 3 }, m);
     var f = frame.getBoundingClientRect(), t = el('g', { filter: 'url(#' + id + 'w)' }, m);
     el('path', { d: 'M0 0H' + W + 'V' + H + 'H0Z', fill: 'none', stroke: '#000', 'stroke-width': 12 }, t);
-    return [title, legend].concat(groups, info ? [more] : []).filter(function (e) { return e.offsetHeight; }).map(function (e) {
+    return [title].concat([].slice.call(legend.querySelectorAll('.isg-dm-key')), groups, info ? [more] : []).filter(function (e) { return e.offsetHeight; }).map(function (e) {
       var r = e.getBoundingClientRect(), b = [r.left - f.left - 8, r.top - f.top - 6, r.right - f.left + 8, r.bottom - f.top + 6];
       el('rect', { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], fill: '#000' }, t);
       return b;
