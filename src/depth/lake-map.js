@@ -117,3 +117,21 @@ function isgLakeMapDepth(get) {
   }
   wait(200);
 }
+
+/* A lake on a chain that has its own page links up to it, right under the lake's name. */
+function isgChainLink(id) {
+  var c = CHAINS.filter(function (c) { return c[2].indexOf(id) >= 0; })[0];
+  function put() {
+    var h = document.querySelector('h1.cb-title'), box = h && h.closest('.cbl__widget');
+    if (!box || document.querySelector('.isg-upchain')) return;
+    var p = document.createElement('p'), a = document.createElement('a');
+    p.className = 'isg-upchain';
+    p.style.cssText = 'margin:0 0 14px;font:400 16px/24px Roboto,sans-serif;color:#111';
+    a.href = c[1]; a.textContent = c[0]; a.style.cssText = 'color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px';
+    p.appendChild(document.createTextNode(/chain/i.test(c[0]) ? 'Part of the ' : 'See '));
+    p.appendChild(a);
+    box.parentNode.insertBefore(p, box.nextSibling);
+  }
+  if (!c) return;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+}

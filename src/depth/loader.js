@@ -3,7 +3,7 @@
 (function () {
   var BASE = window.ISG_DEPTH_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'depth/')) || '';
   function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
-  if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) return isgLakeMapDepth(get);
+  if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) { isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get); }
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
 
