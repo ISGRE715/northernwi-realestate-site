@@ -88,8 +88,12 @@ html.isg-scrolled .isg-fold-cue{display:none !important;}
   var HH=0,rt=null;
   function refit(){if(window.scrollY>8||window.innerWidth>767)return;clearTimeout(rt);rt=setTimeout(function(){fit(true);},120);}
   if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(refit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',refit);}
-  function room(){var st=q('.isg-wi-head__stats');if(!st||!W)return;var b=st.getBoundingClientRect().bottom+window.scrollY,H=Math.round(Math.min(window.innerHeight,(window.visualViewport&&window.visualViewport.height)||1e9));if(Math.abs(H-b)>3)refit();}
-  if(window.ResizeObserver){var ro=0,roi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro'),hd=q('.isg-wi-head');if(it&&hd&&!ro){ro=new ResizeObserver(function(){if(!busy)room();});ro.observe(it);ro.observe(hd);clearInterval(roi);}},300);setTimeout(function(){clearInterval(roi);},15000);}
+  // 2026-12-22 p (Alex's phone still showed the band): the head above the text settled after the fit and moved the text up, leaving the room
+  // between text and numbers; nothing changed size, so nothing re-ran. Also refit when that gap is too big while the text is below its largest size.
+  function room(){var st=q('.isg-wi-head__stats'),it=q('.isg-wi-head .isg-wi-intro');if(!st||!W)return;var sr=st.getBoundingClientRect(),b=sr.bottom+window.scrollY,H=Math.round(Math.min(window.innerHeight,(window.visualViewport&&window.visualViewport.height)||1e9));if(Math.abs(H-b)>3){refit();return;}
+    if(it){var p=it.querySelector('p'),fs=p?parseFloat(getComputedStyle(p).fontSize):18;if(fs<17.9&&sr.top-it.getBoundingClientRect().bottom>44)refit();}}
+  var rpi=setInterval(function(){if(!busy)room();},600);setTimeout(function(){clearInterval(rpi);},20000);
+  if(window.ResizeObserver){var ro=0,roi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro'),hd=q('.isg-wi-head');if(it&&hd&&!ro){ro=new ResizeObserver(function(){if(!busy)room();});ro.observe(it);ro.observe(hd);var sx=q('.isg-wi-head__stats');if(sx)ro.observe(sx);clearInterval(roi);}},300);setTimeout(function(){clearInterval(roi);},15000);}
   window.addEventListener('load',function(){setTimeout(room,300);});[2500,5000,9000].forEach(function(t){setTimeout(room,t);});
   function cards(){
     var m=q('.isg-wi'),box=m&&m.querySelector('.isg-wibox');
