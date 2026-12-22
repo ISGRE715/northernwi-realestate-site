@@ -177,6 +177,15 @@
     });
     return Promise.all([X.newest(cond(), 'New Listings'), X.sales('Our Sales'), still]).then(function (r) {
       D.documentElement.classList.add('isgx-home');
+      /* same rule as pull() in isg-homesec-js, but run whenever the top section changes height: pull() stops after 10 s */
+      var hp = D.querySelector('.isg-wi.is-home .isg-hp'), bk = hp && hp.closest('.afe-block'), nx = bk && bk.nextElementSibling;
+      var meet = function () {
+        if (!nx || !hp.offsetHeight || getComputedStyle(hp).position !== 'absolute') { return; }
+        var want = Math.round(hp.getBoundingClientRect().bottom - bk.getBoundingClientRect().bottom), now = parseFloat(nx.style.marginTop) || 0;
+        if (Math.abs(want - now) > 2) { nx.style.marginTop = want + 'px'; }
+      };
+      if (nx && W.ResizeObserver) { var ro = new ResizeObserver(function () { setTimeout(meet, 60); }); ro.observe(bk); ro.observe(hp); }
+      [500, 2000, 6000, 12000].forEach(function (t) { setTimeout(meet, t); });
       rv.prepend(X.types()); rv.prepend(r[0]);
       rv.after(r[1]); var t = X.two(); t.classList.add('is-last'); r[1].after(t); X.done();
     });
