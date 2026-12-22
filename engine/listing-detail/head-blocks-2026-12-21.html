@@ -18,7 +18,7 @@ html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #l
 (function () {
   var p = location.pathname;
   if (p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
-  var H = document.documentElement, T = 52, G = 24, w = 0, n = 0;
+  var H = document.documentElement, T = 52, G = 24, w = window.innerWidth, n = 0, last = '', same = 0;
   var s = document.createElement('style');
   s.textContent = '@media (max-width:991px){html body:not(#isg-x) .sp-header .af-header-menu-button.isg-ham{top:var(--isg-tabtop,calc(70% - 26px)) !important}}';
   document.head.appendChild(s);
@@ -34,9 +34,12 @@ html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #l
     if (a && top < a.b + G && top + T > a.t - G) { top = a.b + G; if (top + T > floor) top = a.t - G - T; }
     H.style.setProperty('--isg-tabtop', Math.round(top) + 'px');
   }
+  /* keep checking until the page is showing and the place has held still for 2 seconds (15 seconds at most) */
   var iv = setInterval(function () {
     n++; if (document.body) place();
-    if (n > 150 || (n > 20 && document.querySelector('.isg-ld-mosaic, swiper-container') && !H.classList.contains('isg-ldh'))) { clearInterval(iv); w = window.innerWidth; }
+    var v = H.style.getPropertyValue('--isg-tabtop');
+    same = v === last && document.querySelector('.isg-ld-mosaic, .listingDetail-next-button') && !H.classList.contains('isg-ldh') ? same + 1 : 0; last = v;
+    if (n > 300 || same > 40) clearInterval(iv);
   }, 50);
   window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; setTimeout(place, 400); } });
 })();
