@@ -14,7 +14,8 @@ function isgDepthMap(host, data, home, address) {
   var STYLE = [['11 4', 1.1], ['5 3', 1.2], ['2 2.5', 1.4], ['0.1 4.5', 2.2], ['9 3 1.5 3', 1.3]];
   var DEPTHS = data.lines.map(function (l) { return l[0]; }).sort(function (a, b) { return a - b; })
     .filter(function (d, i, a) { return !i || d !== a[i - 1]; });
-  var GAP = 14, EDGE = 3, LAND = data.land || [];
+  var GAP = 14, EDGE = 3, RIM = 30,   /* land shown above and below a lake that fills the height of the facts */
+     LAND = data.land || [];
   /* room each marker needs around its point, px: left, top, right, bottom. The pin stands on its point. */
   var PIN = [14, 38, 14, 3], BADGE = [10, 10, 10, 10];
   var marks = LAND.map(function (p) { return [p, BADGE]; });
@@ -188,14 +189,14 @@ function isgDepthMap(host, data, home, address) {
   function arrange(W) {
     var T = { w: Math.ceil(title.offsetWidth), h: Math.ceil(title.offsetHeight) };
     var row = size('isg-dm-row'), col = size('isg-dm-col'), narrow = W < 600;
-    /* a tall thin lake leaves empty space beside it at any size, so it is drawn a little shorter */
-    var maxH = (narrow ? Math.min(W, 400) : info ? (W < 900 ? 430 : 500) : 380) * Math.max(.85, Math.min(1, .6 + .5 * LW / LH));
-    var full = Math.min((W - 2 * EDGE) / LW, maxH / LH), best = null;
+    /* the lake is drawn as large as its space allows: with facts beside it, as tall as they are; else up to this height */
+    var maxH = narrow ? Math.min(W, 480) : info ? 500 : 420, best = null;
     var legends = ['under', 'bl', 'br', 'tr', 'row'];
     var sides = [];
     if (info && W >= 600) [300, 260, 230].forEach(function (w) { sides.push(infoSize('side', w)); if (cols[1].firstChild) sides.push(infoSize('split', w)); });
     var foot = info ? infoSize('foot', W) : null;
-    for (var step = 0; step < 18; step++) {
+    var tall = sides.reduce(function (m, d) { return Math.max(m, d.h - 2 * RIM); }, maxH), full = Math.min((W - 2 * EDGE) / LW, tall / LH);
+    for (var step = 0; step < 26; step++) {
       var s = full * (1 - step * .035), w = LW * s, h = LH * s, over = [0, 0, 0, 0];
       stay.forEach(function (m) {
         var x = (m[0][0] - x0) * s, y = (m[0][1] - y0) * s, b = m[1];
@@ -204,9 +205,10 @@ function isgDepthMap(host, data, home, address) {
       if (w + over[0] + over[2] + 2 * EDGE > W + .5) continue;
       ['mid', 'beside', 'right', 'left'].concat(sides).forEach(function (al) {
         var side = al.cls ? al : null;
+        if (h > (side ? Math.max(maxH, side.h - 2 * RIM) : maxH) + 1) return;
         var split = side && side.low, free = Math.max(T.w, col.w, split ? side.w : 0) + GAP;   /* beside: centred in the space next to the text */
         if (al === 'beside' && w + EDGE > W - free) return;
-        if (side && w > W - side.w - 2 * GAP) return;
+        if (side && w > W - side.w - 2 * GAP - (split ? side.w + RIM : 0)) return;
         /* facts down the right side: the lake sits in the middle of what is left, or tight against them */
         var ox = side ? Math.max(EDGE, (Math.min(free, W - side.w - GAP - w) + W - side.w - GAP - w) / 2) : al === 'mid' ? (W - w) / 2 : al === 'beside' ? (W + free - w) / 2 : al === 'right' ? W - w - EDGE : EDGE;
         ox = Math.max(EDGE + over[0], Math.min(ox, W - w - EDGE - over[2]));
@@ -243,6 +245,8 @@ function isgDepthMap(host, data, home, address) {
           if (side) {
             if (ox + w + over[2] + GAP > W - side.w) return;
             H = Math.max(H, side.h);
+            /* spare height is shared above and below the lake */
+            oy += Math.max(0, (H - oy - h - over[3] - EDGE) / 2);
             if (split) {
               low = Math.max(bh + 24, oy + bottom(0, side.w) + GAP);
               H = Math.max(H, low + side.low);
@@ -388,9 +392,9 @@ function isgDepthMap(host, data, home, address) {
     return d + 'L' + at(p[p.length - 1][0], p[p.length - 1][1]);
   }
   /* buildings near the shore, true to shape: small solid grey, no outline, so they read as texture behind the lines */
-  function buildings(X, Y, s) {
+  function buildings(X, Y, s, H) {
     if (!data.bld) return;
-    el('path', { 'class': 'isg-dm-bld', fill: '#8e8e96', d: data.bld.map(function (b) {
+    el('path', { 'class': 'isg-dm-bld', fill: '#8e8e96', d: data.bld.filter(function (b) { var y = Y([0, b[1]]); return y > 5 && y < H - 5; }).map(function (b) {
       for (var i = 0, d = ''; i < b.length; i += 2) d += (i ? 'L' : 'M') + X([b[i], 0]).toFixed(1) + ' ' + Y([0, b[i + 1]]).toFixed(1);
       return d + 'Z';
     }).join('') }, svg);
@@ -490,7 +494,7 @@ function isgDepthMap(host, data, home, address) {
     L.cols = L.al === 'side' ? [[W - L.info.w - 8, -9, W + 9, L.H + 9]].concat(L.open ? [[-9, -9, L.info.w + 8, L.H + 9]] : []) : [];
     nameBoxes = [];
     onward(W, L, X, Y, path, s);
-    buildings(X, Y, s);
+    buildings(X, Y, s, L.M);
     var miss = roads(W, L, X, Y, path, s);
     if (test) return miss;
     /* a lake drawn very narrow gets a finer shore, so its two banks never merge */

@@ -180,7 +180,7 @@ function isgRoadTry(list, o, first, sea) {
     if (!best && (o.every || e === own)) {
       (sea ? [18, 24, 36, 50, 66, 84] : [18, 24, 36, 50, 66]).forEach(function (reach) { if (!best) forms.forEach(function (rows) {
         var ww = Math.max.apply(0, rows.map(function (t) { return t.length; })) * o.size * .54 + 4, tall = hh + (rows.length - 1) * 6.5;
-        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += 5) if (p[i] && (sea === 3 || !allNames.some(function (n) { return n && by[n] !== e && gapTo(n, p[i][0], p[i][1]) < 12; }))) for (var a = 0; a < 16; a++) {
+        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += 5) if (p[i] && (sea === 3 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, p[i][0], p[i][1]) < 12; }))) for (var a = 0; a < 16; a++) {
           var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8), q = p[i], end = [q[0] + dx * reach, q[1] + dy * reach], cells = [];
           /* the line meets the middle of the name's nearest side */
           var flat = Math.abs(dx) > .5, x = end[0] + (flat ? (dx > 0 ? 1 : -1) * (ww / 2 + 2) : 0), y = end[1] + (flat ? 0 : (dy > 0 ? 1 : -1) * (tall + 2));
