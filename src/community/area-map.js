@@ -62,7 +62,7 @@ function isgAreaMap(hm, el, d) {
   }
   function frame(list) {
     var b = new mapboxgl.LngLatBounds(home, home); list.forEach(function (p) { b.extend(p); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: small ? { top: 30, bottom: 60, left: 45, right: 60 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 13, duration: 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: small ? { top: 34, bottom: 90, left: 40, right: 100 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 13, duration: 700 });
   }
   function say(name, sub, row) {
     card.innerHTML = ''; card.classList.toggle('is-on', !!name); if (!name) return;

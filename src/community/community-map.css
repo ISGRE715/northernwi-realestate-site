@@ -61,7 +61,7 @@ body .isg-sec .isg-cmtabs button.is-on{background:none;color:#000;box-shadow:ins
 .isg-cmin > .isg-cmhost{top:28px}
 body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important}
 .isg-cmin.isg-maplist-map{background:none!important;overflow:hidden}
-.isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{top:28px}
+.isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{position:relative!important;top:28px}
 .isg-cmin.isg-maplist-map > .mapboxgl-control-container{position:absolute;inset:28px 0 0 0;pointer-events:none}
 .isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
 .isg-cmon .isg-maplist-map *{visibility:hidden!important}
