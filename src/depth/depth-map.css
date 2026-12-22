@@ -1,0 +1,12 @@
+.isg-dm{border-top:2px solid #111;padding-top:14px;margin:0 0 40px;color:#111;font-family:Roboto,sans-serif}
+.isg-dm-frame{position:relative}
+.isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible}
+.isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%}
+.isg-dm-name{font:800 20px/28px Manrope,sans-serif}
+.isg-dm-sub{font-size:14px;line-height:20px;color:#333}
+.isg-dm-legend{position:absolute;z-index:1;display:flex;font-size:14px;line-height:20px;color:#111}
+.isg-dm-col{flex-direction:column;gap:6px;width:max-content}
+.isg-dm-row{flex-flow:row wrap;gap:4px 16px;width:max-content;max-width:100%}
+.isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111}
+.isg-dm-src{margin-top:16px;font-size:12px;line-height:18px;color:#686672}

@@ -1,0 +1,62 @@
+/* Listing and sold detail pages: find the lake from the listing's own location, draw its depth map above Key Details.
+   A lake without a file, or a home not on it, leaves the page as it is. */
+(function () {
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  var BASE = window.ISG_DEPTH_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'depth/')) || '';
+  var ONSHORE = 80;   /* metres from the water's edge */
+
+  /* WGS84 to Wisconsin Transverse Mercator (EPSG:3071), metres */
+  function wtm(lat, lon) {
+    var R = Math.PI / 180, a = 6378137, f = 1 / 298.257222101, e = f * (2 - f), p = lat * R, A = (lon + 90) * R * Math.cos(p);
+    var n = a / Math.sqrt(1 - e * Math.pow(Math.sin(p), 2)), T = Math.pow(Math.tan(p), 2), g = e / (1 - e), C = g * Math.pow(Math.cos(p), 2);
+    var M = a * ((1 - e / 4 - 3 * e * e / 64 - 5 * e * e * e / 256) * p - (3 * e / 8 + 3 * e * e / 32 + 45 * e * e * e / 1024) * Math.sin(2 * p) +
+      (15 * e * e / 256 + 45 * e * e * e / 1024) * Math.sin(4 * p) - 35 * e * e * e / 3072 * Math.sin(6 * p));
+    return [520000 + .9996 * n * (A + (1 - T + C) * Math.pow(A, 3) / 6 + (5 - 18 * T + T * T + 72 * C - 58 * g) * Math.pow(A, 5) / 120),
+      -4480000 + .9996 * (M + n * Math.tan(p) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24 + (61 - 58 * T + T * T + 600 * C - 330 * g) * Math.pow(A, 6) / 720))];
+  }
+  function toShore(p, r) {
+    for (var i = 0, m = 1e9; i < r.length; i++) {
+      var a = r[i], b = r[(i + 1) % r.length], dx = b[0] - a[0], dy = b[1] - a[1], q = dx * dx + dy * dy;
+      var t = q ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / q)) : 0;
+      m = Math.min(m, Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]));
+    }
+    return m;
+  }
+  function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function where() {
+    var hit = null;
+    [].forEach.call(document.querySelectorAll('input[type=hidden]'), function (i) {
+      if (hit || i.value.indexOf('mapCenter') < 0) return;
+      try { var c = JSON.parse(i.value); c = c.mapCenter || (c.data && c.data.mapCenter); if (+c.lat && +c.lng) hit = wtm(+c.lat, +c.lng); } catch (e) {}
+    });
+    return hit;
+  }
+  function spot() {
+    return [].filter.call(document.querySelectorAll('.lofty-info-title'), function (e) { return /^key details$/i.test(e.textContent.trim()); })[0];
+  }
+  function start() {
+    var P = where();
+    if (!P || document.querySelector('.isg-dm')) return;
+    get('index.json').then(function (ix) {
+      if (!ix) return;
+      return Promise.all(Object.keys(ix).filter(function (k) {
+        var b = ix[k];
+        return P[0] > b[0] - ONSHORE && P[0] < b[0] + b[2] + ONSHORE && P[1] < b[1] + ONSHORE && P[1] > b[1] - b[3] - ONSHORE;
+      }).map(function (k) { return get(k + '.json'); }));
+    }).then(function (all) {
+      var best = null;
+      (all || []).forEach(function (d) {
+        if (!d) return;
+        var h = [P[0] - d.at[0], d.at[1] - P[1]], m = Math.min.apply(0, d.shore.map(function (r) { return toShore(h, r); }));
+        if (m <= ONSHORE && (!best || m < best.m)) best = { m: m, d: d, h: h };
+      });
+      var key = spot();
+      if (!best || !key || document.querySelector('.isg-dm')) return;
+      var st = document.createElement('style'); st.id = 'isg-depth-css'; st.textContent = CSS; document.head.appendChild(st);
+      var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
+      key.parentNode.insertBefore(host, key);
+      isgDepthMap(host, best.d, best.h);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
