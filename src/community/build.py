@@ -1,0 +1,5 @@
+# src/community/*.js + css -> js/isg-community-{hash}.js. Run from the repo root.
+import json,hashlib
+css=' '.join(l.strip() for l in open('src/community/community-map.css'))
+js='(function(){var CSS='+json.dumps(css)+';\n'+open('src/community/community-map.js').read()+open('src/community/loader.js').read()+'})();\n'
+f=f"js/isg-community-{hashlib.sha256(js.encode()).hexdigest()[:8]}.js"; open(f,'w').write(js); print(f,len(js))
