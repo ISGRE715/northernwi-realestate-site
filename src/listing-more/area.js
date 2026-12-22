@@ -56,9 +56,9 @@
     '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar.is-nine{grid-template-columns:repeat(3,auto)}.isg-near__list{padding-right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
     '.isg-near-off{display:none!important}';
   /* site.css hides this section on phones, where Lofty's own map was no use */
-  if (IDX) CSS = CSS.replace(/font:(400|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:$1 $2font-$3-$1,$3,').replace(/font:(500) ([^;}]*?)Roboto,/g, 'font:$1 $2font-Roboto-500,Roboto,') +
+  if (IDX) CSS = CSS.replace(/font:(400|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace(/font:(500) ([^;}]*?)Roboto,/g, 'font:400 $2font-Roboto-500,Roboto,') +
     '.md-map[data-isg-near][data-isg-near]{display:block!important}.md-map[data-isg-near]>.mg-container>*:not(.isg-near):not(.mg-title){display:none!important}' +
-    '.isg-near{padding-bottom:10px}.isg-near__bar{margin-top:6px}.isg-near__body{background:#fff;box-shadow:var(--isg-sh-2)}.isg-near__list{background:#fff}.isg-near__row b.isg-near__min{font-family:font-Roboto-700,Roboto,sans-serif}' +
+    '.isg-near{padding-bottom:10px}.isg-near__bar{margin-top:6px}.isg-near__body{background:#fff;box-shadow:var(--isg-sh-2)}.isg-near__list{background:#fff}.isg-near__row b.isg-near__min{font-family:font-Roboto-700,Roboto,sans-serif;font-weight:400}' +
     '.md-map[data-isg-near] .mg-title{margin-bottom:0!important}' +
     '@media (max-width:767px){.md-map[data-isg-near]>.mg-container{padding-left:15px!important;padding-right:15px!important;box-sizing:border-box}}';
 

@@ -21,9 +21,9 @@
     '#isg-sheet .s-foot{position:absolute;left:0;right:0;top:10.17in;text-align:center;font:400 9pt/1.5 Manrope,Arial,sans-serif}#isg-sheet .s-foot b{display:block;margin-top:.07in;font:500 9pt/1.4 Roboto,Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}' +
     '#isg-sheet .s-mark{position:absolute;right:.5in;top:10.2in;width:.72in;height:.48in;display:flex;justify-content:flex-end}#isg-sheet .s-mark svg{height:100%;width:auto}' +
     '@media print{@page{size:letter;margin:0}html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;opacity:1!important;visibility:visible!important}html.isg-sheeted body>*:not(#isg-sheet){display:none!important}html.isg-sheeted #isg-sheet{display:block!important;position:relative!important;left:0!important;margin:0!important;height:10.98in!important}}';
-  if (IDX) CSS = CSS.replace(/font:(400|500|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:$1 $2font-$3-$1,$3,') +
-    '#isg-sheet .s-top{left:.5in;right:.5in;width:auto;border-bottom:1.5pt solid #0c0f24;height:1.42in}#isg-sheet .s-top img{width:auto;height:.92in;margin-top:.3in}#isg-sheet .s-row b{font-family:font-Roboto-700,Roboto,sans-serif}' +
-    '.share-btn .share-item.isg-print svg{display:block;width:20px;height:20px}.share-btn .share-item.isg-print{display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer}';
+  if (IDX) CSS = CSS.replace(/font:(400|500|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,') +
+    '#isg-sheet .s-top{left:.5in;right:.5in;width:auto;border-bottom:1.5pt solid #0c0f24;height:1.42in}#isg-sheet .s-top img{width:auto;height:.92in;margin-top:.3in}#isg-sheet .s-row b,#isg-sheet .s-text b{font-family:font-Roboto-700,Roboto,sans-serif;font-weight:400}' +
+    '.tour-btn-container .share-btn{gap:14px}.share-btn .share-item.isg-print svg{display:block;width:20px;height:20px}.fixed-banner .share-item.isg-print svg,.pc-fixed-banner .share-item.isg-print svg{width:26px;height:26px}.share-btn .share-item.isg-print{display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer}';
   function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function txt(root, s) { var e = root.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
 

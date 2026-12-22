@@ -9,3 +9,7 @@ One file, built from the four sources here and loaded by one line in the site's 
 
 Build: join the four in that order with a semicolon between, run terser -c -m, name it by the first 8 of its sha256
 (js/isg-listing-more-{hash}.min.js), then point the Body box line at the new commit and name.
+
+idx.inter-state.realestate runs area.js and sheet.js too, from the same sources: join those two, same terser flags, name it
+js/isg-listing-more-idx-{hash}.min.js, then point the last block of site.js in the idx repo at the new commit and name.
+A change to either source is built for both sites.
