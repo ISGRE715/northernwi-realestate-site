@@ -133,7 +133,7 @@
     var two2 = X.two(c); two2.classList.add('is-last');
     [hero, grid, cty, X.types(k, 'Other Property Types'), two2].forEach(function (e) { host.appendChild(e); });
     NM.forEach(function (n) { q(cond(t.c, two(n))).then(function (d) { var a = cty.querySelector('[data-c="' + n + '"]'); if (!a) { return; } a.querySelector('.isgx__n').textContent = d.counts ? num(d.counts) + ' for sale' : 'None for sale'; if (!d.counts) { a.removeAttribute('href'); a.classList.add('o'); } }); });
-    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'active', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN }; W.ISG_MAP(); }
+    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'all-listing', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN }; W.ISG_MAP(); }
     return X.all(c, 'MLS_LIST_DATE_L_DESC').then(function (r) {
       var cut = Date.now() / 1000 - 30 * 86400, set = function (s, v) { hero.querySelector('[data-s=' + s + ']').textContent = v; };
       set('n', num(r.n)); set('w', num(r.L.filter(function (l) { return Number(l.mlsListDateL) > cut; }).length));
