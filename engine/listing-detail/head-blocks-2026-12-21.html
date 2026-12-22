@@ -1,0 +1,125 @@
+<style id="isg-ld-arrows">
+/* Listing and sold detail pages: every photo arrow looks like the side menu tab (Alex 2026-12-21: "they just dont ever match").
+   Same box (30 x 52, #eee, square corners), same chevron (FontAwesome angle, 30px, navy 12,15,36). The two glyphs are literal
+   FontAwesome characters (angle-left U+F104, angle-right U+F105), never escapes, because the save strips backslashes.
+   The arrows keep their own edge inset; the side menu tab moves out of their way instead (block isg-ld-tab). */
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all,html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button{width:30px !important;height:52px !important;min-width:0 !important;padding:0 !important;background:#eee none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;display:flex !important;align-items:center !important;justify-content:center !important;color:rgb(12,15,36) !important;opacity:1 !important;margin-top:-26px !important}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all[hidden],html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button.swiper-button-disabled,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button.swiper-button-disabled{display:none !important}
+html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button i,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button i{display:none !important}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all::before,html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button::before,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button::before{content:"";font-family:FontAwesome;font-size:30px;line-height:30px;font-weight:400;font-style:normal;color:rgb(12,15,36);display:block}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button::before{content:""}
+/* the plugin's own photo arrows stay hidden wherever the mosaic is shown (768px and up) */
+@media (min-width:768px){html body #lofty-listing-pictures.isg-has-mosaic > .listingDetail-prev-button.listingDetail-prev-button,html body #lofty-listing-pictures.isg-has-mosaic > .listingDetail-next-button.listingDetail-next-button{display:none !important}}
+</style>
+<script id="isg-ld-tab">
+/* Listing and sold detail pages, under 992px: the side menu tab sits lower than the photo arrows (Alex 2026-12-21).
+   Its place is 70% down the screen; if a photo arrow is there, 24px below that arrow; if that runs into the
+   bottom bar, 24px above the arrow. Worked out while the page is still hidden, so the tab never jumps. */
+(function () {
+  var p = location.pathname;
+  if (p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
+  var H = document.documentElement, T = 52, G = 24, w = 0, n = 0;
+  var s = document.createElement('style');
+  s.textContent = '@media (max-width:991px){html body:not(#isg-x) .sp-header .af-header-menu-button.isg-ham{top:var(--isg-tabtop,calc(70% - 26px)) !important}}';
+  document.head.appendChild(s);
+  function place() {
+    if (window.innerWidth > 991) return;
+    var vh = window.innerHeight, floor = vh - 16, top = Math.round(vh * 0.7 - T / 2), a = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-mosaic .isg-ld-all:not(.isg-ld-prev), #lofty-listing-pictures .listingDetail-next-button'), function (e) {
+      var r = e.getBoundingClientRect(); if (r.height) a = { t: r.top + window.pageYOffset, b: r.bottom + window.pageYOffset };
+    });
+    var bar = document.querySelector('.lofty-request-tour-mobile'), br = bar && bar.getBoundingClientRect();
+    if (br && br.height && br.top > vh / 2) floor = br.top - 16;
+    top = Math.min(top, floor - T);
+    if (a && top < a.b + G && top + T > a.t - G) { top = a.b + G; if (top + T > floor) top = a.t - G - T; }
+    H.style.setProperty('--isg-tabtop', Math.round(top) + 'px');
+  }
+  var iv = setInterval(function () {
+    n++; if (document.body) place();
+    if (n > 150 || (n > 20 && document.querySelector('.isg-ld-mosaic, swiper-container') && !H.classList.contains('isg-ldh'))) { clearInterval(iv); w = window.innerWidth; }
+  }, 50);
+  window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; setTimeout(place, 400); } });
+})();
+</script>
+<script id="isg-ld-page">
+/* ISG listing photo mosaic paging, desktop (2026-12-21b).
+   Paging the five-photo mosaic used to remove the old photos at once and fade the new ones in from nothing,
+   so the page background flashed through for half a second, and new photos could still be loading.
+   Now: the next photos are loaded and decoded first, then slide in over the old ones, which stay
+   underneath until the new ones are fully in. Nothing white or grey ever shows. */
+(function () {
+  /* test switch until Alex approves the motion: only on addresses ending in #paging */
+  if (location.hash !== '#paging') return;
+  if (window.__isgLdPage) return; window.__isgLdPage = 1;
+  function el(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
+  var busy = false;
+  function srcs(sw) {
+    return Array.prototype.slice.call(sw.querySelectorAll('swiper-slide img')).map(function (i) { return i.currentSrc || i.src || i.getAttribute('data-src') || ''; });
+  }
+  function warm(list) { list.forEach(function (u) { if (!u) return; var i = new Image(); i.decoding = 'async'; i.src = u; }); }
+  function pageOf(m, total) {
+    var c = m.querySelector('.isg-ld-count'), t = c ? c.textContent : '', x = /^([0-9]+)-/.exec(t);
+    return x ? Math.floor((parseInt(x[1], 10) - 1) / 5) : 0;
+  }
+  function tile(list, k, slides) {
+    var t = el('div', 'isg-ld-tile'), im = el('img'); im.src = list[k]; im.alt = ''; im.loading = 'eager'; im.decoding = 'sync';
+    t.appendChild(im); t.addEventListener('click', function () { if (slides[k]) slides[k].click(); });
+    return { t: t, im: im };
+  }
+  function go(m, dir) {
+    var sw = m.parentElement, list = srcs(sw), slides = Array.prototype.slice.call(sw.querySelectorAll('swiper-slide img'));
+    var last = Math.ceil(list.length / 5) - 1, p = pageOf(m, list.length), np = p + dir;
+    if (np < 0 || np > last || busy) return;
+    busy = true;
+    var s = np * 5, n = Math.min(5, list.length - s), ims = [];
+    var first = tile(list, s, slides); ims.push(first.im);
+    var right = null;
+    if (n > 1) { right = el('div', 'isg-ld-right'); for (var h = 1; h < n; h++) { var x = tile(list, s + h, slides); ims.push(x.im); right.appendChild(x.t); } }
+    var ready = Promise.all(ims.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }));
+    var cap = new Promise(function (r) { setTimeout(r, 1500); });
+    Promise.race([ready, cap]).then(function () {
+      /* freeze a picture of the old photos underneath, exactly where they sit */
+      var mr = m.getBoundingClientRect(), under = el('div', 'isg-ld-under');
+      under.style.cssText = 'position:absolute;left:0;top:0;width:' + mr.width + 'px;height:' + mr.height + 'px;z-index:0;pointer-events:none;overflow:hidden';
+      Array.prototype.slice.call(m.querySelectorAll('.isg-ld-tile')).forEach(function (o) {
+        var r = o.getBoundingClientRect(), c = o.cloneNode(true);
+        c.style.cssText = 'position:absolute;margin:0;left:' + (r.left - mr.left) + 'px;top:' + (r.top - mr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        under.appendChild(c);
+      });
+      if (getComputedStyle(m).position === 'static') m.style.position = 'relative';
+      Array.prototype.slice.call(m.children).forEach(function (c) { if (c.classList.contains('isg-ld-tile') || c.classList.contains('isg-ld-right')) m.removeChild(c); });
+      m.className = 'isg-ld-mosaic isg-n' + n;
+      m.appendChild(under);
+      var cls = 'isg-ld-pg-' + (dir > 0 ? 'n' : 'p');
+      first.t.classList.add(cls); m.insertBefore(first.t, m.firstChild);
+      if (right) { right.classList.add(cls); m.insertBefore(right, first.t.nextSibling); }
+      var nb = m.querySelector('.isg-ld-all:not(.isg-ld-prev)'), pb = m.querySelector('.isg-ld-prev'), cnt = m.querySelector('.isg-ld-count');
+      if (nb) nb.hidden = np >= last; if (pb) pb.hidden = np <= 0;
+      if (cnt) cnt.textContent = np > 0 ? (s + 1) + '-' + (s + n) + ' of ' + list.length + ' photos' : list.length + ' photos';
+      setTimeout(function () { if (under.parentNode) under.parentNode.removeChild(under); first.t.classList.remove(cls); if (right) right.classList.remove(cls); busy = false; }, 560);
+      var nx = list.slice((np + 1) * 5, (np + 2) * 5).concat(list.slice(Math.max(0, np - 1) * 5, np * 5)); warm(nx);
+    });
+  }
+  var st = el('style'); st.id = 'isg-ld-page-css';
+  st.textContent = '@keyframes isgLdPgN{0%{transform:translateX(40px);opacity:.0001}100%{transform:none;opacity:1}}' +
+    '@keyframes isgLdPgP{0%{transform:translateX(-40px);opacity:.0001}100%{transform:none;opacity:1}}' +
+    '.isg-ld-mosaic>.isg-ld-tile,.isg-ld-mosaic>.isg-ld-right{position:relative;z-index:1}' +
+    '.isg-ld-pg-n{animation:isgLdPgN .45s cubic-bezier(.22,.61,.36,1) both}.isg-ld-pg-p{animation:isgLdPgP .45s cubic-bezier(.22,.61,.36,1) both}' +
+    '.isg-ld-right.isg-ld-pg-n,.isg-ld-right.isg-ld-pg-p{animation-delay:.05s}' +
+    '.isg-ld-mosaic .isg-ld-all,.isg-ld-mosaic .isg-ld-count{z-index:2}' +
+    '@media (prefers-reduced-motion:reduce){.isg-ld-pg-n,.isg-ld-pg-p{animation:none}}';
+  document.head.appendChild(st);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.isg-ld-mosaic .isg-ld-all');
+    if (!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    go(b.closest('.isg-ld-mosaic'), b.classList.contains('isg-ld-prev') ? -1 : 1);
+  }, true);
+  /* load the next five photos early so the first page turn has nothing to wait for */
+  var tries = 0, iv = setInterval(function () {
+    var m = document.querySelector('.isg-ld-mosaic'); tries++;
+    if (m) { clearInterval(iv); warm(srcs(m.parentElement).slice(5, 10)); }
+    else if (tries > 60) clearInterval(iv);
+  }, 250);
+})();
+</script>
