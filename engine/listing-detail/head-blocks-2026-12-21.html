@@ -13,8 +13,9 @@ html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #l
 </style>
 <script id="isg-ld-tab">
 /* Listing and sold detail pages, under 992px: the side menu tab sits lower than the photo arrows (Alex 2026-12-21).
-   Its place is 70% down the screen; if a photo arrow is there, 24px below that arrow; if that runs into the
-   bottom bar, 24px above the arrow. Worked out while the page is still hidden, so the tab never jumps. */
+   Its place is 70% down the screen. If a photo arrow or the photo count is there, it sits halfway between the two;
+   with no room between them, 24px above the arrow. Worked out while the page is still hidden, so the tab never jumps.
+   Phones: an item the bottom bar would cut in half moves down to start under the bar, so the first screen ends clean. */
 (function () {
   var p = location.pathname;
   if (p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
@@ -31,8 +32,19 @@ html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #l
     var bar = document.querySelector('.lofty-request-tour-mobile'), br = bar && bar.getBoundingClientRect();
     if (br && br.height && br.top > vh / 2) floor = br.top - 16;
     top = Math.min(top, floor - T);
-    if (a && top < a.b + G && top + T > a.t - G) { top = a.b + G; if (top + T > floor) top = a.t - G - T; }
+    var c = document.querySelector('.isg-ld-mosaic .isg-ld-count'), cr = c && c.getBoundingClientRect(), ct = cr && cr.height ? cr.top + window.pageYOffset : 0, cb = ct ? ct + cr.height : 0;
+    if (a && ((top < a.b + G && top + T > a.t - G) || (ct && top < cb + 12 && top + T > ct - 12))) {
+      var lim = Math.min(ct || floor, floor);
+      top = lim - a.b >= T + 24 ? (a.b + lim - T) / 2 : a.t - G - T;
+    }
     H.style.setProperty('--isg-tabtop', Math.round(top) + 'px');
+    if (window.innerWidth < 768 && br && br.height && window.pageYOffset < 5) {
+      Array.prototype.forEach.call(document.querySelectorAll('.isg-ld-head > *'), function (e) {
+        var had = parseFloat(e.getAttribute('data-isg-push')) || 0, r = e.getBoundingClientRect(), t = r.top - had;
+        var need = r.height > 4 && r.height < 80 && t < br.top && t + r.height > br.top - 8 ? Math.ceil(br.top + 12 - t) : 0;
+        if (Math.abs(need - had) > 1) { if (need) { e.style.setProperty('margin-top', need + 'px', 'important'); e.setAttribute('data-isg-push', need); } else { e.style.removeProperty('margin-top'); e.removeAttribute('data-isg-push'); } }
+      });
+    }
   }
   /* keep checking until the page is showing and the place has held still for 2 seconds (15 seconds at most) */
   var iv = setInterval(function () {
