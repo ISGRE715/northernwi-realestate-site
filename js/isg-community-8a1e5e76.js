@@ -424,7 +424,7 @@ function isgAreaMap(hm, el, d) {
 /* Subdivision pages: the hero map gets two views, Community Map (the lots) and Area Map (the page's own Mapbox map).
    PAGES names the pages that have a lot file in community/. LIVE false keeps it to browsers that opened a page with #cmap (#cmap-off ends it). */
 (function () {
-  var LIVE = false, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek' };
+  var LIVE = false, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek', '/wi/cornucopia/sawgrass': 'sawgrass' };
   var here = location.pathname.replace(/[/]+$/, ''), slug = PAGES[here];
   if (!slug) return;
   try {
