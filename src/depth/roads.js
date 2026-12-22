@@ -1,6 +1,6 @@
-/* Where road names go, shared by the listing map and the clickable lake map. list: [{name, big, lots, p:[[x, y] px]}] -> [{name, line:[[x, y]]}], the line the middle of the letters follows
-   o: size (font px), box, walls [[left, top, right, bottom]], shore points, reach (px from shore, or 0), max, from (the property), wet(x, y), over(x, y) and banks (points) for the next lake's water.
-   A name follows its own road, just off the line, once. With no open stretch it is left out; only the property's own road then gets a level name beside it.
+/* Where road names go, shared by the listing map and the clickable lake map. list: [{name, big, lots, p:[[x, y] px]}] -> [{name, line:[[x, y]]}], the straight line the middle of the letters sits on
+   o: size (font px), box, walls [[left, top, right, bottom]], shore points, reach (px from shore, or 0), max, from (the property), wet(x, y), over(x, y) and banks (points) for the next lake's water, spots (building points to keep off).
+   A name runs beside its own road in one straight line, never bent letter by letter, once. With no open stretch it is left out; only the property's own road then gets a level name beside it.
    The property's own road goes first, then the roads with the most waterfront lots. */
 function isgRoadNames(list, o) {
   var by = {}, out = [], hh = o.size * .55;
@@ -41,31 +41,33 @@ function isgRoadNames(list, o) {
   order.forEach(function (e) { e.runs.forEach(function (p) { p.forEach(function (q) { if (q) all.push(q); }); }); });
   order.forEach(function (e) {
     if (out.length >= o.max) return;
-    var w = e.name.length * o.size * .54 + 4, n = Math.ceil(w / 4), best = null, off = hh + 5;
-    /* on land first; with no room there, a name may stand in the next lake's water, clear of its shore; only the property's own road may cross that thin shore */
-    [0, 1, 2].forEach(function (loose) { if (!best && (!loose || o.over) && (loose < 2 || e === own)) e.runs.forEach(function (p) {
-      for (var i = 0; i + n < p.length; i += 2) {
-        var c = [], k, ok = true;
-        for (k = i; k <= i + n; k++) { if (!p[k]) { ok = false; break; } c.push(p[k]); }
-        if (!ok) continue;
-        /* ease the corners, so the letters follow a calm line */
-        for (var pass = 0; pass < 6; pass++) c = c.map(function (q, j) {
-          return j && j < n ? [(c[j - 1][0] + 2 * q[0] + c[j + 1][0]) / 4, (c[j - 1][1] + 2 * q[1] + c[j + 1][1]) / 4] : q;
-        });
-        if (c[n][0] < c[0][0]) c.reverse();
-        var chord = Math.hypot(c[n][0] - c[0][0], c[n][1] - c[0][1]);
-        if (chord < w * .9) continue;
-        (loose ? [-1, 1, -1.6, 1.6, -2.2, 2.2, -2.8, 2.8, -3.4, 3.4] : [-1, 1]).forEach(function (side) {
-          var q = c.map(function (z, j) {
-            var u = c[Math.max(0, j - 3)], v = c[Math.min(n, j + 3)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
-            return [z[0] - side * (v[1] - u[1]) / l * off, z[1] + side * (v[0] - u[0]) / l * off];
-          }), cells = q.filter(function (z, j) { return j % 2 === 0 || j === n; }), room = clear(cells, 34, loose);
-          if (room < 0 || all.some(function (z) { return cells.some(function (y) { return Math.hypot(z[0] - y[0], z[1] - y[1]) < hh + 2; }); })) return;
-          /* above the line reads best */
-          var score = room - (w - chord) * 3 + (side < 0 ? 6 : 0) - (Math.abs(side) - 1) * 30;
-          if (!best || score > best.score) best = { score: score, name: e.name, line: q, cells: cells };
-        });
-      }
+    var w = e.name.length * o.size * .54 + 4, best = null, off = hh + 6.5, steps = Math.ceil(w / 6);
+    /* always one straight line of letters. On land first; with no room there, a name may stand in the next lake's water, clear of its shore; only the property's own road may cross that thin shore */
+    [0, 1, 2].forEach(function (loose) { if (!best && (!loose || o.over) && (loose < 2 || e === own)) [1, .75].forEach(function (part) {
+      var n = Math.ceil(w * part / 4);
+      if (!best) e.runs.forEach(function (p) {
+        for (var i = 0; i + n < p.length; i += 2) {
+          var c = p.slice(i, i + n + 1);
+          if (c.some(function (q) { return !q; })) continue;
+          if (c[n][0] < c[0][0]) c.reverse();
+          var ux = c[n][0] - c[0][0], uy = c[n][1] - c[0][1], chord = Math.hypot(ux, uy);
+          if (chord < n * 4 * .93) continue;
+          ux /= chord; uy /= chord;
+          var mx = (c[0][0] + c[n][0]) / 2, my = (c[0][1] + c[n][1]) / 2;
+          /* how far the road bows to each side of that straight line */
+          var bow = c.map(function (q) { return (q[1] - my) * ux - (q[0] - mx) * uy; }), lo = Math.min.apply(0, bow), hi = Math.max.apply(0, bow);
+          if (hi - lo > 14) continue;
+          (loose ? [1, 1.6, 2.2, 2.8, 3.4] : [1]).forEach(function (far) { [lo - off * far, hi + off * far].forEach(function (d, below) {
+            var x = mx - uy * d, y = my + ux * d, cells = [];
+            for (var t = 0; t <= steps; t++) { var k = (t / steps - .5) * w; cells.push([x + ux * k, y + uy * k]); }
+            var room = clear(cells, 34, loose);
+            if (room < 0 || all.some(function (q) { var g = (q[0] - x) * ux + (q[1] - y) * uy, f = (q[1] - y) * ux - (q[0] - x) * uy; return Math.abs(g) < w / 2 + 3 && Math.abs(f) < hh + 2; })) return;
+            /* level and above the line reads best; buildings under the letters read worst */
+            var score = room - (hi - lo) * 2 - Math.abs(uy) * 14 + (below ? 0 : 6) - (far - 1) * 30 - 8 * (o.spots || []).filter(function (q) { return cells.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < hh + 2; }); }).length;
+            if (!best || score > best.score) best = { score: score, name: e.name, line: [[x - ux * w / 2, y - uy * w / 2], [x + ux * w / 2, y + uy * w / 2]], cells: cells };
+          }); });
+        }
+      });
     }); });
     if (!best && e === own) e.runs.forEach(function (p) {
       for (var i = 0; i < p.length; i += 3) if (p[i]) [-1, 1].forEach(function (side) {
