@@ -3,12 +3,13 @@
    Mapbox when a visitor picks them, so there is no list to keep up. */
 function isgAreaMap(hm, el, d) {
   var TOWNS = [['Bayfield', -90.8182, 46.8108], ['Washburn', -90.8948, 46.6733], ['Ashland', -90.8838, 46.5924], ['Duluth', -92.1005, 46.7867]];
+  /* the old Washburn hospital is still in the data but closed; places in Minnesota are across the lake, not close by */
   /* label, Mapbox category, farthest miles, most shown, names to keep, names to drop */
   var KINDS = [
     ['Drive Times'],
     ['Groceries', 'supermarket', 32, 8, null, /dollar|garden|tastes of/i],
     ['Dining', 'restaurant', 18, 12, null, null],
-    ['Hospitals', 'hospital', 45, 4, null, /emergency|clinic/i],
+    ['Hospital', 'hospital', 45, 3, null, /emergency|clinic|bayfield county memorial/i],
     ['Gas', 'gas_station', 25, 8, null, null],
     ['Marinas', 'marina', 20, 8, /marina/i, /park|association|storage/i],
     ['Golf', 'golf_course', 30, 6, null, null]
@@ -25,7 +26,7 @@ function isgAreaMap(hm, el, d) {
     return fetch('https://api.mapbox.com/' + url + (url.indexOf('?') < 0 ? '?' : '&') + 'access_token=' + token).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }).then(function (j) { try { sessionStorage.setItem(id, JSON.stringify(j)); } catch (e) { } return j; });
   }
   function drive(p) {
-    return get('directions/v5/mapbox/driving/' + home.map(function (v) { return v.toFixed(5); }).join(',') + ';' + (+p[0]).toFixed(5) + ',' + (+p[1]).toFixed(5) + '?geometries=geojson&overview=simplified').then(function (j) { return j.routes && j.routes[0]; });
+    return get('directions/v5/mapbox/driving/' + home.map(function (v) { return v.toFixed(5); }).join(',') + ';' + (+p[0]).toFixed(5) + ',' + (+p[1]).toFixed(5) + '?geometries=geojson&overview=full').then(function (j) { return j.routes && j.routes[0]; });
   }
   /* a drive under half an hour to the minute, a longer one to the nearest five */
   function time(s) { var m = s / 60; m = m < 30 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
@@ -83,7 +84,7 @@ function isgAreaMap(hm, el, d) {
     });
     get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
       if (now !== i) return; var had = {};
-      var list = (j.features || []).filter(function (f) { var n = f.properties.name, p = f.geometry.coordinates; if (had[n] || (k[4] && !k[4].test(n)) || (k[5] && k[5].test(n)) || flat(p) > k[2]) return false; had[n] = 1; return true; })
+      var list = (j.features || []).filter(function (f) { var n = f.properties.name, p = f.geometry.coordinates, a = f.properties.address || n, x = f.properties.context || {}; if (had[n] || had[a] || (x.region && x.region.region_code !== 'WI') || (k[4] && !k[4].test(n)) || (k[5] && k[5].test(n)) || flat(p) > k[2]) return false; had[n] = had[a] = 1; return true; })
         .sort(function (a, b) { return flat(a.geometry.coordinates) - flat(b.geometry.coordinates); }).slice(0, k[3]);
       set('isg-area-pts', list.map(function (f) { return pt(f.geometry.coordinates, { name: f.properties.name, where: [f.properties.address, (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }); }));
       if (list.length) frame(list.map(function (f) { return f.geometry.coordinates; })); else say('Nothing close by');
