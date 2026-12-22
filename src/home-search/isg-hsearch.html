@@ -49,7 +49,7 @@
   function entry(r){
     var bare=words(r[1].replace(/^City of /,'')),place=r[2].replace(/, [0-9,]+ acres$/,''),ac=r[2].match(/, ([0-9,]+) acres$/);
     return {u:r[0],n:r[1],s:r[2],bare:bare,name:words(r[1]),all:words(r[1]+' '+place),lake:/^(Lake|Lakes|Great Lake)( |$)/.test(r[2])?1:0,
-      place:/^(City|Village|Town|Community) in .* County$|^County in Wisconsin$/.test(r[2]),ac:ac?+ac[1].replace(/,/g,''):0};
+      place:/^(City|Village|Town|Community) in .* County$|^County in Wisconsin$|^[A-Z][a-z]+ County$/.test(r[2]),ac:ac?+ac[1].replace(/,/g,''):0};
   }
   function load(){
     if(asked)return;asked=true;
@@ -72,7 +72,7 @@
       var r=g.bare===q||g.name===q?0:g.bare.indexOf(q)===0?1:has(g.name)?2:has(g.all)?3:-1;
       if(r>=0)out.push({g:g,r:r});
     });
-    out.sort(function(a,b){return a.r-b.r||a.g.lake-b.g.lake||b.g.ac-a.g.ac||(a.g.n<b.g.n?-1:1);});
+    out.sort(function(a,b){return a.r-b.r||b.g.place-a.g.place||a.g.lake-b.g.lake||b.g.ac-a.g.ac||(a.g.n<b.g.n?-1:1);});
     if(out.length&&out[0].r<3)out=out.filter(function(x){return x.r<3;}); /* a place's neighbors only when no name matches */
     var same=out.filter(function(x){return x.r===0;}).length;
     return out.slice(0,Math.max(same,window.innerWidth<768?3:4));
