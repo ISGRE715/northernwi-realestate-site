@@ -203,7 +203,7 @@
             var at = [Number(x.longitude), Number(x.latitude)], b = shape(x), far = flat(at);
             var facts = land ? [b.acres ? (b.acres < 10 ? +b.acres.toFixed(2) : Math.round(b.acres)) + ' acres' : ''] : [b.bedrooms ? b.bedrooms + ' bd' : '', num(x.bathrooms) ? num(x.bathrooms) + ' ba' : '', b.sqft ? b.sqft.toLocaleString('en-US') + ' sqft' : ''];
             if (/^coming/i.test(x.listingStatus || '')) facts.unshift('Coming soon'); if (b.wet) facts.push('waterfront');
-            return { name: calm(x.streetAddress) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), sub: x.city + (facts.filter(Boolean).length ? ' · ' + facts.filter(Boolean).join(', ') : ''), pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
+            return { name: calm(x.streetAddress) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), sub: facts.filter(Boolean).join(', '), town: x.city, pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
           }).sort(function (p, q) { return p.score - q.score; });
           var good = out.filter(function (p) { return p.score < 2.1; });
           if (good.length < 4 && rs.length > 1) return look(rs.slice(1));
@@ -215,7 +215,7 @@
     function homeRow(p, first) {
       var a = mk('a', 'isg-near__row' + (first ? ' is-first' : ''), list), im = mk(p.pic ? 'img' : 'u', '', a), l = mk('span', '', a), t = mk('span', '', a); a.href = p.url;
       if (p.pic) { im.alt = ''; im.loading = 'lazy'; im.onerror = function () { var u = mk('u', ''); if (im.src.indexOf('/w300_original_') > 0) im.src = im.src.replace('/w300_original_', '/original_'); else if (im.parentNode) im.parentNode.replaceChild(u, im); }; im.src = p.pic; }
-      mk('b', '', l, p.name); mk('i', '', l, p.sub); if (p.by) mk('i', 'isg-near__by', l, 'Listed by ' + p.by);
+      mk('b', '', l, p.name); if (p.sub) mk('i', '', l, p.sub); mk('i', '', l, p.town); if (p.by) mk('i', 'isg-near__by', l, 'Listed by ' + p.by);
       mk('b', 'isg-near__min', t, p.price); mk('i', '', t, miles(p.far1 * 1609.344)); p.row = a;
       a.addEventListener('mouseenter', function () { shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); }); });
     }
