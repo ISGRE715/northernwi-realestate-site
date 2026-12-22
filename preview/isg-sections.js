@@ -44,6 +44,9 @@
     '.isgx__p .btn{margin-top:auto}',
     '.isgx__p.is-n .btn{background:#fff !important;color:#0c0f24 !important}',
     '.isgx .isg-fstype{margin:0}',
+    'body .isgx .btn.isg-ghost{background:transparent !important;color:#0c0f24 !important;border:2px solid #0c0f24 !important}body .isgx .btn.isg-ghost:hover{background:#0c0f24 !important;color:#fff !important}.isgx .btn.isg-ghost:before,.isgx .btn.isg-ghost:after{display:none !important}',
+    'html.isgx-home .isg-hp.pv4gw,html.isgx-home .block_2fyrurpgzp0p{display:none !important}',
+    '.block_1xhlyn3pe6fz>.isgx{position:relative;margin-top:0}',
     '@media(max-width:991px){.isgx__in{padding-top:56px}.isgx.is-last .isgx__in{padding-bottom:56px}.isgx__types{grid-template-columns:1fr 1fr}.isgx__types a,.isgx__types a:nth-child(3n),.isgx__types a:nth-child(3n+1){padding:24px;border-right:1px solid #000}.isgx__types a:nth-child(2n){border-right:0;padding-right:0}.isgx__types a:nth-child(2n+1){padding-left:0}.isgx__types a:nth-child(n+3){border-top:1px solid #000}}',
     '@media(max-width:767px){.isgx__in{padding-top:44px}.isgx.is-last .isgx__in{padding-bottom:44px}.isgx__hd{margin:0 0 20px}.isgx__hd .isgx__all{display:none}.isgx__types{grid-template-columns:1fr}.isgx .isgx__types.isgx__types a{padding:20px 0;border-right:0}.isgx .isgx__types.isgx__types a+a{border-top:1px solid #000}.isgx__types h3{font-size:24px !important}.isgx__two{grid-template-columns:1fr;gap:12px}.isgx__p{padding:28px 24px;gap:20px}.isgx__p h3{font-size:26px !important}.isgx__p .btn{width:100%;text-align:center;justify-content:center}}',
     '.isgx__more{display:none}@media(max-width:767px){.isgx .isgx__more{display:flex;align-items:center;justify-content:center;height:44px;margin-top:16px;border:1px solid #000;background:#fff;color:#0c0f24 !important;font:500 14px Roboto,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none !important}}'
@@ -93,12 +96,11 @@
   };
   X.home = function () {
     X.css();
-    var a = D.querySelector('.block_dkt9snl1pn2'), rv = D.querySelector('.block_1xhlyn3pe6fz'), ph = D.querySelector('.pv4gw'), st = D.querySelector('.block_2fyrurpgzp0p');
+    var rv = D.querySelector('.block_1xhlyn3pe6fz');
     X.edges(function () { return D.querySelector('.isg-rw'); });
     return Promise.all([X.newest(cond(), 'New Listings'), X.sales('Our Sales')]).then(function (r) {
-      a.after(r[0]); r[0].after(X.types());
-      if (ph) { ph.style.display = 'none'; }
-      if (st) { st.style.display = 'none'; }
+      D.documentElement.classList.add('isgx-home');
+      rv.prepend(X.types()); rv.prepend(r[0]);
       rv.after(r[1]); var t = X.two(); t.classList.add('is-last'); r[1].after(t); X.done();
     });
   };
