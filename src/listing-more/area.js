@@ -197,13 +197,13 @@
         return forSale(kind.type, rs[0]).then(function (L) {
           var had = {}, mine = L.filter(function (x) { return String(x.id) === me; })[0]; if (mine) { mine = shape(mine); if (!mine.acres) mine.acres = a.acres; a = mine; }
           var out = L.filter(function (x) {
-            var k = x.streetAddress + '|' + x.city; if (String(x.id) === me || had[k] || !/^(active|coming|back|price|reactivated|offer show)/i.test(x.listingStatus || 'Active') || /under contract/i.test(x.listingStatus || '') || String(x.detailUrl).indexOf('/listing-detail/') !== 0 || !Number(x.longitude)) return false;
+            /* one home entered in two MLSs is one home */ var k = String(x.streetAddress + '|' + x.city).toLowerCase().replace(/[^a-z0-9|]/g, ''); if (String(x.id) === me || had[k] || !/^(active|coming|back|price|reactivated|offer show)/i.test(x.listingStatus || 'Active') || /under contract/i.test(x.listingStatus || '') || String(x.detailUrl).indexOf('/listing-detail/') !== 0 || !Number(x.longitude)) return false;
             var q = num(x.price) / a.price; had[k] = 1; return q > .55 && q < 1.8;
           }).map(function (x) {
             var at = [Number(x.longitude), Number(x.latitude)], b = shape(x), far = flat(at);
             var facts = land ? [b.acres ? (b.acres < 10 ? +b.acres.toFixed(2) : Math.round(b.acres)) + ' acres' : ''] : [b.bedrooms ? b.bedrooms + ' bd' : '', num(x.bathrooms) ? num(x.bathrooms) + ' ba' : '', b.sqft ? b.sqft.toLocaleString('en-US') + ' sqft' : ''];
             if (/^coming/i.test(x.listingStatus || '')) facts.unshift('Coming soon'); if (b.wet) facts.push('waterfront');
-            return { name: calm(x.streetAddress) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), sub: facts.filter(Boolean).join(', '), town: x.city, pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
+            return { name: String(calm(x.streetAddress) || '').replace(/ (RD|LN|DR|ST|AVE|CT|TRL|BLVD|PL|CIR|WAY|HWY)(?= |$)/g, function (w) { return w.slice(0, 2) + w.slice(2).toLowerCase(); }) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), sub: facts.filter(Boolean).join(', '), town: x.city, pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
           }).sort(function (p, q) { return p.score - q.score; });
           var good = out.filter(function (p) { return p.score < 2.1; });
           if (good.length < 4 && rs.length > 1) return look(rs.slice(1));
