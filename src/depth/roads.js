@@ -1,19 +1,38 @@
 /* Where road names go, shared by the listing map and the clickable lake map. list: [{name, big, lots, p:[[x, y] px]}] -> [{name, line:[[x, y]]}], the straight line the middle of the letters sits on
-   o: size (font px), box, walls [[left, top, right, bottom]], shore points, reach (px from shore, or 0), max, from (the property), wet(x, y), over(x, y) and banks (points) for the next lake's water, spots (building points to keep off).
+   o: size (font px), box, walls [[left, top, right, bottom]], shore points, reach (px from shore, or 0), max, from (the property), own (the name of the road its address is on), stretch (the part of it nearest the property), wet(x, y), over(x, y) and banks (points) for the next lake's water, spots (building points to keep off).
    A name runs beside its own road in one straight line, never bent letter by letter, once. With no open stretch it is left out; only the property's own road then gets a level name beside it.
-   The property's own road goes first, then the roads with the most waterfront lots. */
+   The property's own road (the one in its address, else the nearest) goes first, then the roads with the most waterfront lots. */
+/* the road in the lake file that a listing's address names, or '' */
+function isgOwnRoad(road, address) {
+  function plain(t) {
+    t = ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+    [['(county|co|cty) (highway|hwy|road|rd|trunk)|cth', 'cohwy'], ['(state|st|wi|us|u s) (highway|hwy|road|rd|route|rte)|sth|highway|hwy', 'hwy'], ['road', 'rd'], ['drive', 'dr'], ['lane', 'ln'], ['trail', 'trl'], ['street', 'st'], ['avenue', 'ave'], ['court', 'ct'],
+      ['point', 'pt'], ['north', 'n'], ['south', 's'], ['east', 'e'], ['west', 'w']].forEach(function (w) { t = t.replace(new RegExp(' (' + w[0] + ')(?= )', 'g'), ' ' + w[1]); });
+    return t;
+  }
+  var at = plain(address), names = (road || []).map(function (r) { return r[0]; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
+  function find(cut) {
+    var hit = names.filter(function (n) { var t = cut(plain(n)); return t.length > 4 && at.indexOf(t) >= 0; }).sort(function (a, b) { return b.length - a.length; });
+    return hit;
+  }
+  var full = find(function (t) { return t; });
+  if (full.length) return full[0];
+  /* the same road without N, S, E or W, when only one fits */
+  var loose = find(function (t) { return t.replace(/^ [nsew] /, ' '); });
+  return loose.length === 1 ? loose[0] : '';
+}
 function isgRoadNames(list, o) {
   var by = {}, out = [], hh = o.size * .55;
   function toShore(x, y) { for (var i = 0, m = 1e9; i < o.shore.length; i++) m = Math.min(m, Math.hypot(o.shore[i][0] - x, o.shore[i][1] - y)); return m; }
   /* how far a name's cells stay from the shore, or -1 when one is off the frame, on water, on text or beyond the reach */
-  function clear(cells, room, loose) {
+  function clear(cells, room, loose, far) {
     for (var t = 0; t < cells.length; t++) {
       var x = cells[t][0], y = cells[t][1];
       if (x < o.box[0] + hh || x > o.box[2] - hh || y < o.box[1] + hh || y > o.box[3] - hh || o.wet(x, y) || (o.over && (loose > 1 ? false : loose ? o.banks.some(function (q) { return Math.hypot(q[0] - x, q[1] - y) < hh + 1; }) : o.over(x, y))) ||
         o.walls.some(function (r) { return x > r[0] - hh && x < r[2] + hh && y > r[1] - hh && y < r[3] + hh; }) ||
         out.some(function (q) { return q.cells.some(function (z) { return Math.hypot(z[0] - x, z[1] - y) < 2.2 * hh + 6; }); })) return -1;
       var d = toShore(x, y);
-      if (d < hh + 3 || (o.reach && d > o.reach + 60)) return -1;
+      if (d < hh + 3 || (o.reach && !far && d > o.reach + 60)) return -1;
       room = Math.min(room, d);
     }
     return room;
@@ -27,7 +46,7 @@ function isgRoadNames(list, o) {
     pts = pts.map(function (q) {
       /* only the part of the road that is drawn counts */
       var ok = q[0] > o.box[0] && q[0] < o.box[2] && q[1] > o.box[1] && q[1] < o.box[3] && !o.wet(q[0], q[1]) &&
-        !o.walls.some(function (r) { return q[0] > r[0] && q[0] < r[2] && q[1] > r[1] && q[1] < r[3]; }) && (!o.reach || toShore(q[0], q[1]) <= o.reach);
+        !o.walls.some(function (r) { return q[0] > r[0] && q[0] < r[2] && q[1] > r[1] && q[1] < r[3]; }) && (!o.reach || toShore(q[0], q[1]) <= o.reach || (r.name === o.own && o.stretch.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < 12; })));
       if (ok && o.from) e.home = Math.min(e.home, Math.hypot(q[0] - o.from[0], q[1] - o.from[1]));
       if (ok) e.len += 4;
       return ok ? q : null;
@@ -35,7 +54,7 @@ function isgRoadNames(list, o) {
     e.runs.push(pts);
   });
   var order = Object.keys(by).map(function (k) { return by[k]; }).filter(function (e) { return e.len > 32; });
-  var own = o.from && order.slice().sort(function (a, b) { return a.home - b.home; })[0];
+  var own = order.filter(function (e) { return e.name === o.own; })[0] || o.from && order.slice().sort(function (a, b) { return a.home - b.home; })[0];
   order.sort(function (a, b) { return (b === own) - (a === own) || b.lots - a.lots || b.len - a.len; });
   var all = [];
   order.forEach(function (e) { e.runs.forEach(function (p) { p.forEach(function (q) { if (q) all.push(q); }); }); });
@@ -60,7 +79,7 @@ function isgRoadNames(list, o) {
           (loose ? [1, 1.6, 2.2, 2.8, 3.4] : [1]).forEach(function (far) { [lo - off * far, hi + off * far].forEach(function (d, below) {
             var x = mx - uy * d, y = my + ux * d, cells = [];
             for (var t = 0; t <= steps; t++) { var k = (t / steps - .5) * w; cells.push([x + ux * k, y + uy * k]); }
-            var room = clear(cells, 34, loose);
+            var room = clear(cells, 34, loose, e === own);
             if (room < 0 || all.some(function (q) { var g = (q[0] - x) * ux + (q[1] - y) * uy, f = (q[1] - y) * ux - (q[0] - x) * uy; return Math.abs(g) < w / 2 + 3 && Math.abs(f) < hh + 2; })) return;
             /* level and above the line reads best; buildings under the letters read worst */
             var score = room - (hi - lo) * 2 - Math.abs(uy) * 14 + (below ? 0 : 6) - (far - 1) * 30 - 8 * (o.spots || []).filter(function (q) { return cells.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < hh + 2; }); }).length;
@@ -70,10 +89,10 @@ function isgRoadNames(list, o) {
       });
     }); });
     if (!best && e === own) e.runs.forEach(function (p) {
-      for (var i = 0; i < p.length; i += 3) if (p[i]) [-1, 1].forEach(function (side) {
-        var c = [p[i][0] + side * (w / 2 + 6), p[i][1]], cells = [];
+      for (var i = 0; i < p.length; i += 3) if (p[i]) [[-1, 0], [1, 0], [0, -1], [0, 1], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1], [-1.3, 0], [1.3, 0], [0, -2], [0, 2]].forEach(function (side) {
+        var c = [p[i][0] + side[0] * (w / 2 + 6), p[i][1] + side[1] * (hh + 8)], cells = [];
         for (var t = -4; t <= 4; t++) cells.push([c[0] + w * t / 8, c[1]]);
-        var room = clear(cells, 20, true);
+        var room = clear(cells, 20, 2, e === own);
         if (room < 0 || all.some(function (q) { return Math.abs(q[0] - c[0]) < w / 2 + 1 && Math.abs(q[1] - c[1]) < hh + 1; })) return;
         if (!best || room > best.score) best = { score: room, name: e.name, line: [[c[0] - w / 2, c[1]], [c[0] + w / 2, c[1]]], cells: cells };
       });

@@ -66,7 +66,7 @@
       document.head.appendChild(st);
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
-      isgDepthMap(host, best.d, best.h);
+      isgDepthMap(host, best.d, best.h, decodeURIComponent(location.pathname.replace(/[/]$/, '').split('/').pop()));
     }).then(show, show);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
