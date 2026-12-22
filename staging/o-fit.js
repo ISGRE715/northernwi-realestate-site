@@ -62,16 +62,18 @@
     }else{
       h.classList.remove('isg-fold--fit');setv(h,[16,1.5].concat(GAPS[0]));notch();
     }
-    var it0=q('.isg-wi-head .isg-wi-intro');LH=it0?Math.round(it0.getBoundingClientRect().height):0;HH=window.innerHeight;
+    HH=window.innerHeight;
     busy=false;
   }
   window.ISG_WIFOLD=fit;
   // 2026-12-22 (Alex: big empty band under the text on his phone): the fit ran before the web font or the final screen height,
   // so the text later shrank and the spare room was left as a gap. Refit when the text box or the screen height changes while at the top.
-  var LH=0,HH=0,rt=null;
+  var HH=0,rt=null;
   function refit(){if(window.scrollY>8||window.innerWidth>767)return;clearTimeout(rt);rt=setTimeout(function(){fit(true);},120);}
   if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(refit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',refit);}
-  if(window.ResizeObserver){var ro=0,roi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro');if(it&&!ro){ro=new ResizeObserver(function(){if(busy)return;var hh=Math.round(it.getBoundingClientRect().height);if(LH&&Math.abs(hh-LH)>2)refit();});ro.observe(it);clearInterval(roi);}},300);setTimeout(function(){clearInterval(roi);},15000);}
+  function room(){var st=q('.isg-wi-head__stats');if(!st||!W)return;var b=st.getBoundingClientRect().bottom+window.scrollY,H=Math.round(Math.min(window.innerHeight,(window.visualViewport&&window.visualViewport.height)||1e9));if(Math.abs(H-b)>3)refit();}
+  if(window.ResizeObserver){var ro=0,roi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro'),hd=q('.isg-wi-head');if(it&&hd&&!ro){ro=new ResizeObserver(function(){if(!busy)room();});ro.observe(it);ro.observe(hd);clearInterval(roi);}},300);setTimeout(function(){clearInterval(roi);},15000);}
+  window.addEventListener('load',function(){setTimeout(room,300);});[2500,5000,9000].forEach(function(t){setTimeout(room,t);});
   function cards(){
     var m=q('.isg-wi'),box=m&&m.querySelector('.isg-wibox');
     if(!box||m.__cards)return;
