@@ -43,13 +43,13 @@
     });
   }
   /* ---- area guides ---- */
-  var SRC='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@e44224c75324885aec511b5d9baa9f6c583b055a/data/area-guides.json';
+  var SRC='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@d2a6b213e66df8d350ff885707cc04457ef73aed/data/area-guides.json';
   var G=null,asked=false;
   function words(s){return norm(String(s).replace(/['’]/g,''));}
   function entry(r){
     var bare=words(r[1].replace(/^City of /,'')),place=r[2].replace(/, [0-9,]+ acres$/,''),ac=r[2].match(/, ([0-9,]+) acres$/);
     return {u:r[0],n:r[1],s:r[2],bare:bare,name:words(r[1]),all:words(r[1]+' '+place),lake:/^(Lake|Lakes|Great Lake)( |$)/.test(r[2])?1:0,
-      place:/^(City|Village|Town|Community) in .* County$|County$/.test(r[2]),ac:ac?+ac[1].replace(/,/g,''):0};
+      place:/^(City|Village|Town|Community) in .* County$|^County in Wisconsin$/.test(r[2]),ac:ac?+ac[1].replace(/,/g,''):0};
   }
   function load(){
     if(asked)return;asked=true;
@@ -73,10 +73,12 @@
       if(r>=0)out.push({g:g,r:r});
     });
     out.sort(function(a,b){return a.r-b.r||a.g.lake-b.g.lake||b.g.ac-a.g.ac||(a.g.n<b.g.n?-1:1);});
+    if(out.length&&out[0].r<3)out=out.filter(function(x){return x.r<3;}); /* a place's neighbors only when no name matches */
     var same=out.filter(function(x){return x.r===0;}).length;
     return out.slice(0,Math.max(same,window.innerWidth<768?3:4));
   }
   var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>';
+  var ARROW='<svg class="isg-hx__ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"></path></svg>';
   function draw(){
     var l=document.querySelector('.isg-hx__s .isg-hx__l');if(!l)return;
     var kw=l.querySelector('a.isg-hx__kw:not(.isg-hx__gd)'),i=l.closest('.isg-hx__s').querySelector('.isg-hx__i'),v=i.value.trim();
@@ -87,7 +89,7 @@
     l.setAttribute('data-gk',key);if(!hit.length)return;
     var f=document.createDocumentFragment(),h=document.createElement('h6');h.className='isg-hx__gh';h.textContent='Area guides';f.appendChild(h);
     hit.forEach(function(x){
-      var a=document.createElement('a');a.className='isg-hx__kw isg-hx__gd';a.href=x.g.u;a.innerHTML=ICON+'<span class="isg-hx__gt"><b></b><small></small></span><em>View guide <i aria-hidden="true">→</i></em>';
+      var a=document.createElement('a');a.className='isg-hx__kw isg-hx__gd';a.href=x.g.u;a.innerHTML=ICON+'<span class="isg-hx__gt"><b></b><small></small></span><em>View guide '+ARROW+'</em>';
       a.querySelector('b').textContent=x.g.n;a.querySelector('small').textContent=x.g.s;f.appendChild(a);
     });
     l.insertBefore(f,kw.nextSibling);
@@ -100,13 +102,14 @@
       P+'h6.isg-hx__gh.isg-hx__gh{background:#0c0f24!important;color:#ffffff!important;margin-top:6px!important;padding-top:14px!important}'+
       P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd{display:flex!important;align-items:center;gap:16px;background:#0c0f24!important;color:#ffffff!important;padding-top:9px!important;padding-bottom:9px!important}'+
       P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd:hover,'+P+'a.isg-hx__gd.isg-hx__gd.isg-hx__gd.on{background:#262a48!important}'+
-      P+'a.isg-hx__gd svg{position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:20px;height:20px;margin-top:-10px}'+
+      P+'a.isg-hx__gd>svg{position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:20px;height:20px;margin-top:-10px}'+
       P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+
       P+'.isg-hx__gt b{display:block;font:600 16px/1.35 Manrope,sans-serif;color:#ffffff}'+
       P+'.isg-hx__gt small{display:block;font:400 14px/1.35 Roboto,Arial,sans-serif;color:#d5d7e0}'+
       P+'a.isg-hx__gd em{flex:none;font:500 13px/1 Roboto,sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}'+
-      P+'a.isg-hx__gd em i{font-style:normal}'+
-      '@media (max-width:767px){'+P+'a.isg-hx__gd em{font-size:0;letter-spacing:0}'+P+'a.isg-hx__gd em i{font-size:18px}}';
+      P+'svg.isg-hx__ar{width:17px;height:17px;margin-left:6px;vertical-align:-4px}'+
+      P+'a.isg-hx__gd:last-child{margin-bottom:-10px}'+
+      '@media (max-width:767px){'+P+'a.isg-hx__gd em{font-size:0;letter-spacing:0}'+P+'svg.isg-hx__ar{width:20px;height:20px;margin:0}}';
     document.head.appendChild(c);
     var seen=null;
     function hook(){
