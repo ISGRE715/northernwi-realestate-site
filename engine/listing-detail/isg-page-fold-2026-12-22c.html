@@ -137,7 +137,8 @@ html.isg-bfold body #isg-buyers .isgb-railwrap:has(.cbw-slider__slide){backgroun
     if(!m||!has)return false;
     var H=scrH(),h=Math.round(H-30-(rb(m).top+window.scrollY));
     if(h<200){de.style.removeProperty('--isg-mh');de.style.removeProperty('--isg-mb');nocue();return true;}
-    h=Math.min(h,560);de.style.setProperty('--isg-mh',h+'px');de.style.setProperty('--isg-mb','46px');
+    h=Math.min(h,800);de.style.setProperty('--isg-mh',h+'px');de.style.setProperty('--isg-mb','46px');
+    var cv=m.querySelector('.mapboxgl-canvas');if(cv&&(Math.abs(rb(cv).height-h)>2||Math.abs(rb(cv).width-rb(m).width)>2))window.dispatchEvent(new Event('resize'));
     cue(H-15,false);return true;
   }
   function fit(force){
