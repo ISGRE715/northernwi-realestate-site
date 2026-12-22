@@ -22,6 +22,8 @@ function isgOwnRoad(road, address) {
   return loose.length === 1 ? loose[0] : '';
 }
 function isgRoadNames(list, o) {
+  var SIDES = [];
+  [1, 1.6, 2.4, 3.2].forEach(function (far) { [[-1, 0], [1, 0], [0, -1], [0, 1], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1], [-.9, -.7], [.9, -.7], [-.9, .7], [.9, .7]].forEach(function (d) { SIDES.push([d[0] * (d[1] ? 1 : 1 + (far - 1) / 4), d[1] * far, far]); }); });
   var by = {}, out = [], hh = o.size * .55;
   function toShore(x, y) { for (var i = 0, m = 1e9; i < o.shore.length; i++) m = Math.min(m, Math.hypot(o.shore[i][0] - x, o.shore[i][1] - y)); return m; }
   /* how far a name's cells stay from the shore, or -1 when one is off the frame, on water, on text or beyond the reach */
@@ -53,7 +55,7 @@ function isgRoadNames(list, o) {
     });
     e.runs.push(pts);
   });
-  var order = Object.keys(by).map(function (k) { return by[k]; }).filter(function (e) { return e.len > 32; });
+  var order = Object.keys(by).map(function (k) { return by[k]; }).filter(function (e) { return e.len > 32 || (e.name === o.own && e.len > 0); });
   var own = order.filter(function (e) { return e.name === o.own; })[0] || o.from && order.slice().sort(function (a, b) { return a.home - b.home; })[0];
   order.sort(function (a, b) { return (b === own) - (a === own) || b.lots - a.lots || b.len - a.len; });
   var all = [];
@@ -88,15 +90,16 @@ function isgRoadNames(list, o) {
         }
       });
     }); });
-    if (!best && e === own) e.runs.forEach(function (p) {
-      for (var i = 0; i < p.length; i += 3) if (p[i]) [[-1, 0], [1, 0], [0, -1], [0, 1], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1], [-1.3, 0], [1.3, 0], [0, -2], [0, 2]].forEach(function (side) {
+    /* level beside the property's own road: off every road first, then over another road's pale line */
+    if (e === own) [0, 1].forEach(function (cross) { if (!best) e.runs.forEach(function (p) {
+      for (var i = 0; i < p.length; i += 3) if (p[i]) SIDES.forEach(function (side) {
         var c = [p[i][0] + side[0] * (w / 2 + 6), p[i][1] + side[1] * (hh + 8)], cells = [];
         for (var t = -4; t <= 4; t++) cells.push([c[0] + w * t / 8, c[1]]);
         var room = clear(cells, 20, 2, e === own);
-        if (room < 0 || all.some(function (q) { return Math.abs(q[0] - c[0]) < w / 2 + 1 && Math.abs(q[1] - c[1]) < hh + 1; })) return;
-        if (!best || room > best.score) best = { score: room, name: e.name, line: [[c[0] - w / 2, c[1]], [c[0] + w / 2, c[1]]], cells: cells };
+        if (room < 0 || (cross ? e.runs[0].concat.apply([], e.runs) : all).some(function (q) { return q && Math.abs(q[0] - c[0]) < w / 2 + 1 && Math.abs(q[1] - c[1]) < hh + 1; })) return;
+        if (!best || room - side[2] * 12 > best.score) best = { score: room - side[2] * 12, name: e.name, line: [[c[0] - w / 2, c[1]], [c[0] + w / 2, c[1]]], cells: cells };
       });
-    });
+    }); });
     if (best) out.push(best);
   });
   /* roads too short to read here: no name found and only a scrap showing */
