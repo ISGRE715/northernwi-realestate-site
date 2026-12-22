@@ -4,7 +4,7 @@
 function isgLakeMapDepth(get) {
   var NS = 'http://www.w3.org/2000/svg';
   /* by a line's place from shore, never by depth; none is solid */
-  var STYLE = [['9 3', 1.1], ['4.5 2.5', 1.1], ['2 2.2', 1.2], ['0.1 3.6', 1.9], ['8 2.5 1.5 2.5', 1.2]];
+  var STYLE = [['9 3', 1.1], ['4.5 2.5', 1.1], ['0.1 3.6', 1.9], ['8 2.5 1.5 2.5', 1.2], ['2 2.2', 1.2]];
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
