@@ -151,18 +151,24 @@
   var p = location.pathname;
   if (p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
   var H = document.documentElement, K = 300 / 9600, n = 0, same = 0, last = '';
+  /* the nudge lives in a style rule, because the header's own script clears inline styles whenever it re-measures */
+  var st = document.createElement('style');
+  st.textContent = '@media (min-width:992px){html.isg-lk body .sp-header .cbl__widget:has(img[src*="Lockup"]){margin-left:var(--isg-lkm) !important}}';
+  document.head.appendChild(st);
+  var ro = window.ResizeObserver ? new ResizeObserver(function () { edges(); }) : null, seen = null;
   function set(e, k, v) { v = v.toFixed(2) + 'px'; if (e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v, 'important'); }
   function num(v) { return parseFloat(v) || 0; }
   function edges() {
     var im = null, dw = H.clientWidth;
     Array.prototype.forEach.call(document.querySelectorAll('.sp-header img[src*="Lockup"]'), function (i) { var r = i.getBoundingClientRect(); if (!im && r.width > 100 && r.height > 20) im = i; });
     if (!im) return null;
+    if (ro && seen !== im) { if (seen) ro.unobserve(seen); seen = im; ro.observe(im); }
     var r = im.getBoundingClientRect(), sq = r.left + r.width * K;
     if (window.innerWidth < 992) return { a: sq, b: dw - sq };
     var row = im.closest('.cbl__row'), w = im.closest('.cbl__widget');
     if (!row || !w) return null;
     var q = row.getBoundingClientRect();
-    if (Math.abs(sq - q.left) > 0.05 && Math.abs(sq - q.left) < 40) set(w, 'margin-left', num(getComputedStyle(w).marginLeft) - (sq - q.left));
+    if (Math.abs(sq - q.left) > 0.05 && Math.abs(sq - q.left) < 40) { H.style.setProperty('--isg-lkm', (num(getComputedStyle(w).marginLeft) - (sq - q.left)).toFixed(2) + 'px'); H.classList.add('isg-lk'); }
     return { a: q.left, b: q.right };
   }
   function ink(e) {
