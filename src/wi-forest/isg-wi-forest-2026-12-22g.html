@@ -4,10 +4,13 @@
 var W=window,D=document,NS='http://www.w3.org/2000/svg';
 var P=location.pathname;if(P!=='/wi/'&&P!=='/wi'){return}
 var busy=0,key='',t=0,url='',fb=null;
-function els(){var box=D.querySelector('.isg-wi.is-live:not(.is-home)'),svg=box&&box.querySelector('svg.isg-wi__svg'),f=svg&&svg.querySelector('g.isg-wi__forest');return f?{svg:svg,f:f}:null}
+// 2026-12-22 g: with a mouse, the pictures are made while the featured areas are still open, so they are up the moment the map can be hovered.
+var PRE=!(W.matchMedia&&W.matchMedia('(hover: none)').matches);
+function els(live){var box=D.querySelector(PRE&&!live?'.isg-wi:not(.is-home)':'.isg-wi.is-live:not(.is-home)'),svg=box&&box.querySelector('svg.isg-wi__svg'),f=svg&&svg.querySelector('g.isg-wi__forest');return f?{svg:svg,f:f}:null}
+function intro(e){var c=e.svg.parentNode.classList;return c.contains('is-faoff')&&!c.contains('is-live')}
 function vector(f){[].forEach.call(f.querySelectorAll('image.isg-wi__fimg'),function(im){im.style.display='none'});[].forEach.call(f.querySelectorAll('path'),function(p){p.style.display=''});if(f.dataset.fm){f.setAttribute('mask',f.dataset.fm)}}
 function bake(){
-  var e=els();if(!e||busy){return}
+  var e=els();if(!e||busy){return}if(intro(e)){soon(700);return}
   var svg=e.svg,f=e.f,vb=svg.viewBox.baseVal,r=svg.getBoundingClientRect();
   if(!vb||!vb.width||!r.width){return}
   var dpr=Math.min(W.devicePixelRatio||1,2),k2=[vb.x,vb.y,vb.width,vb.height,Math.round(r.width),dpr].join('|');
@@ -59,7 +62,8 @@ var sv=null,st=0,sBusy=0,sOn=null,sMo=null,sRf=[],sCss=null,sGen=0;
 function sDyn(c){if(c.tagName==='defs'||c.tagName==='style'){return true}var k=c.getAttribute('class')||'';if(SD.test(k)){return true}return !!(c.querySelector&&c.querySelector('.isg-wi__c'))}
 function sKids(svg){return [].filter.call(svg.children,function(c){return !(c.tagName==='image'&&/isg-wi__still/.test(c.getAttribute('class')||''))})}
 function sPlan(svg){var k=sKids(svg),runs=[],cur=null,top=[];k.forEach(function(c){if(c.tagName==='defs'||c.tagName==='style'){return}if(sDyn(c)){cur=null;if(runs.length===2){top.push(c)}return}if(runs.length===2&&top.length){top=null}if(!cur){cur=[];runs.push(cur)}cur.push(c)});if(runs.length!==2||!top||!top.length){return null}return {a:runs[0],b:runs[1],c:top}}
-function sInl(a,b){var cs=W.getComputedStyle(a),s='';for(var i=0;i<SP.length;i++){var v=cs.getPropertyValue(SP[i]);if(v){s+=SP[i]+':'+v+';'}}b.setAttribute('style',s);var x=a.children,y=b.children;for(var j=0;j<x.length&&j<y.length;j++){sInl(x[j],y[j])}}
+var FD=/(^| )isg-wi__(lk|rv|forest|nem|hw)( |$)/;
+function sInl(a,b){var cs=W.getComputedStyle(a),s='',fd=!a.closest('defs')&&FD.test(a.getAttribute('class')||'');for(var i=0;i<SP.length;i++){var v=cs.getPropertyValue(SP[i]);if(fd&&SP[i]==='opacity'){v='1'}if(v){s+=SP[i]+':'+v+';'}}b.setAttribute('style',s);var x=a.children,y=b.children;for(var j=0;j<x.length&&j<y.length;j++){sInl(x[j],y[j])}}
 function sRefs(node,set){var q=[node];while(q.length){var n=q.pop();if(n.nodeType!==1){continue}for(var i=0;i<n.attributes.length;i++){var v=n.attributes[i].value,m,re=/url\(\s*["']?#([^)"']+)["']?\s*\)/g;while((m=re.exec(v))){if(!set[m[1]]){var d=D.getElementById(m[1]);if(d){set[m[1]]=d;q.push(d)}}}if(/href$/.test(n.attributes[i].name)&&v.charAt(0)==='#'){var d2=D.getElementById(v.slice(1));if(d2&&!set[v.slice(1)]){set[v.slice(1)]=d2;q.push(d2)}}}for(var c=0;c<n.children.length;c++){q.push(n.children[c])}}}
 function sStyle(){if(sCss){return}sCss=D.createElement('style');sCss.textContent='.isg-wi.is-lay .isg-wi__svg{position:relative;z-index:1;will-change:transform}.isg-wi.is-lay .isg-wi__svg>[data-lay]{visibility:hidden!important}.isg-wi.is-lay .isg-wi__svg>[data-lay=a],.isg-wi.is-lay .isg-wi__svg>[data-lay=a] *{pointer-events:painted}.isg-wi.is-lay .isg-wi__svg>image.isg-wi__still{display:none!important}.'+SK+'{position:absolute;pointer-events:none;will-change:transform}.isg-wi.is-lay .isg-wi-ov,.isg-wi.is-lay .isg-wi-head__txt{will-change:transform}';D.head.appendChild(sCss)}
 function sDrop(){if(!sOn){return}var o=sOn;sOn=null;if(o.nm){o.nm.disconnect()}o.box.classList.remove('is-lay');o.els.forEach(function(e){if(e.parentNode){e.parentNode.removeChild(e)}});o.marked.forEach(function(c){c.removeAttribute('data-lay')});if(sMo){sMo.takeRecords()}}
@@ -79,7 +83,7 @@ function sOne(run,v,dpr){
   });
 }
 function sBake(){
-  var e=els();if(!e||sBusy){return}
+  var e=els();if(!e||sBusy){return}if(intro(e)){sSoon(700);return}
   var im0=e.f.querySelector('image.isg-wi__fimg');if(!im0||im0.style.display==='none'){sSoon(300);return}
   var svg=e.svg,box=svg.parentNode,v=sView(svg);if(!v||!box){return}
   var pl=sPlan(svg);if(!pl){return}
@@ -88,6 +92,9 @@ function sBake(){
   sBusy=1;sRf=[];
   sOne(pl.a,v,dpr).then(function(ca){return new Promise(function(r){setTimeout(r,30)}).then(function(){return sOne(pl.b,v,dpr)}).then(function(cb){return [ca,cb]})}).then(function(cs){
     sBusy=0;if(g!==sGen){return}
+    if(!box.classList.contains('is-live')){sPend=[g,function(){sPut(cs)}];return}
+    sPut(cs)},function(){sBusy=0;sSoon(1500)});
+  function sPut(cs){
     var v2=sView(svg);if(!v2||[v2.x,v2.y,v2.w,v2.h,v2.pw,v2.ph].join('|')!==vk){sSoon(600);return}
     sStyle();sDrop();
     var br=box.getBoundingClientRect(),r=v2.r,pos='left:'+(r.left-br.left)+'px;top:'+(r.top-br.top)+'px;width:'+r.width+'px;height:'+r.height+'px;';
@@ -97,7 +104,7 @@ function sBake(){
     var marked=[];pl.a.forEach(function(c){c.setAttribute('data-lay','a');marked.push(c)});pl.b.forEach(function(c){c.setAttribute('data-lay','b');marked.push(c)});pl.c.forEach(function(c){c.setAttribute('data-lay','c');marked.push(c)});
     svg.parentNode.insertBefore(ca,svg);svg.parentNode.insertBefore(cb,svg.nextSibling);cb.parentNode.insertBefore(o,cb.nextSibling);
     box.classList.add('is-lay');sOn={box:box,els:[ca,cb,o],marked:marked};nUp(sOn,svg,o,v2,dpr,0);if(sMo){sMo.takeRecords()}
-  },function(){sBusy=0;sSoon(1500)});
+  }
 }
 function sHit(t){for(var i=0;i<sRf.length;i++){if(sRf[i].contains(t)){return true}}return false}
 function sWatch(svg){
@@ -111,7 +118,8 @@ function sWatch(svg){
   sMo.observe(svg,{subtree:true,attributes:true,childList:true,characterData:true});
 }
 // 2026-12-09 f: the grey under the header logo is moved by the browser's own scrolling (a scroll-linked animation run off the page's main thread), not by a script after each scroll, so it can never fall behind the grey column under strain.
-var hg2=null;
+var hg2=null,sPend=null;
+function sLive(box){new MutationObserver(function(){if(sPend&&box.classList.contains('is-live')){var p=sPend;sPend=null;if(p[0]===sGen){p[1]()}else{sSoon(100)}}}).observe(box,{attributes:true,attributeFilter:['class']})}
 // 2026-12-22 g: the town names and road shields are painted onto their own canvas. They used to be a live vector layer over the whole
 // map, and on fast hovers Chrome dropped parts of it while redrawing, so names blinked out. Now a hover repaints only the names that
 // change, in the same frame. While names or shields are still fading in after load, the vector layer stays up.
@@ -135,7 +143,7 @@ function nSolid(e){for(var n=e;n&&n.nodeType===1&&n.tagName!=='svg';n=n.parentNo
 // swap the vector names for the canvas once nothing is fading
 function nUp(on,svg,o,v,dpr,tries){clearTimeout(nT);if(sOn!==on||(W.matchMedia&&W.matchMedia('(hover: none)').matches)){return}
   var sh=svg.querySelector('g.isg-wi__shs'),lb=svg.querySelector('g.isg-wi__labels'),fade=sh&&nFade();if(!sh||!lb||!fade){return}
-  if(!nSolid(sh)||!nSolid(lb)||(D.fonts&&D.fonts.status!=='loaded')||[].some.call(sh.children,function(g){return g.getAnimations&&g.getAnimations().length||parseFloat(W.getComputedStyle(g).opacity)<1})){if(tries<60){nT=setTimeout(function(){nUp(on,svg,o,v,dpr,tries+1)},300)}return}
+  if(!nSolid(sh)||!nSolid(lb)||(D.fonts&&D.fonts.status!=='loaded')||[].some.call(sh.children,function(g){return g.getAnimations&&g.getAnimations().length||parseFloat(W.getComputedStyle(g).opacity)<1})){if(tries<150){nT=setTimeout(function(){nUp(on,svg,o,v,dpr,tries+1)},100)}return}
   var cv=D.createElement('canvas');cv.width=Math.round(v.pw*dpr);cv.height=Math.round(v.ph*dpr);cv.className=SK+' isg-wi__nm';cv.setAttribute('aria-hidden','true');cv.style.cssText=o.style.cssText;
   var c=cv.getContext('2d');c.setTransform(cv.width/v.w,0,0,cv.height/v.h,-v.x*cv.width/v.w,-v.y*cv.height/v.h);
   var N={c:c,sh:sh,lb:lb,v:v,fade:fade};nDraw(N,true);o.parentNode.insertBefore(cv,o.nextSibling);on.els.push(cv);
@@ -175,7 +183,7 @@ function change(){var e=els();if(e){lxfit(e.svg);hook();if(!covers(e)){vector(e.
 function start(){
   hgSoon();
   var e=els();if(!e){setTimeout(start,400);return}
-  lxfit(e.svg);hook();soon(200);sWatch(e.svg);sSoon(300);
+  lxfit(e.svg);hook();soon(200);sWatch(e.svg);sSoon(300);sLive(e.svg.parentNode);
   new MutationObserver(change).observe(e.svg,{attributes:true,attributeFilter:['viewBox']});
   if(W.ResizeObserver){var w0=0;new ResizeObserver(function(){var w=Math.round(e.svg.getBoundingClientRect().width);if(w!==w0){w0=w;change()}}).observe(e.svg)}
 }
