@@ -213,10 +213,11 @@
       map.addSource('isg-near-way', none); map.addSource('isg-near-pts', none); map.addSource('isg-near-home', { type: 'geojson', data: pt(home, { name: 'This property' }) });
       map.addLayer({ id: 'isg-near-case', type: 'line', source: 'isg-near-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } });
       map.addLayer({ id: 'isg-near-way', type: 'line', source: 'isg-near-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0C0F24', 'line-width': 3 } });
-      map.addLayer({ id: 'isg-near-pts', type: 'circle', source: 'isg-near-pts', paint: { 'circle-radius': 7, 'circle-color': '#0C0F24', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      map.addLayer({ id: 'isg-near-home', type: 'circle', source: 'isg-near-home', paint: { 'circle-radius': 8, 'circle-color': '#fff', 'circle-stroke-color': '#0C0F24', 'circle-stroke-width': 5 } });
-      [['isg-near-homename', 'isg-near-home'], ['isg-near-names', 'isg-near-pts']].forEach(function (q) {
-        map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1, 'text-justify': 'auto', 'text-max-width': el.clientWidth < 600 ? 8 : 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+      /* dots are brand blue, solid, no outline: never navy or white (Alex 2026-12-22). The home is the big one, and its name wins any clash */
+      map.addLayer({ id: 'isg-near-pts', type: 'circle', source: 'isg-near-pts', paint: { 'circle-radius': 8, 'circle-color': '#283362' } });
+      map.addLayer({ id: 'isg-near-home', type: 'circle', source: 'isg-near-home', paint: { 'circle-radius': 13, 'circle-color': '#283362' } });
+      [['isg-near-names', 'isg-near-pts'], ['isg-near-homename', 'isg-near-home']].forEach(function (q) {
+        map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': q[1] === 'isg-near-home' ? 1.3 : 1, 'text-justify': 'auto', 'text-max-width': el.clientWidth < 600 ? 8 : 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       });
       ['isg-near-pts', 'isg-near-names'].forEach(function (id) {
         map.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (p) { pick(p); if (p.row && list.scrollHeight > list.clientHeight + 2) list.scrollTop = Math.max(0, p.row.offsetTop - list.offsetTop - 60); } });
