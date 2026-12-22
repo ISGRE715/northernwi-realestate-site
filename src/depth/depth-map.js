@@ -71,7 +71,7 @@ function isgDepthMap(host, data, home) {
   function pin(g, x, y) {
     var d = 'M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z', at = 'translate(' + x + ' ' + (y - 1) + ')';
     el('path', { d: d, transform: at, fill: '#fff', stroke: '#fff', 'stroke-width': 6, 'stroke-linejoin': 'round' }, g);
-    el('path', { d: d, transform: at, fill: '#fff', stroke: '#000', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
+    el('path', { d: d, transform: at, fill: '#eee', stroke: '#000', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
     el('circle', { cx: x, cy: y - 25.3, r: 5, fill: '#000' }, g);
   }
   function badge(g, x, y, kind) {
