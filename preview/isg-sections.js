@@ -46,9 +46,25 @@
     '.isgx .isg-fstype{margin:0}',
     'body .isgx .btn.isg-ghost{background:transparent !important;color:#0c0f24 !important;border:2px solid #0c0f24 !important}body .isgx .btn.isg-ghost:hover{background:#0c0f24 !important;color:#fff !important}.isgx .btn.isg-ghost:before,.isgx .btn.isg-ghost:after{display:none !important}',
     'html.isgx-home .isg-hp.pv4gw,html.isgx-home .block_2fyrurpgzp0p{display:none !important}',
-    '.block_1xhlyn3pe6fz>.isgx{position:relative}.block_1xhlyn3pe6fz>.isgx-new>.isgx__in{padding-top:0}.block_1xhlyn3pe6fz>.isgx-types>.isgx__in{padding-bottom:52px}@media(max-width:767px){.block_1xhlyn3pe6fz>.isgx-types>.isgx__in{padding-bottom:24px}}',
+    '.block_1xhlyn3pe6fz>.isgx{position:relative}.block_1xhlyn3pe6fz>.isgx-new>.isgx__in{padding-top:0}.block_1xhlyn3pe6fz>.isgx-types>.isgx__in{padding-bottom:52px}@media(max-width:767px){.block_1xhlyn3pe6fz>.isgx-types>.isgx__in{padding-bottom:24px}}html.isgx-home .isgx-sales>.isgx__in{padding-top:0}',
     '@media(max-width:991px){.isgx__in{padding-top:56px}.isgx.is-last .isgx__in{padding-bottom:56px}.isgx__types{grid-template-columns:1fr 1fr}.isgx__types a,.isgx__types a:nth-child(3n),.isgx__types a:nth-child(3n+1){padding:24px;border-right:1px solid #000}.isgx__types a:nth-child(2n){border-right:0;padding-right:0}.isgx__types a:nth-child(2n+1){padding-left:0}.isgx__types a:nth-child(n+3){border-top:1px solid #000}}',
     '@media(max-width:767px){.isgx__in{padding-top:44px}.isgx.is-last .isgx__in{padding-bottom:44px}.isgx__hd{margin:0 0 20px}.isgx__hd .isgx__all{display:none}.isgx__types{grid-template-columns:1fr}.isgx .isgx__types.isgx__types a{padding:20px 0;border-right:0}.isgx .isgx__types.isgx__types a+a{border-top:1px solid #000}.isgx__types h3{font-size:24px !important}.isgx__two{grid-template-columns:1fr;gap:12px}.isgx__p{padding:28px 24px;gap:20px}.isgx__p h3{font-size:26px !important}.isgx__p .btn{width:100%;text-align:center;justify-content:center}}',
+    '.isgx__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}.isgx-hero .isgx__in{padding-top:0}',
+    '.isgx-hero .isg-kicker{margin:0 !important;font-size:34px !important;letter-spacing:4px !important;line-height:1.2 !important;color:#686672 !important;text-transform:uppercase !important}',
+    '.isgx-hero h1.cb-title{margin:0 0 22px -4px !important;text-align:left !important}',
+    '.isgx__lead p{font-family:Roboto,sans-serif;font-size:16px;line-height:1.8;margin:0 0 16px;color:#000;text-align:justify;hyphens:none}',
+    '.isgx-hero .isg-cta2{margin-top:22px}',
+    '.isgx__st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #000;border-bottom:1px solid #000;margin-top:32px}',
+    '.isgx__st div{padding:20px 12px 20px 20px;border-left:1px solid #000}.isgx__st div:first-child{border-left:0;padding-left:0}',
+    '.isgx__st span{display:block;font:500 12px/1.3 Roboto,sans-serif;letter-spacing:.11em;text-transform:uppercase;margin:0 0 10px}',
+    '.isgx__st b{display:block;font-family:Manrope,sans-serif;font-weight:700;font-size:34px;line-height:1;letter-spacing:1px}',
+    '.isgx__map{position:relative;min-height:600px}.isgx__map .isg-heromap{position:absolute;inset:0;height:100% !important;aspect-ratio:auto !important}.isgx__map .isg-maplist-map{position:absolute;inset:0;height:100% !important}',
+    '.isgx__grid .isg-fstype__grid.isg-fstype__grid.isg-fstype__grid{grid-auto-flow:row !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;grid-auto-columns:auto !important;overflow:visible !important;row-gap:20px}',
+    '.isgx__cty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #000;border-left:1px solid #000}',
+    '.isgx__cty a,.isgx__cty span.o{display:block;padding:22px 20px;border-right:1px solid #000;border-bottom:1px solid #000;color:#000 !important;text-decoration:none !important}',
+    '.isgx__cty b{display:block;font-family:Manrope,sans-serif;font-weight:800;font-size:20px;line-height:1.2;letter-spacing:.5px;margin:0 0 8px}.isgx__cty a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.isgx__cty .o{color:#686672 !important}',
+    '@media(max-width:991px){.isgx__hero{grid-template-columns:1fr}.isgx__map{min-height:420px}.isgx__grid .isg-fstype__grid.isg-fstype__grid.isg-fstype__grid{grid-template-columns:1fr 1fr !important}.isgx__cty{grid-template-columns:1fr 1fr}.isgx__cty a,.isgx__cty span.o{padding:16px}}',
+    '@media(max-width:767px){.isgx-hero .isg-kicker{font-size:20px !important;letter-spacing:2.5px !important}.isgx__st b{font-size:24px}.isgx__st div{padding:16px 6px 16px 12px}.isgx__st span{font-size:11px;letter-spacing:.06em}.isgx__grid .isg-fstype__grid.isg-fstype__grid.isg-fstype__grid{grid-template-columns:1fr !important}.isgx .isg-cta2{grid-template-columns:1fr}}',
     '.isgx__more{display:none}@media(max-width:767px){.isgx .isgx__more{display:flex;align-items:center;justify-content:center;height:44px;margin-top:16px;border:1px solid #000;background:#fff;color:#0c0f24 !important;font:500 14px Roboto,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none !important}}'
   ].join('');
   var X = I.sections = { T: T, ALL: ALL, NM: NM, two: two, cond: cond, url: url, q: q, HOMES: HOMES };
@@ -90,9 +106,42 @@
       e.querySelector('.isgx__slot').innerHTML = X.car(L); return e;
     });
   };
-  X.two = function () {
+  X.two = function (c) {
     return X.sec('isgx-two', '<div class="isgx__two"><div class="isgx__p is-n"><h3>What is your property worth?</h3><a class="btn btn-spark btn-spark--square" href="/evaluation/">Request an Evaluation</a></div>' +
-      '<div class="isgx__p"><h3>Get new listings by email</h3><a class="btn btn-spark btn-spark--square isg-alert-btn" href="#" data-isg-cond="' + JSON.stringify(cond()).replace(/"/g, '&quot;') + '">Get Alerts</a></div></div>');
+      '<div class="isgx__p"><h3>Get new listings by email</h3><a class="btn btn-spark btn-spark--square isg-alert-btn" href="#" data-isg-cond="' + JSON.stringify(c || cond()).replace(/"/g, '&quot;') + '">Get Alerts</a></div></div>');
+  };
+  X.COPY = {
+    waterfront: ['Waterfront property in Northern Wisconsin offers a place of your own on an inland lake, a river or the shore of Lake Superior. As year-round residences, waterfront homes put swimming, boating and fishing outside your door, with ice fishing and snowmobiling through the winter.',
+      'As seasonal residences, lake homes and cabins provide a home base for summers on the water and fall weekends in the woods. Undeveloped frontage also gives you the opportunity to build on a site you choose yourself.']
+  };
+  var med = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+  X.all = function (c, sort) {
+    var out = [], go = function (p) {
+      return fetch('/wp-admin/admin-ajax.php?action=lofty_idx_api&path=/search/realTimeListings&condition=' + encodeURIComponent(JSON.stringify(c)) + '&pageSize=100&page=' + p + '&currPage=' + p + '&listingSort=' + sort + '&listingType=all-listing&timezone=GMT-0500')
+        .then(function (r) { return r.json(); }).then(function (j) { var L = (j.data || {}).listings || []; out = out.concat(L); return L.length === 100 && p < 8 ? go(p + 1) : { n: j.data.counts, L: out }; });
+    };
+    return go(1);
+  };
+  X.type = function (k, host) {
+    X.css(); var t = T[k], c = cond(t.c), lc = t.t.toLowerCase();
+    var hero = X.sec('isgx-hero', '<div class="isgx__hero"><div class="isgx__tx"><p class="cb-title h2 isg-kicker">Northern Wisconsin</p><h1 class="cb-title h1">' + t.t + '</h1><div class="isgx__lead">' +
+      (X.COPY[k] || [t.d]).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div><div class="isg-cta2"><a class="btn btn-spark btn-spark--square" href="' + url(c) + '">Browse Listings</a><a class="btn btn-spark btn-spark--square isg-ghost" href="/evaluation/">Sell with us</a></div>' +
+      '<div class="isgx__st"><div><span>For sale</span><b data-s="n">&nbsp;</b></div><div><span>New in 30 days</span><b data-s="w">&nbsp;</b></div><div><span>Median price</span><b data-s="m">&nbsp;</b></div></div></div>' +
+      '<div class="isgx__map"><div class="isg-heromap"><div class="isg-maplist-map"></div></div></div></div>');
+    var grid = X.sec('isgx-list', X.head(t.t + ' For Sale', url(c), 'View All') + '<div class="isgx__grid isgx__slot"></div>' + X.more(url(c), 'View All'));
+    var cty = X.sec('isgx-cty', X.head(t.t + ' By County') + '<div class="isgx__cty">' + NM.map(function (n) { var u = cond(t.c, two(n)); return '<a data-c="' + n + '" href="' + url(u) + '"><b>' + n + '</b><span class="isgx__n">&nbsp;</span></a>'; }).join('') + '</div>');
+    var two2 = X.two(c); two2.classList.add('is-last');
+    [hero, grid, cty, X.types(k, 'Other Property Types'), two2].forEach(function (e) { host.appendChild(e); });
+    NM.forEach(function (n) { q(cond(t.c, two(n))).then(function (d) { var a = cty.querySelector('[data-c="' + n + '"]'); if (!a) { return; } a.querySelector('.isgx__n').textContent = d.counts ? num(d.counts) + ' for sale' : 'None for sale'; if (!d.counts) { a.removeAttribute('href'); a.classList.add('o'); } }); });
+    if (W.ISG_MAP) { W.ISG_MAPLIST_CFG = { condition: c, type: 'active', sort: 'RELEVANCE', limit: 100, pages: 5, style: I.MAP_STYLE, token: I.MAP_TOKEN }; W.ISG_MAP(); }
+    return X.all(c, 'MLS_LIST_DATE_L_DESC').then(function (r) {
+      var cut = Date.now() / 1000 - 30 * 86400, set = function (s, v) { hero.querySelector('[data-s=' + s + ']').textContent = v; };
+      set('n', num(r.n)); set('w', num(r.L.filter(function (l) { return Number(l.mlsListDateL) > cut; }).length));
+      var m = med(r.L.map(function (l) { return Number(l.price); }).filter(function (p) { return p > 0; })); set('m', '$' + num(m));
+      var S = r.L.filter(function (l) { return l.previewPicture && !/pending|contingent|contract/i.test(l.listingStatus || ''); }).slice(0, 12);
+      grid.querySelector('.isgx__slot').innerHTML = '<div class="isg-fstype"><div class="cbw-slider isg-fstype__grid">' + S.map(function (l) { return I.fsCard(l, 1); }).join('') + '</div></div>';
+      X.done(); return { n: r.n, got: r.L.length };
+    });
   };
   X.home = function () {
     X.css();
