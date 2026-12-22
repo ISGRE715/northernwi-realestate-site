@@ -68,6 +68,7 @@ function sRefs(node,set){var q=[node];while(q.length){var n=q.pop();if(n.nodeTyp
 function sStyle(){if(sCss){return}sCss=D.createElement('style');sCss.textContent='.isg-wi.is-lay .isg-wi__svg{position:relative;z-index:1;will-change:transform}.isg-wi.is-lay .isg-wi__svg>[data-lay]{visibility:hidden!important}.isg-wi.is-lay .isg-wi__svg>[data-lay=a],.isg-wi.is-lay .isg-wi__svg>[data-lay=a] *{pointer-events:painted}.isg-wi.is-lay .isg-wi__svg>image.isg-wi__still{display:none!important}.'+SK+'{position:absolute;pointer-events:none;will-change:transform}.isg-wi.is-lay .isg-wi-ov,.isg-wi.is-lay .isg-wi-head__txt{will-change:transform}';D.head.appendChild(sCss)}
 function sDrop(){if(!sOn){return}var o=sOn;sOn=null;if(o.nm){o.nm.disconnect()}o.box.classList.remove('is-lay');o.els.forEach(function(e){if(e.parentNode){e.parentNode.removeChild(e)}});o.marked.forEach(function(c){c.removeAttribute('data-lay')});if(sMo){sMo.takeRecords()}}
 function sSoon(ms){clearTimeout(st);st=setTimeout(sBake,ms||600)}
+function sKey(v){return [v.x,v.y,v.w,v.h,v.pw,v.ph].map(function(n){return n.toFixed(2)}).join('|')}
 function sView(svg){var r=svg.getBoundingClientRect(),m=svg.getScreenCTM();if(!m||!r.width){return null}m=m.inverse();var a=new DOMPoint(r.left,r.top).matrixTransform(m),b=new DOMPoint(r.right,r.bottom).matrixTransform(m);return {x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y,pw:r.width,ph:r.height,r:r}}
 function sUrl(h){return fetch(h).then(function(x){return x.blob()}).then(function(bl){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.readAsDataURL(bl)})})}
 function sOne(run,v,dpr){
@@ -88,14 +89,14 @@ function sBake(){
   var svg=e.svg,box=svg.parentNode,v=sView(svg);if(!v||!box){return}
   var pl=sPlan(svg);if(!pl){return}
   var dpr=Math.min(W.devicePixelRatio||1,2);while(v.pw*v.ph*dpr*dpr>2.4e7&&dpr>1){dpr-=.25}
-  var vk=[v.x,v.y,v.w,v.h,v.pw,v.ph].join('|'),g=++sGen;
+  var vk=sKey(v),g=++sGen;
   sBusy=1;sRf=[];
   sOne(pl.a,v,dpr).then(function(ca){return new Promise(function(r){setTimeout(r,30)}).then(function(){return sOne(pl.b,v,dpr)}).then(function(cb){return [ca,cb]})}).then(function(cs){
     sBusy=0;if(g!==sGen){return}
     if(!box.classList.contains('is-live')){sPend=[g,function(){sPut(cs)}];return}
     sPut(cs)},function(){sBusy=0;sSoon(1500)});
   function sPut(cs){
-    var v2=sView(svg);if(!v2||[v2.x,v2.y,v2.w,v2.h,v2.pw,v2.ph].join('|')!==vk){sSoon(600);return}
+    var v2=sView(svg);if(!v2||sKey(v2)!==vk){sSoon(600);return}
     sStyle();sDrop();
     var br=box.getBoundingClientRect(),r=v2.r,pos='left:'+(r.left-br.left)+'px;top:'+(r.top-br.top)+'px;width:'+r.width+'px;height:'+r.height+'px;';
     var ca=cs[0],cb=cs[1];ca.className=SK;cb.className=SK;ca.setAttribute('aria-hidden','true');cb.setAttribute('aria-hidden','true');ca.style.cssText=pos+'z-index:0';cb.style.cssText=pos+'z-index:2';
@@ -112,6 +113,7 @@ function sWatch(svg){
   sMo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i],t=m.target;
     if(t===svg){if(m.attributeName==='viewBox'){sGen++;sDrop();sSoon(600);return}continue}
     if(m.type==='attributes'&&(m.attributeName==='data-lay'||m.attributeName==='style')&&m.target.parentNode===svg){continue}
+    if(m.attributeName==='class'&&/(^| )isg-wi__sl( |$)/.test(t.getAttribute('class')||'')){continue}
     var top=t;while(top&&top.parentNode!==svg){top=top.parentNode}if(!top){continue}
     if(top.tagName==='image'&&/isg-wi__still/.test(top.getAttribute('class')||'')){continue}
     if(!sDyn(top)||(top.tagName==='defs'&&sHit(t))){sGen++;if(sOn){sDrop()}sSoon(600);return}}});
