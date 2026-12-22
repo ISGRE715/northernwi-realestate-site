@@ -12,3 +12,18 @@
 .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px}
 .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111}
+.isg-dm-road{font:500 11px Roboto,sans-serif;fill:#555;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.isg-dm-go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.isg-dm-go:hover,.isg-dm-go:focus-visible{background:#111;color:#fff}
+.isg-dm-info{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111}
+.isg-dm-head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px}
+.isg-dm-fact{display:grid;grid-template-columns:104px 1fr;column-gap:12px;padding:6px 0;border-top:1px solid #ddd}
+.isg-dm-k{color:#555}
+.isg-dm-side .isg-dm-group+.isg-dm-group{margin-top:18px}
+.isg-dm-split .isg-dm-group:nth-child(2){position:absolute}
+.isg-dm-foot{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.isg-dm-more{display:none}
+.isg-dm-fold{display:block}
+.isg-dm-fold .isg-dm-group+.isg-dm-group{margin-top:18px}
+.isg-dm-fold .isg-dm-more{display:block;width:100%;margin-top:14px}
+.isg-dm-shut .isg-dm-group+.isg-dm-group,.isg-dm-shut .isg-dm-fact:nth-child(n+5){display:none}
