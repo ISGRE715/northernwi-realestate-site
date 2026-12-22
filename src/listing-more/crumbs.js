@@ -96,7 +96,9 @@
       return link(n, hasPage(u) ? u : '');
     }).join('<span class="isg-crumb__and">, </span>');
     if (s.towns.length > 3) { tw += '<span class="isg-crumb__and"> and ' + (s.towns.length - 3) + ' more</span>'; }
-    if (s.zips.length === 1) {
+    /* a zip is shown beside its own town or towns only, never after a list of other places */
+    var zipTowns = T.filter(function (r) { return r[0] === s.zips[0]; }).map(function (r) { return r[1]; });
+    if (s.zips.length === 1 && s.towns.every(function (n) { return zipTowns.indexOf(n) >= 0; })) {
       var own = s.towns.length === 1 && hasPage('/wi/' + slug(s.towns[0]) + '/') ? '/wi/' + slug(s.towns[0]) + '/' : '/wi/' + s.zips[0] + '/';
       tw += (tw ? '<span class="sep">/</span>' : '') + link(s.zips[0], T.some(function (r) { return r[0] === s.zips[0]; }) ? own : '');
     }
