@@ -9,7 +9,7 @@ function isgAreaMap(hm, d) {
     ['Drive Times'],
     ['Groceries', 'supermarket', 32, 8, null, /dollar|garden|tastes of/i],
     ['Dining', 'restaurant', 18, 12, null, null],
-    ['Hospital', 'hospital', 45, 3, null, /emergency|clinic|bayfield county memorial/i],
+    ['Hospital', 'hospital', 45, 3, /hospital|medical center/i, /emergency|clinic|bayfield county memorial/i],
     ['Gas', 'gas_station', 25, 8, null, null],
     ['Marinas', 'marina', 20, 8, /marina/i, /park|association|storage/i],
     ['Golf', 'golf_course', 30, 6, null, null]
