@@ -21,6 +21,15 @@ html.isg-scrolled .isg-fold-cue{display:none !important;}
   var W=0,busy=false,de=document.documentElement;
   var GAPS=[[22,24,18,12,12],[16,18,14,10,10],[12,14,12,8,8]];
   function q(s){return document.querySelector(s);}
+  // 2026-12-22 r (Alex: "make sure this text is justified too. No hyphenating words"): the intro is always justified.
+  // The site-wide wide-gap guard may set it left; undo that here, and pick a text size whose justified gaps stay small.
+  function unleft(){var ps=document.querySelectorAll('.isg-wi-head .isg-wi-intro p, .isg-wi-head .isg-wi-intro');for(var i=0;i<ps.length;i++){var p=ps[i];if(p.style.getPropertyValue('text-align')){p.style.removeProperty('text-align');}if(p.hasAttribute('data-isg-jl'))p.removeAttribute('data-isg-jl');}}
+  function wgap(){var it=q('.isg-wi-head .isg-wi-intro');if(!it)return 0;var ps=it.querySelectorAll('p'),worst=0,r=document.createRange();
+    for(var x=0;x<ps.length;x++){var p=ps[x],fs=parseFloat(getComputedStyle(p).fontSize)||16,tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null),node,lines={};
+      while((node=tw.nextNode())){var tx=node.nodeValue,re=/[^ ]+/g,m;while((m=re.exec(tx))){r.setStart(node,m.index);r.setEnd(node,m.index+m[0].length);var rs=r.getClientRects();for(var k=0;k<rs.length;k++){if(rs[k].width<1)continue;var key=Math.round(rs[k].top);(lines[key]=lines[key]||[]).push([rs[k].left,rs[k].right]);}}}
+      var keys=Object.keys(lines).map(Number).sort(function(a,b){return a-b;});
+      for(var i=0;i<keys.length-1;i++){var L=lines[keys[i]].sort(function(a,b){return a[0]-b[0];});for(var j=1;j<L.length;j++)worst=Math.max(worst,(L[j][0]-L[j-1][1])/fs);}}
+    return worst;}
   function setv(h,c){
     var n=['fs','lh','tm','gap','sp','pg','cp'];
     for(var i=0;i<n.length;i++)h.style.setProperty('--isg-'+n[i],i===1?String(c[i]):c[i]+'px');
@@ -73,6 +82,8 @@ html.isg-scrolled .isg-fold-cue{display:none !important;}
     }
     // 2026-12-22 q: Alex's phone renders text smaller than its CSS size (Android text scaling), so 18px still left a band. Grow past 18 while it fits.
     if(pick&&pick[0]>=18){for(var up=18.25;up<=24.001;up+=0.25){var cu=pick.slice();cu[0]=up;if(tryc(cu)>=0)pick=cu;else break;}}
+    // r: from the chosen size, step down up to 1.5px for the first size whose justified word gaps stay under 0.6em
+    if(pick){unleft();if(wgap()>0.6){var best=null;for(var dn=0.25;dn<=1.5001;dn+=0.25){var cd=pick.slice();cd[0]=pick[0]-dn;if(tryc(cd)<0)continue;if(wgap()<=0.6){best=cd;break;}}if(best)pick=best;}}
     if(pick){
       for(var lh=1.52;lh<=1.6001;lh+=0.02){var c2=pick.slice();c2[1]=Math.round(lh*100)/100;var f2=tryc(c2);if(f2>=0){pick=c2;free=f2;}else break;}
       free=tryc(pick);
@@ -85,6 +96,7 @@ html.isg-scrolled .isg-fold-cue{display:none !important;}
     busy=false;
   }
   window.ISG_WIFOLD=fit;
+  if(window.MutationObserver){var jo=0,joi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro');if(it&&!jo){jo=new MutationObserver(function(){if(window.innerWidth<=767)unleft();});jo.observe(it,{subtree:true,attributes:true,attributeFilter:['style','data-isg-jl']});unleft();clearInterval(joi);}},300);setTimeout(function(){clearInterval(joi);},15000);}
   // 2026-12-22 (Alex: big empty band under the text on his phone): the fit ran before the web font or the final screen height,
   // so the text later shrank and the spare room was left as a gap. Refit when the text box or the screen height changes while at the top.
   var HH=0,rt=null;
