@@ -198,7 +198,7 @@
     }
     function frame(L) {
       var b = new window.__isgGL.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (c) { b.extend(c); }); });
-      var small = el.clientWidth < 600; map.fitBounds(b, { padding: small ? { top: 44, bottom: 44, left: 44, right: 104 } : { top: 60, bottom: 60, left: 90, right: 110 }, maxZoom: 14, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 600 });
+      var small = el.clientWidth < 600; map.fitBounds(b, { padding: small ? { top: 44, bottom: 44, left: 84, right: 96 } : { top: 60, bottom: 60, left: 90, right: 110 }, maxZoom: 14, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 600 });
     }
     function paint(fit) {
       if (!ready) return;
