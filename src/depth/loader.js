@@ -60,7 +60,10 @@
       });
       var key = spot();
       if (!best || !key || document.querySelector('.isg-dm')) return;
-      var st = document.createElement('style'); st.id = 'isg-depth-css'; st.textContent = CSS; document.head.appendChild(st);
+      var st = document.createElement('style'); st.id = 'isg-depth-css'; st.textContent = CSS;
+      /* the map's button goes to the lake's page, so the same link under the breadcrumb goes */
+      if (best.d.page) st.textContent += '.isg-crumbs .isg-water a[href*="' + best.d.page + '"],.isg-crumbs .isg-water:not(:has(a:not([href*="' + best.d.page + '"]))){display:none}';
+      document.head.appendChild(st);
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
       isgDepthMap(host, best.d, best.h);

@@ -1,6 +1,6 @@
 /* Lake depth map for a listing page. isgDepthMap(host, data, home)
    data: {name, at:[left, top] in EPSG:3071 metres, shore:[rings], lines:[[depth, ring]], max, src,
-   land:[[x, y, 'r' ramp or 'c' carry-in]], road:[[name, 1 for a highway, [x, y, x, y ...], waterfront lots on it]], info:[[heading, [[label, value]]]],
+   land:[[x, y, 'r' ramp or 'c' carry-in]], road:[[name, 1 for a highway, [x, y, x, y ...], waterfront lots on it]], info:[[heading, [[label, value, link for the label]], 1 to stand on the left under the legend]],
    page: the lake's own page}; rings and points are metres from `at`, y down.
    home: optional [x, y] in the same metres; without it there is no marker and no "This property".
    The element picks its own arrangement: it tries every place for the title and the legend around this lake's shape,
@@ -105,11 +105,13 @@ function isgDepthMap(host, data, home) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
   });
   /* lake and shoreline facts, in the space the lake's shape leaves empty. On a phone the first few show and a button opens the rest. */
-  var info = null, shut = true, groups = (data.info || []).map(function (g) {
-    info = info || div('isg-dm-info', frame);
-    var d = div('isg-dm-group', info);
+  var info = null, cols = [], shut = true, groups = (data.info || []).map(function (g) {
+    if (!info) { info = div('isg-dm-info', frame); cols = [div('isg-dm-part', info), div('isg-dm-part', info)]; }
+    var d = div('isg-dm-group', cols[g[2] ? 1 : 0]);
     div('isg-dm-head', d, g[0]);
-    g[1].forEach(function (r) { var f = div('isg-dm-fact', d); div('isg-dm-k', f, r[0]); div('isg-dm-v', f, r[1]); });
+    g[1].forEach(function (r) { var f = div('isg-dm-fact' + (r[2] ? ' isg-dm-to' : /%$/.test(r[0]) ? ' isg-dm-pct' : ''), d); var k = div('isg-dm-k', f, r[2] ? '' : r[0]);
+      if (r[2]) { var a = document.createElement('a'); a.href = r[2]; a.textContent = r[0]; k.appendChild(a); }
+      div('isg-dm-v', f, r[1]); });
     return d;
   });
   if (info) {
@@ -129,13 +131,13 @@ function isgDepthMap(host, data, home) {
     return { w: Math.ceil(legend.offsetWidth), h: Math.ceil(legend.offsetHeight) };
   }
 
-  /* the facts block as it would stand: cls side (both groups down the right), split (lake facts right, shoreline facts under the legend) or foot */
+  /* the facts block as it would stand: cls side (everything down the right), split (the lake's facts right, the shoreline's under the legend) or foot */
   function infoSize(cls, w) {
     info.className = 'isg-dm-info isg-dm-' + cls + (cls === 'foot' && w < 600 ? ' isg-dm-fold' + (shut ? ' isg-dm-shut' : '') : '');
     info.style.width = w + 'px';
     more.textContent = shut ? 'See more' : 'See less';
     more.setAttribute('aria-expanded', String(!shut));
-    var last = groups[groups.length - 1];
+    var last = cols[1];
     if (cls !== 'split') last.style.cssText = '';
     return { cls: cls, w: w, h: Math.ceil(info.offsetHeight), low: cls === 'split' ? Math.ceil(last.offsetHeight) : 0 };
   }
@@ -144,11 +146,11 @@ function isgDepthMap(host, data, home) {
     var T = { w: Math.ceil(title.offsetWidth), h: Math.ceil(title.offsetHeight) };
     var row = size('isg-dm-row'), col = size('isg-dm-col'), narrow = W < 600;
     /* a tall thin lake leaves empty space beside it at any size, so it is drawn a little shorter */
-    var maxH = (narrow ? Math.min(W, 400) : info ? 430 : 380) * Math.max(.85, Math.min(1, .6 + .5 * LW / LH));
+    var maxH = (narrow ? Math.min(W, 400) : info ? (W < 900 ? 430 : 500) : 380) * Math.max(.85, Math.min(1, .6 + .5 * LW / LH));
     var full = Math.min((W - 2 * EDGE) / LW, maxH / LH), best = null;
     var legends = ['under', 'bl', 'br', 'tr', 'row'];
     var sides = [];
-    if (info && W >= 600) [300, 260, 230].forEach(function (w) { sides.push(infoSize('side', w)); if (groups.length > 1) sides.push(infoSize('split', w)); });
+    if (info && W >= 600) [300, 260, 230].forEach(function (w) { sides.push(infoSize('side', w)); if (cols[1].firstChild) sides.push(infoSize('split', w)); });
     var foot = info ? infoSize('foot', W) : null;
     for (var step = 0; step < 18; step++) {
       var s = full * (1 - step * .035), w = LW * s, h = LH * s, over = [0, 0, 0, 0];
@@ -271,7 +273,7 @@ function isgDepthMap(host, data, home) {
       infoSize(L.info.cls, L.info.w);
       info.style.left = (W - L.info.w) + 'px';
       info.style.top = L.iy + 'px';
-      if (L.low) groups[groups.length - 1].style.cssText = 'left:' + (L.info.w - W) + 'px;top:' + L.low + 'px;width:' + L.info.w + 'px';
+      if (L.low) cols[1].style.cssText = 'left:' + (L.info.w - W) + 'px;top:' + L.low + 'px;width:' + L.info.w + 'px';
     }
     frame.style.height = L.H + 'px';
     host.setAttribute('data-arrange', L.lg + ' ' + L.al);
