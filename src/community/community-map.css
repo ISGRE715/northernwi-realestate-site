@@ -53,3 +53,35 @@
 #isg-sec-hero .isg-heromap .isg-cmtabs{top:-26px}
 #isg-sec-hero .isg-heromap:has(> .isg-cmtabs){margin-top:40px!important}
 }
+.isg-heromap.isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
+.isg-heromap.isg-cmon .isg-maplist-map *{visibility:hidden!important}
+.isg-cmlots{padding:25px 0;color:#0C0F24;font-family:Roboto,Arial,sans-serif}
+.isg-cmlots h2.cb-title{margin-bottom:14px!important}
+.isg-cmfacts{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 28px}
+.isg-cmfact{padding:16px 16px 16px 20px;border-left:1.5px solid #dcdce0;border-top:1.5px solid #dcdce0}
+.isg-cmfact:nth-child(3n+1){border-left:0;padding-left:0}
+.isg-cmfact:nth-child(-n+3){border-top:0}
+.isg-cmtable{width:100%;border-collapse:collapse;border:0;margin:0;font-size:15px;line-height:1.35}
+.isg-cmtable th,.isg-cmtable td{border:0;border-top:1.5px solid #dcdce0;padding:11px 14px 11px 0;text-align:left;vertical-align:middle;background:none;color:#0C0F24}
+.isg-cmtable th{border-top:0;font-weight:400;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.isg-cmtable tbody tr{cursor:pointer}
+.isg-cmtable tbody tr:hover td{background:#eee}
+.isg-cmtable tr.is-live .isg-cmst{font-weight:700}
+.isg-cmlot button{border:0;background:none;padding:0;margin:0 10px 0 0;color:#0C0F24;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;text-transform:none}
+.isg-cmlot span{font-size:14px}
+@media (max-width:767px){
+.isg-cmfacts{grid-template-columns:repeat(2,1fr);margin-bottom:20px}
+.isg-cmfact,.isg-cmfact:nth-child(3n+1){padding:12px 8px 12px 14px;border-left:1.5px solid #dcdce0}
+.isg-cmfact:nth-child(-n+3){border-top:1.5px solid #dcdce0}
+.isg-cmfact:nth-child(-n+2){border-top:0}
+.isg-cmfact:nth-child(odd){border-left:0;padding-left:0}
+.isg-cmfact .isg-cm__k{letter-spacing:.03em}
+.isg-cmfact .isg-cm__v{font-size:15px}
+.isg-cmtable .is-wide{display:none}
+.isg-cmtable{font-size:13px}
+.isg-cmtable th,.isg-cmtable td{padding:9px 8px 9px 0}
+.isg-cmtable th{letter-spacing:.02em}
+.isg-cmtable th:last-child,.isg-cmtable td:last-child{padding-right:0}
+.isg-cmlot span{display:block;font-size:12px}
+.isg-cmlot button{font-size:15px}
+}

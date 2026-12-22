@@ -25,12 +25,13 @@
     var st = document.createElement('style'); st.id = 'isg-community-css'; st.textContent = CSS; document.head.appendChild(st);
     var host = document.createElement('div'); host.className = 'isg-cmhost'; hm.appendChild(host);
     var tabs = document.createElement('div'); tabs.className = 'isg-wtabs isg-cmtabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Map view');
+    /* the live map's pins and key sit above anything laid over them, so they are out of sight while the lots show */
     var on = [['Community Map', true], ['Area Map', false]].map(function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = t[0];
       b.addEventListener('click', function () { show(t[1]); }); tabs.appendChild(b); return b;
     });
     function show(lots) {
-      host.style.display = lots ? '' : 'none';
+      host.style.display = lots ? '' : 'none'; hm.classList.toggle('isg-cmon', lots);
       on.forEach(function (b, i) { b.classList.toggle('is-on', !i === lots); b.setAttribute('aria-pressed', !i === lots); });
       if (!lots) window.dispatchEvent(new Event('resize'));
     }
@@ -42,7 +43,33 @@
     seat(); window.addEventListener('resize', seat);
     new MutationObserver(seat).observe(document.getElementById('isg-sec-hero') || hm.parentNode, { childList: true, subtree: true });
     show(true);
-    window.ISG_COMMUNITY = isgCommunityMap(host, d, listings());
+    var map = window.ISG_COMMUNITY = isgCommunityMap(host, d, listings()), sec = lotList(d, map, function (i) {
+      show(true); map.pick(i); hm.scrollIntoView({ block: 'center' });
+    });
+    if (sec) host.addEventListener('isg-cm-ready', sec);
+  }
+  /* the same lots as a list, with what the recorded documents say about owning there */
+  function lotList(d, map, go) {
+    var after = document.getElementById('isg-sec-forsale') || document.getElementById('isg-sec-nav'); if (!after) return null;
+    function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+    function comma(n) { return String(n).replace(/([0-9])(?=([0-9]{3})+(?![0-9]))/g, '$1,'); }
+    var sec = mk('div', 'isg-sec isg-cmlots cbl cbl__block'), box = mk('div', 'cbl__container container', sec); sec.id = 'isg-sec-lots';
+    mk('h2', 'cb-title h2', box, (d.t || 'Lots').replace(/^Lot$/, 'Lots') + ' in ' + d.name).setAttribute('aria-level', '2');
+    if (d.facts) { var g = mk('div', 'isg-cmfacts', box); d.facts.forEach(function (f) { var c = mk('div', 'isg-cmfact', g); mk('div', 'isg-cm__k', c, f[0]); mk('div', 'isg-cm__v', c, f[1]); }); }
+    var built = d.lots.some(function (l) { return l.ba; }), up = d.lots.some(function (l) { return l.up; });
+    var tb = mk('table', 'isg-cmtable', box), hr = mk('tr', '', mk('thead', '', tb)), body = mk('tbody', '', tb);
+    [['Lot', ''], ['Lot size', ''], built ? ['Building area', ''] : null, up ? ['Above lake', 'is-wide'] : null, ['Status', '']].forEach(function (h) { if (h) mk('th', h[1], hr, h[0]).setAttribute('scope', 'col'); });
+    var rows = map.lots.map(function (o, i) {
+      var l = o.l, tr = mk('tr', '', body), c = mk('td', 'isg-cmlot', tr), b = mk('button', '', c, o.name); b.type = 'button';
+      var sub = l.addr || l.where || (l.s ? 'Survey map ' + l.s : ''); if (sub) mk('span', '', c, sub);
+      mk('td', '', tr, l.ac.toFixed(2) + ' ac'); if (built) mk('td', '', tr, l.ba ? comma(l.ba) + ' sq ft' : ''); if (up) mk('td', 'is-wide', tr, l.up ? comma(l.up) + ' ft' : '');
+      var st = mk('td', 'isg-cmst', tr); tr.addEventListener('click', function () { go(i); }); return { o: o, tr: tr, st: st, i: i };
+    });
+    after.parentNode.insertBefore(sec, after.nextSibling);
+    return function () {
+      /* for sale first, then the order on the map */
+      rows.slice().sort(function (a, b) { return !!b.o.live - !!a.o.live || a.i - b.i; }).forEach(function (r) { r.st.textContent = map.status(r.o); r.tr.classList.toggle('is-live', !!r.o.live); body.appendChild(r.tr); });
+    };
   }
   function start() {
     var n = 0;
