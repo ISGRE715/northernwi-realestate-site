@@ -12,7 +12,7 @@ html.isg-bfold body #isg-buyers .isgb-hero__r{order:1;margin:0 !important;box-si
 html.isg-bfold body #isg-buyers .isgb-hero .isg-cta2{order:2;margin:0 !important;}
 html.isg-bfold--b body #isg-buyers .isgb-hero__r{order:3;}
 html.isg-bfold body #isg-buyers .isgb-hero__cap{line-height:16px !important;margin:0 0 8px !important;white-space:nowrap;overflow:hidden;font-size:11px !important;letter-spacing:1px !important;}
-html.isg-bfold body #isg-buyers .isgb-rail .cbw-slider-listing__cover{box-sizing:border-box !important;height:var(--isg-rc,241px) !important;min-height:0 !important;}
+html.isg-bfold body #isg-buyers .isgb-rail .cbw-slider-listing__cover{box-sizing:border-box !important;padding-top:0 !important;padding-bottom:0 !important;height:var(--isg-rc,241px) !important;min-height:0 !important;}
 html.isg-bfold body #isg-buyers .isgb-railwrap{min-height:calc(var(--isg-rc,241px) + 90px);background:linear-gradient(#eee,#eee) no-repeat 0 0/100% 100%;}
 html.isg-bfold body #isg-buyers .isgb-railwrap:has(.cbw-slider__slide){background:none;}
 }
@@ -109,6 +109,7 @@ html.isg-bfold body #isg-buyers .isgb-railwrap:has(.cbw-slider__slide){backgroun
     var ps=[].slice.call(L.querySelectorAll('p.isgb-lede, p.isgb-lede2')),tx=L.querySelector('.cbl__text'),kick=L.querySelector('.isgb-kick');
     if(!ps.length||!ps[0].textContent||!kick)return false;
     de.classList.add('isg-bfold');de.classList.remove('isg-bfold--b');
+    if(ps[0].innerHTML.indexOf('Inter-State')>=0&&!ps[0].querySelector('.isg-nb'))ps[0].innerHTML=ps[0].innerHTML.replace('Inter-State','<span class="isg-nb" style="white-space:nowrap">Inter-State</span>');
     var H=scrH(),END=H-30,CAP=24,DET=90,sy=window.scrollY;
     imp(R,'margin-top','0px');imp(cta,'margin-top','0px');imp(hero,'padding-bottom','0px');
     imp(hero,'padding-top','30px');
@@ -128,7 +129,7 @@ html.isg-bfold body #isg-buyers .isgb-railwrap:has(.cbw-slider__slide){backgroun
     }
     de.classList.add('isg-bfold--b');de.style.setProperty('--isg-rc','200px');
     for(f=18;f>=14.5&&!F;f-=0.5){room=END-setf(f,1.5)-B;if(room>=20)F=f;}
-    if(F){imp(cta,'margin-top',Math.min(48,room)+'px');imp(R,'margin-top','46px');imp(hero,'padding-bottom','10px');cue(H-15,false);}
+    if(F){imp(cta,'margin-top',Math.min(48,room)+'px');imp(R,'margin-top',Math.max(46,H+16-(rb(cta).bottom+window.scrollY))+'px');imp(hero,'padding-bottom','10px');cue(H-15,false);}
     else{imp(cta,'margin-top','20px');imp(R,'margin-top','40px');nocue();}
     return true;
   }
