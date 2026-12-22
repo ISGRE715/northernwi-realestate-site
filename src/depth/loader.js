@@ -139,8 +139,8 @@
       var key = spot();
       if (!best || !key || document.querySelector('.isg-dm')) return;
       var st = document.createElement('style'); st.id = 'isg-depth-css'; st.textContent = ISG ? lofty(CSS) : CSS;
-      /* the map's button goes to the lake's page, so the same link under the breadcrumb goes */
-      if (best.d.page && !ISG) st.textContent += '.isg-crumbs .isg-water a[href*="' + best.d.page + '"],.isg-crumbs .isg-water:not(:has(a:not([href*="' + best.d.page + '"]))){display:none}';
+      /* the map names and links the lake (and its chain), so the lake line under the breadcrumb goes: the MLS can also name the lake next door */
+      st.textContent += '.isg-crumbs .isg-water{display:none!important}';
       document.head.appendChild(st);
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
