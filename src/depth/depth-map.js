@@ -547,7 +547,8 @@ function isgDepthMap(host, data, home, address) {
       var miss = render(W, tries[i][0], tries[i][1], true);
       /* room for names never comes at the price of a small lake: a fifth smaller weighs as much as one name */
       if (!i) firstAt = drawnAt;
-      miss += Math.max(0, 1 - drawnAt / firstAt) * 5;
+      var lost = Math.max(0, 1 - drawnAt / firstAt);
+      miss += lost * 5 + Math.max(0, lost - .25) * 20;   /* past a quarter smaller, no number of names makes up for it */
       if (!best || miss < best.miss) best = { miss: miss, i: i };
       if (!miss) break;
       /* its own road is named: from here on only land around the lake is added */
