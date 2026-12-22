@@ -67,11 +67,12 @@ function isgDepthMap(host, data, home) {
     return e;
   }
 
-  /* the property is a tall solid pin and a landing a small square badge, so they differ by shape and size, not color */
+  /* the property is an open pin drawn with the shore's own line and a landing a small square badge, so they differ by shape and size, not color */
   function pin(g, x, y) {
-    el('path', { d: 'M0 0C-3 -9 -12 -14 -12 -24A12 12 0 0 1 12 -24C12 -14 3 -9 0 0Z', transform: 'translate(' + x + ' ' + y + ')',
-      fill: '#0C0F24', stroke: '#fff', 'stroke-width': 2, 'paint-order': 'stroke' }, g);
-    el('circle', { cx: x, cy: y - 24, r: 4.5, fill: '#fff' }, g);
+    var d = 'M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z', at = 'translate(' + x + ' ' + (y - 1) + ')';
+    el('path', { d: d, transform: at, fill: '#fff', stroke: '#fff', 'stroke-width': 6, 'stroke-linejoin': 'round' }, g);
+    el('path', { d: d, transform: at, fill: '#fff', stroke: '#000', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
+    el('circle', { cx: x, cy: y - 25.3, r: 5, fill: '#000' }, g);
   }
   function badge(g, x, y, kind) {
     var b = el('g', { transform: 'translate(' + (x - 9) + ' ' + (y - 9) + ')' }, g), ramp = kind !== 'c';
@@ -260,7 +261,7 @@ function isgDepthMap(host, data, home) {
       if (!n.name) return;
       sets.forEach(function (rows, two) {
         if (best) return;
-        var w = Math.max.apply(0, rows.map(function (t) { return t.length; })) * 5.9 + 4, h = rows.length * 13;
+        var w = Math.max.apply(0, rows.map(function (t) { return t.length; })) * 6.3 + 4, h = rows.length * 13;
         for (var x = w / 2 + 2; x < W - w / 2 - 2; x += 5) for (var y = h / 2 + 2; y < L.H - h / 2 - 2; y += 5) {
           if ([[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]].some(function (c) {
             var a = x + c[0] * w / 2, b = y + c[1] * h / 2;
@@ -290,6 +291,14 @@ function isgDepthMap(host, data, home) {
     }
     return d + 'L' + at(p[p.length - 1][0], p[p.length - 1][1]);
   }
+  /* buildings near the shore, true to shape: small solid grey, no outline, so they read as texture behind the lines */
+  function buildings(X, Y, s) {
+    if (!data.bld) return;
+    el('path', { 'class': 'isg-dm-bld', fill: '#8e8e96', d: data.bld.map(function (b) {
+      for (var i = 0, d = ''; i < b.length; i += 2) d += (i ? 'L' : 'M') + X([b[i], 0]).toFixed(1) + ' ' + Y([0, b[i + 1]]).toFixed(1);
+      return d + 'Z';
+    }).join('') }, svg);
+  }
   function roads(W, L, X, Y, path, s) {
     if (!data.road) return;
     var REACH = 400, g = el('g', { 'class': 'isg-dm-roads' }, svg), id = 'dr' + Math.random().toString(36).slice(2);
@@ -302,9 +311,12 @@ function isgDepthMap(host, data, home) {
     marks.forEach(function (k) { var b = k[1], x = X(k[0]), y = Y(k[0]); walls.push([x - b[0] - 3, y - b[1] - 3, x + b[2] + 3, y + b[3] + 3]); });
     walls = walls.concat(nameBoxes);
     var shore = [].concat.apply([], water.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 4); }));
+    function wet(rings, x, y) { return rings.some(function (r) { return inside([(x - L.ox) / s + x0, (y - L.oy) / s + y0], r); }); }
     var names = isgRoadNames(list, {
-      size: 11, box: [2, 2, W - 2, L.H - 2], walls: walls, shore: shore, reach: REACH * s, max: W < 600 ? 5 : 9, from: home && [X(home), Y(home)],
-      wet: function (x, y) { return water.concat(next.map(function (n) { return n.ring; })).some(function (r) { return inside([(x - L.ox) / s + x0, (y - L.oy) / s + y0], r); }); }
+      size: 12, box: [2, 2, W - 2, L.H - 2], walls: walls, shore: shore, reach: REACH * s, max: W < 600 ? 5 : 9, from: home && [X(home), Y(home)],
+      wet: function (x, y) { return wet(water, x, y); },
+      over: function (x, y) { return wet(next.map(function (n) { return n.ring; }), x, y); },
+      banks: [].concat.apply([], next.map(function (n) { return dense(n.ring.map(function (p) { return [X(p), Y(p)]; }), 5); }))
     });
     list.forEach(function (r) { if (names.scraps.indexOf(r.name) >= 0) r.pen.remove(); });
     names.forEach(function (t, i) {
@@ -338,6 +350,7 @@ function isgDepthMap(host, data, home) {
       'aria-label': 'Depth map of ' + data.name + ', deepest point ' + data.max + ' feet' }, frame);
     nameBoxes = [];
     onward(W, L, X, Y, path, s);
+    buildings(X, Y, s);
     roads(W, L, X, Y, path, s);
     /* a lake drawn very narrow gets a finer shore, so its two banks never merge */
     var per = 0, sum = 0;
