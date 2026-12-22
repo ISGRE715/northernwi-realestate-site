@@ -41,7 +41,7 @@
     '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
     '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
     '@media (max-width:991px){.isg-near__body{display:block;height:auto}.isg-near__map{height:min(80vw,400px)}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}}' +
-    '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
+    '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__list{padding-right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
     '.isg-near-off{display:none!important}';
 
   function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
@@ -161,7 +161,7 @@
     }
     function frame(L) {
       var b = new window.__isgGL.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (c) { b.extend(c); }); });
-      var small = el.clientWidth < 600; map.fitBounds(b, { padding: small ? { top: 40, bottom: 40, left: 50, right: 50 } : { top: 60, bottom: 60, left: 90, right: 110 }, maxZoom: 14, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 600 });
+      var small = el.clientWidth < 600; map.fitBounds(b, { padding: small ? { top: 44, bottom: 44, left: 44, right: 104 } : { top: 60, bottom: 60, left: 90, right: 110 }, maxZoom: 14, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 600 });
     }
     function paint(fit) {
       if (!ready) return;
@@ -179,7 +179,7 @@
       map.addLayer({ id: 'isg-near-pts', type: 'circle', source: 'isg-near-pts', paint: { 'circle-radius': 7, 'circle-color': '#0C0F24', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
       map.addLayer({ id: 'isg-near-home', type: 'circle', source: 'isg-near-home', paint: { 'circle-radius': 8, 'circle-color': '#fff', 'circle-stroke-color': '#0C0F24', 'circle-stroke-width': 5 } });
       [['isg-near-homename', 'isg-near-home'], ['isg-near-names', 'isg-near-pts']].forEach(function (q) {
-        map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1, 'text-justify': 'auto', 'text-max-width': 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+        map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1, 'text-justify': 'auto', 'text-max-width': el.clientWidth < 600 ? 8 : 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       });
       ['isg-near-pts', 'isg-near-names'].forEach(function (id) {
         map.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (p) { pick(p); if (p.row && list.scrollHeight > list.clientHeight + 2) list.scrollTop = Math.max(0, p.row.offsetTop - list.offsetTop - 60); } });
@@ -198,7 +198,7 @@
       gl(function () {
         var G = window.__isgGL; G.accessToken = token;
         try { map = new G.Map({ container: el, style: ISG.MAP_STYLE, center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
-        map.addControl(new G.NavigationControl({ showCompass: false }), 'bottom-right'); if (map.touchZoomRotate) map.touchZoomRotate.disableRotation();
+        if (el.clientWidth >= 600) map.addControl(new G.NavigationControl({ showCompass: false }), 'bottom-right'); if (map.touchZoomRotate) map.touchZoomRotate.disableRotation();
         /* a style with imports never says it is fully loaded, so try until the layers take */
         var n = 0, t = setInterval(function () { n++; try { layers(); ready = true; clearInterval(t); paint(true); } catch (e) { if (n > 60) clearInterval(t); } }, 250);
       });
