@@ -1,6 +1,6 @@
-/* Where road names go, shared by the listing map and the clickable lake map. list: [{name, big, lots, p:[[x, y] px]}] -> [{name, x, y, a}]
+/* Where road names go, shared by the listing map and the clickable lake map. list: [{name, big, lots, p:[[x, y] px]}] -> [{name, line:[[x, y]]}], the line the middle of the letters follows
    o: size (font px), box, walls [[left, top, right, bottom]], shore points, reach (px from shore, or 0), max, from (the property), wet(x, y).
-   A name lies along the straightest open stretch of its own road, once. With no such stretch it stands level beside the road.
+   A name follows its own road, just off the line, once. With no open stretch it is left out; only the property's own road then gets a level name beside it.
    The property's own road goes first, then the roads with the most waterfront lots. */
 function isgRoadNames(list, o) {
   var by = {}, out = [], hh = o.size * .55;
@@ -41,36 +41,38 @@ function isgRoadNames(list, o) {
   order.forEach(function (e) { e.runs.forEach(function (p) { p.forEach(function (q) { if (q) all.push(q); }); }); });
   order.forEach(function (e) {
     if (out.length >= o.max) return;
-    var w = e.name.length * o.size * .54 + 4, n = Math.ceil(w / 4), best = null;
+    var w = e.name.length * o.size * .56 + 6, n = Math.ceil(w / 4), best = null, off = hh + 5;
     e.runs.forEach(function (p) {
       for (var i = 0; i + n < p.length; i += 2) {
-        var a = p[i], b = p[i + n], mid = p[i + (n >> 1)];
-        if (!a || !b || !mid) continue;
-        var chord = Math.hypot(b[0] - a[0], b[1] - a[1]), bend = 0;
-        for (var k = i; k <= i + n; k += 2) {
-          if (!p[k]) { bend = 99; break; }
-          bend = Math.max(bend, Math.abs((b[0] - a[0]) * (a[1] - p[k][1]) - (a[0] - p[k][0]) * (b[1] - a[1])) / (chord || 1));
-        }
-        if (bend > 5) continue;
-        var c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], room, cells = [];
-        for (var t = -4; t <= 4; t++) cells.push([c[0] + (b[0] - a[0]) / chord * w * t / 8, c[1] + (b[1] - a[1]) / chord * w * t / 8]);
-        room = clear(cells, 30);
-        if (room < 0) continue;
-        var score = room - bend * 3;
-        if (!best || score > best.score) {
-          var g = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-          if (g > 90) g -= 180; else if (g < -90) g += 180;
-          best = { score: score, name: e.name, x: +c[0].toFixed(1), y: +c[1].toFixed(1), a: +g.toFixed(1), cells: cells };
-        }
+        var c = [], k, ok = true;
+        for (k = i; k <= i + n; k++) { if (!p[k]) { ok = false; break; } c.push(p[k]); }
+        if (!ok) continue;
+        /* ease the corners, so the letters follow a calm line */
+        for (var pass = 0; pass < 6; pass++) c = c.map(function (q, j) {
+          return j && j < n ? [(c[j - 1][0] + 2 * q[0] + c[j + 1][0]) / 4, (c[j - 1][1] + 2 * q[1] + c[j + 1][1]) / 4] : q;
+        });
+        if (c[n][0] < c[0][0]) c.reverse();
+        var chord = Math.hypot(c[n][0] - c[0][0], c[n][1] - c[0][1]);
+        if (chord < w * .93) continue;
+        [-1, 1].forEach(function (side) {
+          var q = c.map(function (z, j) {
+            var u = c[Math.max(0, j - 3)], v = c[Math.min(n, j + 3)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
+            return [z[0] - side * (v[1] - u[1]) / l * off, z[1] + side * (v[0] - u[0]) / l * off];
+          }), cells = q.filter(function (z, j) { return j % 2 === 0 || j === n; }), room = clear(cells, 34);
+          if (room < 0 || all.some(function (z) { return cells.some(function (y) { return Math.hypot(z[0] - y[0], z[1] - y[1]) < hh + 2; }); })) return;
+          /* above the line reads best */
+          var score = room - (w - chord) * 3 + (side < 0 ? 6 : 0);
+          if (!best || score > best.score) best = { score: score, name: e.name, line: q, cells: cells };
+        });
       }
     });
-    if (!best) e.runs.forEach(function (p) {
+    if (!best && e === own) e.runs.forEach(function (p) {
       for (var i = 0; i < p.length; i += 3) if (p[i]) [-1, 1].forEach(function (side) {
-        var c = [p[i][0] + side * (w / 2 + 5), p[i][1]], cells = [];
+        var c = [p[i][0] + side * (w / 2 + 6), p[i][1]], cells = [];
         for (var t = -4; t <= 4; t++) cells.push([c[0] + w * t / 8, c[1]]);
         var room = clear(cells, 20);
         if (room < 0 || all.some(function (q) { return Math.abs(q[0] - c[0]) < w / 2 + 1 && Math.abs(q[1] - c[1]) < hh + 1; })) return;
-        if (!best || room > best.score) best = { score: room, name: e.name, x: +c[0].toFixed(1), y: +c[1].toFixed(1), a: 0, cells: cells };
+        if (!best || room > best.score) best = { score: room, name: e.name, line: [[c[0] - w / 2, c[1]], [c[0] + w / 2, c[1]]], cells: cells };
       });
     });
     if (best) out.push(best);

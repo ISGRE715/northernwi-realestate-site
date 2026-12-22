@@ -12,7 +12,7 @@
 .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px}
 .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111}
-.isg-dm-road{font:500 11px Roboto,sans-serif;fill:#555;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.isg-dm-road{font:400 11px Roboto,sans-serif;letter-spacing:.3px;fill:#5a5a5a;stroke:#fff;stroke-width:2px;paint-order:stroke;stroke-linejoin:round}
 .isg-dm-go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer}
 .isg-dm-go:hover,.isg-dm-go:focus-visible{background:#111;color:#fff}
 .isg-dm-info{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111}

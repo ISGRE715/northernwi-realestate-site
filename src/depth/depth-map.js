@@ -215,21 +215,34 @@ function isgDepthMap(host, data, home) {
 
   /* the roads the waterfront lots are on, and highways (chosen when the lake file is built): a wide pale line, so never mistaken for the thin black shore or a dashed depth line.
      They only use space the lake leaves free: none runs under text, across the water or past the frame. */
+  /* a line through the points with its corners rounded */
+  function curve(p) {
+    function at(x, y) { return x.toFixed(1) + ' ' + y.toFixed(1); }
+    for (var i = 1, d = 'M' + at(p[0][0], p[0][1]); i + 1 < p.length; i++) {
+      var a = p[i - 1], b = p[i], c = p[i + 1];
+      function toward(q) { var l = Math.hypot(q[0] - b[0], q[1] - b[1]) || 1, k = Math.min(9, l / 2) / l; return at(b[0] + (q[0] - b[0]) * k, b[1] + (q[1] - b[1]) * k); }
+      d += 'L' + toward(a) + 'Q' + at(b[0], b[1]) + ' ' + toward(c);
+    }
+    return d + 'L' + at(p[p.length - 1][0], p[p.length - 1][1]);
+  }
   function roads(W, L, X, Y, path, s) {
     if (!data.road) return;
     var REACH = 400, g = el('g', { 'class': 'isg-dm-roads' }, svg), id = 'dr' + Math.random().toString(36).slice(2), m = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: L.H }, g);
     var lake = water.map(path).join('');
-    el('path', { d: lake, fill: '#fff', stroke: '#fff', 'stroke-width': 2 * REACH * s, 'stroke-linejoin': 'round' }, m);
+    /* a road fades out where it leaves the lake, never a cut end */
+    var soft = el('filter', { id: id + 'f', filterUnits: 'userSpaceOnUse', x: -60, y: -60, width: W + 120, height: L.H + 120 }, g);
+    el('feGaussianBlur', { stdDeviation: 9 }, soft);
+    el('path', { d: lake, fill: '#fff', stroke: '#fff', 'stroke-width': 2 * REACH * s, 'stroke-linejoin': 'round', filter: 'url(#' + id + 'f)' }, m);
     el('path', { d: lake, fill: '#000', stroke: '#000', 'stroke-width': 3 }, m);
     var f = frame.getBoundingClientRect(), walls = [title, legend].concat(groups, info ? [more] : []).filter(function (e) { return e.offsetHeight; }).map(function (e) {
       var r = e.getBoundingClientRect(), b = [r.left - f.left - 8, r.top - f.top - 6, r.right - f.left + 8, r.bottom - f.top + 6];
       el('rect', { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], fill: '#000' }, m);
       return b;
     });
-    var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', stroke: '#c9c9c9', 'stroke-linejoin': 'round' }, g);
+    var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', stroke: '#bdbdbd', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
     var list = data.road.map(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);
-      return { name: r[0], big: r[1], pen: el('path', { d: 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'), 'stroke-width': r[1] ? 4.5 : 2.5 }, pens), lots: r[3] || 0, p: p };
+      return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 3.5 : 1.75 }, pens), lots: r[3] || 0, p: p };
     });
     marks.forEach(function (k) { var b = k[1], x = X(k[0]), y = Y(k[0]); walls.push([x - b[0] - 3, y - b[1] - 3, x + b[2] + 3, y + b[3] + 3]); });
     var shore = [].concat.apply([], water.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 4); }));
@@ -238,8 +251,10 @@ function isgDepthMap(host, data, home) {
       wet: function (x, y) { return water.some(function (r) { return inside([(x - L.ox) / s + x0, (y - L.oy) / s + y0], r); }); }
     });
     list.forEach(function (r) { if (names.scraps.indexOf(r.name) >= 0) r.pen.remove(); });
-    names.forEach(function (t) {
-      el('text', { x: t.x, y: t.y + 4, transform: 'rotate(' + t.a + ' ' + t.x + ' ' + t.y + ')', 'text-anchor': 'middle', 'class': 'isg-dm-road' }, g, t.name);
+    names.forEach(function (t, i) {
+      var k = id + 'n' + i;
+      el('path', { id: k, d: curve(t.line), fill: 'none' }, g);
+      el('textPath', { href: '#' + k, startOffset: '50%' }, el('text', { dy: '.35em', 'text-anchor': 'middle', 'class': 'isg-dm-road' }, g), t.name);
     });
   }
 
@@ -271,9 +286,9 @@ function isgDepthMap(host, data, home) {
     water.forEach(function (r) { sum += area(r); dense(r, 1e9).forEach(function (p, i, q) { var n = q[(i + 1) % q.length]; per += Math.hypot(n[0] - p[0], n[1] - p[1]); }); });
     var pen = 2 * sum / per * s < 16 ? 1.5 : 2.2;
     el('path', { d: water.map(path).join(''), fill: 'none', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
-    /* land inside the lake is filled, so an island never reads as a depth line */
+    /* an island is white like the land around the lake, with the same bold shore, so it never reads as a depth line */
     var isl = islands.filter(function (r) { return Math.sqrt(area(r)) * s > 3; });
-    if (isl.length) el('path', { d: isl.map(path).join(''), fill: '#d9d9d9', stroke: '#000', 'stroke-width': 1, 'stroke-linejoin': 'round' }, svg);
+    if (isl.length) el('path', { d: isl.map(path).join(''), fill: '#fff', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
 
     var pts = data.lines.map(function (l) { return dense(l[1].map(function (p) { return [X(p), Y(p)]; }), 4); });
     var shore = data.shore.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 5); });
