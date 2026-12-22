@@ -238,7 +238,7 @@ function isgRoadTry(list, o, first, sea) {
     if (out.length >= o.max || out.some(function (t) { return t.name === e.name; })) return;
     var best = null, words = e.name.split(' '), forms = [[e.name]];
     /* two lines, never a lone Dr, Rd or N on one of them */
-    if (o.every) for (var z = 1; z < words.length; z++) { var two = [words.slice(0, z).join(' '), words.slice(z).join(' ')]; if (two[0].length > 3 && two[1].length > 3) forms.push(two); }
+    if (o.every) for (var z = 1; z < words.length; z++) { var two = [words.slice(0, z).join(' '), words.slice(z).join(' ')]; if (two[0].length > 3 && two[1].length > 3 && !/^(Trail|Lane|Road|Drive|Court|Street|Avenue|Circle)$/.test(two[1])) forms.push(two); }
     /* always straight lines of letters, along the road. In turn: the whole name beside a stretch as long as itself; then longer than the stretch it stands on, or in two lines; then in the next lake's water, clear of its shore. Only the property's own road may cross that thin shore */
     /* [rows from, rows to, on the road itself, looseness]: whole name beside the road, whole name on the road, two lines beside it; then the same beside it over the next lake's thin shore or water */
     var small = Math.min(o.size, 10.5), B = o.size;
@@ -331,4 +331,40 @@ function isgRoadTry(list, o, first, sea) {
   out.bare = order.filter(function (e) { return !out.some(function (t) { return t.name === e.name; }); }).map(function (e) { return e.name; });
   out.scraps = Object.keys(by).filter(function (k) { return by[k].len < 120 && !out.some(function (t) { return t.name === k; }); });
   return out;
+}
+
+/* Where a highway's sign stands, on both map styles. It never covers water (Alex 2026-12-22: a sign "can't go over where it's covering up important" geography): first a dry spot on its own road, then the same with a smaller sign, then dry land beside the road with a thin line to it.
+   o: at (points on the road), w and h (the sign at full size), box (left, top, right, bottom it stays inside), taken (boxes to keep off), own and near (tests for this lake's water and any other's), score(x, y, w, h). Returns { x, y, w, h, s, tie } or null. */
+function isgSignSpot(o) {
+  function free(x, y, w, h) {
+    return x - w / 2 >= o.box[0] && x + w / 2 <= o.box[2] && y - h / 2 >= o.box[1] && y + h / 2 <= o.box[3]
+      && !o.taken.some(function (b) { return x + w / 2 > b[0] && x - w / 2 < b[2] && y + h / 2 > b[1] && y - h / 2 < b[3]; });
+  }
+  function dry(x, y, w, h) {
+    for (var i = 0, nx = Math.ceil(w / 4), ny = Math.ceil(h / 4); i <= nx; i++) for (var j = 0; j <= ny; j++) {
+      var px = x + w * (i / nx - .5), py = y + h * (j / ny - .5);
+      if (o.own(px, py) || o.near(px, py)) return false;
+    }
+    return true;
+  }
+  var best = null, s, i;
+  function offer(x, y, tie) {
+    var w = o.w * s, h = o.h * s, c;
+    if (!free(x, y, w, h) || !dry(x, y, w + 4, h + 4)) return;
+    c = o.score(x, y, w, h) - (tie ? Math.hypot(x - tie[0], y - tie[1]) : 0);
+    if (!best || c > best.score) best = { score: c, x: x, y: y, w: w, h: h, s: s, tie: tie && [tie, [x, y]] };
+  }
+  for (i = 0; i < 3 && !best; i++) { s = [1, .85, .72][i]; o.at.forEach(function (p) { offer(p[0], p[1]); }); }
+  for (i = 0; i < 4 && !best; i++) {
+    s = i % 2 ? .75 : 1;
+    o.at.forEach(function (p, k) {
+      if (k % 3 || p[0] < o.box[0] || p[0] > o.box[2] || p[1] < o.box[1] || p[1] > o.box[3]) return;
+      (i < 2 ? [26, 36, 48, 62] : [18, 80, 100, 125, 150]).forEach(function (far) { for (var a = 0; a < 16; a++) {
+        var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8);
+        for (var t = 3, ok = true; ok && t < far; t += 3) ok = !o.own(p[0] + dx * t, p[1] + dy * t) && !o.near(p[0] + dx * t, p[1] + dy * t);
+        if (ok) offer(p[0] + dx * far, p[1] + dy * far, p);
+      } });
+    });
+  }
+  return best;
 }

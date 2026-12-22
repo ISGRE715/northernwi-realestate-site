@@ -77,7 +77,7 @@ function isgLakeMapDepth(get) {
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
     el('style', {}, svg).textContent = '.isg-wl[data-isgoff]{visibility:hidden!important}';
     [].forEach.call(svg.querySelectorAll('text.isg-wl--ow,text.isg-wl--mb'), function (t) { t.setAttribute('data-isgoff', ''); });
-    var badges = [].map.call(svg.querySelectorAll('g.isg-wb'), function (g, i) { return { g: g, kids: [].map.call(g.children, function (c) { return [c, +c.getAttribute('x'), +c.getAttribute('y')]; }), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), line: rings((map.rd.filter(function (r) { return String(r[1]).length < 4; })[i] || ['', '', ''])[2]) }; });
+    var badges = [].map.call(svg.querySelectorAll('g.isg-wb'), function (g, i) { return { g: g, kids: [].map.call(g.children, function (c) { var z = {}; ['width', 'height', 'rx', 'font-size'].forEach(function (n) { if (c.getAttribute(n)) z[n] = +c.getAttribute(n); }); return [c, +c.getAttribute('x'), +c.getAttribute('y'), z]; }), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), line: rings((map.rd.filter(function (r) { return String(r[1]).length < 4; })[i] || ['', '', ''])[2]) }; });
 
     /* the lake fills the view, with room around it for its neighbors */
     function view(b, out) {
@@ -154,19 +154,23 @@ function isgLakeMapDepth(get) {
         });
         return best;
       }
-      /* highway badges: on their own road, in view */
+      /* highway badges: on their own road, in view, never over water */
+      var mineWet = isgWithin(mine, W, H), nearWet = isgWithin([].concat.apply([], near.map(function (o) { return o.rings; })), W, H), lost = [];
       badges.forEach(function (g) {
-        var best = null;
-        g.line.forEach(function (r) { fine(r.map(px), 6, true).forEach(function (p) {
-          if (!free(p[0], p[1], 30, 26) || wet(p[0], p[1])) return;
-          var c = Math.min(p[0], W - p[0], p[1], H - p[1], 60) - Math.abs(p[1] - H / 2) * .05;
-          if (!best || c > best.c) best = { c: c, p: p };
-        }); });
-        if (!best) return;
-        var X = best.p[0] / k + home[0], Y = best.p[1] / k + home[1];
-        g.kids.forEach(function (c) { c[0].setAttribute('x', c[1] + X - g.x); c[0].setAttribute('y', c[2] + Y - g.y); });
-        g.g.setAttribute('data-x', X); g.g.setAttribute('data-y', Y); g.g.style.visibility = '';
-        taken.push([best.p[0] - 15, best.p[1] - 13, best.p[0] + 15, best.p[1] + 13]);
+        var at = [].concat.apply([], g.line.map(function (r) { return fine(r.map(px), 4, true); })).filter(function (p) { return p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H; });
+        var full = (g.kids[0][3].width || 64) * .42;
+        var best = isgSignSpot({ at: at, w: full, h: 24, box: [6, 6, W - 6, H - 6], taken: taken.map(function (r) { return [r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]; }), own: mineWet, near: nearWet,
+          score: function (x, y) { return Math.min(x, W - x, y, H - y, 60) - Math.abs(y - H / 2) * .05; } });
+        g.g.style.visibility = best ? '' : 'hidden';
+        if (!best) { if (at.length > 15) lost.push('Hwy ' + g.g.textContent); return; }
+        var X = best.x / k + home[0], Y = best.y / k + home[1];
+        g.kids.forEach(function (c) {
+          c[0].setAttribute('x', (c[1] - g.x) * best.s + X); c[0].setAttribute('y', (c[2] - g.y) * best.s + Y);
+          for (var a in c[3]) c[0].setAttribute(a, c[3][a] * best.s);
+        });
+        g.g.setAttribute('data-x', X); g.g.setAttribute('data-y', Y);
+        taken.push([best.x - best.w / 2 - 2, best.y - best.h / 2 - 2, best.x + best.w / 2 + 2, best.y + best.h / 2 + 2]);
+        if (best.tie) tie(best.tie);
       });
       if (window.ISG && ISG.water && ISG.water.labels) ISG.water.labels();
       var missed = [], lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }));
@@ -237,8 +241,8 @@ function isgLakeMapDepth(get) {
         var t = write(n.rows || [n.name], x, y, n.size || type, { fill: wet(x, y) ? '#33343f' : '#686672', 'class': 'isg-wrn' });
         t.setAttribute('transform', 'rotate(' + (Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI).toFixed(1) + ' ' + t.getAttribute('x') + ' ' + t.getAttribute('y') + ')');
       });
-      svg.setAttribute('data-bare', got.bare.concat(missed).join(', '));
-      return got.bare.length * 2 + missed.length;
+      svg.setAttribute('data-bare', got.bare.concat(missed, lost).join(', '));
+      return got.bare.length * 2 + missed.length + lost.length;
     }
   }
   function draw(svg, map, lakes) {

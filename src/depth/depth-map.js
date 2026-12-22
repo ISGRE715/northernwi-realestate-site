@@ -465,7 +465,7 @@ function isgDepthMap(host, data, home, address) {
     var rims = [].concat.apply([], next.map(function (n) { return dense(n.ring.map(function (p) { return [X(p), Y(p)]; }), 5); }));
     function pixels(r) { return r.map(function (p) { return [X(p), Y(p)]; }); }
     /* a numbered or lettered highway carries its sign, the same as on the area guide maps: a box for a county highway, a pill for a state or US one (Alex 2026-12-22) */
-    var signs = [], spare = [];
+    var signs = [], spare = [], ownWet = isgWithin(water.map(pixels), W, L.M), nextWet = isgWithin(next.map(function (n) { return pixels(n.ring); }), W, L.M);
     /* points on the line as it is drawn, which is smoothed */
     function drawn(pen) { for (var t = 0, n = pen.getTotalLength(), o = []; t <= n; t += 5) { var c = pen.getPointAtLength(t); o.push([c.x, c.y]); } return o; }
     list.forEach(function (r) {
@@ -473,23 +473,21 @@ function isgDepthMap(host, data, home, address) {
       if (m) { r.hwy = r.name; r.sign = [m[2], !!m[1]]; }
     });
     list.filter(function (r, i) { return r.sign && list.every(function (q, j) { return j >= i || q.hwy !== r.hwy; }); }).forEach(function (r) {
-      var best = null, seen = 0, bw = r.sign[1] ? 26 : 34;
+      var bw = r.sign[1] ? 26 : 34, at = [];
       var others = [].concat.apply([], list.filter(function (q) { return (q.hwy || q.name) !== r.hwy; }).map(function (q) { return dense(q.p, 6); }));
       list.filter(function (q) { return q.hwy === r.hwy; }).forEach(function (q) { drawn(q.pen).forEach(function (p) {
-        var x = p[0], y = p[1], edge = Math.min(x, W - x, y, L.M - y);
-        if (edge < 0 || walls.some(function (b) { return x > b[0] && x < b[2] && y > b[1] && y < b[3]; })) return;
-        seen += 5;
-        if (edge < bw / 2 + 12 || walls.some(function (b) { return x + bw / 2 > b[0] - 6 && x - bw / 2 < b[2] + 6 && y + 11 > b[1] - 6 && y - 11 < b[3] + 6; })) return;
-        function gap(pts, most) { return pts.reduce(function (n, z) { return Math.min(n, Math.hypot(Math.max(0, Math.abs(z[0] - x) - bw / 2), Math.max(0, Math.abs(z[1] - y) - 11))); }, most); }
-        var room = gap(shore, 20);
-        if (room < 4) return;
-        /* in the open middle of its stretch, not where the map fades into the text beside it */
-        walls.forEach(function (b) { edge = Math.min(edge, Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]))); });
-        var score = Math.min(edge, 60) * 1.5 + room + gap(others, 16) * 2 + gap(rims, 10) * 2 - Math.abs(y - L.M / 2) * .04 - (home && r.hwy === OWN ? Math.hypot(x - X(home), y - Y(home)) * .3 : 0);
-        if (!best || score > best.score) best = { score: score, x: x, y: y };
+        if (p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < L.M && !walls.some(function (b) { return p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]; })) at.push(p);
       }); });
-      if (best) { signs.push([r, best, bw]); walls.push([best.x - bw / 2 - 5, best.y - 16, best.x + bw / 2 + 5, best.y + 16]); }
-      else if (seen > 60) spare.push(r.hwy);
+      var best = isgSignSpot({ at: at, w: bw, h: 22, box: [12, 12, W - 12, L.M - 12], taken: walls.map(function (b) { return [b[0] - 24, b[1] - 6, b[2] + 24, b[3] + 6]; }), own: ownWet, near: nextWet,
+        score: function (x, y, w, h) {
+          function gap(pts, most) { return pts.reduce(function (n, z) { return Math.min(n, Math.hypot(Math.max(0, Math.abs(z[0] - x) - w / 2), Math.max(0, Math.abs(z[1] - y) - h / 2))); }, most); }
+          /* in the open middle of its stretch, not where the map fades into the text beside it */
+          var edge = Math.min(x, W - x, y, L.M - y);
+          walls.forEach(function (b) { edge = Math.min(edge, Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]))); });
+          return Math.min(edge, 60) * 1.5 + gap(shore, 20) + gap(others, 16) * 2 + gap(rims, 10) * 2 - Math.abs(y - L.M / 2) * .04 - (home && r.hwy === OWN ? Math.hypot(x - X(home), y - Y(home)) * .3 : 0);
+        } });
+      if (best) { signs.push([r, best]); walls.push([best.x - best.w / 2 - 5, best.y - best.h / 2 - 5, best.x + best.w / 2 + 5, best.y + best.h / 2 + 5]); }
+      else if (at.length > 12) spare.push(r.hwy);
     });
     list.forEach(function (r) { if (r.sign) r.name = ''; });
     var names = isgRoadNames(list, {
@@ -507,9 +505,11 @@ function isgDepthMap(host, data, home, address) {
       if (r.name && run(r.p) < 18 && list.some(function (o) { return o !== r && o.name === r.name && run(o.p) >= 18; })) r.pen.remove();
     });
     signs.forEach(function (t) {
-      var x = t[1].x, y = t[1].y, b = el('g', { 'class': 'isg-dm-sign', 'data-road': t[0].hwy }, g);
-      el('rect', { x: x - t[2] / 2, y: y - 11, width: t[2], height: 22, rx: t[0].sign[1] ? 0 : 11, fill: '#fff', stroke: '#0C0F24', 'stroke-width': 1.6 }, b);
-      el('text', { x: x, y: y, dy: '.35em', 'text-anchor': 'middle', fill: '#0C0F24', style: 'font:700 13px Roboto,sans-serif' }, b, t[0].sign[0]);
+      var x = t[1].x, y = t[1].y, w = t[1].w, h = t[1].h;
+      if (t[1].tie) el('path', { d: 'M' + t[1].tie.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), stroke: '#8e8e96', 'stroke-width': 1, 'class': 'isg-dm-tie' }, g);
+      var b = el('g', { 'class': 'isg-dm-sign', 'data-road': t[0].hwy }, g);
+      el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: t[0].sign[1] ? 0 : h / 2, fill: '#fff', stroke: '#0C0F24', 'stroke-width': 1.6 }, b);
+      el('text', { x: x, y: y, dy: '.35em', 'text-anchor': 'middle', fill: '#0C0F24', style: 'font:700 ' + 13 * t[1].s + 'px Roboto,sans-serif' }, b, t[0].sign[0]);
     });
     /* letters set along a path would each paint a white edge over the letter before, so those carry none */
     names.forEach(function (t) {

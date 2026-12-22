@@ -30,12 +30,13 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
     return {x:x,hm:hm,tabs:tabs,svg:svg,wm:hm.querySelector('.isg-wmap'),mb:hm.querySelector('.isg-maplist-map')};
   }
   function move(P){
+    if(!P.hm.__home){P.hm.__home={hp:P.hm.parentNode,hn:P.hm.nextSibling,tp:P.tabs.parentNode,tn:P.tabs.nextSibling,s:[P.hm,P.wm,P.mb].map(function(e){return e?e.style.cssText:'';})};}
     if(P.hm.parentNode!==P.x.parentNode||P.hm.nextSibling!==P.x){P.x.parentNode.insertBefore(P.hm,P.x);}
     if(P.tabs.parentNode!==P.hm){P.hm.appendChild(P.tabs);}
     de.classList.add('isg-lfold');
     imp(P.hm,'aspect-ratio','auto');if(!P.hm.__lfh){P.hm.__lfh=Math.round(P.hm.getBoundingClientRect().width*0.66)||250;}imp(P.hm,'height',P.hm.__lfh+'px');imp(P.hm,'min-height','0');imp(P.hm,'position','relative');
     imp(P.hm,'margin-top','40px');imp(P.hm,'margin-bottom','18px');
-    if(!P.hm.__isglo){P.hm.__isglo=1;new MutationObserver(function(){var s=P.hm.style;if(s.getPropertyValue('aspect-ratio')!=='auto'||s.getPropertyValue('height')!==P.hm.__lfh+'px'){move(P);}}).observe(P.hm,{attributes:true,attributeFilter:['style']});}
+    if(!P.hm.__isglo){P.hm.__isglo=1;new MutationObserver(function(){if(!phone()){return;}var s=P.hm.style;if(s.getPropertyValue('aspect-ratio')!=='auto'||s.getPropertyValue('height')!==P.hm.__lfh+'px'){move(P);}}).observe(P.hm,{attributes:true,attributeFilter:['style']});}
   }
   function setH(P,h){
     P.hm.__lfh=h;imp(P.hm,'height',h+'px');
@@ -59,7 +60,7 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
     var y=Math.max(F[1],Math.min(F[1]+F[3]-vh,cy-vh/2));
     x=Math.max(F[0],Math.min(F[0]+F[2]-vw,cx-vw/2));
     var v=[x,y,vw,vh].map(function(n){return Math.round(n*10)/10;});
-    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    if(!svg.__isgPar){svg.__isgPar=svg.getAttribute('preserveAspectRatio')||'xMidYMid slice';}svg.setAttribute('preserveAspectRatio','xMidYMid meet');
     if(svg.__isgSetF){svg.__isgSetF(v);}else{svg.setAttribute('viewBox',v.join(' '));}
     edges(svg);
   }
@@ -82,15 +83,33 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
     }catch(e){return 0;}
   }
   function fsz(ps,v){ps.forEach(function(pp){if(v){imp(pp,'font-size',v+'px');}else{pp.style.removeProperty('font-size');}});}
+  /* a foldable opened from phone to tablet width: everything goes back where the wide layout has it */
+  function undo(){
+    var P=parts(),o=P&&P.hm.__home;if(!o)return;
+    P.hm.__home=null;
+    if(spacer&&spacer.parentNode){spacer.parentNode.removeChild(spacer);}spacer=null;
+    if(cueEl){cueEl.style.display='none';}
+    de.classList.remove('isg-lfold');
+    o.tp.insertBefore(P.tabs,o.tn&&o.tn.parentNode===o.tp?o.tn:null);
+    o.hp.insertBefore(P.hm,o.hn&&o.hn.parentNode===o.hp?o.hn:null);
+    [P.hm,P.wm,P.mb].forEach(function(e,k){if(e){e.style.cssText=o.s[k];}});
+    P.hm.__lfh=0;
+    fsz([].slice.call(P.x.querySelectorAll('.cbl__text p')),0);
+    if(P.svg.__isgPar){P.svg.setAttribute('preserveAspectRatio',P.svg.__isgPar);}
+    if(P.svg.__isgFull){if(P.svg.__isgSetF){P.svg.__isgSetF(P.svg.__isgFull);}else{P.svg.setAttribute('viewBox',P.svg.__isgFull.join(' '));}}
+    [].forEach.call(P.svg.querySelectorAll('g.isg-wb, text.isg-wl'),function(e){e.style.visibility='';});
+    done=true;W=window.innerWidth;
+    window.dispatchEvent(new Event('resize'));
+  }
   function fit(){
-    if(!phone()){return;}
+    if(!phone()){undo();return;}
     var P=parts();if(!P)return;
     move(P);
     if(window.scrollY>40&&done)return;
     if(spacer&&spacer.parentNode){spacer.parentNode.removeChild(spacer);}
     var w=P.hm.getBoundingClientRect().width,H=window.innerHeight,sy=window.scrollY;
     if(!P.svg.__isgFull){P.svg.__isgFull=P.svg.getAttribute('viewBox').split(' ').map(Number);}
-    var nd=need(P,w),lo=Math.max(Math.round(w*0.5),nd),hi=Math.max(lo,Math.round(w*0.8)),want=Math.max(lo,w*0.66);
+    var nd=P.svg.__isgLeast?P.svg.__isgLeast(w):need(P,w),lo=Math.max(Math.round(w*0.5),nd),hi=Math.max(lo,Math.round(w*0.8)),want=Math.max(lo,w*0.66);
     var ps=[].slice.call(P.x.querySelectorAll('.cbl__text p'));
     fsz(ps,0);
     var base=parseFloat(getComputedStyle(ps[0]).fontSize)||17,best=null;
