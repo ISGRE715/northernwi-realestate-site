@@ -1,19 +1,25 @@
 /* Lake depth map for a listing page. isgDepthMap(host, data, home)
-   data: {name, at:[left, top] in EPSG:3071 metres, shore:[rings], lines:[[depth, ring]], max, src}; rings are metres from `at`, y down.
+   data: {name, at:[left, top] in EPSG:3071 metres, shore:[rings], lines:[[depth, ring]], max, src,
+   land:[[x, y, 'r' ramp or 'c' carry-in]]}; rings and points are metres from `at`, y down.
    home: optional [x, y] in the same metres; without it there is no marker and no "This property".
    The element picks its own arrangement: it tries every place for the title and the legend around this lake's shape,
    at the width it is given, and keeps the one that shows the lake largest without any text touching the water. */
 function isgDepthMap(host, data, home) {
   var NS = 'http://www.w3.org/2000/svg';
   /* surveys differ in line spacing, so a pattern belongs to a line's place (shallowest first), never to a depth */
-  var STYLE = [['', 1], ['7 3', 1.15], ['2.5 2.5', 1.3], ['0.1 4', 2], ['9 3 1.5 3', 1.3]];
+  /* never a solid one: only the shoreline is solid */
+  var STYLE = [['11 4', 1.1], ['5 3', 1.2], ['2 2.5', 1.4], ['0.1 4.5', 2.2], ['9 3 1.5 3', 1.3]];
   var DEPTHS = data.lines.map(function (l) { return l[0]; }).sort(function (a, b) { return a - b; })
     .filter(function (d, i, a) { return !i || d !== a[i - 1]; });
-  var GAP = 18, EDGE = 3;
+  var GAP = 14, EDGE = 3, LAND = data.land || [];
+  /* room each marker needs around its point, px: left, top, right, bottom. The pin stands on its point. */
+  var PIN = [14, 38, 14, 3], BADGE = [10, 10, 10, 10];
+  var marks = LAND.map(function (p) { return [p, BADGE]; });
+  if (home) marks.push([home, PIN]);
 
   function style(d) {
     var st = STYLE[DEPTHS.indexOf(d) % STYLE.length];
-    return { 'stroke-width': st[1], 'stroke-dasharray': st[0], 'stroke-linecap': st[0] === '0.1 4' ? 'round' : 'butt' };
+    return { 'stroke-width': st[1], 'stroke-dasharray': st[0], 'stroke-linecap': st[0] === '0.1 4.5' ? 'round' : 'butt' };
   }
   function area(r) {
     for (var i = 0, a = 0; i < r.length; i++) { var p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }
@@ -41,7 +47,7 @@ function isgDepthMap(host, data, home) {
   water.forEach(function (r) {
     r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   });
-  if (home) { x0 = Math.min(x0, home[0]); x1 = Math.max(x1, home[0]); y0 = Math.min(y0, home[1]); y1 = Math.max(y1, home[1]); }
+  marks.forEach(function (m) { var p = m[0]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   var LW = x1 - x0, LH = y1 - y0;
 
   function el(tag, attrs, parent, text) {
@@ -59,27 +65,45 @@ function isgDepthMap(host, data, home) {
     return e;
   }
 
+  /* the property is a tall solid pin and a landing a small square badge, so they differ by shape and size, not color */
+  function pin(g, x, y) {
+    el('path', { d: 'M0 0C-3 -9 -12 -14 -12 -24A12 12 0 0 1 12 -24C12 -14 3 -9 0 0Z', transform: 'translate(' + x + ' ' + y + ')',
+      fill: '#0C0F24', stroke: '#fff', 'stroke-width': 2, 'paint-order': 'stroke' }, g);
+    el('circle', { cx: x, cy: y - 24, r: 4.5, fill: '#fff' }, g);
+  }
+  function badge(g, x, y, kind) {
+    var b = el('g', { transform: 'translate(' + (x - 9) + ' ' + (y - 9) + ')' }, g), ramp = kind !== 'c';
+    el('rect', { x: -1, y: -1, width: 20, height: 20, rx: 4, fill: '#fff' }, b);
+    el('rect', { x: .75, y: .75, width: 16.5, height: 16.5, rx: 3, fill: ramp ? '#111' : '#fff', stroke: '#111', 'stroke-width': 1.5 }, b);
+    el('path', { d: ramp ? 'M3.5 9.5H14.5L12.5 13.5H5.5ZM6 8.5V5H9.5L11.5 8.5Z' : 'M3 7Q9 15 15 7Q9 10 3 7Z', fill: ramp ? '#fff' : '#111' }, b);
+  }
+
   host.classList.add('isg-dm');
   host.textContent = '';
   var frame = div('isg-dm-frame', host), title = div('isg-dm-title', frame);
   div('isg-dm-name', title, data.name);
   div('isg-dm-sub', title, 'Depth in feet. Deepest point ' + data.max + ' ft.');
   var legend = div('isg-dm-legend', frame);
-  function key(text, shape) {
-    var d = div('isg-dm-key', legend), g = el('svg', { width: 26, height: 14, 'aria-hidden': 'true' }, d);
+  var keys = div('isg-dm-keys', legend), who = div('isg-dm-set', keys), deep = div('isg-dm-set', keys);
+  function key(text, shape, tall) {
+    var d = div('isg-dm-key', tall ? who : deep), g = el('svg', { width: 26, height: tall || 14, 'aria-hidden': 'true' }, d);
     shape(g);
     d.appendChild(document.createTextNode(text));
   }
-  if (home) key('This property', function (g) { el('circle', { cx: 13, cy: 7, r: 5.5, fill: '#0C0F24' }, g); });
+  if (home) key('This property', function (g) { g.setAttribute('viewBox', '-18 -38 36 40'); pin(g, 0, 0); }, 28);
+  [['r', 'Public boat landing'], ['c', 'Public carry-in']].forEach(function (k) {
+    if (LAND.some(function (p) { return (p[2] === 'c') === (k[0] === 'c'); })) key(k[1], function (g) { badge(g, 13, 10, k[0]); }, 20);
+  });
+  if (!who.firstChild) who.remove();
   DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
   });
-  div('isg-dm-src', host, 'Source: ' + data.src + '. Not for navigation.');
+  div('isg-dm-src', legend, 'Source: ' + data.src + '. Not for navigation.');
   var svg = null, lastW = 0;
 
   /* outline points used for the room test, thinned to what a screen can show */
   var hull = [].concat.apply([], water.map(function (r) { return dense(r, Math.max(LW, LH) / 160); }));
-  if (home) for (var a = 0; a < 6.2; a += .8) hull.push([home[0], home[1], 11 * Math.cos(a), 11 * Math.sin(a)]);
+  marks.forEach(function (m) { var p = m[0], b = m[1]; [-b[0], 0, b[2]].forEach(function (x) { [-b[1], b[3]].forEach(function (y) { hull.push([p[0], p[1], x, y]); }); }); });
 
   function size(cls) {
     legend.className = 'isg-dm-legend ' + cls;
@@ -89,15 +113,22 @@ function isgDepthMap(host, data, home) {
   function arrange(W) {
     var T = { w: Math.ceil(title.offsetWidth), h: Math.ceil(title.offsetHeight) };
     var row = size('isg-dm-row'), col = size('isg-dm-col'), narrow = W < 600;
-    var maxH = narrow ? Math.min(W * 1.15, 440) : 420;
+    /* a tall thin lake leaves empty space beside it at any size, so it is drawn a little shorter */
+    var maxH = (narrow ? Math.min(W, 400) : 380) * Math.max(.85, Math.min(1, .6 + .5 * LW / LH));
     var full = Math.min((W - 2 * EDGE) / LW, maxH / LH), best = null;
     var legends = ['under', 'bl', 'br', 'tr', 'row'];
-    for (var step = 0; step < 14; step++) {
-      var s = full * (1 - step * .04), w = LW * s, h = LH * s;
+    for (var step = 0; step < 18; step++) {
+      var s = full * (1 - step * .035), w = LW * s, h = LH * s, over = [0, 0, 0, 0];
+      marks.forEach(function (m) {
+        var x = (m[0][0] - x0) * s, y = (m[0][1] - y0) * s, b = m[1];
+        over = [Math.max(over[0], b[0] - x), Math.max(over[1], b[1] - y), Math.max(over[2], x + b[2] - w), Math.max(over[3], y + b[3] - h)];
+      });
+      if (w + over[0] + over[2] + 2 * EDGE > W + .5) continue;
       ['mid', 'beside', 'right', 'left'].forEach(function (al) {
         var free = Math.max(T.w, col.w) + GAP;   /* beside: centred in the space next to the text */
         if (al === 'beside' && w + EDGE > W - free) return;
         var ox = al === 'mid' ? (W - w) / 2 : al === 'beside' ? (W + free - w) / 2 : al === 'right' ? W - w - EDGE : EDGE;
+        ox = Math.max(EDGE + over[0], Math.min(ox, W - w - EDGE - over[2]));
         /* highest and lowest water inside an x range, so a text block's distance is one look-up */
         function top(a, b) {
           var m = 1e9;
@@ -112,9 +143,9 @@ function isgDepthMap(host, data, home) {
         legends.forEach(function (lg) {
           var under = lg === 'under', bw = under ? Math.max(T.w, col.w) : T.w, bh = under ? T.h + 16 + col.h : T.h;
           if (lg === 'tr' && T.w + col.w + 40 > W) return;
-          var oy = Math.max(EDGE, bh + GAP - top(0, bw));
+          var oy = Math.max(EDGE + over[1], bh + GAP - top(0, bw));
           if (lg === 'tr') oy = Math.max(oy, col.h + GAP - top(W - col.w, W));
-          var H = Math.max(oy + h + EDGE, bh), lx = 0, ly = T.h + 16;
+          var H = Math.max(oy + h + over[3] + EDGE, bh), lx = 0, ly = T.h + 16;
           if (lg === 'tr') { lx = W - col.w; ly = 0; H = Math.max(H, col.h); }
           if (lg === 'bl' || lg === 'br') {
             lx = lg === 'bl' ? 0 : W - col.w;
@@ -125,7 +156,7 @@ function isgDepthMap(host, data, home) {
             ly = Math.max(oy + bottom(0, row.w) + GAP, H - row.h, T.h + 24);
             H = Math.max(H, ly + row.h);
           }
-          var score = s / full - .55 * H / maxH - { mid: 0, beside: .02, right: .04, left: .05 }[al] - { under: 0, bl: .03, br: .03, tr: .05, row: narrow ? -.02 : .05 }[lg];
+          var score = s / full - .8 * H / maxH - { mid: .02, beside: 0, right: .04, left: .05 }[al] - { under: 0, bl: .03, br: .03, tr: .05, row: narrow ? -.02 : .05 }[lg];
           if (!best || score > best.score) best = { score: score, s: s, ox: ox, oy: oy, H: Math.ceil(H), lg: lg, lx: lx, ly: ly, al: al };
         });
       });
@@ -173,7 +204,7 @@ function isgDepthMap(host, data, home) {
         pts.forEach(function (o, i) { if (i !== k) m = near(o, x, y, m); });
         shore.forEach(function (o) { m = near(o, x, y, m); });
         placed.forEach(function (b) { m = Math.min(m, Math.hypot(b[0] - x, b[1] - y) - 14); });
-        if (home) m = Math.min(m, Math.hypot(X(home) - x, Y(home) - y) - 12);
+        marks.forEach(function (k) { var b = k[1]; m = Math.min(m, Math.hypot(X(k[0]) - x, Y(k[0]) + (b[3] - b[1]) / 2 - y) - (b[1] + b[3]) / 2 - 4); });
         return m;
       }
       for (var i = 0; i < n; i += 2) {
@@ -205,7 +236,13 @@ function isgDepthMap(host, data, home) {
       p.setAttribute('mask', 'url(#' + id + ')');
       el('text', { x: best.x, y: best.y + 4, 'text-anchor': 'middle', 'class': 'isg-dm-num' }, svg, line[0]);
     });
-    if (home) el('circle', { cx: X(home), cy: Y(home), r: 7, fill: '#0C0F24', stroke: '#fff', 'stroke-width': 2 }, svg);
+    LAND.forEach(function (p) {
+      var x = X(p), y = Y(p);
+      /* a landing beside the property sits clear of the pin */
+      if (home && Math.abs(x - X(home)) < 24 && y < Y(home) + 11 && y > Y(home) - 48) x = X(home) + (x < X(home) ? -24 : 24);
+      badge(svg, x, y, p[2]);
+    });
+    if (home) pin(svg, X(home), Y(home));
   }
   draw();
   if (window.ResizeObserver) new ResizeObserver(draw).observe(frame); else addEventListener('resize', draw);
