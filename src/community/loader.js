@@ -23,7 +23,7 @@
 
   function build(d, hm) {
     var st = document.createElement('style'); st.id = 'isg-community-css'; st.textContent = CSS; document.head.appendChild(st);
-    var el = hm.classList.contains('mapboxgl-map') ? hm : hm.querySelector('.mapboxgl-map') || hm, area = isgAreaMap(hm, el, d);
+    var area = isgAreaMap(hm, d);
     /* a section, because the page stays hidden until its sections, headings and images hold still */
     var host = document.createElement('section'); host.className = 'isg-cmhost'; hm.appendChild(host);
     var tabs = document.createElement('div'); tabs.className = 'isg-wtabs isg-cmtabs'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Map view');

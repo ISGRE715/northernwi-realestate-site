@@ -1,7 +1,7 @@
 /* The Area Map: the page's own Mapbox map, opened out past the community. Listings live on the Community Map, so this one filters
    what is around it instead: drive times to the nearest towns, then groceries, dining and so on. Places and times come live from
    Mapbox when a visitor picks them, so there is no list to keep up. */
-function isgAreaMap(hm, el, d) {
+function isgAreaMap(hm, d) {
   var TOWNS = [['Bayfield', -90.8182, 46.8108], ['Washburn', -90.8948, 46.6733], ['Ashland', -90.8838, 46.5924], ['Duluth', -92.1005, 46.7867]];
   /* the old Washburn hospital is still in the data but closed; places in Minnesota are across the lake, not close by */
   /* label, Mapbox category, farthest miles, most shown, names to keep, names to drop */
@@ -15,7 +15,7 @@ function isgAreaMap(hm, el, d) {
     ['Golf', 'golf_course', 30, 6, null, null]
   ];
   var c = [(d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2], home = [d.at[1] + c[0] / d.k[0], d.at[0] - c[1] / d.k[1]];
-  var token = window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN) || (window.mapboxgl && mapboxgl.accessToken), map = null, now = -1, seen = {};
+  var token = window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN) || (window.mapboxgl && mapboxgl.accessToken), map = null, el = hm, now = -1;
   function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   var bar = mk('div', 'isg-areabar', hm), card = mk('div', 'isg-areacard', hm); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What is around ' + d.name);
   var keys = KINDS.map(function (k, i) { var b = mk('button', '', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { choose(i); }); return b; });
@@ -38,6 +38,8 @@ function isgAreaMap(hm, el, d) {
   /* the map is made inside the page's own code; it answers a window resize, and that is where it can be picked up */
   function find() {
     if (map || !window.mapboxgl) return map;
+    /* the live map may be made after the tabs are, so its box is looked up now and not before */
+    el = hm.classList.contains('mapboxgl-map') ? hm : hm.querySelector('.mapboxgl-map') || hm;
     var P = mapboxgl.Map.prototype, was = P.resize;
     P.resize = function () { if (this.getContainer() === el) map = this; return was.apply(this, arguments); };
     window.dispatchEvent(new Event('resize')); P.resize = was; return map;
@@ -92,10 +94,9 @@ function isgAreaMap(hm, el, d) {
   }
   return {
     open: function () {
-      hm.classList.add('isg-cmarea'); if (!find()) return;
-      map.setMaxBounds(null); map.setMinZoom(5);
+      hm.classList.add('isg-cmarea');
       /* a source can only be added once the style is in; asking the map whether it is ready also says no while tiles load */
-      var tries = 0; (function go() { try { layers(); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; } if (now < 0) choose(0); })();
+      var tries = 0; (function go() { try { if (!find()) throw 0; map.setMaxBounds(null); map.setMinZoom(5); layers(); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; } if (now < 0) choose(0); })();
     }
   };
 }

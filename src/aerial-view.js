@@ -29,7 +29,7 @@ async function render(p){const W=p.w||1400,H=p.h||700,S=p.ss||1.5,w=Math.round(W
  const sb=Math.sin(b),cb=Math.cos(b),gn=p.gain||1.25,ga=p.gam||.85,sa=p.sat||1.15;
  for(let x=0;x<w;x++){const u=(x-w/2)/f;let yb=h,d=p.near||60;
   while(d<F&&yb>0){const dx=sb*d+cb*u*d,dy=cb*d-sb*u*d;const z=hgt(dx,dy)*ex;let ys=Math.round(hor+(cam-z+d*d/14600000)/d*f);
-   if(ys<yb){let ok=false;for(const l of L){if(col(l.m,l.x+dx*l.k,l.y-dy*l.k,cc)&&(cc[0]+cc[1]+cc[2]>3)){ok=true;break}}
+   if(ys<yb){let ok=false;for(const l of L){if(col(l.m,l.x+dx*l.k,l.y-dy*l.k,cc)&&(cc[0]+cc[1]+cc[2]>130)){ok=true;break}}
     if(ok){const g=cc[0]*.3+cc[1]*.59+cc[2]*.11,hf=1-Math.exp(-Math.pow(d/(p.hz||26000),1.3));for(let c=0;c<3;c++){let v=g+(cc[c]-g)*sa;v=255*Math.pow(Math.max(0,Math.min(1,v*gn/255)),ga);cc[c]=v*(1-hf)+hz[c]*hf}
      for(let y=Math.max(0,ys);y<yb;y++){const i=(y*w+x)*4;o[i]=cc[0];o[i+1]=cc[1];o[i+2]=cc[2]}yb=Math.max(0,ys)}}
    d+=Math.max(1.2,d*d/(f*(p.up))*.6)}}
