@@ -3,7 +3,12 @@
 (function () {
   var BASE = window.ISG_DEPTH_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'depth/')) || '';
   function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
-  if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) { isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get); }
+  /* a lake page's own lake is the only one filled in navy, so its name is left off the map; its neighbors keep theirs (Alex 2026-12-22). Lake Superior is not a numbered page and keeps its own */
+  if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) {
+    var bare = document.createElement('style');
+    bare.textContent = '.isg-wmap text.isg-wl--mb{visibility:hidden!important}'; document.head.appendChild(bare);
+    isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get);
+  }
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
 

@@ -76,7 +76,7 @@ function isgLakeMapDepth(get) {
     var names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none' }, svg);
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
     el('style', {}, svg).textContent = '.isg-wl[data-isgoff]{visibility:hidden!important}';
-    [].forEach.call(svg.querySelectorAll('text.isg-wl--ow'), function (t) { t.setAttribute('data-isgoff', ''); });
+    [].forEach.call(svg.querySelectorAll('text.isg-wl--ow,text.isg-wl--mb'), function (t) { t.setAttribute('data-isgoff', ''); });
     var badges = [].map.call(svg.querySelectorAll('g.isg-wb'), function (g, i) { return { g: g, kids: [].map.call(g.children, function (c) { return [c, +c.getAttribute('x'), +c.getAttribute('y')]; }), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), line: rings((map.rd.filter(function (r) { return String(r[1]).length < 4; })[i] || ['', '', ''])[2]) }; });
 
     /* the lake fills the view, with room around it for its neighbors */
@@ -154,16 +154,6 @@ function isgLakeMapDepth(get) {
         });
         return best;
       }
-      /* the lake's own name */
-      [].forEach.call(svg.querySelectorAll('text.isg-wl--mb'), function (t) {
-        var m = map.mb.filter(function (q) { return String(q[1]) === t.getAttribute('data-wb'); })[0]; if (!m) return;
-        /* smaller type before a name that spills over the shore */
-        var size = 0, at = [15, 14, 13, 12, 11].reduce(function (a, z) { if (a) return a; size = z; return inside(all(rings(m[3])), rowsOf(m[0]), z, 1.5); }, null);
-        if (!at) return;
-        t.setAttribute('data-isgoff', '');
-        write(at.rows, at.x, at.y, size, { fill: '#fff', 'font-weight': 700, stroke: '#0C0F24', 'stroke-width': 4 / k, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
-        taken.push([at.x - at.w / 2, at.y - at.h / 2, at.x + at.w / 2, at.y + at.h / 2]);
-      });
       /* highway badges: on their own road, in view */
       badges.forEach(function (g) {
         var best = null;
@@ -237,6 +227,13 @@ function isgLakeMapDepth(get) {
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
         if (n.tie) tie(n.tie);
+        if (n.path) {
+          var pid = 'isgrn' + got.indexOf(n) + 'x' + Math.round(W), row = el('text', { 'text-anchor': 'middle', 'font-family': 'Roboto, sans-serif', 'font-size': n.size / k, dy: '.35em', fill: '#686672', 'class': 'isg-wrn' }, names);
+          el('path', { id: pid, fill: 'none', d: 'M' + n.path.map(function (p) { return (p[0] / k + home[0]).toFixed(2) + ' ' + (p[1] / k + home[1]).toFixed(2); }).join('L') }, names);
+          el('textPath', { href: '#' + pid, startOffset: '50%' }, row).textContent = n.name;
+          row.__isgb = [n.size / k, 0];
+          return;
+        }
         var t = write(n.rows || [n.name], x, y, n.size || type, { fill: wet(x, y) ? '#33343f' : '#686672', 'class': 'isg-wrn' });
         t.setAttribute('transform', 'rotate(' + (Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI).toFixed(1) + ' ' + t.getAttribute('x') + ' ' + t.getAttribute('y') + ')');
       });
