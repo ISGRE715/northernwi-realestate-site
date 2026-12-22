@@ -35,13 +35,14 @@
       on.forEach(function (b, i) { b.classList.toggle('is-on', !i === lots); b.setAttribute('aria-pressed', !i === lots); });
       if (!lots) window.dispatchEvent(new Event('resize'));
     }
+    var bare = !hm.classList.contains('isg-heromap');
     /* the page's phone fit moves the map between the text and the buttons; the names go with it */
     function seat() {
-      var phone = matchMedia('(max-width: 767px)').matches;
+      var phone = bare || matchMedia('(max-width: 767px)').matches; hm.classList.toggle('isg-cmin', phone);
       if (phone ? tabs.parentNode !== hm : hm.nextSibling !== tabs) { if (phone) hm.appendChild(tabs); else hm.parentNode.insertBefore(tabs, hm.nextSibling); }
     }
     seat(); window.addEventListener('resize', seat);
-    new MutationObserver(seat).observe(document.getElementById('isg-sec-hero') || hm.parentNode, { childList: true, subtree: true });
+    new MutationObserver(seat).observe(hm.parentNode, { childList: true });
     show(true);
     var map = window.ISG_COMMUNITY = isgCommunityMap(host, d, listings()), sec = lotList(d, map, function (i) {
       show(true); map.pick(i); hm.scrollIntoView({ block: 'center' });
@@ -50,7 +51,7 @@
   }
   /* the same lots as a list, with what the recorded documents say about owning there */
   function lotList(d, map, go) {
-    var after = document.getElementById('isg-sec-forsale') || document.getElementById('isg-sec-nav'); if (!after) return null;
+    var after = document.querySelector('.isg-sec-forsale') || document.querySelector('.isg-sec-nav'); if (!after) return null;
     function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
     function comma(n) { return String(n).replace(/([0-9])(?=([0-9]{3})+(?![0-9]))/g, '$1,'); }
     var sec = mk('div', 'isg-sec isg-cmlots cbl cbl__block'), box = mk('div', 'cbl__container container', sec); sec.id = 'isg-sec-lots';
@@ -76,7 +77,8 @@
     data.then(function (d) {
       if (!d) return;
       (function look() {
-        var hm = document.querySelector('#isg-sec-hero .isg-heromap');
+        /* the older pages keep their map in its own section, and phones lift it into the hero */
+        var hm = document.querySelector('.isg-sec-hero .isg-heromap') || document.querySelector('.isg-sec .isg-maplist-map.mapboxgl-map');
         if (hm) return build(d, hm);
         if (++n < 100) setTimeout(look, 100);
       })();

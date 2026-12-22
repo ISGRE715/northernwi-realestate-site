@@ -50,14 +50,19 @@
 .isg-cm.is-low .isg-cm__k{font-size:12px;letter-spacing:.02em;white-space:nowrap}
 .isg-cm.is-low .isg-cm__v{font-size:15px;margin-top:0}
 .isg-cm.is-low .isg-cm__row{padding:7px 12px}
+/* the two names over the map's right corner, as on the lake pages */
+body .isg-sec .isg-cmtabs{position:absolute;right:0;left:auto;top:0;bottom:auto;z-index:70;display:flex;justify-content:flex-end;gap:22px;margin:0;width:auto}
+body .isg-sec .isg-cmtabs button,body .isg-sec .isg-cmtabs button+button{flex:0 0 auto;width:auto;height:auto;padding:0 0 5px;border:0;background:none;color:#686672;font:400 13px/1.2 Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;box-shadow:none;cursor:pointer}
+body .isg-sec .isg-cmtabs button.is-on{background:none;color:#000;box-shadow:inset 0 -2px 0 #000}
+@media (min-width:768px){body .isg-sec-hero .isg-heromap:has(+ .isg-cmtabs){margin-top:30px!important}}
 .isg-cmhost.isg-cm{position:absolute;inset:0;z-index:20}
-@media (max-width:767px){
-#isg-sec-hero .isg-heromap .isg-cmtabs{top:0}
-.isg-heromap:has(> .isg-cmtabs) > .isg-cmhost{top:28px}
-#isg-sec-hero .isg-heromap:has(> .isg-cmtabs) > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important}
-}
-.isg-heromap.isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
-.isg-heromap.isg-cmon .isg-maplist-map *{visibility:hidden!important}
+.isg-cmin > .isg-cmhost{top:28px}
+body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important}
+.isg-cmin.isg-maplist-map{background:none!important;overflow:hidden}
+.isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{top:28px}
+.isg-cmin.isg-maplist-map > .mapboxgl-control-container{position:absolute;inset:28px 0 0 0;pointer-events:none}
+.isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
+.isg-cmon .isg-maplist-map *{visibility:hidden!important}
 .isg-cmlots{padding:25px 0;color:#0C0F24;font-family:Roboto,Arial,sans-serif}
 .isg-cmlots h2.cb-title{margin-bottom:14px!important}
 .isg-cmfacts{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 28px}

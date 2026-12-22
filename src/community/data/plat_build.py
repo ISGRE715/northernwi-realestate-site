@@ -4,7 +4,7 @@ import sys,re
 SALES=json.load(open('sales_all.json'))
 SRC={'ah':json.load(open('ah.json')),'bc':json.load(open('bc.json')),'sg':C['sgp']}
 CFG={
- 'apostle-highlands':dict(key='ah',src='ah',name='Apostle Highlands',at=[46.81,-90.847],step=20,plats={'108':'Apostle Highlands','107':'Wood Addition','109':'Nob Hill','110':'Oak Ridge','111':'Springhill','112':'Springhill South','340':'Sunset Ridge'}),
+ 'apostle-highlands':dict(key='ah',src='ah',name='Apostle Highlands & Deerfield Estates',at=[46.81,-90.847],step=20,plats={'159':'Deerfield Estates','158':'Deerfield First Addition','108':'Apostle Highlands','107':'Wood Addition','109':'Nob Hill','110':'Oak Ridge','111':'Springhill','112':'Springhill South','340':'Sunset Ridge'}),
  'deerfield-estates':dict(key='df',src='ah',lay='ah',name='Deerfield Estates',at=[46.811,-90.8365],step=20,plats={'159':'Deerfield Estates','158':'First Addition'}),
  'sawgrass':dict(key='sg',src='sg',name='Sawgrass',at=[46.863,-91.0925],step=10,plats={'331':'Sawgrass First Addition','326':'Tierra Shores'}),
  'brickyard-creek':dict(key='bc',src='bc',name='Brickyard Creek',at=[46.844,-90.792],step=10,unit=1,plats={'605':'Brickyard Creek','656':'Brickyard Creek II','665':'Brickyard Creek III','334':'Brickyard Creek III'}),
