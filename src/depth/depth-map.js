@@ -107,7 +107,7 @@ function isgDepthMap(host, data, home, address) {
   div('isg-dm-name', title, data.name);
   if (data.page) {
     var go = document.createElement('a');
-    go.className = 'isg-dm-go'; go.href = data.page; go.textContent = 'Browse ' + data.name;
+    go.className = 'isg-dm-go'; go.href = data.page; go.textContent = 'See More'; go.setAttribute('aria-label', 'See more about ' + data.name);
     title.appendChild(go);
   }
   var legend = div('isg-dm-legend', frame);
@@ -171,7 +171,7 @@ function isgDepthMap(host, data, home, address) {
   function infoSize(cls, w) {
     info.className = 'isg-dm-info isg-dm-' + cls + (cls === 'foot' && w < 600 ? ' isg-dm-fold' + (shut ? ' isg-dm-shut' : '') : '');
     info.style.width = w + 'px';
-    more.textContent = shut ? 'See more' : 'See less';
+    more.textContent = shut ? 'More facts' : 'Fewer facts';
     more.setAttribute('aria-expanded', String(!shut));
     var last = cols[1];
     groups.forEach(function (d) { d.style.marginTop = ''; });

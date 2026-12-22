@@ -67,12 +67,11 @@ function isgRoadNames(list, o) {
     order.forEach(function (f) { f.runs.forEach(function (p) { p.forEach(function (q) { if (q) { if (f === e) me = Math.min(me, gap(q)); else other = Math.min(other, gap(q)); } }); }); });
     return me < 32 && other > me + 6;
   }
-  /* two rounds: names along their roads, then, where the map asks for every road's name (o.every), whatever still has none */
-  (o.every ? [0, 1] : [0]).forEach(function (last) { order.forEach(function (e) {
+  order.forEach(function (e) {
     if (out.length >= o.max || out.some(function (t) { return t.name === e.name; })) return;
     var w = e.name.length * o.size * .54 + 4, best = null, off = hh + 6.5, steps = Math.ceil(w / 6);
     /* always one straight line of letters. On land first; with no room there, a name may stand in the next lake's water, clear of its shore; only the property's own road may cross that thin shore */
-    (last ? [2] : [0, 1, 2]).forEach(function (loose) { if (!best && (!loose || o.over) && (loose < 2 || e === own || last)) [1, .75].forEach(function (part) {
+    [0, 1, 2].forEach(function (loose) { if (!best && (!loose || o.over) && (loose < 2 || e === own)) (e === own ? [1, .75] : [1, .85]).forEach(function (part) {
       var n = Math.ceil(w * part / 4);
       if (!best) e.runs.forEach(function (p) {
         for (var i = 0; i + n < p.length; i += 2) {
@@ -86,7 +85,7 @@ function isgRoadNames(list, o) {
           /* how far the road bows to each side of that straight line */
           var bow = c.map(function (q) { return (q[1] - my) * ux - (q[0] - mx) * uy; }), lo = Math.min.apply(0, bow), hi = Math.max.apply(0, bow);
           if (hi - lo > 14) continue;
-          (loose ? [1, 1.6, 2.2, 2.8, 3.4] : [1]).forEach(function (far) { [lo - off * far, hi + off * far].forEach(function (d, below) {
+          (!loose ? [1] : e === own ? [1, 1.6, 2.2, 2.8, 3.4] : [1, 1.4]).forEach(function (far) { [lo - off * far, hi + off * far].forEach(function (d, below) {
             var x = mx - uy * d, y = my + ux * d, cells = [];
             for (var t = 0; t <= steps; t++) { var k = (t / steps - .5) * w; cells.push([x + ux * k, y + uy * k]); }
             var room = clear(cells, 34, loose, e === own);
@@ -98,8 +97,8 @@ function isgRoadNames(list, o) {
         }
       });
     }); });
-    /* level beside the road, in one line or two: off every road first, then (its own road only) over another road's pale line. Across a neighboring shore only when nothing else is left */
-    if (e === own || last) {
+    /* only the property's own road may stand level beside its line, in one line or two: off every road first, then over another road's pale line. Any other road is named along its line or not drawn (Alex 2026-12-22, Pinecrest and Millicent Point). Across a neighboring shore only when nothing else is left */
+    if (e === own) {
       var words = e.name.split(' '), forms = [[e.name]];
       /* never a lone Dr, Rd or N on its own line */
       if (o.every) for (var z = 1; z < words.length; z++) { var two = [words.slice(0, z).join(' '), words.slice(z).join(' ')]; if (two[0].length > 3 && two[1].length > 3) forms.push(two); }
@@ -124,7 +123,7 @@ function isgRoadNames(list, o) {
       }); });
     }
     if (best) out.push(best);
-  }); });
+  });
   /* roads too short to read here: no name found and only a scrap showing */
   out.bare = order.filter(function (e) { return !out.some(function (t) { return t.name === e.name; }); }).map(function (e) { return e.name; });
   out.scraps = Object.keys(by).filter(function (k) { return by[k].len < 120 && !out.some(function (t) { return t.name === k; }); });
