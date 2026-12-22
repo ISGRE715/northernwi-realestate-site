@@ -198,7 +198,9 @@
           var had = {}, mine = L.filter(function (x) { return String(x.id) === me; })[0]; if (mine) { mine = shape(mine); if (!mine.acres) mine.acres = a.acres; a = mine; }
           var out = L.filter(function (x) {
             /* one home entered in two MLSs is one home */ var k = String(x.streetAddress + '|' + x.city).toLowerCase().replace(/[^a-z0-9|]/g, ''); if (String(x.id) === me || had[k] || !/^(active|coming|back|price|reactivated|offer show)/i.test(x.listingStatus || 'Active') || /under contract/i.test(x.listingStatus || '') || String(x.detailUrl).indexOf('/listing-detail/') !== 0 || !Number(x.longitude)) return false;
-            var q = num(x.price) / a.price; had[k] = 1; return q > .55 && q < 1.8;
+            var q = num(x.price) / a.price, b = shape(x); had[k] = 1; if (!(q > .55 && q < 1.8)) return false;
+            /* a 40 acre parcel is not a 10 acre lot, whatever it costs */
+            return land ? apart(a.acres, b.acres, 9) < Math.log(3) : apart(a.sqft, b.sqft, 9) < Math.log(2.2);
           }).map(function (x) {
             var at = [Number(x.longitude), Number(x.latitude)], b = shape(x), far = flat(at);
             var facts = land ? [b.acres ? (b.acres < 10 ? +b.acres.toFixed(2) : Math.round(b.acres)) + ' acres' : ''] : [b.bedrooms ? b.bedrooms + ' bd' : '', num(x.bathrooms) ? num(x.bathrooms) + ' ba' : '', b.sqft ? b.sqft.toLocaleString('en-US') + ' sqft' : ''];
