@@ -26,13 +26,13 @@ def build(slug):
         lots.append(l)
     U=unary_union(polys);x0,y0,x1,y1=U.bounds
     b=M.b;ex=[P.f((b[0],b[3])),P.f((b[2],b[1]))];h=(y1-y0)
-    clip=box(max(ex[0][0]+4,x0-h*.8-120),max(ex[0][1]+4,y0-(x1-x0)*.5-60),min(ex[1][0]-4,x1+h*.8+120),min(ex[1][1]-4,y1+(x1-x0)*.5+60))
+    W2=max(h*1.42,(x1-x0)*.6);mx=(x0+x1)/2;clip=box(max(ex[0][0]+4,mx-W2-60),max(ex[0][1]+4,y0-(x1-x0)*.5-60),min(ex[1][0]-4,mx+W2+60),min(ex[1][1]-4,y1+(x1-x0)*.5+60))
     con=M.contours(c['step'],clip,2.2,90)
     con=[q for q in con if q[0]*FT>LAKE+1.5];wat=M.water(clip) if c['key'] in('sg','bc') else []
     # open lake past the pulled heights: the water runs on to the map's edge
     e=round(clip.bounds[2 if c['key']=='bc' else 0],1);far=e+(1200 if c['key']=='bc' else -1200)
     wat=[[far if i%2==0 and abs(v-e)<.2 else v for i,v in enumerate(w)] for w in wat]
-    D=dict(slug=slug,name=c['name'],at=M.at,k=[round(P.kx,2),round(P.ky,2)],lots=lots,roads=M.roads(clip),bld=M.blds(clip,20),con=con,water=wat,waterName='Lake Superior' if wat else None,box=[round(v,1) for v in (x0,y0,x1,y1)])
+    D=dict(slug=slug,name=c['name'],at=M.at,k=[round(P.kx,2),round(P.ky,2)],lots=lots,roads=M.roads(clip),bld=M.blds(U.buffer(200),20),con=con,water=wat,waterName='Lake Superior' if wat else None,box=[round(v,1) for v in (x0,y0,x1,y1)])
     if c.get('unit'): D['heading']='Homes and Homesites'
     A=[l['ac'] for l in lots if l['ac']>=.1];U_=[l['up'] for l in lots]
     D['facts']=[['Homes and homesites' if c.get('unit') else 'Lots',str(len(lots))],['Lot size',f'{min(A):.2f} to {max(A):.2f} acres'],['Above Lake Superior',f'{min(U_)} to {max(U_)} ft']]
