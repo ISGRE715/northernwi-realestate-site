@@ -1,0 +1,155 @@
+<style id="isg-page-fold-css">
+@media (max-width:767px){
+.isg-pfcue{position:absolute;left:50%;width:18px;height:9px;margin-left:-9px;z-index:5;line-height:0;pointer-events:none;transition:opacity .2s;}
+.isg-pfcue svg{display:block;width:18px;height:9px;}
+html.isg-pfold--s .isg-pfcue{opacity:0;}
+html.isg-bfold body #isg-buyers .isgb-hero.isgb-hero{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:0 !important;}
+html.isg-bfold body #isg-buyers .isgb-hero__l{display:contents !important;}
+html.isg-bfold body #isg-buyers .isgb-hero .cbl__text p{margin:0 !important;text-align:left !important;text-wrap:pretty;hyphens:manual;}
+html.isg-bfold body #isg-buyers .isgb-hero .cbl__text p + p{margin-top:.75em !important;}
+html.isg-bfold body #isg-buyers .isgb-hero__r{order:1;margin:0 !important;box-sizing:border-box;}
+html.isg-bfold body #isg-buyers .isgb-hero .isg-cta2{order:2;margin:0 !important;}
+html.isg-bfold--b body #isg-buyers .isgb-hero__r{order:3;}
+html.isg-bfold body #isg-buyers .isgb-hero__cap{line-height:16px !important;margin:0 0 8px !important;white-space:nowrap;overflow:hidden;font-size:11px !important;letter-spacing:1px !important;}
+html.isg-bfold body #isg-buyers .isgb-rail .cbw-slider-listing__cover{height:var(--isg-rc,241px) !important;min-height:0 !important;}
+html.isg-bfold body #isg-buyers .isgb-railwrap{min-height:calc(var(--isg-rc,241px) + 90px);background:linear-gradient(#eee,#eee) no-repeat 0 0/100% 100%;}
+html.isg-bfold body #isg-buyers .isgb-railwrap:has(.cbw-slider__slide){background:none;}
+}
+</style>
+<script id="isg-page-fold">
+(function(){
+  /* Phone first screen for About, Contact and Buyers (Alex 2026-12-10, addenda rule 18). About: the photo hero ends on the
+     screen bottom, gaps tighten and type steps down where it would not fit. Contact: the navy phone and office box
+     ends on the screen bottom; spare height grows the hero photo, missing height comes from the gap above the box.
+     Buyers (Alex 2026-12-22: half the first screen was blank, "unacceptable"): the most viewed homes sit between the text and
+     the buttons, their photos sized to the room that is left. Too short for both: the homes end the screen and the buttons
+     follow; too short for the homes: the buttons end it. Spare height is never one blank gap.
+     Our Sales: the map ends the first screen, never a cut-off card.
+     Refits only when the width changes. Backslash-free. */
+  var path=location.pathname.replace(/[/]+$/,'')||'/';
+  var PAGE=path==='/about'?'about':(path==='/contact'?'contact':(path==='/buyers'?'buyers':(path==='/our-sales'?'sales':'')));
+  if(!PAGE)return;
+  var de=document.documentElement,W=0,cueEl=null;
+  function phone(){return window.matchMedia&&window.matchMedia('(max-width: 767px)').matches;}
+  function q(s){return document.querySelector(s);}
+  function imp(el,k,v){if(el)el.style.setProperty(k,v,'important');}
+  function un(el,k){if(el)el.style.removeProperty(k);}
+  function rb(el){return el.getBoundingClientRect();}
+  function scrH(){var vv=window.visualViewport;return Math.round(Math.min(window.innerHeight,vv&&vv.height?vv.height:1e9));}
+  function hdrB(){var h=q('.sp-header');return h?Math.max(0,rb(h).bottom):0;}
+  function cue(y,light){
+    if(!cueEl){cueEl=document.createElement('span');cueEl.className='isg-pfcue';cueEl.setAttribute('aria-hidden','true');document.body.appendChild(cueEl);}
+    cueEl.innerHTML='<svg viewBox="0 0 18 9" fill="none" stroke="'+(light?'#fff':'#000')+'" stroke-width="1.5"><path d="M1 1l8 7 8-7"/></svg>';
+    cueEl.style.display='';cueEl.style.top=y+'px';
+  }
+  function nocue(){if(cueEl)cueEl.style.display='none';}
+  function about(){
+    var bl=q('.cbl__block h1');bl=bl&&bl.closest('.cbl__block');if(!bl)return false;
+    var h1=bl.querySelector('h1'),tx=bl.querySelector('.cbl__widget--text'),bt=bl.querySelector('.cbl__widget--button');
+    if(!h1||!tx||!bt)return false;
+    var ps=[].slice.call(tx.querySelectorAll('p'));
+    [bl,bt].forEach(function(e){un(e,'padding-top');un(e,'padding-bottom');un(e,'margin-top');});
+    un(h1,'font-size');un(h1,'line-height');ps.forEach(function(p){un(p,'font-size');un(p,'line-height');});
+    var H=scrH(),hb=hdrB(),sy=window.scrollY;
+    var pt0=parseFloat(getComputedStyle(bl).paddingTop)||0,pb0=parseFloat(getComputedStyle(bl).paddingBottom)||0;
+    var h1fs=parseFloat(getComputedStyle(h1).fontSize)||48,h1lh=parseFloat(getComputedStyle(h1).lineHeight)||h1fs*1.1;
+    var pfs=ps.length?parseFloat(getComputedStyle(ps[0]).fontSize)||18:18;
+    var bm0=parseFloat(getComputedStyle(bt).marginTop)||0,BOT=44,MIN=24;
+    var top0=rb(h1).top+sy-hb,gapB0=rb(bt).top-rb(tx).bottom;
+    function tryc(c){
+      imp(bl,'padding-top',Math.max(0,pt0-(top0-c.t))+'px');
+      imp(h1,'font-size',(h1fs*c.k)+'px');imp(h1,'line-height',(h1lh*c.k)+'px');
+      ps.forEach(function(p){imp(p,'font-size',c.f+'px');imp(p,'line-height',(c.f*1.6)+'px');});
+      imp(bt,'margin-top',(bm0-(gapB0-c.g))+'px');
+      return H-BOT-(rb(bt).bottom+window.scrollY);
+    }
+    var pick=null,free;
+    var steps=[{t:top0,g:gapB0},{t:Math.max(MIN,top0*0.5),g:Math.max(MIN,gapB0*0.6)},{t:MIN,g:MIN}];
+    for(var s=0;s<steps.length&&!pick;s++){
+      for(var f=Math.min(18,pfs);f>=14.5&&!pick;f-=0.5){
+        var c={t:steps[s].t,g:steps[s].g,k:1,f:f};free=tryc(c);if(free>=0)pick=c;
+      }
+    }
+    for(var k=0.95;k>=0.8&&!pick;k-=0.05){var c2={t:MIN,g:MIN,k:k,f:14.5};free=tryc(c2);if(free>=0)pick=c2;}
+    if(!pick){[bl,bt].forEach(function(e){un(e,'padding-top');un(e,'margin-top');});un(h1,'font-size');un(h1,'line-height');ps.forEach(function(p){un(p,'font-size');un(p,'line-height');});nocue();return true;}
+    free=tryc(pick);
+    if(free>0){pick.t+=free;free=tryc(pick);}
+    imp(bl,'padding-bottom',Math.max(0,pb0+(H-(rb(bl).bottom+window.scrollY)))+'px');
+    cue(H-15,true);
+    return true;
+  }
+  function contact(){
+    var nb=q('.fd-outline-cta');if(!nb)return false;
+    var sec=nb.closest('.cbl__block'),all=[].slice.call(document.querySelectorAll('.cbl__block')).filter(function(b){return !b.parentElement.closest('.cbl__block');}),hero=sec?all[all.indexOf(sec)-1]:null;
+    if(!sec||!hero)return false;
+    un(sec,'padding-top');un(hero,'padding-bottom');
+    var ps=[].slice.call(hero.querySelectorAll('.cbl__widget--text p'));ps.forEach(function(p){un(p,'font-size');un(p,'line-height');});
+    var H=scrH(),sy=window.scrollY;
+    var pt0=parseFloat(getComputedStyle(sec).paddingTop)||0,pb0=parseFloat(getComputedStyle(hero).paddingBottom)||0;
+    var d=H-(rb(nb).bottom+sy);
+    if(d>=0){
+      var f=parseFloat(getComputedStyle(ps[ps.length-1]||hero).fontSize)||16;
+      for(var g=f;g<=18.01&&d>0;g+=0.5){
+        ps.forEach(function(p){imp(p,'font-size',g+'px');imp(p,'line-height',(g*1.6)+'px');});
+        d=H-(rb(nb).bottom+window.scrollY);
+        if(d<0){g-=0.5;ps.forEach(function(p){imp(p,'font-size',g+'px');imp(p,'line-height',(g*1.6)+'px');});d=H-(rb(nb).bottom+window.scrollY);break;}
+      }
+      imp(hero,'padding-bottom',(pb0+d)+'px');
+    }else{
+      var cut=-d,take=Math.min(cut,Math.max(0,pt0-24));imp(sec,'padding-top',(pt0-take)+'px');cut-=take;
+      if(cut>0){un(sec,'padding-top');imp(hero,'padding-bottom',Math.max(0,pb0+(H-(rb(hero).bottom+window.scrollY)))+'px');}
+    }
+    cue(H-15,true);
+    return true;
+  }
+  function buyers(){
+    var hero=q('.isgb-hero'),L=q('.isgb-hero__l'),R=q('.isgb-hero__r'),cta=L&&L.querySelector('.isg-cta2');
+    if(!L||!R||!cta)return false;
+    var ps=[].slice.call(L.querySelectorAll('p.isgb-lede, p.isgb-lede2')),tx=L.querySelector('.cbl__text'),kick=L.querySelector('.isgb-kick');
+    if(!ps.length||!ps[0].textContent||!kick)return false;
+    de.classList.add('isg-bfold');de.classList.remove('isg-bfold--b');
+    var H=scrH(),END=H-30,CAP=24,DET=90,sy=window.scrollY;
+    imp(R,'margin-top','0px');imp(cta,'margin-top','0px');imp(hero,'padding-bottom','0px');
+    imp(hero,'padding-top','30px');
+    imp(hero,'padding-top',Math.max(0,30-(rb(kick).top+sy-hdrB()-28))+'px');
+    function setf(f,k){ps.forEach(function(p){imp(p,'font-size',f+'px');imp(p,'line-height',(f*k)+'px');imp(p,'letter-spacing','0.2px');});return rb(tx).bottom+window.scrollY;}
+    var B=rb(cta).height,m=0,f,room,F=0;
+    /* homes and buttons; then homes alone; then buttons alone */
+    for(f=18;f>=16&&!m;f-=0.5){room=END-setf(f,1.5)-B-48-CAP-DET;if(room>=(f>16?170:140)){m=1;F=f;}}
+    for(f=18;f>=16&&!m;f-=0.5){room=END-setf(f,1.5)-24-CAP-DET;if(room>=(f>16?170:140)){m=2;F=f;}}
+    if(m){
+      var c=Math.min(300,Math.floor(room)),g=24+Math.min(24,(room-c)/(m===1?2:1));
+      de.style.setProperty('--isg-rc',c+'px');
+      imp(R,'margin-top',g+'px');imp(cta,'margin-top',(m===1?g:46)+'px');imp(hero,'padding-bottom',(m===1?46:10)+'px');
+      cue(H-15,false);return true;
+    }
+    de.classList.add('isg-bfold--b');de.style.setProperty('--isg-rc','200px');
+    for(f=18;f>=14.5&&!F;f-=0.5){room=END-setf(f,1.5)-B;if(room>=20)F=f;}
+    if(F){imp(cta,'margin-top',Math.min(48,room)+'px');imp(R,'margin-top','46px');imp(hero,'padding-bottom','10px');cue(H-15,false);}
+    else{imp(cta,'margin-top','20px');imp(R,'margin-top','40px');nocue();}
+    return true;
+  }
+  function sales(){
+    var m=q('#isg-buyers .isgb-mapcol'),has=q('#isg-buyers .lofty-result-listing.has-map');
+    if(!m||!has)return false;
+    var H=scrH(),h=Math.round(H-30-(rb(m).top+window.scrollY));
+    if(h<200){de.style.removeProperty('--isg-mh');de.style.removeProperty('--isg-mb');nocue();return true;}
+    h=Math.min(h,560);de.style.setProperty('--isg-mh',h+'px');de.style.setProperty('--isg-mb','46px');
+    cue(H-15,false);return true;
+  }
+  function fit(force){
+    if(!phone()){nocue();de.classList.remove('isg-bfold','isg-bfold--b');de.style.removeProperty('--isg-mh');de.style.removeProperty('--isg-mb');return;}
+    if(!force&&W===window.innerWidth)return;
+    if(window.scrollY>40&&W)return;
+    var ok=PAGE==='about'?about():(PAGE==='buyers'?buyers():(PAGE==='sales'?sales():contact()));
+    if(ok)W=window.innerWidth;
+  }
+  window.ISG_PAGEFOLD=function(){fit(true);};
+  window.addEventListener('scroll',function(){de.classList.toggle('isg-pfold--s',window.scrollY>10);},{passive:true});
+  window.addEventListener('resize',function(){if(W&&window.innerWidth!==W){fit(true);}});
+  var n=0,iv=setInterval(function(){fit(n<10);if(++n>24)clearInterval(iv);},250);
+  document.addEventListener('DOMContentLoaded',function(){fit(true);});
+  window.addEventListener('load',function(){setTimeout(function(){fit(true);},200);});
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){fit(true);});}
+})();
+</script>
