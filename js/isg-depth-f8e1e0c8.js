@@ -355,7 +355,7 @@ function isgLakeMapDepth(get) {
       if (!d.length || svg.querySelector('.isg-wdl')) return;
       var st = document.createElement('style');
       st.id = 'isg-lakedepth-css';
-      st.textContent = '.isg-wdk{position:absolute;z-index:2;max-width:calc(100% - 20px);box-sizing:border-box;width:max-content;background:#eee;padding:6px 8px;color:#0C0F24;font:400 13px/18px Roboto,sans-serif;pointer-events:none;text-align:left}' +
+      st.textContent = '.isg-wdk{position:absolute;z-index:2;max-width:calc(100% - 20px);box-sizing:border-box;width:max-content;background:#fff;border:1.5px solid #0C0F24;padding:6px 8px;color:#0C0F24;font:400 13px/18px Roboto,sans-serif;pointer-events:none;text-align:left}' +
         '.isg-wdk b{display:block;font-weight:500}.isg-wdk small{display:block;font-size:11px;line-height:15px;color:#55535f;max-width:150px}' +
         '.isg-wdk-set{display:flex;flex-direction:column;margin:2px 0 4px}.isg-wdk-set span{display:flex;align-items:center;gap:6px}' +
         '.isg-wdk.is-row .isg-wdk-set{flex-flow:row wrap;gap:0 12px}.isg-wdk.is-row small{max-width:none}.isg-wdk.is-wrap small{max-width:150px}' +
