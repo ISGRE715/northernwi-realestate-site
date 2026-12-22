@@ -88,7 +88,7 @@ function isgDepthMap(host, data, home) {
   div('isg-dm-sub', title, 'Depth in feet. Deepest point ' + data.max + ' ft.');
   if (data.page) {
     var go = document.createElement('a');
-    go.className = 'isg-dm-go'; go.href = data.page; go.textContent = 'See ' + data.name;
+    go.className = 'isg-dm-go'; go.href = data.page; go.textContent = 'Browse ' + data.name;
     title.appendChild(go);
   }
   var legend = div('isg-dm-legend', frame);
@@ -222,7 +222,7 @@ function isgDepthMap(host, data, home) {
     return best;
   }
 
-  /* the roads the waterfront lots are on, and highways (chosen when the lake file is built): a double grey line, as on a printed map, so never mistaken for a shore (one black line) or a dashed depth line.
+  /* the roads the waterfront lots are on, and highways (chosen when the lake file is built): a pale band with grey edges, as on a printed map, so never mistaken for a shore (one black line) or a dashed depth line.
      They only use space the lake leaves free: none runs under text, across the water or past the frame. */
   /* an outline without the edges that are open water */
   function banks(r, open, X, Y) {
@@ -304,8 +304,8 @@ function isgDepthMap(host, data, home) {
     var REACH = 400, g = el('g', { 'class': 'isg-dm-roads' }, svg), id = 'dr' + Math.random().toString(36).slice(2);
     var walls = fade(id, W, L.H, water.map(path).join(''), REACH * s, g);
     var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
-    /* all the edges first, then all the white middles, so roads open into each other where they meet */
-    var edges = el('g', { stroke: '#8e8e96' }, pens), middles = el('g', { stroke: '#fff' }, pens);
+    /* all the edges first, then all the pale middles, so roads open into each other where they meet */
+    var edges = el('g', { stroke: '#8e8e96' }, pens), middles = el('g', { stroke: '#eee' }, pens);
     var list = data.road.map(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);
       return { name: r[0], big: r[1], pen: [el('path', { d: curve(p), 'stroke-width': r[1] ? 7 : 5 }, edges), el('path', { d: curve(p), 'stroke-width': r[1] ? 4.6 : 2.8 }, middles)], lots: r[3] || 0, p: p };
