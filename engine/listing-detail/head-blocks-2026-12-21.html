@@ -41,6 +41,8 @@ html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #l
     same = v === last && document.querySelector('.isg-ld-mosaic, .listingDetail-next-button') && !H.classList.contains('isg-ldh') ? same + 1 : 0; last = v;
     if (n > 300 || same > 40) clearInterval(iv);
   }, 50);
+  /* and once more at the moment the page is shown, before it paints */
+  new MutationObserver(function () { if (document.body && !H.classList.contains('isg-ldh')) place(); }).observe(H, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', function () { if (window.innerWidth !== w) { w = window.innerWidth; setTimeout(place, 400); } });
 })();
 </script>
