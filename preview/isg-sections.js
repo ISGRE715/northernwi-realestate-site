@@ -185,7 +185,7 @@
         if (Math.abs(want - now) > 2) { nx.style.marginTop = want + 'px'; }
       };
       if (nx && W.ResizeObserver) { var ro = new ResizeObserver(function () { setTimeout(meet, 60); }); ro.observe(bk); ro.observe(hp); }
-      [500, 2000, 6000, 12000].forEach(function (t) { setTimeout(meet, t); });
+      var mt = 0, mi = setInterval(function () { meet(); if (++mt > 150) { clearInterval(mi); } }, 80);
       rv.prepend(X.types()); rv.prepend(r[0]);
       rv.after(r[1]); var t = X.two(); t.classList.add('is-last'); r[1].after(t); X.done();
     });
