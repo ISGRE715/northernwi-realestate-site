@@ -8,6 +8,18 @@
    Must stay ahead of the plugin's code. Backslash-free. Rollback: delete this block. */
 (function () {
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  /* 992 to 1279px wide, any device: labels and values share the narrow column, so prices and words never break mid-word;
+     a long value (directions) takes the full row */
+  var K = 'html:not(.isg-ldm) .lofty-key-detail .lofty-detail-key-detail-item', ks = document.createElement('style');
+  ks.id = 'isg-ld-narrow';
+  ks.textContent = '@media (min-width:992px) and (max-width:1279px){' + K + ' .lofty-key.lofty-key{flex:0 0 112px !important;width:112px !important;max-width:112px !important;margin-right:12px !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important}' +
+    K + ' .lofty-value.lofty-value{flex:1 1 0 !important;width:auto !important;max-width:none !important;min-width:0 !important;margin-left:0 !important;padding-left:0 !important;text-align:left !important;overflow-wrap:break-word}' +
+    K + '.isg-long.isg-long{width:100% !important;max-width:none !important;flex:0 0 100% !important}}';
+  document.head.appendChild(ks);
+  var kn = 0, kt = setInterval(function () {
+    [].forEach.call(document.querySelectorAll('.lofty-key-detail .lofty-detail-key-detail-item:not(.isg-long) .lofty-value'), function (v) { if (v.textContent.trim().length > 60) v.parentNode.classList.add('isg-long'); });
+    if (++kn > 60) clearInterval(kt);
+  }, 250);
   var N = navigator, ua = N.userAgent, H = document.documentElement;
   var droid = /Android/.test(ua), pad = /iPad/.test(ua) || (/Macintosh/.test(ua) && N.maxTouchPoints > 1);
   if (!droid && !pad) return;
