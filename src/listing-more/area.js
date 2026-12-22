@@ -7,6 +7,11 @@
 (function () {
   if (!/^\/(listing-detail|sold-listing\/detail)\//.test(location.pathname) || window.__isgNear) return;
   window.__isgNear = 1;
+  /* The same file runs on idx.inter-state.realestate (Alex 2026-12-22), where Lofty's own page takes the place of the plugin's: only
+     where things are read from, and that site's look (gray page, white panels, soft shadows), differ. */
+  var IDX = /(^|[.])idx[.]inter-state[.]realestate$/.test(location.hostname);
+  function mapStyle() { return (window.ISG && ISG.MAP_STYLE) || (IDX ? 'mapbox://styles/adempseyre/cmo4qdxei000v01qu1nq2go1k' : ''); }
+  function mapToken() { return window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN); }
   var BOT = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);
   /* name, lng, lat, people-of-note: 1 = a city of 25,000 or more */
   var TOWNS = [['Bayfield', -90.8182, 46.8108], ['Washburn', -90.8948, 46.6733], ['Ashland', -90.8838, 46.5924], ['Duluth', -92.1005, 46.7867, 1],
@@ -50,13 +55,27 @@
     '@media (max-width:991px){.isg-near__body{display:block;height:auto}.isg-near__map{height:min(80vw,400px)}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}}' +
     '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar.is-nine{grid-template-columns:repeat(3,auto)}.isg-near__list{padding-right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
     '.isg-near-off{display:none!important}';
+  /* site.css hides this section on phones, where Lofty's own map was no use */
+  if (IDX) CSS = CSS.replace(/font:(400|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:$1 $2font-$3-$1,$3,').replace(/font:(500) ([^;}]*?)Roboto,/g, 'font:$1 $2font-Roboto-500,Roboto,') +
+    '.md-map[data-isg-near][data-isg-near]{display:block!important}.md-map[data-isg-near]>.mg-container>*:not(.isg-near):not(.mg-title){display:none!important}' +
+    '.isg-near{padding-bottom:10px}.isg-near__bar{margin-top:6px}.isg-near__body{background:#fff;box-shadow:var(--isg-sh-2)}.isg-near__list{background:#fff}.isg-near__row b.isg-near__min{font-family:font-Roboto-700,Roboto,sans-serif}' +
+    '.md-map[data-isg-near] .mg-title{margin-bottom:0!important}' +
+    '@media (max-width:767px){.md-map[data-isg-near]>.mg-container{padding-left:15px!important;padding-right:15px!important;box-sizing:border-box}}';
 
   function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function keyOf(name) {
-    var out = ''; document.querySelectorAll('.lofty-listing-detail-page .lofty-detail-key-detail-item').forEach(function (r) {
+    var out = '';
+    if (IDX) { document.querySelectorAll('.info-content').forEach(function (r) { var k = r.querySelector('.info-title'), v = r.querySelector('.info-data'); if (!out && k && v && k.textContent.trim().toLowerCase() === name) out = v.textContent.trim(); }); return out; }
+    document.querySelectorAll('.lofty-listing-detail-page .lofty-detail-key-detail-item').forEach(function (r) {
       var k = r.querySelector('.lofty-key'), v = r.querySelector('.lofty-value'); if (!out && k && v && k.textContent.trim().toLowerCase() === name) out = v.textContent.trim(); }); return out;
   }
+  function here(p) { return p[1] > 41 && p[1] < 50 && p[0] < -84 && p[0] > -98 ? p : null; }
   function spot() {
+    if (IDX) {
+      /* the address of the page's own map frame, on active and sold pages alike */
+      var f = document.querySelector('.md-map iframe[src*="maps.google"]'), q = f && decodeURIComponent(f.src).match(/[?&]q=(-?[0-9.]+),[ +]?(-?[0-9.]+)/);
+      return q ? here([Number(q[2]), Number(q[1])]) : null;
+    }
     /* the plugin writes the home's own coordinates into the page for its map */
     var h = document.documentElement.innerHTML, i = h.indexOf('mapCenter'); if (i < 0) return null;
     var s = h.slice(i, i + 220).split('&quot;').join('"');
@@ -70,13 +89,14 @@
   }
 
   function build(host, home) {
-    var token = window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN); if (!token || !window.ISG || !ISG.MAP_STYLE) return;
-    var city = document.querySelector('.isg-ld-head .lofty-city-address'), st = city ? ((city.textContent.split(',')[1] || '').trim().split(' ')[0] || 'WI') : 'WI', zip = city ? (city.textContent.match(/[0-9]{5}/) || [''])[0] : '';
+    var token = mapToken(); if (!token || !mapStyle()) return;
+    var city = IDX ? [].filter.call(document.querySelectorAll('.detail-info-header .city, .md-sold-detail h1.address .city'), function (e) { return e.textContent.trim(); })[0] : document.querySelector('.isg-ld-head .lofty-city-address'), st = city ? ((city.textContent.split(',')[1] || '').trim().split(' ')[0] || 'WI') : 'WI', zip = city ? (city.textContent.match(/[0-9]{5}/) || [''])[0] : '';
     var cos = Math.cos(home[1] * Math.PI / 180), map = null, ready = false, now = -1, turn = 0, started = 0, shown = [];
     if (!document.getElementById('isg-near-css')) { var css = mk('style', '', document.head, CSS); css.id = 'isg-near-css'; }
-    [].forEach.call(host.children, function (c) { if (!c.classList.contains('lofty-detail-title')) c.classList.add('isg-near-off'); });
+    if (!IDX) [].forEach.call(host.children, function (c) { if (!c.classList.contains('lofty-detail-title')) c.classList.add('isg-near-off'); });
     var title = host.querySelector('.lofty-detail-title'); if (title) title.textContent = 'What’s Nearby';
-    var box = mk('div', 'isg-near', host), bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), list = mk('div', 'isg-near__list', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
+    var box = mk('div', 'isg-near', host); if (IDX) hold1(host, box);
+    var bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), list = mk('div', 'isg-near__list', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
     if (matchMedia('(max-width:991px)').matches) { body.appendChild(hold); body.appendChild(list); } else { body.appendChild(list); body.appendChild(hold); }
     if (st === 'WI') bar.classList.add('is-nine');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby'); list.setAttribute('aria-live', 'polite');
@@ -235,7 +255,7 @@
       if (started) return; started = 1; if (now < 0) choose(0);
       gl(function () {
         var G = window.__isgGL; G.accessToken = token;
-        try { map = new G.Map({ container: el, style: ISG.MAP_STYLE, center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
+        try { map = new G.Map({ container: el, style: mapStyle(), center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
         if (el.clientWidth >= 600) map.addControl(new G.NavigationControl({ showCompass: false }), 'bottom-right'); if (map.touchZoomRotate) map.touchZoomRotate.disableRotation();
         /* a style with imports never says it is fully loaded, so try until the layers take */
         var n = 0, t = setInterval(function () { n++; try { layers(); ready = true; clearInterval(t); paint(true); } catch (e) { if (n > 60) clearInterval(t); } }, 250);
@@ -247,11 +267,26 @@
     window.addEventListener('scroll', look, { passive: true });
   }
 
+  /* Lofty redraws its page: put the section and its heading back whenever that drops them */
+  function hold1(host, box) {
+    function keep() {
+      var sec = document.querySelector('.md-map'), at = sec && sec.querySelector(':scope > .mg-container'); if (!at) return;
+      if (!sec.hasAttribute('data-isg-near')) sec.setAttribute('data-isg-near', '');
+      if (box.parentNode !== at) at.appendChild(box);
+      var t = at.querySelector(':scope > .mg-title'); if (!t) { t = document.createElement('div'); t.className = 'mg-title'; at.insertBefore(t, at.firstChild); }
+      var h = t.querySelector('h2') || mk('h2', '', t); if (h.textContent !== 'What’s Nearby') h.textContent = 'What’s Nearby';
+    }
+    keep(); setInterval(keep, 1000);
+  }
   var tries = 0, asked = 0;
   (function find() {
+    if (IDX) {
+      var at = document.querySelector('.md-map > .mg-container'), c = at && mapToken() && spot(); if (c) return build(at, c);
+      if (++tries < 120) setTimeout(find, 250); return;
+    }
     var host = document.querySelector('.lofty-listing-detail-page .lofty-detail-map');
     if (host && host.querySelector('.isg-near')) return;
-    if (host && window.ISG && ISG.MAP_STYLE && host.querySelector('.lofty-school-map-container')) {
+    if (host && mapStyle() && host.querySelector('.lofty-school-map-container')) {
       var p = spot(); if (p) return build(host, p);
       if (!asked) { asked = 1; detailSpot().then(function (q) { if (q) build(host, q); }); } return;
     }
