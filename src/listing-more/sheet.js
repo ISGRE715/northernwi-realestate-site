@@ -28,6 +28,8 @@
       var k = txt(r, '.lofty-key'), v = txt(r, '.lofty-value'), sec = ''; if (!k || !v || seen[k.toLowerCase()]) return;
       var w = r.closest('.lofty-detail-wrapper, .lofty-key-detail') || r, t = w;
       while (t && !sec) { var p = t.previousElementSibling; while (p && !sec) { if (p.classList.contains('lofty-info-title')) sec = p.textContent.trim(); p = p.previousElementSibling; } t = t.parentElement; if (t && t.classList.contains('isg-ld-head')) { if (!sec) sec = 'Key Details'; break; } }
+      /* the sold price carries its percent off list in the same box */
+      var off = v.match(/^([$][0-9]{1,3}(?:,[0-9]{3})+)-?[0-9.]+%$/); if (off) v = off[1];
       if (v === 'true') v = 'Yes'; if (v === 'false') v = 'No';
       seen[k.toLowerCase()] = 1; out.push({ k: k, v: v, sec: sec });
     }); return out;
@@ -55,7 +57,7 @@
     if (P[0]) { var m0 = mk('img', '', one); m0.src = P[0]; m0.alt = ''; } else mk('div', '', one);
     var mid = mk('div', '', one), addr = head.querySelector('.lofty-address-text'), city = txt(head, '.lofty-city-address'), street = addr ? addr.textContent.replace(/\s+/g, ' ').trim() : '';
     if (city && street.slice(-city.length) === city) street = street.slice(0, -city.length).trim();
-    mk('div', 's-addr', mid, street + (city ? ', ' : '') + city);
+    mk('div', 's-addr', mid, street + (city ? ', ' : '') + city.replace(/ ([0-9]{5})/, '\u00a0$1'));
     var status = txt(head, '.isg-ld-status'), listStatus = take(/^listing status$/i), upd = txt(head, '.isg-updated');
     row(mid, 'Price', txt(head, '.lofty-mls-price')); row(mid, 'Status', status || listStatus); row(mid, 'MLS #', take(/^mls (listing )?(id|#|number)$/i).replace(/^[A-Z]{3}(?=[0-9])/, ''));
     head.querySelectorAll('.isg-cnt').forEach(function (x) { row(mid, txt(x, 'small'), txt(x, 'b')); });
