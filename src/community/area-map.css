@@ -12,6 +12,8 @@ body .isg-sec .isg-areabar button.is-on{color:#000;box-shadow:inset 0 -3px 0 #00
 .isg-areapage{position:relative;flex:0 0 100%;box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
 .isg-areapage .isg-amap__list{overflow:visible;padding:0 16px 14px}
 .isg-areapage .isg-amap__find{padding:14px 16px 0}
+/* the site's Pinch to zoom prompt belongs to the map, not the list */
+.isg-cmarea .isg-pinch{top:calc((100% - var(--list-h) - 44px)/2)!important}
 /* clear of the side menu tab */
 @media (max-width:767px){.isg-areapage .isg-amap__list,.isg-areapage .isg-amap__find{padding-right:28px}}
 .isg-cmarea .isg-maplegend{display:none!important}

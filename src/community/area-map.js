@@ -186,7 +186,11 @@ function isgAreaMap(hm, d, back) {
     if (wide || !hm.classList.contains('isg-cmarea')) return; var row = hm.querySelector('.isg-wtabs'), top = covered(true) + (row && row.getBoundingClientRect().top >= hm.getBoundingClientRect().top ? 8 : 44);
     hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
     if (now > 0) side.scrollLeft = now * side.clientWidth; if (map) map.resize();
-    if (go === true) window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' });
+    if (go !== true) return;
+    /* the page can still be settling and cut the first scroll short; one more try, unless a finger is already moving things */
+    var from = window.pageYOffset, hand = 0; function to() { window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' }); }
+    window.addEventListener('touchstart', function () { hand = 1; }, { passive: true, once: true });
+    to(); setTimeout(function () { if (!hand && !wide && hm.classList.contains('isg-cmarea') && Math.abs(window.pageYOffset - from) < 4) to(); }, 700);
   }
   var turned = 0, was = innerWidth; window.addEventListener('resize', function () { if (innerWidth === was) return; was = innerWidth; clearTimeout(turned); turned = setTimeout(fit, 200); });
 
@@ -214,7 +218,9 @@ function isgAreaMap(hm, d, back) {
     shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); });
     if (!map || !p.route) return; set('isg-area-way', [way(p)]); frame([p]);
   }
+  var seen = [];
   function frame(L) {
+    seen = L; if (!wide && map.getMaxBounds()) { map.setMaxBounds(null); map.setMinZoom(3); }
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
     var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: bar.offsetHeight + side.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
   }
@@ -255,7 +261,11 @@ function isgAreaMap(hm, d, back) {
     if (!window.mapboxgl) return null;
     var box = hm.classList.contains('mapboxgl-map') ? hm : hm.querySelector('.mapboxgl-map') || hm, got = null, P = mapboxgl.Map.prototype, was = P.resize;
     P.resize = function () { if (this.getContainer() === box) got = this; return was.apply(this, arguments); };
-    window.dispatchEvent(new Event('resize')); P.resize = was; if (got) { got.setMaxBounds(null); got.setMinZoom(5); } return got;
+    window.dispatchEvent(new Event('resize')); P.resize = was; if (!got) return null;
+    /* the page's code fences its map to the community after the first move and whenever its outline or listings arrive; in Area Map the fence comes off again */
+    function free() { got.setMaxBounds(null); got.setMinZoom(3); }
+    got.on('moveend', function () { setTimeout(function () { if (wide || !hm.classList.contains('isg-cmarea') || !got.getMaxBounds()) return; free(); if (seen.length) frame(seen); }, 0); });
+    free(); return got;
   }
   function full() {
     if (!window.mapboxgl || !window.ISG || !ISG.MAP_STYLE) return null; mapboxgl.accessToken = token;
