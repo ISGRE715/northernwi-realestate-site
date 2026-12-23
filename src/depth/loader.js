@@ -76,11 +76,30 @@
     }
     return [].filter.call(document.querySelectorAll('.lofty-info-title'), function (e) { return /^key details$/i.test(e.textContent.trim()); })[0];
   }
+  /* Lake Superior is kept as one map per stretch of shore, under ten-digit town codes, and neighboring stretches overlap: a home gets the one for the town it is in,
+     else the one it stands nearest the middle of */
+  function stretch(keys, ix, P) {
+    var sup = keys.filter(function (k) { return k.length > 7; }), rest = keys.filter(function (k) { return k.length === 7; });
+    if (!sup.length) return Promise.resolve(rest);
+    return get('superior.json').then(function (towns) {
+      function rank(k) {
+        var b = ix[k], h = false;
+        ((towns || {})[k] || []).forEach(function (r) {
+          for (var i = 0, j = r.length - 2; i < r.length; j = i, i += 2)
+            if ((r[i + 1] > P[1]) !== (r[j + 1] > P[1]) && P[0] < (r[j] - r[i]) * (P[1] - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) h = !h;
+        });
+        return (h ? 1e6 : 0) + Math.min(P[0] - b[0], b[0] + b[2] - P[0], b[1] - P[1], P[1] - b[1] + b[3]);
+      }
+      return rest.concat(sup.sort(function (a, b) { return rank(b) - rank(a); }).slice(0, 1));
+    });
+  }
   /* the lake the listing names, from the lake link under the breadcrumb; the page draws that link itself, so it is given a moment */
-  function named(ix) {
+  function named(ix, sup) {
     if (ISG) {
       var row = [].filter.call(document.querySelectorAll('.info-content'), function (r) { var t = r.querySelector('.info-title'); return t && /^body of water$/i.test(t.textContent.trim()); })[0];
-      var said = row && row.querySelector('.info-data'), at = said && window.ISGWaterName && where.at;
+      var said = row && row.querySelector('.info-data');
+      if (sup && said && /^lake superior/i.test(said.textContent.trim())) return Promise.resolve(sup);
+      var at = said && window.ISGWaterName && where.at;
       if (!at) return Promise.resolve(null);
       return window.ISGWaterName.resolve(BASE.replace(/depth[/]$/, 'water-names/tiles/'), said.textContent.trim(), '', at[0], at[1]).then(function (w) { return w.wbic && ix[w.wbic] ? String(w.wbic) : null; });
     }
@@ -89,6 +108,7 @@
       (function look() {
         var a = document.querySelector('.isg-crumbs .isg-water a[href]'), m = a && a.getAttribute('href').match(/-([0-9]{7})[/]?$/);
         if (m) return done(ix[m[1]] ? m[1] : null);
+        if (sup && a && /lake-superior/.test(a.getAttribute('href'))) return done(sup);
         if (++n > 15) return done(null);
         setTimeout(look, 100);
       })();
@@ -135,17 +155,19 @@
           for (var i = 0, r = []; i < n[2].length; i += 2) r.push([n[2][i], n[2][i + 1]]);
           return n[1] && !hits.some(function (o) { return o.d.page === n[1]; }) && toShore(best.h, r) < Math.min(best.m, ONSHORE);
         })) return null;
-        if (hits[1] && hits[1].m <= SECOND) best.d.twin = hits[1].d;
+        if (hits[1] && hits[1].m <= SECOND && !best.d.city && !hits[1].d.city) best.d.twin = hits[1].d;
         return best;
       });
     }
     index.then(function (ix) {
       if (!ix) return null;
-      return near(Object.keys(ix).filter(function (k) {
+      return stretch(Object.keys(ix).filter(function (k) {
         var b = ix[k];
         return P[0] > b[0] - SECOND && P[0] < b[0] + b[2] + SECOND && P[1] < b[1] + SECOND && P[1] > b[1] - b[3] - SECOND;
-      }), ONSHORE).then(function (best) {
-        return best || named(ix).then(function (k) { return k ? near([k], NAMED) : null; });
+      }), ix, P).then(function (keys) {
+        return near(keys, ONSHORE).then(function (best) {
+          return best || named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; });
+        });
       });
     }).then(function (best) {
       var key = spot();

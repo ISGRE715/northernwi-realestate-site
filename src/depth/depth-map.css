@@ -14,6 +14,7 @@
 .isg-dm-road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
 .isg-dm-road--on{stroke:none}
 .isg-dm-by{font:400 12px Roboto,sans-serif;fill:#111}
+.isg-dm-city{font:700 12.5px Roboto,sans-serif;fill:#111}
 .isg-dm-next a:hover .isg-dm-by,.isg-dm-next a:focus-visible .isg-dm-by{fill:#000;text-decoration:underline}
 .isg-dm-go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer}
 .isg-dm-go:hover,.isg-dm-go:focus-visible{background:#111;color:#fff}
