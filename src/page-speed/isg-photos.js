@@ -3,11 +3,13 @@
    The full-size view keeps the original file. */
 (function () {
   "use strict";
-  if (window.__isgPhotos || !window.MutationObserver) { return; }
+  /* Test switch: on only at an address with isg_fast=1 until Alex has seen the before and after. */
+  window.ISG_FAST = /[?&]isg_fast=1/.test(location.search);
+  if (!window.ISG_FAST || window.__isgPhotos || !window.MutationObserver) { return; }
   window.__isgPhotos = 1;
 
   var HOST = "img.chime.me/";
-  var FULL = "[class*=lightbox],[class*=fullscreen],[class*=full-screen],[class*=preview-pic],[role=dialog]";
+  var FULL = ".swiper-previewImg-container"; /* the listing page's full-size view */
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   /* The photo server makes any width from the name: original_x.jpg, w800_original_x.jpg. */
@@ -27,16 +29,36 @@
   var IMG = width(vw < 992 ? vw : Math.min(vw * 0.62, 1000));
   var CARD = width(vw < 576 ? vw : 400);
 
+  /* Phones: the photo strip is as tall as its widest photo, so every photo's shape is read from a 1 KB copy
+     before the photo itself is needed. isg-ld-mobile reads __isgAsp and waits while __isgAspWait is above 0. */
+  window.__isgAspWait = 0;
+  function shape(el, src) {
+    var probe = new Image();
+    window.__isgAspWait++;
+    probe.onload = probe.onerror = function () {
+      window.__isgAspWait--;
+      if (probe.naturalHeight > 0) { el.__isgAsp = probe.naturalWidth / probe.naturalHeight; }
+    };
+    probe.src = sized(src, 60);
+  }
+
   function img(el) {
     var src = el.getAttribute("src");
-    if (!src || src.indexOf(HOST) < 0 || src.indexOf("/original_") < 0) { return; }
-    if (el.closest(FULL)) { return; }
+    if (!src || src.indexOf(HOST) < 0) { return; }
+    if (el.closest(FULL)) {
+      var whole = src.replace(/[/]w[0-9]+_original_/, "/original_");
+      if (!el.hasAttribute("loading")) { el.setAttribute("loading", "lazy"); }
+      if (whole !== src) { el.setAttribute("src", whole); }
+      return;
+    }
+    if (src.indexOf("/original_") < 0) { return; }
     var box = el.closest("swiper-container,.swiper-container");
     if (box) {
       var slide = el.closest("swiper-slide,.swiper-slide") || el;
       if (slide.previousElementSibling && !el.hasAttribute("loading")) { el.setAttribute("loading", "lazy"); }
       else if (!slide.previousElementSibling) { el.setAttribute("fetchpriority", "high"); }
     } else if (!el.hasAttribute("loading")) { el.setAttribute("loading", "lazy"); }
+    if (box && vw < 992) { shape(el, src); }
     var small = sized(src, IMG);
     if (small === src) { return; }
     el.addEventListener("error", function back() {

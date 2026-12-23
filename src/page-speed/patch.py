@@ -6,7 +6,7 @@ def rep(a,b,n=1):
     c=s.count(a)
     assert c==n,(c,a[:90])
     s=s.replace(a,b)
-# 1. one request per listing address on a page: identical requests share one answer
+# 1. one request per listing address on a page: identical requests share one answer; each caller gets its own copy
 import re
 pat=re.compile(r'fetch\(("/wp-admin/admin-ajax\.php\?action=lofty_idx_api&path="(?:(?!\{credentials).)*?|L|L\.replace\("&page=1&currPage=1","&page="\+n\+"&currPage="\+n\)),\{credentials:"same-origin"\}\)\.then\(function\(t\)\{return t\.json\(\)\}\)')
 s,k=pat.subn(lambda m:'ISG_GET('+m.group(1)+')',s)
@@ -28,6 +28,6 @@ rep('t.map="central";ISG_MAP()}','t.map="central";ISG_NEAR(m,ISG_MAP)}')
 rep('Date.now()-Date.parse(t.generated)<4*36e5','Date.now()-Date.parse(t.generated)<14*36e5')
 rep('var Gt=setTimeout(function(){Gt=0;zt()},2500);','var Gt=setTimeout(function(){Gt=0;zt()},12e3);')
 # 8. area pages: the first screen no longer waits for the for-sale section lower down; that section stays unseen until it is built
-rep('return!t||n==="done"||n==="none"||!n&&Date.now()-L>700}','if(t&&n==="pending"&&!t.__hs){t.__hs=1;t.style.opacity="0";t.style.transition="opacity .3s";var q=Date.now(),z=setInterval(function(){if(t.dataset.isgTyped!=="pending"||Date.now()-q>8e3){clearInterval(z);t.style.opacity=""}},100)}return!t||!!n||Date.now()-L>700}')
-s='''function ISG_GET(u){var c=window.__isgGets=window.__isgGets||{};if(!c[u]){c[u]=fetch(u,{credentials:"same-origin"}).then(function(t){return t.json()});c[u].catch(function(){delete c[u]})}return c[u]}function ISG_NEAR(el,f){if(!window.IntersectionObserver){f();return}var o=new IntersectionObserver(function(t){if(t.some(function(t){return t.isIntersecting})){o.disconnect();f()}},{rootMargin:"600px 0px"});o.observe(el)}'''+s
+rep('return!t||n==="done"||n==="none"||!n&&Date.now()-L>700}','if(!window.ISG_FAST){return!t||n==="done"||n==="none"||!n&&Date.now()-L>700}if(t&&n==="pending"&&!t.__hs){t.__hs=1;t.style.opacity="0";t.style.transition="opacity .3s";var q=Date.now(),z=setInterval(function(){if(t.dataset.isgTyped!=="pending"||Date.now()-q>8e3){clearInterval(z);t.style.opacity=""}},100)}return!t||!!n||Date.now()-L>700}')
+s='''function ISG_GET(u){var c=window.__isgGets=window.__isgGets||{};if(!c[u]){c[u]=fetch(u,{credentials:"same-origin"}).then(function(t){if(!t.ok){delete c[u]}return t.text()});c[u].catch(function(){delete c[u]})}return c[u].then(function(t){return JSON.parse(t)})}function ISG_NEAR(el,f){if(!window.ISG_FAST||!window.IntersectionObserver){f();return}var o=new IntersectionObserver(function(t){if(t.some(function(t){return t.isIntersecting})){o.disconnect();f()}},{rootMargin:"600px 0px"});o.observe(el)}'''+s
 open(sys.argv[2],'w').write(s)

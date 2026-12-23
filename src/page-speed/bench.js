@@ -1,7 +1,7 @@
 // mock site: listing page with 40 server-rendered photos, cards with covers; counts bytes per request
 const http=require('http'),{chromium}=require('playwright'),fs=require('fs');
 const mod=fs.readFileSync('isg-photos.js','utf8');
-const KB={full:640,w800_:110,w1024_:180,w1200_:245,w1600_:400};
+const KB={full:640,w60_:1,w800_:110,w1024_:180,w1200_:245,w1600_:400};
 const svg=(w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="#789"/></svg>`;
 let log=[];
 const srv=http.createServer((q,r)=>{
@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{
   r.writeHead(200,{'content-type':'text/html'});
   r.end(`<!doctype html><html><head><meta name=viewport content="width=device-width">${on?`<script>${mod}</script>`:''}<link rel=stylesheet href=/a.css></head><body style="margin:0"><swiper-container class="swiper-container" style="display:flex;overflow:hidden">${Array.from({length:34},(_,i)=>`<swiper-slide style="flex:0 0 100%"><img src="${p}original_L${i}.jpeg"></swiper-slide>`).join('')}</swiper-container><div style="height:2500px">text</div><div id=c></div><script>setTimeout(()=>{c.innerHTML=Array.from({length:40},(_,i)=>'<div class=cv style="height:240px;background-size:cover;background-image:url(&quot;${p}original_C'+i+'.jpeg&quot;)"></div>').join('')},200)</script></body></html>`)});
 srv.listen(8123,async()=>{const b=await chromium.launch();
- for(const v of ['old','new']){const c=await b.newContext({viewport:{width:412,height:823},deviceScaleFactor:2.6});const p=await c.newPage();log=[];await p.goto('http://localhost:8123/'+v);await p.waitForTimeout(6000);
+ for(const v of ['old','new']){const c=await b.newContext({viewport:{width:412,height:823},deviceScaleFactor:2.6});const p=await c.newPage();log=[];await p.goto('http://localhost:8123/'+v+'?isg_fast=1');await p.waitForTimeout(6000);
   const sum=()=>log.length+' requests '+Math.round(log.reduce((a,e)=>a+e.sent,0)/1048576*10)/10+'MB '+JSON.stringify(log.reduce((a,e)=>(a[e.k+(e.done?'':'(cut)')]=(a[e.k+(e.done?'':'(cut)')]||0)+1,a),{}));
   console.log(v,'at rest',sum());await p.evaluate(async()=>{for(let y=0;y<20000;y+=400){scrollTo(0,y);await new Promise(r=>setTimeout(r,60))}});await p.waitForTimeout(1500);
   console.log(v,'scrolled',sum(),'still hidden',await p.$$eval('.cv.isg-lz',x=>x.length));
