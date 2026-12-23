@@ -13,11 +13,15 @@
   function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
   function names(a){return uniq(a.map(one));}
   function both(a){var o=[];a.forEach(function(v){var p=split(v);if(p){o.push(p[0]+' County, '+p[1],p[0]+', '+p[1]);}else{o.push(v);}});return uniq(o);}
+  /* the map asks for its bounds with one string, "Bayfield County, WI;Iron County, WI" */
+  function joined(t,fn){return fn(String(t).split(';')).join(';');}
+  function named(k){k=k.split('[').join('').split(']').join('');return k.slice(-6)==='county';}
   /* change every location.county list inside a parsed value; true when something changed */
   function walk(x,fn){
     var hit=false;if(!x||typeof x!=='object')return false;
     Object.keys(x).forEach(function(k){
       if(k==='location'&&x[k]&&Array.isArray(x[k].county)){var n=fn(x[k].county);if(JSON.stringify(n)!==JSON.stringify(x[k].county)){x[k].county=n;hit=true;}}
+      else if(k==='county'&&typeof x[k]==='string'){var t=joined(x[k],fn);if(t!==x[k]){x[k]=t;hit=true;}}
       else if(typeof x[k]==='string'&&x[k].indexOf('"county"')>0){try{var j=JSON.parse(x[k]);if(walk(j,fn)){x[k]=JSON.stringify(j);hit=true;}}catch(e){}}
       else if(walk(x[k],fn))hit=true;
     });
@@ -28,6 +32,7 @@
   function params(q,fn){
     return q.split('&').map(function(p){
       var i=p.indexOf('=');if(i<0||p.indexOf('county')<0)return p;
+      if(named(dec(p.slice(0,i))))return p.slice(0,i+1)+encodeURIComponent(joined(dec(p.slice(i+1)),fn));
       try{var j={v:JSON.parse(dec(p.slice(i+1)))};if(!walk(j,fn))return p;return p.slice(0,i+1)+encodeURIComponent(JSON.stringify(j.v));}catch(e){return p;}
     }).join('&');
   }
@@ -36,6 +41,13 @@
     var h=s.indexOf('#',i),q=h<0?s.slice(i+1):s.slice(i+1,h);return s.slice(0,i+1)+params(q,fn)+(h<0?'':s.slice(h));
   }
   function body(b){
+    if(b&&(b instanceof URLSearchParams||b instanceof FormData)){
+      var it=[];b.forEach(function(v,k){it.push([k,v]);});
+      it.forEach(function(e){if(typeof e[1]!=='string'||e[1].indexOf('ounty')<0&&!named(e[0]))return;
+        if(named(e[0]))b.set(e[0],joined(e[1],both));
+        else try{var j={v:JSON.parse(e[1])};if(walk(j,both))b.set(e[0],JSON.stringify(j.v));}catch(x){}});
+      return b;
+    }
     if(typeof b!=='string'||b.indexOf('county')<0)return b;
     if(b.charAt(0)==='{'||b.charAt(0)==='['){try{var j={v:JSON.parse(b)};return walk(j,both)?JSON.stringify(j.v):b;}catch(e){return b;}}
     return params(b,both);
