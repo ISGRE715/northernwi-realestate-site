@@ -23,11 +23,11 @@ One look for every listing bubble, and the card it opens, on both sites. To chan
 
 ## A new map
 
-Give each bubble the class `isg-bub` and its state, and make the card with `ISG.popCard`. Write no colors. Maps drawn by a map library read the color with `getComputedStyle(document.documentElement).getPropertyValue('--isg-bub')`.
+Give each bubble the class `isg-bub` and its state, and make the card with `ISG.popCard`. Write no colors. On the sold search the card is laid out in `northernwi.js` (`soldCard`), because the site's own card code does not run there. Maps drawn by a map library read the color with `getComputedStyle(document.documentElement).getPropertyValue('--isg-bub')`.
 
 ## Maps it covers
 
-northernwi.realestate: town, county, community and home page listing maps; the search and sold search maps; lake pages; the Lake Superior shore; lot maps; subdivision maps (Bolder Pointe); sold homes on the Buyers page; homes on What's Nearby.
+northernwi.realestate: town, county, community and home page listing maps; the search and sold search maps; lake pages; the Lake Superior shore; lot maps; subdivision maps (Bolder Pointe; the drawings for Apostle Highlands, Brickyard Creek and Sawgrass are previews and still need their price tags moved to it); sold homes on the Buyers page; homes on What's Nearby.
 
 idx.inter-state.realestate: the search and sold search maps; the maps on listing pages; homes on What's Nearby.
 
@@ -38,3 +38,4 @@ Both sites: the status word on listing cards.
 - Shops, schools and other places on What's Nearby and Area Maps. They are not listings, so they keep their own color.
 - The plain white status square at the top of a listing page.
 - The /wi/ map. It has no listing bubbles.
+- The numbered circles on the Buyers page. They count buyers, not homes.
