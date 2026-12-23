@@ -3,7 +3,8 @@
    A lake file with roads also gets the area guide style of the listing map (Alex 2026-12-22): the view closes in on the lake, roads in white with their names, buildings by the shore, and every lake name inside its own lake or right beside it.
    A lake without a depth file leaves the map as it is. */
 /* A page that shows several lakes (a chain) passes its own name: the roads and homes come from one file for the whole page, the depth lines from each lake's file. */
-function isgLakeMapDepth(get, chain) {
+/* wtm: latitude and longitude to the files' metres, for the homes for sale */
+function isgLakeMapDepth(get, chain, wtm) {
   var NS = 'http://www.w3.org/2000/svg';
   /* by a line's place from shore, never by depth; none is solid */
   var STYLE = [['9 3', 1.1], ['4.5 2.5', 1.1], ['0.1 3.6', 1.9], ['8 2.5 1.5 2.5', 1.2], ['2 2.2', 1.2]];
@@ -43,8 +44,8 @@ function isgLakeMapDepth(get, chain) {
   }
   /* The surroundings: view, roads, buildings and names. Returns the function that sets the view and places the names for the size on screen. */
   /* many: the page shows several lakes (a chain), so each of them is named on its own water */
-  function around(svg, map, lakes, many) {
-    var pj = map.pj, own = [], home = null, lastW = 0, lastH = 0, lastT = 0;
+  function around(svg, map, lakes, many, homes) {
+    var pj = map.pj, own = [], home = null, lastW = 0, lastH = 0, lastT = 0, lastN = 0;
     var crew = map.mb.map(function (m) { return { name: m[0], rings: rings(m[3]), own: true }; });
     crew.forEach(function (m) { own = own.concat(m.rings); });
     var next = [].concat.apply([], lakes.map(function (d) { return (d.next || []).map(function (n) {
@@ -118,7 +119,21 @@ function isgLakeMapDepth(get, chain) {
       w *= out; h *= out;
       /* never past the edge of what the page's map holds */
       var most = Math.min(1, map.W / w, map.HH / h); w *= most; h *= most;
-      return [Math.max(0, Math.min(map.W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(map.HH - h, (y0 + y1 - h) / 2)), w, h];
+      function seat() { return [Math.max(0, Math.min(map.W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(map.HH - h, (y0 + y1 - h) / 2)), w, h]; }
+      var at = seat(), rim = 14 / b.width * w;
+      /* a home for sale just past the edge is taken in, as long as the lake keeps most of its size */
+      var past = homes.list.filter(function (o) { return o.p[0] < at[0] + rim || o.p[0] > at[0] + w - rim || o.p[1] < at[1] + rim || o.p[1] > at[1] + h - rim; });
+      if (past.length) {
+        var X0 = x0, Y0 = y0, X1 = x1, Y1 = y1, room = Math.max(w, h) * .3;
+        past.forEach(function (o) {
+          if (o.p[0] < at[0] - room || o.p[0] > at[0] + w + room || o.p[1] < at[1] - room || o.p[1] > at[1] + h + room) return;
+          x0 = Math.min(x0, o.p[0] - rim * 2); x1 = Math.max(x1, o.p[0] + rim * 2); y0 = Math.min(y0, o.p[1] - rim * 2); y1 = Math.max(y1, o.p[1] + rim * 2);
+        });
+        var H = Math.max(h, y1 - y0, (x1 - x0) * b.height / b.width), grow = Math.min(H / h, 1.3, map.W / w, map.HH / h);
+        if (H / h > 1.3) { x0 = X0; y0 = Y0; x1 = X1; y1 = Y1; } else { w *= grow; h *= grow; }
+        at = seat();
+      }
+      return at;
     }
     map.W = map.W || map.w; map.HH = map.HH || map.h;
     /* phones: a tall lake asks the first-screen fit for a taller map, so it is not drawn small in a low strip */
@@ -132,8 +147,8 @@ function isgLakeMapDepth(get, chain) {
       if (b.width < 100) return;
       /* the page adds its town names late, once its own data is in */
       var towns = svg.querySelectorAll('text.isg-wl--zn').length;
-      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && home) return;
-      lastW = b.width; lastH = b.height; lastT = towns;
+      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && homes.list.length === lastN && home) return;
+      lastW = b.width; lastH = b.height; lastT = towns; lastN = homes.list.length;
       /* as close as every road and lake can still be named; each step back shows a little more land; on a small screen road names go a size down last */
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
       /* several lakes at once: the frame is theirs, and one layout is slow enough on a phone */
@@ -143,6 +158,7 @@ function isgLakeMapDepth(get, chain) {
       if (i === tries.length) { var t = tries[left.indexOf(Math.min.apply(0, left))]; lay(b, t[0], t[1]); }
       /* the phone page crops its map from this view each time it fits the first screen */
       svg.__isgFull = home.slice();
+      homes.draw();
     };
     function lay(b, out, type) {
       home = view(b, out);
@@ -207,6 +223,9 @@ function isgLakeMapDepth(get, chain) {
         });
         return best;
       }
+      /* homes for sale first: every name and sign keeps off their prices */
+      if (homes.list.length) homes.seat(px, W, H, { taken: [], wet: nearWet, own: mineWet, paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
+        .forEach(function (s) { taken.push(s.r); if (!s.dot) for (var t = 0; t <= 1; t += .25) { var x = s.a[0] + (s.e[0] - s.a[0]) * t, y = s.a[1] + (s.e[1] - s.a[1]) * t; taken.push([x - 4, y - 4, x + 4, y + 4]); } });
       /* highway badges: on their own road, in view, never over water */
       var lost = [];
       badges.forEach(function (g) {
@@ -320,8 +339,21 @@ function isgLakeMapDepth(get, chain) {
       return got.bare.length * 2 + missed.length + lost.length;
     }
   }
-  function draw(svg, map, lakes, chain) {
-    var set = chain ? around(svg, map, [chain], true) : lakes.some(function (d) { return d.road; }) ? around(svg, map, lakes) : function () {};
+  /* a lake page with no depth map yet, or no roads: the homes stand on the page's own map, clear of its names and signs */
+  function plain(svg, map, homes) {
+    var lastW = 0, lastV = '', n = 0;
+    return function () {
+      var b = svg.getBoundingClientRect(), m = svg.getScreenCTM(), v = svg.getAttribute('viewBox');
+      if (b.width < 100 || !m || !homes.list.length || (Math.abs(b.width - lastW) < 2 && v === lastV && n === homes.list.length)) return;
+      lastW = b.width; lastV = v; n = homes.list.length;
+      function px(p) { return [p[0] * m.a + m.e - b.left, p[1] * m.d + m.f - b.top]; }
+      var wet = isgWithin([].concat.apply([], map.mb.map(function (o) { return rings(o[3]); }).concat(map.ow.map(function (o) { return rings(o[2]); }))).map(function (r) { return r.map(px); }), b.width, b.height);
+      var taken = [].filter.call(svg.querySelectorAll('text, g.isg-wb'), function (t) { return getComputedStyle(t).visibility !== 'hidden'; }).map(function (t) { var r = t.getBoundingClientRect(); return [r.left - b.left, r.top - b.top, r.right - b.left, r.bottom - b.top]; }).filter(function (r) { return r[2] > r[0]; });
+      homes.seat(px, b.width, b.height, { taken: taken, wet: function () { return false; }, own: wet }); homes.draw();
+    };
+  }
+  function draw(svg, map, lakes, chain, homes) {
+    var set = chain ? around(svg, map, [chain], true, homes) : lakes.some(function (d) { return d.road; }) ? around(svg, map, lakes, false, homes) : plain(svg, map, homes);
     set();
     var pj = map.pj, box = svg.parentNode, all = [], lines = [], walls = [], id = 'isg-wdm';
     lakes.forEach(function (d) { d.lines.forEach(function (l) { if (all.indexOf(l[0]) < 0) all.push(l[0]); }); });
@@ -383,6 +415,7 @@ function isgLakeMapDepth(get, chain) {
           if (t.getAttribute('transform')) hole.setAttribute('transform', t.getAttribute('transform'));
         }
       });
+      [].forEach.call(box.querySelectorAll('.isg-whp'), function (t) { var r = t.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); });
       var pts = lines.map(function (l) { return px(l.ring); }), shore = walls.map(function (w) { return px(w.ring); }), hw = size * .62, hh = size * .5;
       /* free distance around a number's box */
       var round = lakes.map(function (d, lake) {
@@ -420,6 +453,7 @@ function isgLakeMapDepth(get, chain) {
     place();
     /* the page finishes its names and crop a little later; a zoom or a new crop changes the view box */
     [600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(place, t); });
+    homes.ready.then(place);
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }
@@ -427,14 +461,21 @@ function isgLakeMapDepth(get, chain) {
     var W = window.ISG && window.ISG.water, rec = W && W.rec, svg = document.querySelector('.isg-wmap__svg');
     if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 100); return; }
     if (svg.querySelector('.isg-wdl')) return;
-    var whole = null;
+    var whole = null, live = /\/wi\/lake-millicent-2903700\//.test(location.pathname), homes = live ? isgLakeHomes(svg, rec.map, wtm) : { list: [], ready: Promise.resolve([]), draw: function () {} }, soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
+    var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
+    /* first page only, until Alex has looked at it; then every lake and chain page (drop `live`) */
+    if (live) isgLakeArea(svg, rec.map, wtm);
     (chain ? get('chain-' + chain + '.json') : Promise.resolve(null)).then(function (c) { whole = c; return get('index.json'); }).then(function (ix) {
       return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return ix && ix[k] && a.indexOf(k) === i; })
         .map(function (k) { return get(k + '.json'); }));
-    }).then(function (d) {
+    }).then(function (d) { return soon.then(function () { return d; }); }).then(function (d) {
       d = d.filter(Boolean);
-      if (!d.length || (chain && !whole) || svg.querySelector('.isg-wdl')) return;
-      draw(svg, rec.map, d, whole);
+      if (svg.querySelector('.isg-wdl')) return;
+      if (!d.length || (chain && !whole)) {
+        var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
+        [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
+      }
+      draw(svg, rec.map, d, whole, homes);
     });
   }
   wait(200);

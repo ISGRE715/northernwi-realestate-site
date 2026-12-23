@@ -1,0 +1,13 @@
+.isg-whm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
+.isg-whm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.isg-whm path{stroke:#283362;stroke-width:1.5;fill:none}
+.isg-whm circle{fill:#283362}
+.isg-whm a.isg-whp{position:absolute;left:0;top:0;box-sizing:border-box;margin:0;padding:0;border-radius:0;background:#283362;color:#fff!important;font-family:Roboto,Arial,sans-serif;font-weight:500;letter-spacing:.2px;text-align:center;text-decoration:none!important;white-space:nowrap;pointer-events:auto;box-shadow:0 0 0 1.5px #fff;cursor:pointer}
+.isg-whm a.isg-whp.is-held{background:#fff;color:#283362!important;box-shadow:inset 0 0 0 1.5px #283362}
+.isg-whm a.isg-whp.is-dot{border-radius:50%}
+.isg-whm a.isg-whp::after{content:"";position:absolute;inset:-7px -3px}
+.isg-whm a.isg-whp:hover,.isg-whm a.isg-whp.is-on{background:#0C0F24;color:#fff!important;z-index:2}
+.isg-whm a.isg-whp:focus-visible{outline:2px solid #0C0F24;outline-offset:2px}
+.isg-whc{position:absolute;z-index:120;pointer-events:none}
+.isg-whc.is-touch{pointer-events:auto}
+.isg-wmap.is-off .isg-whm{display:none}

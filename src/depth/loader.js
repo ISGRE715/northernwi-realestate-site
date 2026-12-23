@@ -16,11 +16,11 @@
   if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) {
     var bare = document.createElement('style');
     bare.textContent = '.isg-wmap text.isg-wl--mb{visibility:hidden!important}'; document.head.appendChild(bare);
-    isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get);
+    isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get, null, wtm);
   }
   /* a page that shows several lakes together keeps every name */
   var here = location.pathname.replace(/[/]*$/, '/'), chain = CHAINS.filter(function (c) { return c[1] === here; })[0];
-  if (chain) { var src = document.createElement('style'); src.textContent = '.isg-wsrc{display:none!important}'; document.head.appendChild(src); return isgLakeMapDepth(get, here.split('/').slice(-2)[0]); }
+  if (chain) { var src = document.createElement('style'); src.textContent = '.isg-wsrc{display:none!important}'; document.head.appendChild(src); return isgLakeMapDepth(get, here.split('/').slice(-2)[0], wtm); }
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
   var NAMED = 300;    /* the same, when the listing itself names the lake: a lot set back from the water */
