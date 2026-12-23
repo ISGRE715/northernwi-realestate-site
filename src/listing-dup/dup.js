@@ -43,20 +43,42 @@
   }
 
   /* ---- comparing ---- */
-  var SKIP = /^(mls.*(id|number|#)|price per.*|property sub-type|days on.*|.*updated.*|source.*)$/i;
+  var SKIP = /^(mls.*(id|number|#)|price per.*|property sub-type|days on.*|virtual tour.*|.*updated.*|source.*)$/i;
   var NUM = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, FILL = /^(well|system|residence|home|property|type|street|road|feet|ft|sqft|acres?|the|and|a|of)$/;
-  function canon(v) {
-    return tidy(v).toLowerCase().split(/[,;/]/).map(function (p) {
-      p = p.replace(/[$]/g, '').replace(/([0-9]),(?=[0-9]{3})/g, '$1').replace(/[^a-z0-9. ]+/g, ' ').trim();
-      return p.split(' ').map(function (w) { return w === 'true' || w === 'y' ? 'yes' : w === 'false' || w === 'n' ? 'no' : NUM[w] != null ? String(NUM[w]) : /^[0-9]*[.]?[0-9]+$/.test(w) ? String(Number(w)) : w.replace(/[.]/g, ''); })
-        .filter(function (w) { return w && !FILL.test(w); }).join(' ');
-    }).filter(Boolean).sort().join('|');
+  /* Each MLS has its own words for the same thing. These say so, field by field, so that only a real difference is marked. */
+  var MEANS = [
+    [/status/, [[/active under contract|offer bump/g, 'contingent'], [/back on market/g, 'active']]],
+    [/type|style/, [[/single family.*/g, 'single family'], [/condominium/g, 'condo'], [/^(one|two|three|[0-9]+)$/g, '']]],
+    [/body of water/, [[/[(].*?[)]/g, ''], [/(^| )(lake|river|flowage)( |$)/g, ' ']]],
+    [/school/, [[/[(].*?[)]/g, ''], [/#.*/g, ''], [/(^| )(area|school|schools|district|dist)( |$)/g, ' ']]],
+    [/^view y|^waterfront y/, [[/^(?!no|false|n$|none).+/g, 'yes'], [/^none$/g, 'no']]],
+    [/sewer/, [[/.*(city|public|municipal).*/g, 'public'], [/.*(septic|private sewer|drainage field|mound|conventional).*/g, 'septic'], [/see remarks|other/g, '']]],
+    [/^water( source)?$/, [[/.*(city|public|municipal).*/g, 'public'], [/.*(sand ?point|driven).*/g, 'sandpoint'], [/^(drilled well|drilled|private|private well|well)$/g, 'private']]],
+    [/waterfront desc/, [[/.*lake.*/g, 'lake'], [/.*river.*/g, 'river'], [/.*(creek|stream).*/g, 'creek']]],
+    [/appliance/, [[/electric (oven|range)/g, '$1'], [/^other$/g, '']]],
+    [/parking/, [[/.*(attached|detached).*/g, '$1'], [/^(garage|driveway|parking lot|other)$/g, '']]],
+    [/roof/, [[/asphalt shingles?|shingles?/g, 'asphalt']]],
+    [/dining/, [[/eat-in/g, 'eat in'], [/separate[/]formal/g, 'formal']]]
+  ];
+  function canon(k, v) {
+    k = k.toLowerCase(); var set = {}, how = MEANS.filter(function (m) { return m[0].test(k); });
+    tidy(v).toLowerCase().split(/sewer|dining|parking/.test(k) ? /[,;]/ : /[,;/]/).forEach(function (p) {
+      p = p.trim(); how.forEach(function (m) { m[1].forEach(function (x) { p = p.replace(x[0], x[1]).trim(); }); });
+      p = p.replace(/[$]/g, '').replace(/[^a-z0-9. ]+/g, ' ').trim().split(' ').map(function (w) { return w === 'true' || w === 'y' ? 'yes' : w === 'false' || w === 'n' ? 'no' : NUM[w] != null ? String(NUM[w]) : /^[0-9]*[.]?[0-9]+$/.test(w) ? String(Number(w)) : w.replace(/[.]/g, ''); })
+        .filter(function (w) { return w && !FILL.test(w); }).join(' ').replace(/windows/g, 'window');
+      if (p) set[p] = 1;
+    });
+    return Object.keys(set).sort().join('|');
   }
   function same(k, a, b) {
-    /* thousands separators are commas too, so a plain number is compared whole */
     var num = /^[$]?[0-9][0-9,]*([.][0-9]+)?( *(sq ?ft|acres?|ac))?$/i, n = function (s) { return Number(s.replace(/[^0-9.]/g, '')); };
-    if (num.test(a) && num.test(b)) return n(a) === n(b) || (/lot|acre|area|footage/i.test(k) && Math.abs(n(a) - n(b)) <= 0.005 * Math.max(n(a), n(b)));
-    var x = canon(a), y = canon(b); if (x === y) return true;
+    var p = num.test(a), q = num.test(b), digits = function (s) { return s.replace(/[^0-9]+/g, ' ').trim(); };
+    if (/tax id|parcel/i.test(k)) return digits(a).replace(/ /g, '') === digits(b).replace(/ /g, '');
+    if (/dimension/i.test(k)) return digits(a) === digits(b);
+    /* thousands separators are commas too, so a plain number is compared whole */
+    if (p && q) return n(a) === n(b) || (/tax amount/i.test(k) && Math.abs(n(a) - n(b)) <= 2) || (/lot|acre|area|footage/i.test(k) && Math.abs(n(a) - n(b)) <= 0.005 * Math.max(n(a), n(b)));
+    if (/foundation/i.test(k) && p !== q) return true; /* one MLS keeps the foundation's size here, another its material */
+    var x = canon(k, a), y = canon(k, b); if (x === y || !x || !y) return true;
     /* driving directions typed twice are the same directions in slightly different words */
     if (!/direction/i.test(k)) return false;
     x = x.split(/[| ]+/); y = y.split(/[| ]+/); var hit = x.filter(function (w) { return y.indexOf(w) >= 0; }).length;
