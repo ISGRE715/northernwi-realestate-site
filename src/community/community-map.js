@@ -50,6 +50,23 @@ function isgCommunityMap(host, data, feed, state_sales) {
     o.ring = pts(o.l.r); o.geo = o.ring; o.box = box(o.l.r); o.mid = z ? heart(pts(z[1])) : roomy(o); o.name = o.l.n ? (o.l.t || (/&/.test(o.l.n) ? 'Lots' : 'Lot')) + ' ' + o.l.n : o.l.addr || 'Unnumbered lot';
   });
 
+  /* a condominium building is one shape; u holds its homes, tax ID to unit number. part: its tax bills are shares of a unit, so no count is given */
+  function units(l) { return l.u ? Object.keys(l.u) : l.pid ? [l.pid] : []; }
+  /* the state's sales of a lot, or of each home in a building: [date, price, parcels on the deed, unit] */
+  function deeds(state, l) {
+    var had = {}, o = [];
+    units(l).forEach(function (id) {
+      ((state || {})[id] || []).forEach(function (q) {
+        /* two units on one deed are one sale */
+        if (l.u && q[2] > 1 && had[q[0] + q[1]]) return;
+        had[q[0] + q[1]] = 1; o.push([q[0], q[1], q[2], l.u && l.u[id]]);
+      });
+    });
+    return o;
+  }
+  function unit_of(x) { var m = String(x.streetAddress || '').match(/(?:unit|apt|#)[ #]*([0-9]*[a-z]?[0-9]*)[ ]*$/i); return m ? m[1].toUpperCase() : ''; }
+  function much(l) { return l.part ? 'Condominiums' : l.u ? units(l).length + (units(l).length === 1 ? ' unit' : ' units') : acres(l.ac); }
+
   /* listings onto lots. The survey lots carry recorded acres, so size decides between neighbors; nothing here is kept by hand. */
   function match(x) {
     var p = [(+x.longitude - data.at[1]) * data.k[0], (data.at[0] - +x.latitude) * data.k[1]], ac = +x.lotSize > 0 ? +x.lotSize / 43560 : 0;
@@ -107,7 +124,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   if (draft) geo.insertBefore(gLine, gZone);
   (data.bld || []).forEach(function (b) { el('path', { d: path(b, 1) }, gBld); });
   lots.forEach(function (o) {
-    o.hit = el('path', { d: path(o.l.r, 1), 'class': 'isg-cm__hit', tabindex: 0, role: 'button', 'aria-label': o.name + ', ' + acres(o.l.ac) }, gHit);
+    o.hit = el('path', { d: path(o.l.r, 1), 'class': 'isg-cm__hit', tabindex: 0, role: 'button', 'aria-label': o.name + ', ' + much(o.l) }, gHit);
     o.hit.addEventListener('click', function (e) { if (moved) return; e.stopPropagation(); if (held && !mouse) return peek(null); pick(open === o ? null : o); });
     o.hit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(open === o ? null : o); } if (e.key === 'Escape') pick(null); });
     if (matchMedia('(hover: hover)').matches) {
@@ -130,7 +147,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   if (!draft && sw.children.length) button('Lot Sizes', 'has-size', true); else sw.remove(), sw = null;
 
   function status(o) {
-    var a = o.live; if (a) return state_of(a) + ' $' + comma(a.price);
+    var a = o.live; if (a) return o.all.length > 1 ? o.all.length + ' for sale' : state_of(a) + ' $' + comma(a.price);
     var s = o.sold[0]; return s ? 'Sold ' + day(s.on) + ', $' + comma(s.price) : '';
   }
   function flag(o) {
@@ -139,7 +156,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     tip.classList.toggle('is-on', !!o && open !== o);
     if (!o || open === o) return;
     tip.innerHTML = ''; var b = document.createElement('b'); b.textContent = o.name; tip.appendChild(b);
-    var t = document.createElement('span'); t.textContent = [acres(o.l.ac), status(o)].filter(Boolean).join(' \u00b7 '); tip.appendChild(t);
+    var t = document.createElement('span'); t.textContent = [much(o.l), status(o)].filter(Boolean).join(' \u00b7 '); tip.appendChild(t);
     var p = at([(o.box[0] + o.box[2]) / 2, o.box[1]]), w = tip.offsetWidth, h = tip.offsetHeight, q = at([0, o.box[3]]);
     var y = p[1] - h - 8; if (y < 6) y = Math.min(H - h - 6, q[1] + 8);
     tip.style.transform = 'translate(' + Math.round(Math.max(6, Math.min(W - w - 6, p[0] - w / 2))) + 'px,' + Math.round(y) + 'px)';
@@ -228,7 +245,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var x = document.createElement('button'); x.type = 'button'; x.className = 'isg-cm__x'; x.setAttribute('aria-label', 'Show every lot'); x.innerHTML = '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6"/></svg>';
     x.addEventListener('click', function (e) { e.stopPropagation(); pick(null); }); top.appendChild(x);
     var g = div('isg-cm__grid', card);
-    [['Lot size', acres(l.ac)], l.ba ? ['Building area', comma(l.ba) + ' sq ft'] : null, l.up ? [W < (l.ba ? 900 : 440) ? 'Above lake' : 'Above Lake Superior', comma(l.up) + ' ft'] : null, l.pid && !slim ? ['Tax ID', String(l.pid)] : null].filter(Boolean).forEach(function (f) {
+    [l.part ? null : l.u ? ['In this building', much(l)] : ['Lot size', acres(l.ac)], l.ba ? ['Building area', comma(l.ba) + ' sq ft'] : null, l.up ? [W < (l.ba ? 900 : 440) ? 'Above lake' : 'Above Lake Superior', comma(l.up) + ' ft'] : null, l.pid && !slim ? ['Tax ID', String(l.pid)] : null].filter(Boolean).forEach(function (f) {
       var c = div('isg-cm__cell', g); div('isg-cm__k', c, f[0]); div('isg-cm__v', c, f[1]);
     });
     if (draft) {
@@ -240,9 +257,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (!keys.firstChild) keys.remove();
     }
     var a = o.live, s = o.sold;
-    if (a) { var row = div('isg-cm__row is-live', card); div('isg-cm__say', row, state_of(a) + ', $' + comma(a.price)); link(row, a, 'View Listing'); }
+    (l.u ? o.all : a ? [a] : []).forEach(function (x) { var row = div('isg-cm__row is-live', card); div('isg-cm__say', row, (l.u && unit_of(x) ? 'Unit ' + unit_of(x) + ', ' : '') + state_of(x) + ', $' + comma(x.price)); link(row, x, 'View Listing'); });
     if (!s.length) return; var list = div('isg-cm__past', card); list.style.maxHeight = (H < 420 ? 86 : 144) + 'px';
-    s.forEach(function (q) { var row = div('isg-cm__row', list); div('isg-cm__say', row, 'Sold ' + day(q.on) + ' for $' + comma(q.price) + (q.lots > 1 ? ', with ' + (q.lots - 1) + ' other ' + (q.deed ? 'parcel' : 'lot') + (q.lots > 2 ? 's' : '') : '')); if (q.x) link(row, q.x, 'View Sale'); });
+    s.forEach(function (q) { var row = div('isg-cm__row', list); div('isg-cm__say', row, (q.unit ? 'Unit ' + q.unit + ' sold ' : 'Sold ') + day(q.on) + ' for $' + comma(q.price) + (q.lots > 1 ? ', with ' + (q.lots - 1) + ' other ' + (q.deed ? 'parcel' : 'lot') + (q.lots > 2 ? 's' : '') : '')); if (q.x) link(row, q.x, 'View Sale'); });
   }
   /* what each line on the open lot means, drawn as it is on the lot */
   function keyed(p, name, art) { var k = div('isg-cm__line', p); k.innerHTML = '<svg viewBox="0 0 30 14" width="30" height="14">' + art + '</svg>'; k.appendChild(document.createTextNode(name)); }
@@ -477,27 +494,27 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* Three sources, one line per sale: the page's sold listings, the sales kept in the lot file, and the state's transfer returns, which
      also hold what never came to market. A state sale within 10 days of a listed one, or 75 days and 3 percent, is that same sale. */
   function take(list, state) {
-    var past = {}; lots.forEach(function (o) { o.sold = []; });
-    lots.forEach(function (o) { (o.l.sales || []).forEach(function (s) { (past[s[2]] = past[s[2]] || []).push(o); o.sold.push({ on: s[0], price: s[1], id: s[2] }); }); });
+    var past = {}; lots.forEach(function (o) { o.sold = []; o.all = []; });
+    lots.forEach(function (o) { (o.l.sales || []).forEach(function (s) { (past[s[2]] = past[s[2]] || []).push(o); o.sold.push({ on: s[0], price: s[1], id: s[2], unit: s[3] }); }); });
     (list || []).forEach(function (x) {
       var to = match(x), sold = /sold|closed/i.test(x.listingStatus || ''), id = String(x.mlsListingId || '').replace(/[^0-9]/g, '');
       /* the deed says which lot sold; the listing's point on the map can sit on a neighbor */
       if (sold && +x.soldPrice > 0) {
-        var deed = lots.filter(function (o) { return ((state || {})[o.l.pid] || []).some(function (q) { return Math.abs(new Date(String(x.soldDateStr).slice(0, 10)) - new Date(q[0])) <= 10 * 864e5 && Math.abs(q[1] - x.soldPrice) <= q[1] * .03; }); });
+        var deed = lots.filter(function (o) { return deeds(state, o.l).some(function (q) { return Math.abs(new Date(String(x.soldDateStr).slice(0, 10)) - new Date(q[0])) <= 10 * 864e5 && Math.abs(q[1] - x.soldPrice) <= q[1] * .03; }); });
         if (deed.length && !deed.some(function (o) { return to.indexOf(o) >= 0; })) to = deed;
       }
       to.forEach(function (o) {
-        if (!sold) { if (!o.live || state_of(x) === 'For sale') o.live = x; return; }
-        var old = o.sold.filter(function (s) { return s.id === id; })[0], s = old || { id: id };
+        if (!sold) { o.all.push(x); if (!o.live || state_of(x) === 'For sale') o.live = x; return; }
+        var old = o.sold.filter(function (s) { return s.id === id; })[0], s = old || { id: id, unit: o.l.u && unit_of(x) };
         s.on = String(x.soldDateStr || s.on || '').slice(0, 10); s.price = +x.soldPrice > 0 ? +x.soldPrice : s.price || +x.price; s.x = x; s.lots = to.length;
         if (!old) o.sold.push(s);
       });
     });
     lots.forEach(function (o) {
       o.sold.forEach(function (s) { if (past[s.id]) s.lots = past[s.id].length; });
-      ((state || {})[o.l.pid] || []).forEach(function (q) {
+      deeds(state, o.l).forEach(function (q) {
         var twin = o.sold.filter(function (s) { var days = Math.abs(new Date(s.on) - new Date(q[0])) / 864e5; return days <= 10 || days < 75 && (Math.abs(s.price - q[1]) <= q[1] * .03 || (q[2] > 1 && s.price <= q[1])); })[0];
-        if (!twin) o.sold.push({ on: q[0], price: q[1], lots: q[2] || 1, deed: 1 });
+        if (!twin) o.sold.push({ on: q[0], price: q[1], lots: q[2] || 1, deed: 1, unit: q[3] });
       });
       o.sold.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
     });
