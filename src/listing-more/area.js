@@ -23,8 +23,8 @@
     ['Eau Claire', -91.4985, 44.8113, 1], ['Wausau', -89.6301, 44.9591, 1], ['Marshfield', -90.1718, 44.6688], ['Stevens Point', -89.5746, 44.5236, 1], ['Green Bay', -88.0133, 44.5133, 1], ['Minneapolis', -93.2650, 44.9778, 1]];
   /* airports with airline flights, checked 2026-12-22 (Alex: "how about airports too under travel time"). Points are the terminals.
      The two nearest show, then Minneapolis, which nearly everyone here flies from. */
-  var AIR = [['Duluth International (DLH)', -92.1801, 46.8380], ['Gogebic-Iron County, Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander-Oneida County (RHI)', -89.4602, 45.6253],
-    ['Chippewa Valley, Eau Claire (EAU)', -91.4812, 44.8606], ['Central Wisconsin, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis-St. Paul (MSP)', -93.2107, 44.8831]];
+  var AIR = [['Duluth (DLH)', -92.1801, 46.8380], ['Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander (RHI)', -89.4602, 45.6253],
+    ['Eau Claire (EAU)', -91.4812, 44.8606], ['Wausau, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis (MSP)', -93.2107, 44.8831]];
   /* label, Mapbox category, farthest miles, names to keep, names to drop: the Area Map's own table */
   var KINDS = [['Drive Times'], ['Schools'],
     ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
@@ -46,6 +46,8 @@
     '.isg-near__bar button.isg-near__k{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer}' +
     '.isg-near__bar button.isg-near__k:hover{color:#000;background:none}.isg-near__bar button.isg-near__k.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000}' +
     '.isg-near__body{display:grid;grid-template-columns:380px minmax(0,1fr);height:560px}' +
+    /* Drive Times never scrolls: one line a row, and the panel grows with the visitor's own places (Alex 2026-12-23) */
+    '.isg-near__body.is-free{height:auto;min-height:560px}.is-free .isg-near__list button.isg-near__row{min-height:44px;padding:6px 0}.is-free .isg-near__list>button.isg-near__row span+span{display:flex;align-items:baseline}.is-free .isg-near__list>button.isg-near__row b{white-space:nowrap}.is-free .isg-near__list>button.isg-near__row span+span i{width:70px}' +
     '.isg-near__list{background:#eee;overflow-y:auto;padding:6px 22px 14px;box-sizing:border-box}' +
     '.isg-near__map{position:relative;background:#e4e4e8;min-width:0}.isg-near__map .mapboxgl-map{position:absolute;inset:0}' +
     '.isg-near__side{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#eee}.isg-near__side .isg-near__list{flex:1 1 auto;min-height:0}' +
@@ -68,7 +70,7 @@
     '.isg-near__row b.isg-near__min{font-weight:700;text-decoration:none!important}' +
     '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
     '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
-    '@media (max-width:991px){.isg-near__body{display:block;height:auto}.isg-near__map{height:min(80vw,400px)}.isg-near__side{display:block}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}.isg-near__find{padding:16px 16px 4px}.isg-near__opts{left:16px;right:16px}}' +
+    '@media (max-width:991px){.isg-near__body,.isg-near__body.is-free{display:block;height:auto;min-height:0}.isg-near__map{height:min(80vw,400px)}.isg-near__side{display:block}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}.isg-near__find{padding:16px 16px 4px}.isg-near__opts{left:16px;right:16px}}' +
     '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar.is-nine{grid-template-columns:repeat(3,auto)}.isg-near__list,.isg-near__find{padding-right:28px}.isg-near__opts{right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
     '.isg-near-off{display:none!important}';
   /* site.css hides this section on phones, where Lofty's own map was no use */
@@ -334,15 +336,16 @@
     function choose(i) {
       var t = ++turn, k = KINDS[i]; now = i; find.hidden = i !== 0; shut(); base = null;
       keys.forEach(function (b, j) { if (b) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j ? 'true' : 'false'); } });
-      list.innerHTML = ''; mk('p', '', list, 'Loading').style.marginTop = '16px'; list.scrollTop = 0; source(i === 1);
+      body.classList.toggle('is-free', i === 0); list.innerHTML = ''; mk('p', '', list, 'Loading').style.marginTop = '16px'; list.scrollTop = 0; source(i === 1);
       function done(fill, all) { if (t !== turn) return; list.innerHTML = ''; fill(); shown = all; paint(true); }
       function none(s) { done(function () { mk('p', '', list, s).style.marginTop = '16px'; }, []); }
       if (i === 0) {
-        Promise.all([timed(towns()), places(KINDS[kind('Hospital')]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; }), places(KINDS[kind('Groceries')]).then(function (L) { return timed(L.slice(0, 3)); }).catch(function () { return []; }),
+        /* only what no other tab shows: hospital and groceries have their own (Alex 2026-12-23: "eliminate hte redundant items") */
+        Promise.all([timed(towns()),
           Promise.all(airports().map(route)).then(function (L) { return L.filter(function (p) { return p.route; }).sort(function (a, b) { return a.route.duration - b.route.duration; }); }), Promise.all(mine.map(route))]).then(function (q) {
           if (t !== turn) return;
           if (!q[0].some(function (p) { return p.route; }) && !mine.length) return none('Drive times could not be loaded.');
-          base = [['Towns', q[0]], ['Airports with airline flights', q[3]], ['Nearest hospital', q[1].slice(0, 1)], ['Nearest groceries', q[2].slice(0, 1)]]; first();
+          base = [['Towns', q[0]], ['Airports with airline flights', q[1]]]; first();
         });
       } else if (i === 1) {
         schools().then(function (s) {
