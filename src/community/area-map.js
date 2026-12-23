@@ -183,7 +183,7 @@ function isgAreaMap(hm, d, back) {
     }); return Math.round(most);
   }
   function fit(go) {
-    if (wide || !hm.classList.contains('isg-cmarea')) return; var top = covered(true) + 40;
+    if (wide || !hm.classList.contains('isg-cmarea')) return; var top = covered(true) + (hm.querySelector('.isg-wtabs') ? 8 : 44);
     hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
     if (now > 0) side.scrollLeft = now * side.clientWidth; if (map) map.resize();
     if (go === true) window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' });

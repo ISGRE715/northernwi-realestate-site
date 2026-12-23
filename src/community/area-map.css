@@ -3,8 +3,8 @@
 body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;height:44px;margin:0;padding:0;border:0;background:none;color:#686672;font:400 13px/44px Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer}
 body .isg-sec .isg-areabar button.is-on{color:#000;box-shadow:inset 0 -3px 0 #000}
 .isg-cmarea > .isg-areabar{display:flex}
-/* map, names and list are one screen; --area-h is set in fit() */
-.isg-cmarea{--list-h:calc(var(--area-h,560px)*.54);height:var(--area-h,560px)!important;min-height:0!important;max-height:none!important}
+/* map, names and list are one screen; --area-h is set in fit(). The page's own phone fit writes a height on the box itself, so the least and the most are what hold it */
+.isg-cmarea{--list-h:calc(var(--area-h,560px)*.54);min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important}
 .isg-cmarea > .isg-maplist-map{height:100%!important}
 .isg-areapages{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:59;background:#eee;color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif}
 .isg-areapages::-webkit-scrollbar{display:none}
@@ -12,6 +12,8 @@ body .isg-sec .isg-areabar button.is-on{color:#000;box-shadow:inset 0 -3px 0 #00
 .isg-areapage{position:relative;flex:0 0 100%;box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
 .isg-areapage .isg-amap__list{overflow:visible;padding:0 16px 14px}
 .isg-areapage .isg-amap__find{padding:14px 16px 0}
+/* clear of the side menu tab */
+@media (max-width:767px){.isg-areapage .isg-amap__list,.isg-areapage .isg-amap__find{padding-right:28px}}
 .isg-cmarea .isg-maplegend{display:none!important}
 .isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 46px)}
 .isg-cmarea .isg-maplist-pin{display:none!important}
