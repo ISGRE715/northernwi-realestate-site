@@ -64,12 +64,15 @@ function isgLakeMapDepth(get, chain) {
       others.forEach(function (o) { if (o.name || !o.rings[0]) return; var c = mid(o.rings[0]), d = Math.hypot(m[0] - c[0], m[1] - c[1]); if (d < 40 && (!best || d < best.d)) best = { d: d, o: o }; });
       if (best) best.o.name = n.name;
     });
-    var roads = [], refs = map.rd.map(function (r) { return String(r[1]); });
+    var roads = [], refs = map.rd.map(function (r) { return String(r[1]); }), extra = {};
     lakes.forEach(function (d) { (d.road || []).forEach(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([r[2][i], r[2][i + 1]]);
       /* highways are on the page's map already, with their badges */
       if (/(Hwy|Highway) /.test(r[0]) && refs.indexOf(r[0].split(' ').pop()) >= 0) return;
       if (!r[1] && !(r[3] >= 2)) return;
+      /* one the page's map lacks gets the same sign as the rest, never its name written out */
+      var hw = r[1] && r[0].match(/^(?:(County) |US )?Hwy ([A-Z0-9]{1,3})$/);
+      if (hw) { (extra[r[0]] = extra[r[0]] || { ref: hw[2], cty: !!hw[1], line: [] }).line.push(ring(d, p, pj)); return; }
       roads.push({ name: r[0], lots: r[3] || 0, p: ring(d, p, pj) });
     }); });
     var under = el('g', { 'class': 'isg-wrd', 'pointer-events': 'none', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
@@ -82,11 +85,19 @@ function isgLakeMapDepth(get, chain) {
       var c = mid(b);
       return 'M' + b.map(function (p) { return (c[0] + (p[0] - c[0]) * 1.5).toFixed(1) + ' ' + (c[1] + (p[1] - c[1]) * 1.5).toFixed(1); }).join('L') + 'z';
     }).join('') }, under).setAttribute('stroke', 'none');
+    Object.keys(extra).forEach(function (n) {
+      var h = extra[n], at = h.line[0][h.line[0].length >> 1], x = Math.round(at[0]), y = Math.round(at[1]), w = h.cty ? 64 : 88;
+      h.line.forEach(function (l) { el('path', { d: 'M' + l.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), 'stroke-width': h.cty ? 11 : 16 }, under); });
+      var g = el('g', { 'class': 'isg-wb', 'data-x': x, 'data-y': y, 'pointer-events': 'none' }, svg);
+      el('rect', { x: x - w / 2, y: y - 28, width: w, height: 56, rx: h.cty ? 0 : 28, fill: '#fff', stroke: '#0C0F24', 'stroke-width': 4 }, g);
+      el('text', { x: x, y: y + 12, 'font-size': 34, 'font-weight': 700, fill: '#0C0F24', 'text-anchor': 'middle' }, g).textContent = h.ref;
+      g.__line = h.line;
+    });
     var names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none' }, svg);
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
     el('style', {}, svg).textContent = '.isg-wl[data-isgoff]{visibility:hidden!important}';
     [].forEach.call(svg.querySelectorAll('text.isg-wl--ow,text.isg-wl--mb'), function (t) { t.setAttribute('data-isgoff', ''); });
-    var badges = [].map.call(svg.querySelectorAll('g.isg-wb'), function (g, i) { return { g: g, kids: [].map.call(g.children, function (c) { var z = {}; ['width', 'height', 'rx', 'font-size'].forEach(function (n) { if (c.getAttribute(n)) z[n] = +c.getAttribute(n); }); return [c, +c.getAttribute('x'), +c.getAttribute('y'), z]; }), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), line: rings((map.rd.filter(function (r) { return String(r[1]).length < 4; })[i] || ['', '', ''])[2]) }; });
+    var badges = [].map.call(svg.querySelectorAll('g.isg-wb'), function (g, i) { return { g: g, kids: [].map.call(g.children, function (c) { var z = {}; ['width', 'height', 'rx', 'font-size'].forEach(function (n) { if (c.getAttribute(n)) z[n] = +c.getAttribute(n); }); return [c, +c.getAttribute('x'), +c.getAttribute('y'), z]; }), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), line: g.__line || rings((map.rd.filter(function (r) { return String(r[1]).length < 4; })[i] || ['', '', ''])[2]) }; });
 
     /* the lake fills the view, with room around it for its neighbors */
     function view(b, out) {
