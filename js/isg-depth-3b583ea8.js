@@ -1232,7 +1232,7 @@ function isgDepthMap(host, data, home, address, room) {
   if (window.ResizeObserver) new ResizeObserver(draw).observe(frame);
   var later; addEventListener('resize', function () { clearTimeout(later); later = setTimeout(draw, 120); });
 }
-var CHAINS=[["Eau Claire Chain of Lakes","/wi/barnes/eau-claire-chain/",[2742700,2742100,2741600]],["Pike Chain of Lakes","/wi/iron-river/pike-chain/",[2903200,2903700,2902900,2903100,2903800,2903600,2902800]],["Butternut Lake & Schnur Lake","/wi/butternut/butternut-schnur-lakes/",[2283300,2284000],1],["Phillips Chain of Lakes","/wi/phillips/phillips-chain/",[2239300,2240100,2239400,2240000]],["Pike Lake Chain","/wi/park-falls/pike-lake-chain/",[2267800,2268300,2268500,2268600]],["Chetek Chain of Lakes","/wi/chetek/chetek-chain/",[2094100,2094000,2094300,2094600,2089500,2089700]],["Big Chetac and Birch Lakes","/wi/birchwood/big-chetac-birch-lakes/",[2113300,2113000],1],["Red Cedar Chain of Lakes","/wi/birchwood/red-cedar-chain/",[2109600,2109800,2112800]],["Lost Land and Teal Lakes","/wi/hayward/lost-land-teal-lakes/",[2418600,2417000]],["Round and Little Round Lakes","/wi/hayward/round-little-round-lakes/",[2395600,2395500],1],["Island Chain of Lakes","/wi/weyerhaeuser/island-chain/",[2350200,2350500,2350400,2350600]]];
+var CHAINS=[["Eau Claire Chain of Lakes","/wi/barnes/eau-claire-chain/",[2742700,2742100,2741600]],["Pike Chain of Lakes","/wi/iron-river/pike-chain/",[2903200,2903700,2902900,2903100,2903800,2903600,2902800]],["Butternut Lake & Schnur Lake","/wi/butternut/butternut-schnur-lakes/",[2283300,2284000]],["Phillips Chain of Lakes","/wi/phillips/phillips-chain/",[2239300,2240100,2239400,2240000]],["Pike Lake Chain","/wi/park-falls/pike-lake-chain/",[2267800,2268300,2268500,2268600]],["Chetek Chain of Lakes","/wi/chetek/chetek-chain/",[2094100,2094000,2094300,2094600,2089500,2089700]],["Big Chetac and Birch Lakes","/wi/birchwood/big-chetac-birch-lakes/",[2113300,2113000]],["Red Cedar Chain of Lakes","/wi/birchwood/red-cedar-chain/",[2109600,2109800,2112800]],["Lost Land and Teal Lakes","/wi/hayward/lost-land-teal-lakes/",[2418600,2417000]],["Round and Little Round Lakes","/wi/hayward/round-little-round-lakes/",[2395600,2395500]],["Island Chain of Lakes","/wi/weyerhaeuser/island-chain/",[2350200,2350500,2350400,2350600]]];
 /* Area guide lake pages (/wi/{lake}-{wbic}/): the page's own lake on the clickable map gets its depth lines, each with its depth in feet written on it.
    Lines are white on the navy lake, under every name, and take no taps, so hover, tap and pinch work as before.
    A lake file with roads also gets the area guide style of the listing map (Alex 2026-12-22): the view closes in on the lake, roads in white with their names, buildings by the shore, and every lake name inside its own lake or right beside it.
@@ -1738,10 +1738,10 @@ function isgLakeMapDepth(get, chain, wtm) {
   wait(200);
 }
 
-/* A lake on a chain that has its own page links up to it, right under the lake's name. Two lakes that already name and link
-   each other on their own maps carry no such line (the 1 at the end of a row in chains.json): their shared page adds nothing (Alex 2026-12-23). */
+/* A lake on a chain that has its own page links up to it, right under the lake's name.
+   Two lakes that share a page are not a chain: each already links the other on its own map, so neither gets the line (Alex 2026-12-23). */
 function isgChainLink(id) {
-  var c = CHAINS.filter(function (c) { return c[2].indexOf(id) >= 0; })[0];
+  var c = CHAINS.filter(function (c) { return /chain/i.test(c[0]) && c[2].indexOf(id) >= 0; })[0];
   function put() {
     var h = document.querySelector('h1.cb-title'), box = h && h.closest('.cbl__widget');
     if (!box || document.querySelector('.isg-upchain')) return;
@@ -1749,11 +1749,11 @@ function isgChainLink(id) {
     p.className = 'isg-upchain';
     p.style.cssText = 'margin:0 0 14px;font:400 16px/24px Roboto,sans-serif;color:#111';
     a.href = c[1]; a.textContent = c[0]; a.style.cssText = 'color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px';
-    p.appendChild(document.createTextNode(/chain/i.test(c[0]) ? 'Part of the ' : 'See '));
+    p.appendChild(document.createTextNode('Part of the '));
     p.appendChild(a);
     box.parentNode.insertBefore(p, box.nextSibling);
   }
-  if (!c || c[3]) return;
+  if (!c) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
 }
 /* Homes for sale on a lake page's map (Alex 2026-12-23): each listing's price stands beside its spot, joined to it by a short line, and
