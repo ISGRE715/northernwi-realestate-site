@@ -4,7 +4,9 @@
   var BASE = window.ISG_DEPTH_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'depth/')) || '';
   /* the ISG site (Lofty) shows the same maps on its listing pages; the lake pages they link to are on northernwi.realestate */
   var ISG = /(^|[.])inter-state[.]realestate$/.test(location.hostname), HOME = 'https://northernwi.realestate';
-  function get(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return ISG && d && d.shore ? abroad(d) : d; }).catch(function () { return null; }); }
+  var early = {};
+  function get(u) { return early[u] || load(u); }
+  function load(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return ISG && d && d.shore ? abroad(d) : d; }).catch(function () { return null; }); }
   function abroad(d) {
     function to(p) { return p && p.charAt(0) === '/' ? HOME + p : p; }
     if (d.page) d.page = to(d.page);
@@ -16,11 +18,14 @@
   if (/^[/]wi[/].*[0-9]{7}[/]?$/.test(location.pathname)) {
     var bare = document.createElement('style');
     bare.textContent = '.isg-wmap text.isg-wl--mb{visibility:hidden!important}'; document.head.appendChild(bare);
+    /* the lake's files are asked for now, not once the page's own map is up */
+    ['index.json', location.pathname.match(/([0-9]{7})[/]?$/)[1] + '.json'].forEach(function (u) { early[u] = load(u); });
     isgChainLink(+location.pathname.match(/([0-9]{7})[/]?$/)[1]); return isgLakeMapDepth(get, null, wtm);
   }
   /* a page that shows several lakes together keeps every name */
   var here = location.pathname.replace(/[/]*$/, '/'), chain = CHAINS.filter(function (c) { return c[1] === here; })[0];
-  if (chain) { var src = document.createElement('style'); src.textContent = '.isg-wsrc{display:none!important}'; document.head.appendChild(src); return isgLakeMapDepth(get, here.split('/').slice(-2)[0], wtm); }
+  if (chain) { ['index.json', 'chain-' + here.split('/').slice(-2)[0] + '.json'].forEach(function (u) { early[u] = load(u); }); var src = document.createElement('style'); src.textContent = '.isg-wsrc{display:none!important}'; document.head.appendChild(src); return isgLakeMapDepth(get, here.split('/').slice(-2)[0], wtm); }
+  if (here === '/wi/lake-superior/') { (function look(n) { if (document.querySelector('.isg-heromap .isg-wmap__svg')) isgLakeShow(); else if (n) setTimeout(function () { look(n - 1); }, 50); })(400); return; }
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
   var ONSHORE = 80;   /* metres from the water's edge */
   var NAMED = 300;    /* the same, when the listing itself names the lake: a lot set back from the water */

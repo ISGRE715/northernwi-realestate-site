@@ -474,18 +474,26 @@ function isgLakeMapDepth(get, chain, wtm) {
         el('text', { x: X, y: Y + size * .36 / k, 'font-size': size / k, 'font-weight': 500, 'font-family': 'Roboto, sans-serif', fill: '#fff', 'text-anchor': 'middle', 'class': 'isg-wdn' }, nums).textContent = v;
       });
     }
-    var due = 0;
-    function soon() { clearTimeout(due); due = setTimeout(place, 150); }
-    place();
+    /* what the layout depends on: the same picture as last time is left as it is, since placing every name again costs a slow computer up to a second */
+    function look() {
+      var b = svg.getBoundingClientRect(), n = [svg.getAttribute('viewBox'), Math.round(b.width), Math.round(b.height), document.fonts ? document.fonts.status : ''];
+      [].forEach.call(svg.querySelectorAll('text, g.isg-wb'), function (t) { if (t.parentNode === nums) return; var r = t.getBoundingClientRect(); n.push(Math.round(r.left - b.left), Math.round(r.top - b.top), Math.round(r.width), t.style.visibility + t.style.display); });
+      [].forEach.call(box.querySelectorAll('.isg-whp'), function (t) { n.push(t.textContent); });
+      return n.join();
+    }
+    var due = 0, seen = '';
+    function again() { if (look() === seen) return; place(); seen = look(); }
+    function soon() { clearTimeout(due); due = setTimeout(again, 150); }
+    place(); seen = look();
     /* the page finishes its names and crop a little later; a zoom or a new crop changes the view box */
-    [600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(place, t); });
-    homes.ready.then(place);
+    [600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(again, t); });
+    homes.ready.then(function () { place(); seen = look(); });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }
   function wait(n) {
     var W = window.ISG && window.ISG.water, rec = W && W.rec, svg = document.querySelector('.isg-wmap__svg');
-    if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 100); return; }
+    if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 50); return; }
     if (svg.querySelector('.isg-wdl')) return;
     var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
@@ -494,16 +502,32 @@ function isgLakeMapDepth(get, chain, wtm) {
       return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return ix && ix[k] && a.indexOf(k) === i; })
         .map(function (k) { return get(k + '.json'); }));
     }).then(function (d) { return soon.then(function () { return d; }); }).then(function (d) {
+      /* the page picks the place for its town names from the map as it stands: they go on before the depth map changes the view, or they land in odd places */
+      return new Promise(function (go) { (function named(n) { if (n < 1 || svg.querySelector('text.isg-wl--zn')) go(d); else setTimeout(function () { named(n - 1); }, 40); })(30); });
+    }).then(function (d) {
       d = d.filter(Boolean);
       if (svg.querySelector('.isg-wdl')) return;
       if (!d.length || (chain && !whole)) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
-        [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
+        [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
       }
       draw(svg, rec.map, d, whole, homes);
+      isgLakeShow();
     });
   }
-  wait(200);
+  wait(400);
+}
+
+/* On computers the site keeps everything in the map's place hidden until the listings map has its homes and has stood still, up to 12 seconds.
+   That map lies unseen under the lake map, and a lake with no homes for sale always waited the full 12 (Alex 2026-12-23: "the load times on these
+   lake maps are insanely long"). The lake map shows as soon as it is drawn. */
+function isgLakeShow() {
+  var box = document.querySelector('.isg-sec-hero .isg-heromap'), lake = box && box.querySelector('.isg-wmap');
+  if (!lake) return;
+  if (box.classList.contains('isg-hmw') && lake.animate) lake.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
+  box.classList.remove('isg-hmw');
+  /* the site's own timer adds the class once, when it first finds the map */
+  setTimeout(function () { box.classList.remove('isg-hmw'); }, 200);
 }
 
 /* A lake on a chain that has its own page links up to it, right under the lake's name.
