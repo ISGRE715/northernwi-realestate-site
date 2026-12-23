@@ -78,7 +78,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   var geo = el('g', {}, svg);
   function layer(cls) { return el('g', { 'class': cls }, geo); }
-  var draft = data.hatch, gCon = layer('isg-cm__con'), gLot = layer(''), gHigh = layer('isg-cm__high'), gSale = layer(''), gZone = layer('isg-cm__zone'), gWave = layer('isg-cm__wave'), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gPipe = layer('isg-cm__pipe'), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
+  var draft = data.hatch, gCon = layer('isg-cm__con'), gHigh = layer('isg-cm__high'), gLot = layer(''), gSale = layer(''), gZone = layer('isg-cm__zone'), gWave = layer('isg-cm__wave'), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gPipe = layer('isg-cm__pipe'), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
   (data.water || []).forEach(function (w) { el('path', { d: path(w, 1), 'class': 'isg-cm__water' }, gCon); });
   var homes = (data.bld || []).map(function (b) { return heart(pts(b)); });
   (data.roads || []).forEach(function (r) { el('path', { d: draft && r[2].length > 4 ? curve(r[2]) : path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, gRoad); });
@@ -93,7 +93,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* what the recorded surveys show on a lot, clipped to the open one */
   if (draft) {
     (data.con || []).forEach(function (c) { if (c[1].length > 8) el('path', { d: curve(c[1]), 'class': c[0] % 100 ? '' : 'is-hundred' }, gHigh); });
-    host.classList.add('is-sheet'); var shape = el('path', {}, el('clipPath', { id: uid }, defs)); gZone.setAttribute('clip-path', 'url(#' + uid + ')');
+    host.classList.add('is-sheet'); var shape = el('path', {}, el('clipPath', { id: uid }, defs)); [gZone, gWave].forEach(function (g) { g.setAttribute('clip-path', 'url(#' + uid + ')'); });
     el('path', { d: data.zone.map(function (q) { return path(q, 1); }).join(''), 'class': 'is-rim' }, gZone);
     el('path', { d: data.ease.map(function (q) { return path(q); }).join(''), 'class': 'is-ease' }, gZone);
     lots.forEach(function (o) { o.wave = el('path', { d: (o.l.w || []).map(function (q) { return path(q); }).join('') }, gWave); });
@@ -290,7 +290,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
         var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2], nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
         if ((m[0] - q[0]) * nx + (m[1] - q[1]) * ny < 0) { nx = -nx; ny = -ny; }
         var turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (turn > 90) turn -= 180; if (turn < -90) turn += 180;
-        var p = [m[0] + nx * 11, m[1] + ny * 11];
+        var off = draft ? 14 : 11, p = [m[0] + nx * off, m[1] + ny * off];
         /* on the road's side the length stands inside the lot, clear of the road */
         var paved = draft && (data.roads || []).some(function (r) { var q = pts(r[2]).map(at); return q.some(function (v, i) { return i && away(p, [q[i - 1], v]) < roadw(k) / 2 + 12; }); });
         if (paved) {
@@ -299,9 +299,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
           while (deep < 80 && !clear([m[0] - nx * deep, m[1] - ny * deep])) deep += 3;
           if (deep >= 80) return; p = [m[0] - nx * deep, m[1] - ny * deep];
         }
-        /* black letters never stand on a neighbor that is for sale */
-        if (!draft && lots.some(function (n) { return n !== o && n.live && inside(p, n.ring.map(at)); })) p = [m[0] - nx * 11, m[1] - ny * 11];
-        text(p, t, 'isg-cm__d' + (paved ? ' is-in' : ''), turn); used = used.concat(spans(p, w, 14, turn));
+        /* black letters never stand on a neighbor that is for sale: they move inside, or turn white on the plat */
+        var blue = !paved && lots.some(function (n) { return n !== o && n.live && inside(p, n.ring.map(at)); });
+        if (!draft && blue) p = [m[0] - nx * 11, m[1] - ny * 11];
+        text(p, t, 'isg-cm__d' + (paved ? ' is-in' : '') + (blue ? ' is-blue' : ''), turn); used = used.concat(spans(p, w, 14, turn));
       });
       var turn = c ? Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]) * 180 / Math.PI : 0, tries = c ? [turn, turn + 90, 0] : [0];
       function put(r, lines, cls, ways) {

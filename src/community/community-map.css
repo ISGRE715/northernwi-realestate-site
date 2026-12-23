@@ -85,15 +85,14 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
    buildings, the same lettering. Lots are light and navy stays with the water (Alex 2026-12-23); height lines run over land and lots
    alike, each hundred feet written in its own line as a lake's depths are */
 .isg-cm.is-sheet{background:#eeeeee}
-.is-sheet .isg-cm__face{fill:#fff;fill-opacity:0;transition:fill .3s,fill-opacity .3s}
+.is-sheet .isg-cm__face{fill:#d6d6d6;fill-opacity:1;transition:fill .3s,fill-opacity .3s}
 .is-sheet .isg-cm__lot.is-live .isg-cm__face{fill:#506caa;fill-opacity:1}
-.is-sheet .isg-cm__lot.is-over .isg-cm__face{fill-opacity:1}
+.is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#c4c4c8}
 .is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1}
 .is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face{fill:#283362;fill-opacity:1}
-.is-sheet.is-open .isg-cm__lot:not(.is-on) .isg-cm__face{fill-opacity:0}
-.is-sheet .isg-cm__edge{stroke:#fff;stroke-width:2.5}
-.is-sheet.is-open .isg-cm__lines:not(.is-on) .isg-cm__edge{stroke:#fff;stroke-width:2.5}
-.is-sheet .isg-cm__out.is-pick{stroke:#31303f;stroke-width:1.5}
+.is-sheet .isg-cm__edge{stroke:#eeeeee;stroke-width:5;stroke-linejoin:round}
+.is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#eeeeee;stroke-width:6}
+.is-sheet .isg-cm__out.is-pick{display:none}
 .is-sheet .isg-cm__high path{fill:none;stroke:#fff;stroke-width:1;stroke-linejoin:round;pointer-events:none}
 .is-sheet .isg-cm__high .is-hundred{stroke:#fff;stroke-width:1.75}
 .is-sheet .isg-cm__road path{stroke:#31303f}
@@ -108,7 +107,7 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
 .is-sheet .isg-cm__tags .isg-cm__lotn{font:800 13px Manrope,Arial,sans-serif;fill:#31303f;stroke:none}
 .is-sheet .isg-cm__tags .isg-cm__lotn.is-live{fill:#fff;stroke:#506caa;stroke-width:6px}
 .is-sheet .isg-cm__tags .isg-cm__z,.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#31303f;stroke:#fff}
-.is-sheet .isg-cm__tags .isg-cm__d{fill:#31303f;stroke:#eeeeee}
+.is-sheet .isg-cm__tags .isg-cm__d{fill:#31303f;stroke:none}.is-sheet .isg-cm__tags .isg-cm__d.is-blue{fill:#fff}
 .is-sheet .isg-cm__tags .isg-cm__ht{font:400 11px Roboto,Arial,sans-serif;fill:#31303f;stroke:#eeeeee;stroke-width:5px}.is-sheet .isg-cm__tags .isg-cm__ht.is-hundred{font-weight:700;fill:#31303f}
 
 /* a well: a ring with a dot, only while a lot is open */
