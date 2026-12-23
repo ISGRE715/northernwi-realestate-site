@@ -284,7 +284,7 @@
     function mark(i) { at = i; [].forEach.call(opts.children, function (o, j) { o.classList.toggle('is-on', j === i); o.setAttribute('aria-selected', j === i ? 'true' : 'false'); if (j === i) { ask.setAttribute('aria-activedescendant', o.id); if (o.offsetTop < opts.scrollTop) opts.scrollTop = o.offsetTop; else if (o.offsetTop + o.offsetHeight > opts.scrollTop + opts.clientHeight) opts.scrollTop = o.offsetTop + o.offsetHeight - opts.clientHeight; } }); }
     function seek(q) {
       var t = typed;
-      fetch('https://api.mapbox.com/search/searchbox/v1/forward?q=' + encodeURIComponent(q) + '&auto_complete=true&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=6&country=us&language=en&types=address,street,poi,place,locality,postcode&access_token=' + token)
+      fetch('https://api.mapbox.com/search/searchbox/v1/forward?q=' + encodeURIComponent(q) + '&auto_complete=true&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=10&country=us&language=en&types=address,street,poi,place,locality,postcode&access_token=' + token)
         .then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }).then(function (j) {
           if (t !== typed) return; var had = {};
           shut(); hits = (j.features || []).map(function (f) {
@@ -292,6 +292,8 @@
             /* the second line never repeats the first */
             return { name: n, at: f.geometry.coordinates, sub: calm(p.address) === n || !p.address ? String(p.place_formatted || '').replace(/, United States$/, '') : full };
           }).filter(function (p) { var k = p.name + '|' + p.sub; if (!p.name || had[k]) return false; had[k] = 1; return true; });
+          /* a place across the country (Hayward, California) shows only when nothing within a day's drive matches */
+          var near = hits.filter(function (p) { return flat(p.at) < 400; }); hits = (near.length ? near : hits).slice(0, 6);
           hits.forEach(function (p, i) {
             var o = mk('li', '', opts); o.id = 'isg-near-o' + i; o.setAttribute('role', 'option'); mk('b', '', o, p.name); if (p.sub) mk('i', '', o, p.sub);
             o.addEventListener('mousedown', function (e) { e.preventDefault(); }); o.addEventListener('click', function () { take(p); });
