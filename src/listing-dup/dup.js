@@ -56,7 +56,11 @@
     /* thousands separators are commas too, so a plain number is compared whole */
     var num = /^[$]?[0-9][0-9,]*([.][0-9]+)?( *(sq ?ft|acres?|ac))?$/i, n = function (s) { return Number(s.replace(/[^0-9.]/g, '')); };
     if (num.test(a) && num.test(b)) return n(a) === n(b) || (/lot|acre|area|footage/i.test(k) && Math.abs(n(a) - n(b)) <= 0.005 * Math.max(n(a), n(b)));
-    return canon(a) === canon(b);
+    var x = canon(a), y = canon(b); if (x === y) return true;
+    /* driving directions typed twice are the same directions in slightly different words */
+    if (!/direction/i.test(k)) return false;
+    x = x.split(/[| ]+/); y = y.split(/[| ]+/); var hit = x.filter(function (w) { return y.indexOf(w) >= 0; }).length;
+    return hit >= 0.8 * Math.max(x.length, y.length);
   }
   function compare(mine, him, me) {
     var map = {}, seen = {}, d = { diff: {}, n: 0, only: [], price: '' };
@@ -92,7 +96,7 @@
 
   function count(n) { return n ? n + (n === 1 ? ' detail differs' : ' details differ') : 'No details differ'; }
   function tag(host) {
-    var t = mk('span', 'isg-dup-tag'), a = mk('a', '', t, 'May be a duplicate'); a.href = '#isg-dup';
+    var n = state.cmp[0].n, t = mk('span', 'isg-dup-tag'), a = mk('a', '', t, 'May be a duplicate'); if (state.cmp.length === 1) mk('span', '', a, ' · ' + (n ? n + (n === 1 ? ' difference' : ' differences') : 'no differences')); a.href = '#isg-dup';
     a.addEventListener('click', function (e) { e.preventDefault(); var p = document.querySelector('.isg-dup'); if (p) window.scrollTo({ top: p.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' }); });
     info(t); host.appendChild(t);
   }
@@ -112,6 +116,12 @@
     });
     first.insertBefore(box, first.firstElementChild.nextSibling);
   }
+  /* the other listing's value sits straight under this one's, whatever the column widths */
+  function line(row) {
+    var v = row.querySelector(ROW.v), n = row.querySelectorAll('.isg-dup-v'); if (!n.length || !v) return;
+    var x = Math.round(v.getBoundingClientRect().left - n[0].getBoundingClientRect().left) + 'px';
+    if (row.style.getPropertyValue('--isg-dup-x') !== x) row.style.setProperty('--isg-dup-x', x);
+  }
   function draw() {
     if (!state) return;
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-detail-wrapper, .lofty-key-detail');
@@ -125,6 +135,7 @@
         r.el.classList.add('isg-dup-row');
         var e = mk('span', 'isg-dup-v', r.el); e.setAttribute('data-n', i); mk('small', '', e, 'MLS ' + o.no); mk('span', '', e, v);
       });
+      line(r.el);
     });
   }
 
