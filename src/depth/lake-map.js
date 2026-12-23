@@ -228,7 +228,7 @@ function isgLakeMapDepth(get, chain) {
       if (window.ISG && ISG.water && ISG.water.labels) ISG.water.labels();
       /* town and county names belong to the page and stay put: every other name keeps off them */
       var at0 = svg.getBoundingClientRect();
-      [].forEach.call(svg.querySelectorAll('text.isg-wl--zn,text.isg-wl--co,g.isg-wcn'), function (t) {
+      [].forEach.call(svg.querySelectorAll('text.isg-wl--zn,text.isg-wl--cn,text.isg-wl--co,g.isg-wcn'), function (t) {
         var r = t.getBoundingClientRect();
         if (r.width && getComputedStyle(t).visibility !== 'hidden') taken.push([r.left - at0.left, r.top - at0.top, r.right - at0.left, r.bottom - at0.top]);
       });
