@@ -62,6 +62,7 @@ function isgTwins(own, list) {
   Object.keys(by).forEach(function (m) {
     var c = by[m], lotIs = function (p, q) { return p.lot && q.lot && Math.abs(p.lot - q.lot) <= 0.01 * Math.max(p.lot, q.lot); };
     if (c.length > 1) c = c.filter(function (f) { return lotIs(me, f); });
+    if (c.length > 1) c = c.filter(function (f) { return f.kind === me.kind; });
     if (c.length !== 1) return;
     if (m !== me.mls && all.some(function (s) { return s.mls === me.mls && !isgSame(me, s) && isgSame(s, c[0]) && (!lotIs(me, c[0]) || lotIs(s, c[0])); })) return;
     out.push(c[0].l);

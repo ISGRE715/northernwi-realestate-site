@@ -139,6 +139,7 @@
     });
   }
 
+  window.isgDup = { compare: compare, other: other }; /* for checking many pairs at once from the console */
   own().then(function (me) {
     if (!me || !me.zipCode || !Number(me.price)) return;
     var p = Number(me.price);
