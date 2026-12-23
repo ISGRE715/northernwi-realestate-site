@@ -1,5 +1,5 @@
 <style id="isg-card-view-css">
-/* A finger tap on a listing card lifts it, shades the photo and shows a View Listing button; the next tap opens it (Alex 2026-12-23).
+/* A finger tap on a listing card lifts it, shades the photo and shows a View Listing button. Only the button opens it; a tap anywhere else puts the card back (Alex 2026-12-23).
    Keyed to the finger, never to (hover:none): some Android phones say they can hover.
    Button copies the site's phone secondary button (white, 1px black, Roboto 500 14px capitals). */
 .cbw-slider-listing .isg-cv{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-top:60px;background:rgba(12,15,36,.55);opacity:0;pointer-events:none;transition:opacity .2s ease;}
@@ -47,12 +47,17 @@
     if(cur&&finger&&!cur.contains(e.target)&&Math.abs(e.clientX-x)+Math.abs(e.clientY-y)<=12){drop();}
   },{capture:true,passive:true});
   window.addEventListener('keydown',function(){finger=false;},true);
-  /* On window, so the first tap is held before the page's own click code or the link sees it. */
+  /* Judged by where the finger landed, so it holds whatever sits on top of the button. */
+  var onButton=function(e){
+    var b=cur.querySelector('.isg-cv__btn'),r=b&&b.getBoundingClientRect();
+    return !!r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  };
+  /* On window, so a tap is held before the page's own click code or the link sees it. */
   window.addEventListener('click',function(e){
     var card=finger?cardOf(e.target):null;
-    if(!card||card===cur){return;}
+    if(!card||(card===cur&&onButton(e))){return;}
     e.preventDefault();e.stopImmediatePropagation();
-    lift(card);
+    if(card===cur){drop();}else{lift(card);}
   },true);
   window.addEventListener('pageshow',function(e){if(e.persisted){drop();}});
 })();
