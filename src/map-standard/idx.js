@@ -51,7 +51,7 @@
   // Lofty always opens the card above its bubble, where the edge of the map can cut it off.
   function place(pop) {
     var map = pop.closest(".map-box");
-    if (!map) return;
+    if (!map || !pop.offsetWidth) return;
     pop.style.cssText = "";
     var m = map.getBoundingClientRect(), r = pop.getBoundingClientRect(), pin = pop.parentNode.getBoundingClientRect();
     if (r.top < m.top + 6 && m.bottom - pin.bottom > pin.top - m.top) {
@@ -68,7 +68,7 @@
     var layer = gl.Map.prototype.addLayer;
     gl.Map.prototype.addLayer = function (l) {
       if (l && l.id === "isg-near-pts") {
-        var amber = getComputedStyle(document.documentElement).getPropertyValue("--isg-bub").trim() || "#EF9F27";
+        var amber = getComputedStyle(document.documentElement).getPropertyValue("--isg-bub").trim();
         l.paint["circle-color"] = ["case", ["==", ["slice", ["get", "name"], 0, 1], "$"], amber, l.paint["circle-color"]];
       }
       return layer.apply(this, arguments);
@@ -85,7 +85,7 @@
       var list = homes(m), shape = m.querySelector(".marker-shape, .marker-shape-circle"), pop = m.querySelector(".marker-pop");
       if (!list.length) return;
       var held = list.every(function (h) { return HELD.test(h.listingStatus || "") && !SOLD.test(h.listingStatus || ""); });
-      if (shape && shape.classList.contains("isg-held") !== held) shape.classList.toggle("isg-held", held);
+      if (shape && shape.classList.contains("is-held") !== held) shape.classList.toggle("is-held", held);
       if (pop && pop.classList.contains("single") && list.length === 1) card(pop, list[0]);
       if (pop) place(pop);
     });

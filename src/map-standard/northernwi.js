@@ -7,6 +7,8 @@
   document.head.appendChild(st);
   window.addEventListener('load', function () { document.head.appendChild(st); });
   function color(n) { return getComputedStyle(document.documentElement).getPropertyValue('--isg-bub' + n).trim(); }
+  /* a size from standard.css, so the room a bubble is given always matches the bubble that is drawn */
+  function px(n) { return parseFloat(color(n)) || 0; }
   function state(t) { return /sold|closed/i.test(t) ? 'is-sold' : /conting|pending|contract|bump|accepted/i.test(t) ? 'is-held' : ''; }
   function text(e) { return e ? e.textContent.trim() : ''; }
   function esc(t) { var d = document.createElement('i'); d.textContent = t; return d.innerHTML; }
@@ -52,10 +54,17 @@
 
   /* PRICE, DOT OR COUNT. A price shows where there is room for it, a dot where there is not, and a number where several homes share a
      spot. Zooming in makes room, so the dots become prices. Homes for sale choose first. */
+  /* one rule for both kinds of map: s has a box r and a middle x, y; true when its price would touch another bubble or sit on a neighbor's spot */
+  function crowded(s, set, all) {
+    var r = s.r;
+    return set.some(function (t) { return t !== r && r[0] < t[2] + 3 && r[2] > t[0] - 3 && r[1] < t[3] + 3 && r[3] > t[1] - 3; }) ||
+      all.some(function (t) { return t !== s && t.x > r[0] - 9 && t.x < r[2] + 9 && t.y > r[1] - 9 && t.y < r[3] + 9; });
+  }
+  function box4(x, y, w, h) { return [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; }
   var due = new Map();
   function later(box, wait) { if (due.has(box)) { if (wait) return; clearTimeout(due.get(box)); } due.set(box, setTimeout(function () { due.delete(box); try { seat(box); } catch (e) { } }, wait)); }
   function seat(box) {
-    var rank = { '': 0, 'is-held': 1, 'is-sold': 2 }, small = innerWidth < 768, size = small ? 11 : 12, tall = small ? 19 : 21, set = [], spots = [];
+    var rank = { '': 0, 'is-held': 1, 'is-sold': 2 }, size = px('-size'), tall = px('-tall'), dot = px('-dot'), round = px('-many'), set = [], spots = [];
     [].forEach.call(box.querySelectorAll('.isg-maplist-pin'), function (e) {
       if (!e.__map || !e.__ll) return;
       dress(e); e.classList.remove('is-under', 'is-many', 'is-dot'); e.__in = null;
@@ -70,21 +79,19 @@
     function touch() {
       for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
         var s = lead[i], t = lead[j], big = (s.all.length > 1) + (t.all.length > 1);
-        if (big && Math.hypot(t.x - s.x, t.y - s.y) < (big > 1 ? 26 : 20)) { s.all = s.all.concat(t.all); lead.splice(j, 1); return true; }
+        if (big && Math.hypot(t.x - s.x, t.y - s.y) < (big > 1 ? round + 2 : round - 4)) { s.all = s.all.concat(t.all); lead.splice(j, 1); return true; }
       }
     }
     while (touch()) { }
     lead.forEach(function (s) {
-      var many = s.all.length > 1, w = many ? 24 : s.w, h = many ? 24 : tall;
-      s.r = [s.x - w / 2, s.y - h / 2, s.x + w / 2, s.y + h / 2];
+      var many = s.all.length > 1, w = many ? round : s.w, h = many ? round : tall;
+      s.r = box4(s.x, s.y, w, h);
       if (many) { s.e.textContent = s.all.length; s.e.classList.add('is-many'); s.e.__in = s.all.map(function (t) { return t.e; }); s.e.title = s.all.length + ' homes here'; s.all.slice(1).forEach(function (t) { t.e.classList.add('is-under'); }); set.push(s.r); }
       else { s.e.textContent = s.e.__price; s.e.removeAttribute('title'); }
     });
     lead.forEach(function (s) {
       if (s.all.length > 1) return;
-      var r = s.r, bad = set.some(function (t) { return t !== r && r[0] < t[2] + 3 && r[2] > t[0] - 3 && r[1] < t[3] + 3 && r[3] > t[1] - 3; }) ||
-        lead.some(function (t) { return t !== s && t.x > r[0] - 9 && t.x < r[2] + 9 && t.y > r[1] - 9 && t.y < r[3] + 9; });
-      if (bad) { s.e.classList.add('is-dot'); set.push([s.x - 7, s.y - 7, s.x + 7, s.y + 7]); } else set.push(r);
+      if (crowded(s, set, lead)) { s.e.classList.add('is-dot'); set.push(box4(s.x, s.y, dot, dot)); } else set.push(s.r);
     });
   }
   function dress(e) {
@@ -94,24 +101,18 @@
   }
   /* THE SEARCH PAGES draw Lofty's own bubbles. Same rule: a price where it fits, a dot where it does not, homes for sale first. */
   var soon = 0;
+  var results = /^\/(listing|sold-listing)\/?$/.test(location.pathname), sold = /^\/sold-listing/.test(location.pathname);
+  if (sold) document.documentElement.setAttribute('data-isg-map', 'sold');
   function search(wait) { clearTimeout(soon); soon = setTimeout(function () {
-    var sold = /^\/sold-listing/.test(location.pathname), set = [], all = [].map.call(document.querySelectorAll('.marker-house > .marker-shape'), function (e) {
-      var s = sold ? 'is-sold' : state(e.className);
-      e.classList.remove('is-dot'); if (s) e.classList.add(s);
-      return { e: e, k: s === 'is-sold' ? 2 : s ? 1 : 0 };
-    });
-    all.forEach(function (s) { var r = s.e.getBoundingClientRect(); s.w = r.width; s.h = r.height; s.x = r.left + r.width / 2; s.y = r.top + r.height / 2; });
+    var dot = px('-dot'), set = [], all = [].map.call(document.querySelectorAll('.marker-house > .marker-shape'), function (e) { e.classList.remove('is-dot'); return { e: e, k: state(e.className) ? 1 : 0 }; });
+    all.forEach(function (s) { var r = s.e.getBoundingClientRect(); s.w = r.width; s.x = r.left + r.width / 2; s.y = r.top + r.height / 2; s.r = [r.left, r.top, r.right, r.bottom]; });
     all = all.filter(function (s) { return s.w; }).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
-    all.forEach(function (s) {
-      var l = s.x - s.w / 2, r = s.x + s.w / 2, t = s.y - s.h / 2, b = s.y + s.h / 2;
-      s.dot = set.some(function (q) { return l < q[2] + 3 && r > q[0] - 3 && t < q[3] + 3 && b > q[1] - 3; }) || all.some(function (q) { return q !== s && q.x > l - 9 && q.x < r + 9 && q.y > t - 9 && q.y < b + 9; });
-      set.push(s.dot ? [s.x - 7, s.y - 7, s.x + 7, s.y + 7] : [l, t, r, b]);
-    });
+    all.forEach(function (s) { s.dot = crowded(s, set, all); set.push(s.dot ? box4(s.x, s.y, dot, dot) : s.r); });
     all.forEach(function (s) { s.e.classList.toggle('is-dot', s.dot); });
   }, wait); }
 
   /* a zoom moves the bubbles without redrawing them, so they are seated again once it settles */
-  if (/^\/(listing|sold-listing)\/?$/.test(location.pathname)) {
+  if (results) {
     search(0);
     var calm = 0, settle = function (ev) { if (!(ev.target.closest && ev.target.closest('.site-map'))) return; search(300); clearTimeout(calm); calm = setTimeout(function () { search(0); }, 1200); };
     ['wheel', 'click', 'touchend'].forEach(function (n) { document.addEventListener(n, settle, { capture: true, passive: true }); });
@@ -154,8 +155,10 @@
   ['pointerdown', 'pointermove'].forEach(function (n) { document.addEventListener(n, function () { if (document.documentElement.hasAttribute('data-isg-keys')) document.documentElement.removeAttribute('data-isg-keys'); }, { capture: true, passive: true }); });
 
   /* what the maps draw is dressed as it arrives, before it is painted */
+  var OURS = '.isg-maplist-pin,.isg-maplegend__dot,.isg-gpt,.marker-house';
   function look(n) {
-    if (n.nodeType !== 1) return;
+    /* one question for everything a page adds; almost all of it is not a map, and stops here */
+    if (n.nodeType !== 1 || !(n.matches(OURS) || (n.firstElementChild && n.querySelector(OURS)))) return;
     var c = n.classList, all = function (s) { return n.matches(s) ? [n] : n.querySelectorAll(s); };
     [].forEach.call(all('.isg-maplist-pin'), function (e) { if (e.__map) later(e.__map.getContainer(), 0); });
     [].forEach.call(all('.isg-maplegend__dot:not(.isg-maplegend__dot--comm)'), function (d) { c = d.classList; c.add('isg-bubkey'); var s = state(d.parentNode ? text(d.parentNode) : ''); if (s) c.add(s); });
