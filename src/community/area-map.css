@@ -68,7 +68,7 @@ body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visibl
 .is-steady .isg-amap__map{background:#eee}
 body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0}
 .is-steady .isg-amap__x svg{width:16px;height:16px}
-body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:block;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s}
+body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:flex;align-items:flex-start;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s}
 body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none}
 .is-steady .isg-amap__bar button:after{content:"";position:absolute;left:0;right:0;top:19px;height:2px;background:#000;transform:scaleX(0);transition:transform .22s}
 .is-steady .isg-amap__bar button.is-on:after{transform:none}
