@@ -91,7 +91,7 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
 .is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#c4c4c8}
 .is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1}
 .is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face,.is-sheet .isg-cm__lot.is-hold.is-over .isg-cm__face{fill:#506caa}
-.is-sheet .isg-cm__edge{stroke:#eeeeee;stroke-width:5;stroke-linejoin:round}
+.is-sheet .isg-cm__edge{stroke:#eeeeee;stroke-width:var(--gap,5);stroke-linejoin:round}
 .is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#eeeeee;stroke-width:6}
 .isg-cm__full{display:none}.is-sheet .isg-cm__full{display:inline;fill:#fff;stroke:#eeeeee;stroke-width:12;paint-order:stroke;pointer-events:none}
 .is-sheet .isg-cm__out.is-pick{fill:none;stroke:#fff;stroke-width:3.5}
@@ -106,6 +106,7 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
 .is-sheet .isg-cm__wave path{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round}
 .is-sheet:not(.is-open) .isg-cm__zone,.is-sheet .isg-cm__wave path:not(.is-on),.is-sheet:not(.is-open) .isg-cm__pipe{display:none}
 .is-sheet .isg-cm__tags text{stroke:#eeeeee;stroke-width:4px;fill:#31303f}
+.is-sheet .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none}
 .is-sheet .isg-cm__tags .isg-cm__lotn{font:800 13px Manrope,Arial,sans-serif;fill:#31303f;stroke:none}
 .is-sheet .isg-cm__tags .isg-cm__lotn.is-live{fill:#fff;stroke:#31303f;stroke-width:6px}
 .is-sheet .isg-cm__tags .isg-cm__z,.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#31303f;stroke:#fff}
