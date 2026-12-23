@@ -141,13 +141,21 @@
     var x = ev.target.closest && ev.target.closest('.isg-mappop-wrap .mapboxgl-popup-close-button'); if (!x) return;
     ev.preventDefault(); ev.stopImmediatePropagation(); x.click();
   }, { capture: true, passive: false });
+  /* a list never runs past the edge of its map: it is no taller than the map, and the map slides over to show all of it */
+  function fit(pop, map) {
+    var el = pop.getElement(), m = map.getContainer().getBoundingClientRect(), list = el.querySelector('.isg-pc--list'), gap = 10;
+    if (list) list.style.setProperty('max-height', Math.min(m.height - 2 * gap - 16, innerHeight * .6) + 'px', 'important');
+    var r = el.getBoundingClientRect(), x = r.right > m.right - gap ? r.right - m.right + gap : r.left < m.left + gap ? r.left - m.left - gap : 0, y = r.bottom > m.bottom - gap ? r.bottom - m.bottom + gap : r.top < m.top + gap ? r.top - m.top - gap : 0;
+    if (x || y) map.panBy([x, y], { duration: 300 });
+  }
   function open(e) {
     [].forEach.call(document.querySelectorAll('.isg-mappop-wrap'), function (w) { w.remove(); });
     var map = e.__map, x = e.__in.map(function (t) { return t.__ll[0]; }), y = e.__in.map(function (t) { return t.__ll[1]; }), a = [Math.min.apply(0, x), Math.min.apply(0, y)], b = [Math.max.apply(0, x), Math.max.apply(0, y)];
     if (Math.max(b[0] - a[0], b[1] - a[1]) > .0004 && map.getZoom() < map.getMaxZoom() - .5) { map.fitBounds([a, b], { padding: 90, maxZoom: Math.min(map.getMaxZoom(), map.getZoom() + 4), duration: 600 }); return; }
     var L = window.__isgGL || window.mapboxgl;
     window.__isgPopSticky = true;
-    new L.Popup({ closeButton: false, closeOnClick: true, offset: 16, maxWidth: '330px', className: 'isg-mappop-wrap' }).setLngLat(e.__ll).setHTML(window.ISG.popCard(e.__in.map(function (t) { return t.__l; }))).addTo(map);
+    var pop = new L.Popup({ closeButton: false, closeOnClick: true, offset: 16, maxWidth: '330px', className: 'isg-mappop-wrap' }).setLngLat(e.__ll).setHTML(window.ISG.popCard(e.__in.map(function (t) { return t.__l; }))).addTo(map);
+    fit(pop, map);
   }
 
   /* the map library puts the focus on a card as it opens; its ring is for people moving by keyboard */
