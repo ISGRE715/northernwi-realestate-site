@@ -1,0 +1,34 @@
+<style id="isg-ld-arrows">
+/* Listing and sold detail pages: every photo arrow looks like the side menu tab (Alex 2026-12-21: "they just dont ever match").
+   Same box (30 x 52, #eee, square corners), same chevron (FontAwesome angle, 30px, navy 12,15,36). The two glyphs are literal
+   FontAwesome characters (angle-left U+F104, angle-right U+F105), never escapes, because the save strips backslashes.
+   2026-12-22: the mosaic arrows sit flush on the photo edges, as the side menu tab sits on the screen edge, and the left one is no
+   longer mirrored: the page module flips it (scaleX(-1)) for its old one-way icon, which turned our left chevron to the right.
+   The side menu tab moves out of their way (block isg-ld-tab). */
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all,html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button{width:30px !important;height:52px !important;min-width:0 !important;padding:0 !important;background:#eee none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;display:flex !important;align-items:center !important;justify-content:center !important;color:rgb(12,15,36) !important;opacity:1 !important;margin-top:-26px !important}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all[hidden],html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button.swiper-button-disabled,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button.swiper-button-disabled{display:none !important}
+html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button i,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button i{display:none !important}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all::before,html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button::before,html body #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button::before{content:"";font-family:FontAwesome;font-size:30px;line-height:30px;font-weight:400;font-style:normal;color:rgb(12,15,36);display:block}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev::before,html body #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button::before{content:""}
+/* the plugin's own photo arrows stay hidden wherever the mosaic is shown (768px and up) */
+@media (min-width:768px){html body #lofty-listing-pictures.isg-has-mosaic > .listingDetail-prev-button.listingDetail-prev-button,html body #lofty-listing-pictures.isg-has-mosaic > .listingDetail-next-button.listingDetail-next-button{display:none !important}}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all{right:0 !important;left:auto !important;transform:none !important}
+html body .isg-ld-mosaic .isg-ld-all.isg-ld-all.isg-ld-prev{left:0 !important;right:auto !important}
+/* the full-size photo view: same arrows, flush on the screen edges, both on the photo's middle line. The page module's mirror rule
+   had replaced the plugin's own half-height lift on the left arrow, so it hung 30px below the right one. */
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-prev-button.previewImg-prev-button,html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-next-button.previewImg-next-button{width:30px !important;height:52px !important;min-width:0 !important;padding:0 !important;margin:0 !important;background:#eee none !important;top:50% !important;bottom:auto !important;transform:translateY(-50%) !important;display:flex !important;align-items:center !important;justify-content:center !important}
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-prev-button.previewImg-prev-button{left:0 !important;right:auto !important}
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-next-button.previewImg-next-button{right:0 !important;left:auto !important}
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-prev-button.previewImg-prev-button::before,html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-next-button.previewImg-next-button::before{content:"" !important;font-family:FontAwesome !important;font-size:30px !important;line-height:30px !important;font-weight:400 !important;font-style:normal !important;color:rgb(12,15,36) !important;display:block !important}
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-prev-button.previewImg-prev-button::before{content:"" !important}
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-prev-button.previewImg-prev-button::after,html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-next-button.previewImg-next-button::after{display:none !important}
+html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-prev-button.previewImg-prev-button.swiper-button-disabled,html body .listing-detail-preview-img.listing-detail-preview-img .previewImg-next-button.previewImg-next-button.swiper-button-disabled{display:none !important}
+/* phones (Alex 2026-12-23: "The arrows are wrong on mobile listing page images"; "not centered vertically on the images"): flush on the photo's
+   edges as everywhere else, the left one not mirrored, and the header's white stops at its grey bar's bottom. That white band hid the
+   photo's top 30px, so the arrows, centered on the whole photo, sat above the middle of what showed. */
+@media (max-width:767.98px){
+html body .lofty-listing-detail #lofty-listing-pictures .listingDetail-prev-button.listingDetail-prev-button{left:0 !important;right:auto !important;transform:none !important}
+html body .lofty-listing-detail #lofty-listing-pictures .listingDetail-next-button.listingDetail-next-button{right:0 !important;left:auto !important;transform:none !important}
+html body:has(.lofty-listing-detail) .sp-header .cbl__block:has(img[src*="Lockup"]){background:linear-gradient(#fff,#fff) 0 0/100% 15.625vw no-repeat transparent !important}
+}
+</style>
