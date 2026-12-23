@@ -18,7 +18,7 @@
     '#isg-sheet .s-addr{margin:0 0 .05in;font:800 13pt/1.2 Manrope,Arial,sans-serif}#isg-sheet .s-row{display:flex;gap:.08in;break-inside:avoid}' +
     '#isg-sheet .s-row b{flex:0 0 auto;font-weight:700}#isg-sheet .s-row span{min-width:0;overflow-wrap:anywhere}#isg-sheet .s-one .s-row b{width:1.05in}' +
     '#isg-sheet .s-cols{columns:3;column-gap:.25in}#isg-sheet .s-text{text-align:justify;hyphens:none}' +
-    '#isg-sheet .s-pics{display:grid;grid-template-columns:repeat(6,1fr);gap:.1in}#isg-sheet .s-pics img{display:block;width:100%;height:.86in;object-fit:cover}' +
+    '#isg-sheet .s-pics{display:grid;justify-content:center;gap:10px;overflow:hidden}#isg-sheet .s-pics img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}' +
     '#isg-sheet .s-foot{position:absolute;left:0;right:0;top:10.17in;text-align:center;font:400 9pt/1.5 Manrope,Arial,sans-serif}#isg-sheet .s-foot b{display:block;margin-top:.07in;font:500 9pt/1.4 Roboto,Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}' +
     '#isg-sheet .s-mark{position:absolute;right:.5in;top:10.2in;width:.72in;height:.48in;display:flex;justify-content:flex-end}#isg-sheet .s-mark svg{height:100%;width:auto}' +
     '@media print{@page{size:letter;margin:0}html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;opacity:1!important;visibility:visible!important}html.isg-sheeted:root,html.isg-sheeted:root body{width:auto!important;min-width:0!important;max-width:none!important;zoom:1!important;transform:none!important}html.isg-sheeted body>*:not(#isg-sheet){display:none!important}html.isg-sheeted #isg-sheet{display:block!important;position:relative!important;left:0!important;margin:0!important;height:10.98in!important}}';
@@ -87,15 +87,17 @@
     [[/^architectural style$/i, /^style$/i], [/^high schools?$/i, /^school district$/i]].forEach(function (q) {
       var a = F.filter(function (f) { return q[0].test(f.k); })[0], b = F.filter(function (f) { return q[1].test(f.k); })[0]; if (a && b && a.v === b.v) used[a.k] = 1;
     });
+    /* left out unless there is room at the end, and never when the sheet already says the same thing */
+    var spare = F.filter(function (f) { return !used[f.k] && /^(area|purchase type|listing terms)$/i.test(f.k); });
     F.forEach(function (f) { if (/^(bedrooms|square footage|state|area|source|property sub-type|purchase type|listing terms|sold price|sold date)$/i.test(f.k)) used[f.k] = 1; });
     var feat = /interior|exterior|rooms|others|community|water|utilit/i, G = F.filter(function (f) { return !used[f.k] && !feat.test(f.sec); }), H = F.filter(function (f) { return !used[f.k] && feat.test(f.sec); });
     function cols(name, L) { if (!L.length) return null; var d = mk('div', 's-cols', bar(name)); L.forEach(function (f) { row(d, f.k, f.v); }); return d; }
     /* directions run long: they close the sheet's facts, on a full row, and are the first to go when space is short */
     var dir = G.concat(H).filter(function (f) { return /^directions?$/i.test(f.k); })[0]; G = G.filter(function (f) { return f !== dir; }); H = H.filter(function (f) { return f !== dir; });
-    cols('General', G); var fc = cols('Features', H);
+    var gc = cols('General', G), fc = cols('Features', H);
     var desc = txt(head, IDX ? '.info-des .info-data' : '.lofty-detail-content'), rs = desc ? bar('Remarks') : null, re = rs ? mk('div', 's-text', rs, desc) : null, de = null;
     if (dir) { de = mk('div', 's-text', rs || bar('Directions')); de.style.marginTop = rs ? '.06in' : ''; mk('b', '', de, 'Directions '); de.appendChild(document.createTextNode(dir.v)); }
-    if (P.length > 1) { var pc = mk('div', 's-pics', box); P.slice(1, 7).forEach(function (u) { var i = mk('img', '', pc); i.src = u; i.alt = ''; }); }
+    var more = P.slice(1), pc = more.length ? mk('div', 's-pics', box) : null; function strip(h) { if (pc) pc.style.height = h + 'px'; } strip(83);
 
     var foot = mk('div', 's-foot', S), ag = page.querySelector('.isg-ld-agent') || document.querySelector('.isg-ld-agent'), who = ag ? txt(ag, 'strong') : '', tel = '', mail = '';
     if (ag) ag.querySelectorAll('a').forEach(function (a) { var h = a.getAttribute('href') || ''; if (h.indexOf('tel:') === 0) tel = a.textContent.trim(); if (h.indexOf('mailto:') === 0) mail = a.textContent.trim(); });
@@ -109,20 +111,35 @@
     if (window.ISG && ISG.mark) { try { mk('div', 's-mark', S).appendChild(ISG.mark(46)); } catch (e) { } }
     document.body.appendChild(S);
 
-    /* one page: tighten the type first, then drop directions, then the least needed facts, then the end of the remarks */
-    var fs = 8.4; function over() { return box.scrollHeight > box.clientHeight + 1; } function size(v) { fs = v; S.style.setProperty('--fs', v + 'pt'); }
-    while (over() && fs > 7) size(Math.round((fs - 0.2) * 10) / 10);
+    /* one page: tighten the type and the photo row first, then drop directions, then the least needed facts, then the end of the remarks */
+    var fs = 8.4; function over() { return box.scrollHeight > box.clientHeight + 1; } function size(v) { fs = Math.round(v * 10) / 10; S.style.setProperty('--fs', fs + 'pt'); }
+    while (over() && fs > 7.6) size(fs - 0.2);
+    if (over()) strip(60);
+    while (over() && fs > 7) size(fs - 0.2);
     if (over() && de) { de.remove(); }
     while (over() && fc && fc.children.length > 9) fc.lastChild.remove();
     if (over() && re) { var w = desc.split(' '); while (over() && w.length > 40) { w = w.slice(0, -8); re.textContent = w.join(' ') + ' …'; } }
-    /* room left over goes to the type, up to a comfortable size */
-    if (fs === 8.4) { while (!over() && fs < 9.6) size(Math.round((fs + 0.2) * 10) / 10); if (over()) size(Math.round((fs - 0.2) * 10) / 10); }
-    /* still room: the photos take it, three across and two down */
-    var pics = box.querySelector('.s-pics'), end = box.lastElementChild;
-    if (pics && pics.children.length === 6) {
-      var room = box.getBoundingClientRect().bottom - end.getBoundingClientRect().bottom;
-      if (room > 100) { pics.style.gridTemplateColumns = 'repeat(3,1fr)'; var each = Math.min(168, Math.floor((room + 82 - 12) / 2)); [].forEach.call(pics.children, function (i) { i.style.height = each + 'px'; }); }
+    /* room left over: first the facts left out above, then the type, up to a comfortable size */
+    var said1 = box.textContent.toLowerCase();
+    if (fs === 8.4) spare.forEach(function (f) { if (!gc || over() || said1.indexOf(f.v.toLowerCase()) >= 0) return; row(gc, f.k, f.v); if (over()) gc.lastChild.remove(); });
+    if (fs === 8.4) { while (!over() && fs < 9.6) size(fs + 0.2); if (over()) size(fs - 0.2); }
+    /* then the page fills down to the footer, so the space above it matches the space under the header (Alex 2026-12-23):
+       the photos take the room, in whichever grid keeps them nearest their own shape */
+    function room() { var e = box.lastElementChild; return Math.max(0, Math.floor(box.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(e).marginBottom) || 0))); }
+    var top1 = one.querySelectorAll('img'), left = room();
+    if (left > 260 || (left > 60 && more.length < 3)) { var up = Math.min(58, Math.floor(left / 3)); [].forEach.call(top1, function (i) { i.style.height = 187 + up + 'px'; }); one.style.gridTemplateColumns = '2.95in minmax(0,1fr)' + (hasMap ? ' 1.95in' : ''); }
+    if (pc) {
+      var H = pc.offsetHeight + room(), W = box.clientWidth, best = null;
+      for (var c1 = 1; c1 <= 6; c1++) for (var r1 = 1; r1 <= 3 && c1 * r1 <= more.length; r1++) {
+        var h1 = (H - 10 * (r1 - 1)) / r1, w1 = Math.min((W - 10 * (c1 - 1)) / c1, h1 * 1.6), h2 = Math.min(h1, w1 / 1.2);
+        var bad = Math.abs(Math.log(w1 / h2 / 1.4)) + 2 * (1 - (w1 * c1 + 10 * (c1 - 1)) / W) + 2 * (1 - (h2 * r1 + 10 * (r1 - 1)) / H);
+        if (!best || bad < best.bad) best = { bad: bad, c: c1, r: r1, w: w1, h: h2 };
+      }
+      strip(Math.floor(best.h * best.r + 10 * (best.r - 1))); pc.style.gridTemplateColumns = 'repeat(' + best.c + ',' + Math.floor(best.w * 10) / 10 + 'px)'; pc.style.gridTemplateRows = 'repeat(' + best.r + ',minmax(0,1fr))';
+      more.slice(0, best.c * best.r).forEach(function (u) { var i = mk('img', '', pc); i.src = u; i.alt = ''; });
     }
+    /* few or no photos: what is still left is shared evenly above, between and below the sections */
+    left = room(); if (left > 6) { var each = Math.floor(left / (box.children.length + 1)); [].forEach.call(box.children, function (e, n) { e.style.marginTop = each + 'px'; }); }
     return S;
   }
   function loaded(S) {
