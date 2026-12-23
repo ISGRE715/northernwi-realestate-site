@@ -170,13 +170,15 @@ function isgLakeArea(svg, map, wtm) {
   slide(); if (window.ResizeObserver) new ResizeObserver(slide).observe(tabs);
   /* the lake map is never cut away: it lies over the area map until that one has drawn, then fades, and fades back in before the area map goes
      (Alex 2026-12-23: "the title buttons move and shift and wash over each other ... make it a little bit more polished") */
-  var turn = 0, since = 0, ripe = null;
-  function veil() { var t = ++turn; since = Date.now(); ripe = null; hm.classList.remove('is-thin'); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, 1400); }
-  function thin(t) { if (t === turn) hm.classList.add('is-thin'); }
+  var turn = 0, since = 0, ripe = null, row = hm.closest('.cbl__row');
+  /* the lake map goes out and the whole area map comes in together, never one half beside the other */
+  function swap(on) { hm.classList.toggle('is-thin', on); row.classList.toggle('is-area', on); }
+  function veil() { var t = ++turn; since = Date.now(); ripe = null; swap(false); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, 1400); }
+  function thin(t) { if (t === turn) swap(true); }
   function drawn() { if (ripe === turn || !hm.classList.contains('is-veil')) return; var t = ripe = turn; setTimeout(function () { thin(t); }, Math.max(0, 480 - (Date.now() - since))); }
-  function bare() { turn++; hm.classList.remove('is-veil', 'is-thin'); tabs.classList.remove('is-over'); }
+  function bare() { turn++; swap(false); hm.classList.remove('is-veil'); tabs.classList.remove('is-over'); }
   var area = isgAreaMap(hm, { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1], tabs: tabs, drawn: drawn, gone: bare, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } },
-    function () { turn++; hm.classList.remove('is-thin'); mark(0); on[0].focus({ preventScroll: true }); });
+    function () { turn++; swap(false); mark(0); on[0].focus({ preventScroll: true }); });
   on[1].addEventListener('click', function (e) {
     /* on a computer it opens across the row and the lake map stays where it is; on a phone the page swaps the two itself */
     if (matchMedia('(min-width: 992px)').matches) { e.stopImmediatePropagation(); if (on[1].classList.contains('is-on')) return; veil(); area.open(); mark(1); }
