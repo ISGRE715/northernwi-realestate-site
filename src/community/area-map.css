@@ -65,3 +65,5 @@ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padd
 body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
 @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
 @media (prefers-reduced-motion:reduce){.isg-amap{transition:none}}
+/* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */
+@media (max-width:991px){html:has(.isg-cmarea) .isg-ham{top:68%!important}}
