@@ -92,6 +92,24 @@
     e.__state = state(e.__g || ''); e.__price = (e.__state === 'is-sold' ? 'Sold ' : '') + text(e); e.textContent = e.__price;
     e.classList.add('isg-bub'); if (e.__state) e.classList.add(e.__state);
   }
+  /* THE SEARCH PAGES draw Lofty's own bubbles. Same rule: a price where it fits, a dot where it does not, homes for sale first. */
+  var soon = 0;
+  function search(wait) { clearTimeout(soon); soon = setTimeout(function () {
+    var sold = /^\/sold-listing/.test(location.pathname), set = [], all = [].map.call(document.querySelectorAll('.marker-house > .marker-shape'), function (e) {
+      var s = sold ? 'is-sold' : state(e.className);
+      e.classList.remove('is-dot'); if (s) e.classList.add(s);
+      return { e: e, k: s === 'is-sold' ? 2 : s ? 1 : 0 };
+    });
+    all.forEach(function (s) { var r = s.e.getBoundingClientRect(); s.w = r.width; s.h = r.height; s.x = r.left + r.width / 2; s.y = r.top + r.height / 2; });
+    all = all.filter(function (s) { return s.w; }).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
+    all.forEach(function (s) {
+      var l = s.x - s.w / 2, r = s.x + s.w / 2, t = s.y - s.h / 2, b = s.y + s.h / 2;
+      s.dot = set.some(function (q) { return l < q[2] + 3 && r > q[0] - 3 && t < q[3] + 3 && b > q[1] - 3; }) || all.some(function (q) { return q !== s && q.x > l - 9 && q.x < r + 9 && q.y > t - 9 && q.y < b + 9; });
+      set.push(s.dot ? [s.x - 7, s.y - 7, s.x + 7, s.y + 7] : [l, t, r, b]);
+    });
+    all.forEach(function (s) { s.e.classList.toggle('is-dot', s.dot); });
+  }, wait); }
+
   /* a number opens up: the map moves in on its homes, or lists them when they share one spot */
   function many(ev) { var e = ev.target && ev.target.closest && ev.target.closest('.isg-maplist-pin.is-many'); return e && e.__in ? e : null; }
   ['mouseenter', 'mouseover'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.nodeType === 1 && many(ev)) ev.stopImmediatePropagation(); }, { capture: true, passive: true }); });
@@ -134,6 +152,7 @@
     var c = n.classList, all = function (s) { return n.matches(s) ? [n] : n.querySelectorAll(s); };
     [].forEach.call(all('.isg-maplist-pin'), function (e) { if (e.__map) later(e.__map.getContainer(), 0); });
     [].forEach.call(all('.isg-maplegend__dot:not(.isg-maplegend__dot--comm)'), function (d) { c = d.classList; c.add('isg-bubkey'); var s = state(d.parentNode ? text(d.parentNode) : ''); if (s) c.add(s); });
+    if (c.contains('marker-house') || n.querySelector('.marker-house')) search(60);
     [].forEach.call(all('.isg-gpt'), function (g) { if (g.__gs && g.__gs.length && g.__gs.every(function (e) { return e[5]; })) g.classList.add('is-held'); });
   }
   /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */

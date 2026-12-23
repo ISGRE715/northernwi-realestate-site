@@ -65,3 +65,19 @@ html body .af-status-badge.af-status-badge:is([class*="--sold"], [class*="--clos
 
 /* the X on a card, on touch screens */
 html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .mapboxgl-popup-close-button.mapboxgl-popup-close-button { pointer-events: auto !important; right: 8px !important; top: 8px !important; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; color: #0c0f24 !important; font: 400 22px/32px Roboto, Arial, sans-serif !important; z-index: 2; }
+
+/* the search pages: Lofty's own map bubbles (northernwi.js decides which are dots) */
+html body .marker-house .marker-shape.marker-shape { display: inline-block !important; box-sizing: border-box !important; width: auto !important; min-width: 0 !important; height: var(--isg-bub-tall) !important; padding: 0 6px !important; border: 0 !important; border-radius: var(--isg-bub-corner) !important; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; font: 500 var(--isg-bub-size)/var(--isg-bub-tall) Roboto, Arial, sans-serif !important; letter-spacing: 0 !important; box-shadow: none !important; opacity: 1 !important; white-space: nowrap; }
+html body .marker-house .marker-shape.marker-shape::before { content: "$" !important; position: static !important; display: inline !important; width: auto !important; height: auto !important; margin: 0 !important; border: 0 !important; background: none !important; transform: none !important; }
+html body .marker-house .marker-shape.marker-shape::after { display: none !important; }
+html body .marker-house .marker-shape.marker-shape.is-held { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .marker-house .marker-shape.marker-shape.is-sold { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
+html body .marker-house .marker-shape.marker-shape.is-sold::before { content: "Sold $" !important; }
+html body .marker-house .marker-shape.marker-shape.is-dot { width: var(--isg-bub-dot) !important; height: var(--isg-bub-dot) !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; line-height: 0 !important; }
+html body .marker-house:hover .marker-shape.marker-shape.marker-shape { background: var(--isg-bub-on) !important; color: #fff !important; }
+html body .marker-aggre.marker-aggre { border: 0 !important; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; box-shadow: none !important; }
+html body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop) { padding: 0 !important; border: 0 !important; background: none !important; }
+html body .marker-pop .isg-lpop .isg-mc { box-shadow: 0 4px 16px rgba(12, 15, 36, .28); }
+html body .lofty-status-tag.lofty-status-tag { background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; }
+html body .lofty-status-tag.lofty-status-tag:is([class*="conting" i], [class*="pending" i], [class*="contract" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .lofty-status-tag.lofty-status-tag:is([class*="sold" i], [class*="closed" i]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
