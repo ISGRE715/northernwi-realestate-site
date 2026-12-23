@@ -28,7 +28,7 @@
   function params(q,fn){
     return q.split('&').map(function(p){
       var i=p.indexOf('=');if(i<0||p.indexOf('county')<0)return p;
-      try{var j={location:null},v=JSON.parse(dec(p.slice(i+1)));j={v:v};if(!walk(j,fn))return p;return p.slice(0,i+1)+encodeURIComponent(JSON.stringify(j.v));}catch(e){return p;}
+      try{var j={v:JSON.parse(dec(p.slice(i+1)))};if(!walk(j,fn))return p;return p.slice(0,i+1)+encodeURIComponent(JSON.stringify(j.v));}catch(e){return p;}
     }).join('&');
   }
   function addr(u,fn){
