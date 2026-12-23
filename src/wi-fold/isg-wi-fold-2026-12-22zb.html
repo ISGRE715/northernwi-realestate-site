@@ -1,0 +1,985 @@
+<style id="isg-wi-fold-css">
+/* zb 2026-12-22 (Alex: "make all lakes whether clickable or not the same typeface but make the not clickable ones a fainter color"): every lake in one lettering, sized by acres; lakes with no page are named too, fainter, and never open a card; za 2026-12-22 (Alex: "its an improvement but readability when zoomed out is poorish"): villages larger, 600 and navy, a wider white edge on every name, roads and rivers lighter so names stand clear; z 2026-12-22 (Alex: "vary font weights lettercases etc. there needs to be a better visual hierarchy", "I want to see some manrope extrabold in there. make it look like our brand"): counties Manrope 800 spaced capitals, cities Manrope 800 in two sizes, villages Manrope 500 small, large lakes Manrope 800 small spaced capitals, other lakes Roboto sentence case; y 2026-12-22 (Alex: "Too busy not visually appealing", "Use your manrope and roboto typefaces", "Draw from established standards"): towns Manrope, lakes Roboto regular, counties Roboto 500 spaced capitals; w lettering (Alex: "way to monotonous between lakes towns etc"): c1 larger cities, c2 cities, c3 villages and communities, zl lakes by acreage, ct counties. */
+.isg-wi__t.isg-wi__c1{stroke-width:.27em;font-weight:800;font-size:1.48em;letter-spacing:-.015em;word-spacing:.1em;}.isg-wi__t.isg-wi__c2{stroke-width:.32em;font-weight:800;font-size:1.24em;letter-spacing:-.01em;word-spacing:.12em;}.isg-wi__t.isg-wi__c3{stroke-width:.44em;font-weight:600;font-size:1em;word-spacing:.1em;fill:#0C0F24;}
+.isg-wi__t.isg-wi__zl{stroke-width:.42em;font-family:Manrope,sans-serif;font-weight:800;fill:#3d6a9e;font-size:.7em;letter-spacing:.06em;word-spacing:.1em;}.isg-wi__t.isg-wi__z1{font-size:.8em;letter-spacing:.1em;}.isg-wi__t.isg-wi__z3{font-size:.66em;}.isg-wi__t.isg-wi__z0{fill:#86a1c0;}
+.isg-wi__t.isg-wi__ct{stroke-width:.36em;font-weight:800;letter-spacing:.16em;fill:#686672;}.isg-wi .isg-wi__hw{stroke:#cbcbcb;}.isg-wi .isg-wi__hw-CX,.isg-wi .isg-wi__hw-CTH{stroke:#dcdcdc;}.isg-wi .isg-wi__rv{stroke:#c2cedb;}.isg-wi,.isg-wi *{-webkit-tap-highlight-color:transparent;}
+.isg-wi__t.isg-wi__zs{fill:#ffffff;stroke:none;}.isg-wi__zk{fill:#0C0F24;fill-rule:evenodd;}.isg-wibox .isg-wibox__fi{align-items:baseline;}.isg-wibox .isg-wibox__fi span:last-child{max-width:170px;text-align:right;}
+.isg-wi.is-fs{position:fixed !important;left:0 !important;top:0 !important;width:100% !important;height:100vh !important;height:100dvh !important;max-width:none !important;margin:0 !important;padding:0 !important;z-index:2147483000;background:#ffffff;overflow:hidden !important;touch-action:none;overscroll-behavior:none;animation:isgfs .18s ease;}@keyframes isgfs{from{opacity:0}to{opacity:1}}
+.isg-wi.is-fs svg.isg-wi__svg{width:100% !important;height:100% !important;touch-action:none !important;}.isg-wi.is-fs .isg-wi__reset{display:none !important;}
+.isg-wi__fsc{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:8;display:flex;gap:8px;}.isg-wi__fsb{background:#0C0F24;color:#ffffff;border:0;border-radius:0;font:500 12px/1 Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:16px 16px;}
+html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.isg-mapfs .rev_cta_container,html.isg-mapfs .awesome-frontend-nav{visibility:hidden !important;}
+@media (max-width:767px){
+.isg-wi-head .isg-wi-intro p{font-size:var(--isg-fs,16px) !important;line-height:var(--isg-lh,1.6) !important;text-align:justify !important;-webkit-hyphens:manual;hyphens:manual;text-wrap:pretty;margin-bottom:var(--isg-pg,14px) !important;}
+.isg-wi-head .isg-wi-intro p:last-child{margin-bottom:0 !important;}
+.isg-wi-head .isg-wi-title{margin-bottom:var(--isg-tm,22px) !important;}
+.isg-wi-head.isg-fold{row-gap:var(--isg-gap,28px) !important;}
+.isg-wi-head.isg-fold .isg-wi-head__stats{position:relative;padding:var(--isg-sp,24px) 0 !important;}
+.isg-wi-head.isg-fold.isg-fold--fit .isg-wi-head__stats{padding-bottom:calc(var(--isg-sp,24px) + 10px) !important;}
+.isg-wi-head.isg-fold .isg-statx > *{padding-top:var(--isg-cp,16px) !important;padding-bottom:var(--isg-cp,16px) !important;}
+.isg-tabsp{float:right;clear:right;width:0;}
+.isg-fold-cue{position:absolute;left:50%;bottom:calc(var(--isg-sp,24px) / 2 - 1px);width:18px;height:9px;margin-left:-9px;pointer-events:none;display:none;}
+.isg-fold-cue svg{display:block;width:18px;height:9px;}
+.isg-fold.isg-fold--fit .isg-fold-cue{display:block;}
+html.isg-scrolled .isg-fold-cue{display:none !important;}
+}
+</style>
+<script id="isg-wi-fold">
+(function(){
+  var p=location.pathname;
+  if(p!=='/wi/'&&p!=='/wi')return;
+  var W=0,busy=false,de=document.documentElement;
+  var GAPS=[[22,24,18,12,12],[16,18,14,10,10],[12,14,12,8,8]];
+  function q(s){return document.querySelector(s);}
+  // 2026-12-22 r (Alex: "make sure this text is justified too. No hyphenating words"): the intro is always justified.
+  // The site-wide wide-gap guard may set it left; undo that here, and pick a text size whose justified gaps stay small.
+  function unleft(){var ps=document.querySelectorAll('.isg-wi-head .isg-wi-intro p, .isg-wi-head .isg-wi-intro');for(var i=0;i<ps.length;i++){var p=ps[i];if(p.style.getPropertyValue('text-align')){p.style.removeProperty('text-align');}if(p.hasAttribute('data-isg-jl'))p.removeAttribute('data-isg-jl');}}
+  function wgap(){var it=q('.isg-wi-head .isg-wi-intro');if(!it)return 0;var ps=it.querySelectorAll('p'),worst=0,r=document.createRange();
+    for(var x=0;x<ps.length;x++){var p=ps[x],fs=parseFloat(getComputedStyle(p).fontSize)||16,tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null),node,lines={};
+      while((node=tw.nextNode())){var tx=node.nodeValue,re=/[^ ]+/g,m;while((m=re.exec(tx))){r.setStart(node,m.index);r.setEnd(node,m.index+m[0].length);var rs=r.getClientRects();for(var k=0;k<rs.length;k++){if(rs[k].width<1)continue;var key=Math.round(rs[k].top);(lines[key]=lines[key]||[]).push([rs[k].left,rs[k].right]);}}}
+      var keys=Object.keys(lines).map(Number).sort(function(a,b){return a-b;});
+      for(var i=0;i<keys.length-1;i++){var L=lines[keys[i]].sort(function(a,b){return a[0]-b[0];});for(var j=1;j<L.length;j++)worst=Math.max(worst,(L[j][0]-L[j-1][1])/fs);}}
+    return worst;}
+  function setv(h,c){
+    var n=['fs','lh','tm','gap','sp','pg','cp'];
+    for(var i=0;i<n.length;i++)h.style.setProperty('--isg-'+n[i],i===1?String(c[i]):c[i]+'px');
+  }
+  function clearNotch(){
+    var o=document.querySelectorAll('.isg-tabsp');
+    for(var i=0;i<o.length;i++)o[i].parentNode.removeChild(o[i]);
+  }
+  function notch(){
+    clearNotch();
+    var t=q('a.isg-ham'),it=q('.isg-wi-head .isg-wi-intro');
+    if(!t||!it)return;
+    var tb=t.getBoundingClientRect(),ib=it.getBoundingClientRect();
+    if(!tb.height||tb.left>=ib.right)return;
+    var y=tb.top+window.scrollY,ps=it.querySelectorAll('p');
+    for(var j=0;j<ps.length;j++){
+      var pb=ps[j].getBoundingClientRect(),pt=pb.top+window.scrollY,pe=pt+pb.height;
+      if(y+tb.height<pt||y>pe)continue;
+      var a=document.createElement('span'),b=document.createElement('span');
+      a.className='isg-tabsp';b.className='isg-tabsp';
+      a.style.height=Math.max(0,y-pt-4)+'px';
+      b.style.height=(tb.height+8)+'px';b.style.width=Math.ceil(ib.right-tb.left+6)+'px';
+      ps[j].insertBefore(b,ps[j].firstChild);ps[j].insertBefore(a,b);
+      if(y>=pt)break;
+    }
+  }
+  function cue(st){
+    if(st.querySelector('.isg-fold-cue'))return;
+    var c=document.createElement('span');c.className='isg-fold-cue';c.setAttribute('aria-hidden','true');
+    c.innerHTML='<svg viewBox="0 0 18 9" fill="none" stroke="#000" stroke-width="1.5"><path d="M1 1l8 7 8-7"/></svg>';
+    st.appendChild(c);
+  }
+  function fit(force){
+    if(busy)return;
+    var h=q('.isg-wi-head'),st=q('.isg-wi-head__stats');
+    if(!h||!st||!st.querySelector('.isg-statx'))return;
+    if(window.innerWidth>767){h.classList.remove('isg-fold','isg-fold--fit');clearNotch();W=0;return;}
+    if(!force&&W===window.innerWidth)return;
+    busy=true;W=window.innerWidth;
+    var H=Math.round(Math.min(window.innerHeight,(window.visualViewport&&window.visualViewport.height)||1e9));
+    var y0=window.scrollY,pick=null,i,g,fs,free;
+    h.classList.add('isg-fold','isg-fold--fit');cue(st);
+    function tryc(c){setv(h,c);notch();return H-(st.getBoundingClientRect().bottom+y0);}
+    for(g=0;g<GAPS.length&&!pick;g++){
+      for(fs=18;fs>=14.5;fs-=0.25){
+        var c=[fs,1.5].concat(GAPS[g]);free=tryc(c);
+        if(free>=0){pick=c;break;}
+        if(g===0&&fs<=16)break;
+      }
+    }
+    // 2026-12-22 q: Alex's phone renders text smaller than its CSS size (Android text scaling), so 18px still left a band. Grow past 18 while it fits.
+    if(pick&&pick[0]>=18){for(var up=18.25;up<=24.001;up+=0.25){var cu=pick.slice();cu[0]=up;if(tryc(cu)>=0)pick=cu;else break;}}
+    // r: from the chosen size, step down up to 1.5px for the first size whose justified word gaps stay under 0.6em
+    if(pick){unleft();if(wgap()>0.6){var best=null;for(var dn=0.25;dn<=1.5001;dn+=0.25){var cd=pick.slice();cd[0]=pick[0]-dn;if(tryc(cd)<0)continue;if(wgap()<=0.6){best=cd;break;}}if(best)pick=best;}}
+    if(pick){
+      for(var lh=1.52;lh<=1.8001;lh+=0.02){var c2=pick.slice();c2[1]=Math.round(lh*100)/100;var f2=tryc(c2);if(f2>=0){pick=c2;free=f2;}else break;}
+      free=tryc(pick);
+      // s: leftover room goes to line spacing first (up to 1.8), then is shared by the space above the text, between paragraphs and above the numbers
+      pick[2]+=free/3;pick[3]+=free/3;pick[5]+=free/3;free=tryc(pick);
+      if(Math.abs(free)>0.4){pick[3]+=free;tryc(pick);}
+    }else{
+      h.classList.remove('isg-fold--fit');setv(h,[16,1.5].concat(GAPS[0]));notch();
+    }
+    HH=window.innerHeight;
+    busy=false;
+  }
+  window.ISG_WIFOLD=fit;
+  if(window.MutationObserver){var jo=0,joi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro');if(it&&!jo){jo=new MutationObserver(function(){if(window.innerWidth<=767)unleft();});jo.observe(it,{subtree:true,attributes:true,attributeFilter:['style','data-isg-jl']});unleft();clearInterval(joi);}},300);setTimeout(function(){clearInterval(joi);},15000);}
+  // 2026-12-22 (Alex: big empty band under the text on his phone): the fit ran before the web font or the final screen height,
+  // so the text later shrank and the spare room was left as a gap. Refit when the text box or the screen height changes while at the top.
+  var HH=0,rt=null;
+  function refit(){if(window.scrollY>8||window.innerWidth>767)return;clearTimeout(rt);rt=setTimeout(function(){fit(true);},120);}
+  if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(refit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',refit);}
+  // 2026-12-22 p (Alex's phone still showed the band): the head above the text settled after the fit and moved the text up, leaving the room
+  // between text and numbers; nothing changed size, so nothing re-ran. Also refit when that gap is too big while the text is below its largest size.
+  function room(){var st=q('.isg-wi-head__stats'),it=q('.isg-wi-head .isg-wi-intro');if(!st||!W)return;var sr=st.getBoundingClientRect(),b=sr.bottom+window.scrollY,H=Math.round(Math.min(window.innerHeight,(window.visualViewport&&window.visualViewport.height)||1e9));if(Math.abs(H-b)>3){refit();return;}
+    if(it){var hh=q('.isg-wi-head'),fs=parseFloat(hh&&hh.style.getPropertyValue('--isg-fs'))||18;if(fs<23.9&&sr.top-it.getBoundingClientRect().bottom>44)refit();}}
+  var rpi=setInterval(function(){if(!busy)room();},600);setTimeout(function(){clearInterval(rpi);},20000);
+  if(window.ResizeObserver){var ro=0,roi=setInterval(function(){var it=q('.isg-wi-head .isg-wi-intro'),hd=q('.isg-wi-head');if(it&&hd&&!ro){ro=new ResizeObserver(function(){if(!busy)room();});ro.observe(it);ro.observe(hd);var sx=q('.isg-wi-head__stats');if(sx)ro.observe(sx);clearInterval(roi);}},300);setTimeout(function(){clearInterval(roi);},15000);}
+  window.addEventListener('load',function(){setTimeout(room,300);});[2500,5000,9000].forEach(function(t){setTimeout(room,t);});
+  function cards(){
+    var m=q('.isg-wi'),box=m&&m.querySelector('.isg-wibox');
+    if(!box||m.__cards)return;
+    if(!(window.matchMedia&&window.matchMedia('(hover: none), (pointer: coarse)').matches))return;
+    m.__cards=1;
+    var go=null,goT=0,pend=0,ptm=0,hid=0;
+    function fits(g){var nm=g.textContent.replace(/^(Open|View) /,'').replace(/ County$/,'');return nm&&box.textContent.indexOf(nm)>=0;}
+    new MutationObserver(function(){
+      var all=box.querySelectorAll('.isg-wibox__go'),now=Date.now(),i;
+      for(i=0;i<all.length;i++){if(all[i].textContent.indexOf('Open ')===0)all[i].textContent='View '+all[i].textContent.slice(5);}
+      if(all.length){var cur=all[all.length-1];for(i=0;i<all.length-1;i++)all[i].parentNode.removeChild(all[i]);if(cur!==go){go=cur;goT=now;}return;}
+      if(go&&now-goT<1200&&box.classList.contains('is-on')&&fits(go))box.appendChild(go);
+    }).observe(box,{childList:true});
+    function hide(){
+      hid=1;box.style.transition='none';box.style.opacity='0';
+      if(window.ISG&&ISG.wiHook)ISG.wiHook(null);
+    }
+    window.addEventListener('pointerdown',function(e){
+      if(e.pointerType!=='touch'||e.isgRe||!e.target.closest)return;
+      if(!e.target.closest('.isg-wi')||e.target.closest('.isg-wibox'))return;
+      if(pend){clearTimeout(ptm);pend=0;e.stopImmediatePropagation();hide();return;}
+      if(!box.classList.contains('is-on'))return;
+      e.stopImmediatePropagation();
+      var tg=e.target,x=e.clientX,y=e.clientY,id=e.pointerId;
+      pend=1;
+      ptm=setTimeout(function(){pend=0;var ev=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerType:'touch',isPrimary:true,pointerId:id});ev.isgRe=1;tg.dispatchEvent(ev);},140);
+    },true);
+    m.addEventListener('touchstart',function(e){if(!e.isgCz&&e.touches&&e.touches.length>1&&box.classList.contains('is-on'))hide();},{passive:true,capture:true});
+    window.addEventListener('touchend',function(e){
+      if(hid&&(!e.touches||!e.touches.length))setTimeout(function(){hid=0;box.style.transition='';box.style.opacity='';},350);
+    },{passive:true});
+  }
+  var pn=0,piv=setInterval(function(){cards();if(q('.isg-wi .isg-wibox')||++pn>40)clearInterval(piv);},500);
+  function ready(){return de.classList.contains('isg-ready');}
+  function sc(){de.classList.toggle('isg-scrolled',window.scrollY>8);}
+  window.addEventListener('scroll',sc,{passive:true});
+  window.addEventListener('resize',function(){if(HH&&Math.abs(window.innerHeight-HH)>2&&window.innerWidth===W)refit();else fit(false);});
+  var n=0,iv=setInterval(function(){if(ready()||++n>16){clearInterval(iv);return;}fit(true);},250);
+  var so=new MutationObserver(function(){var st=q('.isg-wi-head__stats');if(st&&st.querySelector('.isg-statx')){so.disconnect();fit(true);}});
+  so.observe(de,{childList:true,subtree:true});
+  setTimeout(function(){so.disconnect();},15000);
+  if(ready())fit(true);
+  else{
+    var mo=new MutationObserver(function(){if(ready()){mo.disconnect();fit(true);}});
+    mo.observe(de,{attributes:true,attributeFilter:['class']});
+  }
+  document.addEventListener('DOMContentLoaded',function(){if(!ready())fit(true);});
+})();
+try{localStorage.removeItem('isg_pz')}catch(e){}
+(function(){
+// isg-wi GL renderer: draws the still map layers with WebGL. Fills by stencil (exact fill rule, no triangulation),
+// strokes as screen-width quads (same line width at every zoom), forest pattern from a texture tile, bottom fade.
+// Same renderer at rest and while pinching, so nothing changes when fingers lift. Backslash-free on purpose.
+function isgGL(cv, dpr){
+var gl=cv.getContext('webgl',{antialias:true,stencil:true,premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:false})
+if(!gl){return null}
+function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){throw new Error(gl.getShaderInfoLog(s))}return s}
+function prog(vs,fs){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){throw new Error(gl.getProgramInfoLog(p))}return p}
+// map units -> device px: (x-u.x)*u.z ; device px -> clip
+var VF=['attribute vec2 a;uniform vec3 u;uniform vec2 r;varying vec2 m;',
+'void main(){m=a;vec2 d=(a-u.xy)*u.z;gl_Position=vec4(d.x/r.x*2.0-1.0,1.0-d.y/r.y*2.0,0.0,1.0);}'].join(' ')
+var FF=['#ifdef GL_FRAGMENT_PRECISION_HIGH',' precision highp float;','#else',' precision mediump float;','#endif','uniform vec4 c;uniform float t;uniform vec2 tw;uniform vec4 q;uniform vec3 d1;uniform vec3 d2;uniform vec4 dc;varying vec2 m;','void main(){if(t>0.5){vec2 px=vec2(gl_FragCoord.x,q.w-gl_FragCoord.y)+q.yz;vec2 p=mod(px,tw*q.x)/q.x;','float a1=clamp((d1.z-length(p-d1.xy))*q.x+0.5,0.0,1.0);float a2=clamp((d2.z-length(p-d2.xy))*q.x+0.5,0.0,1.0);','float cv=max(a1,a2);float rk=min(d1.z,d2.z)*q.x;float a=mix(dc.a,cv,smoothstep(0.25,0.6,rk))*c.a;','gl_FragColor=vec4(dc.rgb*a,a);}else{gl_FragColor=vec4(c.rgb*c.a,c.a);}}'].join(String.fromCharCode(10))
+// stroke: a=this end, b=other end, e=(side,cap) ; width w in device px
+var VS=['attribute vec2 a;attribute vec2 b;attribute vec2 e;uniform vec3 u;uniform vec2 r;uniform float w;',
+'void main(){vec2 p=(a-u.xy)*u.z;vec2 q=(b-u.xy)*u.z;vec2 d=q-p;float l=length(d);d=l>0.0?d/l:vec2(1.0,0.0);vec2 n=vec2(-d.y,d.x);',
+'vec2 o=p+n*e.x*w*0.5-d*e.y*w*0.5;gl_Position=vec4(o.x/r.x*2.0-1.0,1.0-o.y/r.y*2.0,0.0,1.0);}'].join(' ')
+var FS=['precision mediump float;uniform vec4 c;void main(){gl_FragColor=vec4(c.rgb*c.a,c.a);}'].join(' ')
+// fade: y in map units, alpha ramps 0 at f.x to 1 at f.y
+var VD=['attribute vec2 a;uniform vec3 u;uniform vec2 r;varying float y;',
+'void main(){y=a.y;vec2 d=(a-u.xy)*u.z;gl_Position=vec4(d.x/r.x*2.0-1.0,1.0-d.y/r.y*2.0,0.0,1.0);}'].join(' ')
+var FD=['precision mediump float;uniform vec2 f;varying float y;void main(){float k=clamp((y-f.x)/(f.y-f.x),0.0,1.0);gl_FragColor=vec4(0.0,0.0,0.0,k);}'].join(' ')
+var PF=prog(VF,FF),PS=prog(VS,FS),PD=prog(VD,FD)
+function loc(p,names){var o={};names.forEach(function(nm){o[nm]=gl.getUniformLocation(p,nm)});o.a=gl.getAttribLocation(p,'a');o.b=gl.getAttribLocation(p,'b');o.e=gl.getAttribLocation(p,'e');return o}
+var LF=loc(PF,['u','r','c','t','tw','q','d1','d2','dc']),LS=loc(PS,['u','r','c','w']),LD=loc(PD,['u','r','f'])
+// ---- path parsing (absolute points per subpath, curves flattened) without regular expressions
+function num(d,st){var i=st.i,n=d.length;while(i<n){var ch=d.charCodeAt(i);if(ch===32||ch===44||ch===10||ch===13||ch===9){i++}else{break}}var j=i;if(d[j]==='-'||d[j]==='+'){j++}var dot=0;while(j<n){var c2=d.charCodeAt(j);if(c2>=48&&c2<=57){j++}else if(c2===46&&!dot){dot=1;j++}else if((c2===101||c2===69)&&j>i){j++;if(d[j]==='-'||d[j]==='+'){j++}}else{break}}st.i=j;return parseFloat(d.slice(i,j))}
+function isCmd(ch){return (ch>=65&&ch<=90)||(ch>=97&&ch<=122)}
+function parse(d,M){var st={i:0},n=d.length,c='',x=0,y=0,sx=0,sy=0,subs=[],cur=null,qx=0,qy=0
+function P(px,py){return [M.a*px+M.c*py+M.e,M.b*px+M.d*py+M.f]}
+function add(px,py){var t=P(px,py);cur.p.push(t[0],t[1])}
+function quad(x1,y1,x2,y2){var k;for(k=1;k<=8;k++){var tt=k/8,mt=1-tt;add(mt*mt*x+2*mt*tt*x1+tt*tt*x2,mt*mt*y+2*mt*tt*y1+tt*tt*y2)}x=x2;y=y2}
+function cub(x1,y1,x2,y2,x3,y3){var k;for(k=1;k<=10;k++){var tt=k/10,mt=1-tt;add(mt*mt*mt*x+3*mt*mt*tt*x1+3*mt*tt*tt*x2+tt*tt*tt*x3,mt*mt*mt*y+3*mt*mt*tt*y1+3*mt*tt*tt*y2+tt*tt*tt*y3)}x=x3;y=y3}
+while(true){while(st.i<n){var ch=d.charCodeAt(st.i);if(ch===32||ch===44||ch===10||ch===13||ch===9){st.i++}else{break}}if(st.i>=n){break}
+var cc=d.charCodeAt(st.i);if(isCmd(cc)){c=d[st.i];st.i++}else if(!c){return null}
+var a1,a2,a3,a4,a5,a6
+switch(c){
+case 'M':x=num(d,st);y=num(d,st);cur={p:[],z:0};subs.push(cur);add(x,y);sx=x;sy=y;c='L';break
+case 'm':x+=num(d,st);y+=num(d,st);cur={p:[],z:0};subs.push(cur);add(x,y);sx=x;sy=y;c='l';break
+case 'L':x=num(d,st);y=num(d,st);add(x,y);break
+case 'l':x+=num(d,st);y+=num(d,st);add(x,y);break
+case 'H':x=num(d,st);add(x,y);break
+case 'h':x+=num(d,st);add(x,y);break
+case 'V':y=num(d,st);add(x,y);break
+case 'v':y+=num(d,st);add(x,y);break
+case 'Q':a1=num(d,st);a2=num(d,st);a3=num(d,st);a4=num(d,st);quad(a1,a2,a3,a4);break
+case 'q':a1=x+num(d,st);a2=y+num(d,st);a3=x+num(d,st);a4=y+num(d,st);quad(a1,a2,a3,a4);break
+case 'C':a1=num(d,st);a2=num(d,st);a3=num(d,st);a4=num(d,st);a5=num(d,st);a6=num(d,st);cub(a1,a2,a3,a4,a5,a6);break
+case 'c':a1=x+num(d,st);a2=y+num(d,st);a3=x+num(d,st);a4=y+num(d,st);a5=x+num(d,st);a6=y+num(d,st);cub(a1,a2,a3,a4,a5,a6);break
+case 'Z':case 'z':if(cur){cur.z=1}x=sx;y=sy;c='';break
+default:return null}
+if(!cur){return null}}
+return subs}
+// ---- geometry for a list of items: fills as triangle fans (for the stencil), strokes as quads
+var F=[],S=[],QD=[]
+function build(items){F=[];S=[];QD=[];var fo=0,so=0
+items.forEach(function(it){var M=it.m||{a:1,b:0,c:0,d:1,e:0,f:0},subs=parse(it.d||'',M)
+it.g=null;if(!subs){return}
+var bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9,fv=[],sv=[]
+subs.forEach(function(s){var p=s.p,n=p.length/2,i
+for(i=0;i<n;i++){var px=p[2*i],py=p[2*i+1];if(px<bx0){bx0=px}if(py<by0){by0=py}if(px>bx1){bx1=px}if(py>by1){by1=py}}
+for(i=1;i+1<n;i++){fv.push(p[0],p[1],p[2*i],p[2*i+1],p[2*i+2],p[2*i+3])}
+var m=s.z?n:n-1
+for(i=0;i<m;i++){var j=(i+1)%n,ax=p[2*i],ay=p[2*i+1],bx=p[2*j],by=p[2*j+1]
+if(ax===bx&&ay===by){continue}
+// two triangles; each vertex: this end, other end, side, cap(+1 extends backwards from this end)
+sv.push(ax,ay,bx,by,1,1, ax,ay,bx,by,-1,1, bx,by,ax,ay,1,1, ax,ay,bx,by,1,1, bx,by,ax,ay,1,1, bx,by,ax,ay,-1,1)}})
+it.g={fo:F.length/2,fn:fv.length/2,so:S.length/6,sn:sv.length/6,bb:[bx0,by0,bx1,by1],qo:QD.length/2}
+for(var q1=0;q1<fv.length;q1++){F.push(fv[q1])}for(var q2=0;q2<sv.length;q2++){S.push(sv[q2])}
+QD.push(bx0,by0,bx1,by0,bx0,by1,bx1,by0,bx1,by1,bx0,by1)})
+QD.push(-1e5,-1e5,1e5,-1e5,-1e5,1e5,1e5,-1e5,1e5,1e5,-1e5,1e5)
+gl.bindBuffer(gl.ARRAY_BUFFER,bF);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(F),gl.STATIC_DRAW)
+gl.bindBuffer(gl.ARRAY_BUFFER,bS);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(S),gl.STATIC_DRAW)
+gl.bindBuffer(gl.ARRAY_BUFFER,bQ);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(QD),gl.STATIC_DRAW)
+F=null;S=null;bigQ=QD.length/2-6;QD=null}
+var bF=gl.createBuffer(),bS=gl.createBuffer(),bQ=gl.createBuffer(),bigQ=0
+// ---- colours
+var CC={}
+function col(s){if(CC[s]){return CC[s]}var a=s.slice(s.indexOf('(')+1,s.lastIndexOf(')')).split(',').map(parseFloat)
+var r=[a[0]/255,a[1]/255,a[2]/255,a.length>3?a[3]:1];CC[s]=r;return r}
+// ---- pattern texture
+var tex=null,tw=[1,1]
+function setTile(t){if(!t){tex=null;return}tex=t;tw=[t.w,t.h]}
+// the forest dots grow with the map; from twice the resting size on they fade back so names and water lead
+function calm(k){var c=W.ISG&&W.ISG.wiCrop,f=c&&c.VW?k*c.VW/cv.width:1;return Math.max(0.4,Math.min(1,1.3-0.3*f))}
+// ---- draw a list of layers at view v (map units [x,y,w,h]); k = device px per map unit
+function draw(list,v,k,fade){var W=cv.width,H=cv.height
+gl.viewport(0,0,W,H);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE)
+gl.clearColor(0,0,0,0);gl.clearStencil(0);gl.stencilMask(255);gl.clear(gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT)
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.STENCIL_TEST)
+var vx0=v[0],vy0=v[1],vx1=v[0]+v[2],vy1=v[1]+v[3],cur=null
+function use(p,L,buf,stride){if(cur!==p){gl.useProgram(p);cur=p}gl.uniform3f(L.u,vx0,vy0,k);gl.uniform2f(L.r,W,H);gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+if(stride===2){gl.enableVertexAttribArray(L.a);gl.vertexAttribPointer(L.a,2,gl.FLOAT,false,8,0)}
+else{gl.enableVertexAttribArray(L.a);gl.vertexAttribPointer(L.a,2,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(L.b);gl.vertexAttribPointer(L.b,2,gl.FLOAT,false,24,8);gl.enableVertexAttribArray(L.e);gl.vertexAttribPointer(L.e,2,gl.FLOAT,false,24,16)}}
+function off(){[0,1,2,3].forEach(function(i){gl.disableVertexAttribArray(i)})}
+// runs: consecutive visible shapes with the same paint are drawn in one pass (their geometry sits side by side)
+var runs=[],R=null
+list.forEach(function(Ly){if(!Ly.op){R=null;return}
+for(var i=0;i<Ly.items.length;i++){var it=Ly.items[i],g=it.g
+if(!it.on||!g){continue}
+var a=Ly.op*it.o,kind=it.f?'f':(it.s?'s':'')
+if(!kind){continue}
+var key=kind==='f'?('f|'+it.f+'|'+it.rule+'|'+(it.pat?1:0)+'|'+(a*(isNaN(it.fo)?1:it.fo))):('s|'+it.s+'|'+it.sw+'|'+(it.ns?1:0)+'|'+(a*(isNaN(it.so)?1:it.so)))
+var b=g.bb
+if(R&&R.key===key&&it.rule!=='evenodd'&&(kind==='f'?R.end===g.fo:R.end===g.so)){R.end+=kind==='f'?g.fn:g.sn
+if(b[0]<R.bb[0]){R.bb[0]=b[0]}if(b[1]<R.bb[1]){R.bb[1]=b[1]}if(b[2]>R.bb[2]){R.bb[2]=b[2]}if(b[3]>R.bb[3]){R.bb[3]=b[3]}continue}
+R={key:key,kind:kind,it:it,a:a,st:kind==='f'?g.fo:g.so,end:kind==='f'?g.fo+g.fn:g.so+g.sn,bb:[b[0],b[1],b[2],b[3]]}
+runs.push(R)}
+R=null})
+function quad(b,e){gl.bindBuffer(gl.ARRAY_BUFFER,bX);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([b[0]-e,b[1]-e,b[2]+e,b[1]-e,b[0]-e,b[3]+e,b[2]+e,b[1]-e,b[2]+e,b[3]+e,b[0]-e,b[3]+e]),gl.STREAM_DRAW)
+gl.vertexAttribPointer(LF.a,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,6)}
+runs.forEach(function(R){var it=R.it,b=R.bb,n=R.end-R.st
+if(!n){return}
+if(R.kind==='f'){if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1){return}
+off();use(PF,LF,bF,2)
+gl.colorMask(false,false,false,false);gl.stencilFunc(gl.ALWAYS,0,255)
+if(it.rule==='evenodd'){gl.stencilOp(gl.KEEP,gl.KEEP,gl.INVERT);gl.stencilMask(1)}
+else{gl.stencilOpSeparate(gl.FRONT,gl.KEEP,gl.KEEP,gl.INCR_WRAP);gl.stencilOpSeparate(gl.BACK,gl.KEEP,gl.KEEP,gl.DECR_WRAP);gl.stencilMask(255)}
+gl.drawArrays(gl.TRIANGLES,R.st,n)
+gl.colorMask(true,true,true,true);gl.stencilMask(255)
+gl.stencilFunc(gl.NOTEQUAL,0,it.rule==='evenodd'?1:255);gl.stencilOp(gl.ZERO,gl.ZERO,gl.ZERO)
+var fc=it.pat?[1,1,1,1]:col(it.f),fa=R.a*(isNaN(it.fo)?1:it.fo)*fc[3]*(it.pat?calm(k):1)
+gl.uniform4f(LF.c,fc[0],fc[1],fc[2],fa)
+if(it.pat&&tex){var o1=((vx0%tw[0])+tw[0])%tw[0],o2=((vy0%tw[1])+tw[1])%tw[1],D1=tex.d[0],D2=tex.d[1]||tex.d[0];gl.uniform1f(LF.t,1);gl.uniform2f(LF.tw,tw[0],tw[1]);gl.uniform4f(LF.q,k,o1*k,o2*k,H);gl.uniform3f(LF.d1,D1[0],D1[1],D1[2]);gl.uniform3f(LF.d2,D2[0],D2[1],D2[2]);gl.uniform4f(LF.dc,tex.c[0],tex.c[1],tex.c[2],tex.av)}else{gl.uniform1f(LF.t,0)}
+quad(b,1/k)
+return}
+var wpx=it.ns?it.sw*dpr:it.sw*k
+if(!(wpx>0)){return}
+var e=wpx/k+2/k
+if(b[2]+e<vx0||b[0]-e>vx1||b[3]+e<vy0||b[1]-e>vy1){return}
+off();use(PS,LS,bS,6)
+var sc=col(it.s),sa=R.a*(isNaN(it.so)?1:it.so)*sc[3]
+gl.stencilMask(255);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR)
+gl.uniform4f(LS.c,sc[0],sc[1],sc[2],sa);gl.uniform1f(LS.w,wpx)
+gl.drawArrays(gl.TRIANGLES,R.st,n)
+off();use(PF,LF,bQ,2);gl.colorMask(false,false,false,false);gl.stencilFunc(gl.ALWAYS,0,255);gl.stencilOp(gl.ZERO,gl.ZERO,gl.ZERO)
+quad(b,e);gl.colorMask(true,true,true,true)})
+gl.disable(gl.STENCIL_TEST)
+if(fade&&fade[0]<1e9){off();gl.useProgram(PD);cur=PD;gl.uniform3f(LD.u,vx0,vy0,k);gl.uniform2f(LD.r,W,H);gl.uniform2f(LD.f,fade[0],fade[1])
+gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA)
+gl.bindBuffer(gl.ARRAY_BUFFER,bQ);gl.enableVertexAttribArray(LD.a);gl.vertexAttribPointer(LD.a,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,bigQ,6)
+gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+off()}
+var bX=gl.createBuffer()
+return {gl:gl,build:build,draw:draw,setTile:setTile,lost:function(){return gl.isContextLost()}}}
+
+
+// isg-wi-fold w, phone map drawing (2026-12-22). Phones only (the bundle adds pinch only where hover is none).
+// The still layers of the /wi/ map (land, water, forest dots, roads, rivers, borders) are drawn as vectors onto two canvases,
+// one under the tap highlights and one over them, in the map's own layer order. Both are redrawn sharp at every frame of a
+// pinch and after any change at rest, from the same shapes, so there is never a stretched picture and nothing is swapped
+// on release. The original SVG layers stay in place, hidden, so taps and highlights work as before. Names and road shields
+// show through a top layer of live copies that follows the pinch at their resting size.
+var NS='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink',D=document,W=window
+var DYN=/(^| )isg-wi__(zos|top|lxs|pzl)( |$)/,TOP=/(^| )isg-wi__(labels|shs)( |$)/
+var BIG=['Superior','Rice Lake','Ashland'],CITY=['Ladysmith','Barron','Hayward','Spooner','Park Falls','Chetek','Washburn','Cumberland','Phillips','Hurley','Shell Lake','Mellen','Bayfield','Montreal']
+function tier(n){return BIG.indexOf(n)>=0?'isg-wi__c1':CITY.indexOf(n)>=0?'isg-wi__c2':'isg-wi__c3'}
+// every town name gets its size class, on computers too; the bundle rebuilds the names on a resize
+function dress(root){[].forEach.call(root.querySelectorAll('text.isg-wi__t'),function(t){if(t.__tr||/isg-wi__(ct|zl|c1|c2|c3)( |$)/.test(t.getAttribute('class'))){return}t.__tr=1;t.classList.add(tier(t.textContent));edge(t)})}
+// Superior sits at the map's left edge: its name moves in just enough to show whole on a phone, and back to its town as the map zooms
+function edge(t){var c=W.ISG&&W.ISG.wiCrop;if(t.textContent!=='Superior'||!c||!t.closest('.isg-wi__rest')){return}var f=parseFloat(getComputedStyle(t).fontSize)||0,x=+t.getAttribute('x'),m=c.VX+f*2.1+f*0.3;if(f&&x<m){t.__sx=m-x;t.setAttribute('x',Math.round(m*10)/10)}}
+;(function(){var n=0,iv=setInterval(function(){var A=D.querySelector('svg.isg-wi__svg g.isg-wi__labels');if(A&&!A.__dr){A.__dr=1;dress(A);new MutationObserver(function(){dress(A)}).observe(A,{childList:true,subtree:true})}if(A||++n>600){clearInterval(iv)}},100)})()
+function vw(){var c=W.ISG&&W.ISG.wiCrop
+return c?c.VW:0}
+function base(t){if(!t.__isgb){t.style.fontSize=''
+t.style.strokeWidth=''
+var cs=getComputedStyle(t)
+t.__isgb=[parseFloat(cs.fontSize)||0,parseFloat(cs.strokeWidth)||0]}return t.__isgb}
+function size(root,w){var V=vw()
+if(!V||!w){return}var z=w/V,on=z<0.995
+;[].forEach.call(root.querySelectorAll('text.isg-wi__t'),function(t){if(t.__zt){return}var b=base(t)
+if(on&&b[0]){t.style.fontSize=(b[0]*z)+'px'
+if(b[1]){t.style.strokeWidth=(b[1]*z)+'px'}}else{t.style.fontSize=''
+t.style.strokeWidth=''}})
+if(root.__isgzt){root.__isgzt.upd(z)}}
+// 2026-12-22 t (TM-57): the smaller town names, until now shown only when their county is lit, fade in as the map is zoomed in.
+// Every name keeps its resting size on screen. Each has a zoom from which it clears every name and road shield that is already
+// there, worked out once from the resting map, so nothing overlaps and a name never comes and goes while zooming one way.
+var ZR=['Cumberland','Stone Lake','Birchwood','Lake Nebagamon','Cornucopia','La Pointe','Butternut','Radisson','Bruce','Gordon','Grand View','Iron Belt','Turtle Lake','Cameron','Herbster','Barnes','Poplar','Fifield','Mason','Saxon','Clam Lake','Montreal','Ogema','Hawkins','South Range','Trego','Maple','Marengo','Upson','Sarona','Exeland','Catawba','Brule','Kennan']
+function towns(svg,own){
+var A=svg.querySelector('g.isg-wi__labels'),R=svg.querySelector('g.isg-wi__rest'),I=W.ISG,C=I&&I.wiCrop,tl=I&&I.WI&&I.WI.tl
+if(!A||!R||!C||!tl){return null}
+var G=null,L=[],first=null,z=1,rf=0,last=0,tm=0,K=null
+;(function lk(){if(I.wiLakes){I.wiLakes().then(function(r){K=r;first=null;upd(vbOf(svg)[2]/C.VW)})}else{setTimeout(lk,500)}})()
+function lit(){return A.querySelector('g.isg-wi__cl.is-on')}
+function at(b,s,p){var x=b.x+(b.ox||0)/s;return [x-b.w/2/s-p/s,b.y+(b.o-b.a)/s-p/s,x+b.w/2/s+p/s,b.y+(b.o+b.d)/s+p/s]}
+function hits(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
+// the zoom from which two boxes, each fixed in size on screen, no longer touch
+function clear(a,b,p){var s=8.05;while(s>1&&!hits(at(a,s,p),at(b,s,p))){s-=0.05}return s+0.05}
+function meas(t,x,y,o){var q;try{q=t.getBBox()}catch(e){return null}if(!q.width){return null}
+var ax=+t.getAttribute('x'),ay=+t.getAttribute('y'),k=z<0.995?z:1
+return {x:x,y:y,w:q.width/k,a:(ay-q.y)/k,d:(q.y+q.height-ay)/k,o:o||0}}
+function build(){first=R.firstChild
+if(G&&G.parentNode){G.parentNode.removeChild(G)}
+G=D.createElementNS(NS,'g')
+G.setAttribute('class','isg-wi__zt')
+L=[]
+var px=C.VW/(svg.getBoundingClientRect().width/z||C.VW),seen={},names=[],bs=[],rest={}
+;[].forEach.call(R.querySelectorAll('text'),function(t){rest[t.textContent]=t
+var x=+t.getAttribute('x'),y=+t.getAttribute('y'),b=meas(t,x,y)
+if(b){b.t=1;bs.push(b)}})
+var sh=[];[].forEach.call(svg.querySelectorAll('g.isg-wi__shs > g'),function(e){if(e.style.display==='none'&&!e.dataset.lit){return}var q;try{q=e.getBBox()}catch(x){return}
+var k=parseFloat((e.getAttribute('transform')||'').split('scale(')[1])||1
+if(e.__isgt!=null){k=parseFloat(e.__isgt.split('scale(')[1])||px*0.5}
+sh.push({x:+e.getAttribute('data-x'),y:+e.getAttribute('data-y'),w:q.width*k,a:q.height*k/2,d:q.height*k/2,o:0,t:1})})
+var lim=C.H*0.912
+Object.keys(I.COUNTIES).forEach(function(c){var m=I.COUNTIES[c].m;(m&&m.z||[]).forEach(function(q){var n=q[1],p=tl[n]
+if(q[5]||seen[n]||!p||n==='Foxboro'||p[0]<C.VX+4||p[0]>C.VX+C.VW-4||p[1]>lim){return}seen[n]=1
+names.push(n)})})
+names.sort(function(a,b){var i=ZR.indexOf(a),j=ZR.indexOf(b);return (i<0?99:i)-(j<0?99:j)})
+A.appendChild(G)
+names.forEach(function(n,i){var p=tl[n],t=D.createElementNS(NS,'text')
+t.setAttribute('class','isg-wi__t '+tier(n))
+t.setAttribute('x',Math.round(p[0]));t.setAttribute('y',Math.round(p[1]))
+t.textContent=n
+t.__zt=1
+G.appendChild(t)
+var b=meas2(t,p)
+if(!b){G.removeChild(t);return}
+var e={n:n,c:tier(n),t:t,b:b,o:0,want:0,r:rest[n]||null}
+if(!e.r){var em=13*px,best=null
+;[0,-1.3*em,1.3*em].forEach(function(o){var c={x:b.x,y:b.y,w:b.w,a:b.a,d:b.d,o:o},s=i<12?1.3:(i<24?1.7:2.1)
+sh.concat(bs).forEach(function(k){var v=clear(c,k,2*px);if(k.t<v){s=Math.max(s,v)}})
+if(!best||s<best[1]*0.8){best=[o,s]}})
+b.o=best[0]
+b.t=best[1]
+if(b.t>7.6){G.removeChild(t);return}
+bs.push(b)
+}else{b.t=1}
+L.push(e)
+t.style.display='none'})
+lakes(bs.concat(sh),px)}
+// 2026-12-22 u: lakes that have their own page. Named under or over the lake, biggest first, after every town name and shield.
+// A lake too small for the resting map is drawn together with its name.
+function lakes(taken,px){if(!K){return}var r0=R.querySelector('text');if(!r0){return}
+var cv=D.createElement('canvas').getContext('2d'),wet=null,own=[],mine=G,at0=0
+// a few lakes at a time, so the page never stalls while the names find their places
+;(function some(){if(G!==mine){return}if(!wet){wet=water();setTimeout(some,0);return}var t0=performance.now();while(at0<K.length&&performance.now()-t0<7){place1(K[at0++])}if(at0<K.length){setTimeout(some,0)}else{upd(z);own1()}})()
+function own1(){if(svg.__isgnm){svg.__isgnm()}}
+function place1(k){if(!k[6]){return}var ac=k[3],big=ac>=2500,s0=ac>=5000?1.1:ac>=2500?1.8:ac>=1500?2.4:ac>=1000?3:ac>=500?4:ac>=250?5.2:6.4,zs=!k[9]&&k[4]>1000
+var kc='isg-wi__zl'+(ac>=2500?' isg-wi__z1':ac<500?' isg-wi__z3':'')+(zs?' isg-wi__zs':'')+(k[0]?'':' isg-wi__z0'),q0=look(A,kc),em=q0.s
+cv.font=q0.st+' '+q0.wt+' 100px '+q0.ff
+var nm=k[1].toUpperCase(),w=cv.measureText(nm).width*em/100+nm.length*q0.ls+(nm.split(' ').length-1)*q0.ws,a=em*0.98,d=em*0.32,best=null,bb=k[11]
+// the lake itself has to be worth a name: at least 22 pixels across on screen
+if(bb){s0=Math.max(s0,22*px/Math.max(bb[2]-bb[0],bb[3]-bb[1],0.1))}
+var spot=[[k[6],k[7],0,em*0.8+3.5*px],[k[6],k[8],0,-em*0.24-3.5*px]]
+// a larger lake can also take its name at another point of its own shore, or beside it
+if(bb&&k.p&&ac>=500){[0.5,0.25,0.75].forEach(function(f){var x=bb[0]+(bb[2]-bb[0])*f,y=bb[1]+(bb[3]-bb[1])*f,m
+if((m=shore(k,x,bb[3],0,-1))!=null){spot.push([x,m,0,em*0.8+3.5*px])}
+if((m=shore(k,x,bb[1],0,1))!=null){spot.push([x,m,0,-em*0.24-3.5*px])}
+if((m=shore(k,bb[2],y,-1,0))!=null){spot.push([m,y,w/2+5*px,em*0.34])}
+if((m=shore(k,bb[0],y,1,0))!=null){spot.push([m,y,-w/2-5*px,em*0.34])}})}
+spot.forEach(function(q){var c={x:q[0],y:q[1],ox:q[2],w:w,a:a,d:d,o:q[3]},s=s0,i
+for(i=0;i<taken.length&&s<=7.6;i++){s=Math.max(s,part(c,taken[i],8*px))}
+for(i=0;i<own.length&&s<=7.6;i++){s=Math.max(s,part(c,own[i],20*px))}
+if(!zs){while(s<=7.6&&(wet(at(c,s,1*px),k.id,1)>(big?0.08:0.03)||wet(at(c,s,(big?2:6)*px),k.id,0)>(big?0.05:0.01))){s+=0.2}}
+if(!best||s<best.t*0.85){c.t=s;best=c}})
+if(best.t>7.6){return}
+own.push(best)
+L.push({n:k[0],lk:k,c:kc,t:null,b:best,o:0,want:0,r:null})}}
+// the lake's own edge, walking in from outside its box
+var sctx=D.createElement('canvas').getContext('2d')
+function shore(k,x,y,dx,dy){var t=sctx,b=k[11],n=0,m=Math.max(b[2]-b[0],b[3]-b[1]),h=m/60;for(;n<60;n++){if(t.isPointInPath(k.p,x*10,y*10,'evenodd')){return dx?x:y}x+=dx*h;y+=dy*h}return null}
+// share of a box that lies on drawn water (all of it, or only other lakes), read from a small picture of the lakes
+var wetf=null
+function water(){if(wetf){return wetf}var q=2,c=D.createElement('canvas'),x,d;c.width=Math.ceil(C.VW*q);c.height=Math.ceil(C.H*q);x=c.getContext('2d',{willReadFrequently:true})
+var inv=svg.getScreenCTM().inverse();x.fillStyle='rgb(0,0,1)';[].forEach.call(svg.querySelectorAll('.isg-wi__lk'),function(e){var m=inv.multiply(e.getScreenCTM());x.setTransform(q*m.a,q*m.b,q*m.c,q*m.d,q*(m.e-C.VX),q*m.f);x.fill(new Path2D(e.getAttribute('d')),'evenodd')})
+K.forEach(function(k,i){k.id=i+1;if(k.p&&(k[10]===0||k[10]===3)){x.setTransform(q*0.1,0,0,q*0.1,-C.VX*q,0);x.fillStyle='rgb('+(k.id>>8)+','+(k.id&255)+',0)';x.fill(k.p,'evenodd');x.strokeStyle=x.fillStyle;x.lineWidth=8;x.stroke(k.p)}})
+try{d=x.getImageData(0,0,c.width,c.height).data}catch(e){return function(){return 0}}
+var W0=c.width,H0=c.height
+return (wetf=function(b,id,mine){var n=0,w=0,o,i,j,X0=(b[0]-C.VX)*q,X1=(b[2]-C.VX)*q,Y0=b[1]*q,Y1=b[3]*q,dx=Math.max(1,(X1-X0)/24),dy=Math.max(1,(Y1-Y0)/6)
+for(j=Y0+dy/2;j<Y1;j+=dy){for(i=X0+dx/2;i<X1;i+=dx){n++;if(i>=0&&i<W0&&j>=0&&j<H0&&d[(o=((j|0)*W0+(i|0))*4)+3]>110&&(mine||d[o]*256+d[o+1]!==id||d[o+2])){w++}}}return n?w/n:0})}
+// closed form of clear(): from this zoom on, the two boxes are apart sideways or up and down
+function part(a,b,p){var dx=b.x-a.x,ox=(b.ox||0)-(a.ox||0),dy=b.y-a.y,sx=dx>0?((a.w+b.w)/2+p-ox)/dx:dx<0?((a.w+b.w)/2+p+ox)/-dx:99,sy=99
+if(dy>0){sy=((a.o+a.d)-(b.o-b.a)+p)/dy}else if(dy<0){sy=((b.o+b.d)-(a.o-a.a)+p)/-dy}
+return Math.max(1,Math.min(sx,sy))}
+function view(){return svg.__isgv||vbOf(svg)}
+function seen(e,v,s){var a=at(e.b,s,0),m=v[2]*0.3;return a[2]>v[0]-m&&a[0]<v[0]+v[2]+m&&a[3]>v[1]-m&&a[1]<v[1]+v[3]+m}
+function show(e,on){e.vis=on}
+function meas2(t,p){t.style.fontSize='';var q;try{q=t.getBBox()}catch(e){return null}if(!q.width){return null}var y=Math.round(p[1])
+return {x:p[0],y:p[1],w:q.width,a:y-q.y,d:q.y+q.height-y,o:0}}
+function put(e){}
+// names of the lit county: they stay where the zoomed map already shows them; the others sit at the town, not at the
+// spot the crowded resting map had pushed them to
+function county(){var c=lit(),on={},bx=[],s=1/z
+;[].forEach.call(A.querySelectorAll('g.isg-wi__cl'),function(g){[].forEach.call(g.querySelectorAll('text'),function(t){
+if(t.__x0==null){t.__x0=+t.getAttribute('x');t.__y0=+t.getAttribute('y')}
+if(z>=0.995){if(t.__zm){t.setAttribute('x',t.__x0);t.setAttribute('y',t.__y0);t.style.display='';t.__zm=0}return}
+var ct=t.classList.contains('isg-wi__ct'),p=ct?null:tl[t.textContent],x=t.__x0,y=t.__y0
+if(!t.__zm){t.__zm=1}
+if(p){x=p[0]+(x-p[0])*z;y=p[1]+(y-p[1])*z;t.setAttribute('x',Math.round(x*100)/100);t.setAttribute('y',Math.round(y*100)/100)}
+if(g===c){on[t.textContent]=[t,x,y,ct]}})})
+if(!c||z>=0.995){return {on:{},bx:bx}}
+var vis=L.filter(function(e){return e.want&&!e.r&&!e.lk})
+Object.keys(on).forEach(function(n){var q=on[n],hide=vis.some(function(e){return e.n===n})
+if(!hide){q[0].style.display='';var b=q[0].__zb||(q[0].__zb=meas(q[0],q[1],q[2]))
+if(b){var v={x:q[1],y:q[2],w:b.w,a:b.a,d:b.d,o:0},a=at(v,s,2)
+if(vis.some(function(e){return hits(a,at(e.b,s,2))})){hide=1}else{bx.push(a)}}}
+if(hide){q[0].style.display='none'}})
+return {on:on,bx:bx}}
+function upd(nz){if(first!==R.firstChild){clearTimeout(tm);tm=setTimeout(function(){z=1;var v=vbOf(svg)[2]/C.VW;build();upd(v);own()},220)
+return}
+z=Math.min(1,nz)
+var s=1/z,k=county(),run=0,v=view()
+L.forEach(function(e){if(e.lk){one(e,s,k,v);if(e.o!==e.want){run=1}return}
+var w=s>=(e.want?e.b.t*0.95:e.b.t)?1:0
+if(e.r){w=(z<0.995&&e.r.classList.contains('is-off')&&!k.on[e.n])?1:0}
+else if(k.on[e.n]&&!e.want){w=0}
+else if(w&&!e.want&&k.bx.length){var a=at(e.b,s,2);if(k.bx.some(function(b){return hits(a,b)})){w=0}}
+e.want=w
+if(e.o||w){put(e)}
+if(e.o!==w){run=1}})
+if(run&&!rf){last=0;rf=requestAnimationFrame(tick)}}
+function one(e,s,k,v){var w=s>=(e.want?e.b.t*0.95:e.b.t)?1:0,a
+if(w&&k.bx.length){a=at(e.b,s,2);if(k.bx.some(function(b){return hits(a,b)})){w=0}}
+var on=(w||e.o)&&seen(e,v,s)
+e.want=w
+if(!on){e.o=w;if(e.t){show(e,0)}return}
+if(e.o===w){show(e,1)}}
+function tick(t){rf=0
+var d=last?Math.min(50,t-last):16,run=0
+last=t
+L.forEach(function(e){if(e.o===e.want){return}
+if(!e.o){show(e,1)}
+e.o=e.want?Math.min(1,e.o+d/280):Math.max(0,e.o-d/200)
+if(!e.o){show(e,0)}
+if(e.o!==e.want){run=1}})
+own()
+if(svg.__isgnm){svg.__isgnm()}
+if(run){rf=requestAnimationFrame(tick)}}
+build()
+return {upd:upd,list:function(){return L},named:function(x,y,p){var s=1/z,m=null;L.forEach(function(e){if(!m&&e.lk&&e.lk[0]&&e.want&&e.vis){var a=at(e.b,s,p);if(x>a[0]&&x<a[2]&&y>a[1]&&y<a[3]){m=e.lk}}});return m},on:function(k){var b=k[11];if(!k[0]){return false}return (k[10]===0&&b&&Math.max(b[2]-b[0],b[3]-b[1])/z/C.VW*svg.getBoundingClientRect().width>=16)||L.some(function(e){return e.lk===k&&e.want})}}}
+function shs(g,w){var V=vw()
+if(!g||!V||!w){return}var z=w/V
+;[].forEach.call(g.querySelectorAll('g.isg-wi__sh'),function(s){var a=s.getAttribute('transform')||'';if(a!==s.__isgl){s.__isgt=a}
+var k=parseFloat(s.__isgt.split('scale(')[1])||1;s.__isgl=z<0.995?s.__isgt.split(' scale(')[0]+' scale('+Math.round(k*z*1e4)/1e4+')':s.__isgt
+if(a!==s.__isgl){s.setAttribute('transform',s.__isgl)}})}
+// ---- names and shields as pictures: each is drawn once at its size, then only moved, on whole screen pixels. Nothing about a
+// name changes during a zoom except where it is, so letters cannot shiver or lag the map.
+function look(A,c){var m=A.__lk||(A.__lk={}),f=A.style.fontSize+c;if(m[f]){return m[f]}
+var t=D.createElementNS(NS,'text');t.__zt=1;t.__tr=1;t.setAttribute('class','isg-wi__t '+c);t.textContent='a';A.appendChild(t)
+var q=getComputedStyle(t),o={s:parseFloat(q.fontSize)||13,st:q.fontStyle,wt:q.fontWeight,ff:q.fontFamily,ls:parseFloat(q.letterSpacing)||0,ws:parseFloat(q.wordSpacing)||0,f:q.fill,k:q.stroke,w:parseFloat(q.strokeWidth)||0}
+A.removeChild(t);m[f]=o;return o}
+function pic(o,txt,k,halo){var c=D.createElement('canvas'),x=c.getContext('2d'),f=o.st+' '+o.wt+' '+(o.s*k)+'px '+o.ff,ls=o.ls*k,nat='letterSpacing' in x,lw=paint(o.k)?o.w*k:0,w=0,i,q=[]
+function set(){x.font=f;x.textBaseline='alphabetic';x.lineJoin='round';if(nat){x.letterSpacing=ls+'px'}}
+set();if(nat||!ls){var gap=x.measureText('n n').width-x.measureText('nn').width+o.ws*k;txt.split(' ').forEach(function(a,j){if(j){w+=gap}q.push([a,w]);w+=x.measureText(a).width})}else{for(i=0;i<txt.length;i++){q.push([txt[i],w]);w+=x.measureText(txt[i]).width+ls}}
+var p=Math.ceil(lw/2+3),up=Math.ceil(o.s*k*1.05)+p,dn=Math.ceil(o.s*k*0.35)+p
+c.width=Math.ceil(w-ls)+2*p;c.height=up+dn;set()
+if(lw){x.strokeStyle=halo||o.k;x.lineWidth=lw;q.forEach(function(a){x.strokeText(a[0],p+a[1],up)})}
+x.fillStyle=o.f;q.forEach(function(a){x.fillText(a[0],p+a[1],up)})
+return {c:c,x:c.width/2,y:up}}
+function shieldPic(s,k){var c=D.createElement('canvas'),x=c.getContext('2d'),e=s.firstChild,t=s.querySelector('text'),r=e.tagName==='rect',w=r?+e.getAttribute('width'):22,n=Math.ceil((w/2+1)*k),h=Math.ceil(14*k),q=getComputedStyle(t)
+c.width=2*n;c.height=2*h;x.translate(n,h);x.scale(k,k);x.fillStyle=getComputedStyle(e).fill
+if(r){var a=9,b=w/2-9;x.beginPath();x.arc(-b,0,a,1.5708,4.7124);x.arc(b,0,a,-1.5708,1.5708);x.closePath();x.fill()}else{x.fill(new Path2D(e.getAttribute('d')))}
+x.fillStyle=q.fill;x.font=q.fontWeight+' '+q.fontSize+' '+q.fontFamily;x.textAlign='center';x.fillText(t.textContent,0,+t.getAttribute('y')||4)
+return {c:c,x:n,y:h}}
+function namer(svg,cv,dpr){var x=cv.getContext('2d'),A=svg.querySelector('g.isg-wi__labels'),R=svg.querySelector('g.isg-wi__rest'),S=svg.querySelector('g.isg-wi__shs'),M={},mk='',al=1,as=1,ready=0
+if(D.fonts&&D.fonts.load){Promise.all(['800 13px Manrope','700 13px Manrope','600 13px Manrope','500 13px Manrope','400 13px Roboto','500 13px Roboto'].map(function(f){return D.fonts.load(f)})).then(function(){M={};if(A){A.__lk={}}if(last){draw(last)}},function(){})}
+var last=null
+function alpha(){al=A?parseFloat(getComputedStyle(A).opacity):0;as=S?parseFloat(getComputedStyle(S).opacity):0;return al+'|'+as}
+function draw(v){last=v;var W0=cv.width,k=W0/v[2],V=vw(),z=v[2]/V,px=W0/V,key=W0+'|'+A.style.fontSize;if(key!==mk){M={};mk=key}
+x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W0,cv.height)
+if(!svg.classList.contains('isg-cv')||!V){return}
+function put(id,mkf,mx,my,o){var X=Math.round((mx-v[0])*k),Y=Math.round((my-v[1])*k);if(X<-W0*0.4||X>W0*1.4||Y<-80||Y>cv.height+80||!o){return}
+var p=M[id]||(M[id]=mkf());x.globalAlpha=o;x.drawImage(p.c,X-Math.round(p.x),Y-p.y)}
+function word(t,c,mx,my,o,halo){put(c+'|'+t+(halo||''),function(){return pic(look(A,c),t,px,halo)},mx,my,o)}
+if(as>0.004){[].forEach.call(S.childNodes,function(s){if(s.style.display==='none'){return}var kk=parseFloat((s.__isgt||s.getAttribute('transform')||'').split('scale(')[1])||1
+put('s'+s.getAttribute('class')+s.textContent+kk,function(){return shieldPic(s,kk*px)},+s.getAttribute('data-x'),+s.getAttribute('data-y'),as)})}
+if(al>0.004){var L=svg.__isgzt?svg.__isgzt.list():[]
+L.forEach(function(e){if(!e.lk||e.lk[10]!==1||!e.o||!e.vis){return}var q=e.lk;if(!e.p2){e.p2=new Path2D(q[9])}x.setTransform(k*0.1,0,0,k*0.1,-v[0]*k,-v[1]*k);x.globalAlpha=al*e.o;x.fillStyle='#0C0F24';x.fill(e.p2,'evenodd')
+x.setTransform(1,0,0,1,0,0)})
+var H=svg.__isgll;if(H&&H.p){x.setTransform(k*0.1,0,0,k*0.1,-v[0]*k,-v[1]*k);x.globalAlpha=al;x.fillStyle=x.strokeStyle='#3d6a9e';x.lineJoin='round';x.lineWidth=15*dpr/k;x.fill(H.p,'evenodd');x.stroke(H.p);x.setTransform(1,0,0,1,0,0)}
+L.forEach(function(e){if(e.o&&(e.vis||!e.lk)){word(e.lk?e.lk[1].toUpperCase():e.n,e.c,e.b.x+(e.b.ox||0)*z,e.b.y+e.b.o*z,al*e.o*e.o*(3-2*e.o))}})
+function cls(t){return (t.getAttribute('class')||'').split('isg-wi__t ').join('').split(' is-off').join('')}
+;[].forEach.call(R.childNodes,function(t){if(t.classList.contains('is-off')||t.style.display==='none'){return}word(t.textContent,cls(t),+t.getAttribute('x')-(t.__sx||0)*(1-Math.min(1,z)),+t.getAttribute('y'),al)})
+var lit=A.querySelector('g.isg-wi__cl.is-on');if(lit){[].forEach.call(lit.querySelectorAll('text'),function(t){if(t.style.display!=='none'){word(t.textContent,cls(t),+t.getAttribute('x'),+t.getAttribute('y'),al,'#eeeeee')}})}}
+x.globalAlpha=1}
+return {draw:draw,alpha:alpha,again:function(){if(last){draw(last)}}}}
+function vbOf(svg){return (svg.getAttribute('viewBox')||'').split(' ').map(Number)}
+function paint(v){return !!v&&v!=='none'&&v!=='rgba(0, 0, 0, 0)'&&v!=='transparent'}
+// The drawing list: every path of every still top-level layer, in document order, split at the highlight layer.
+function plan(svg){var A=[],B=[],layers=[],inv=svg.getScreenCTM().inverse(),seenZos=0
+;[].forEach.call(svg.children,function(c){var tg=c.tagName,k=c.getAttribute('class')||''
+if(tg==='defs'||tg==='style'||tg==='title'||tg==='canvas'){return}
+if(/(^| )isg-wi__zos( |$)/.test(k)){seenZos=1
+return}
+if(DYN.test(k)||TOP.test(k)){return}
+var L={el:c,op:1,items:[]}
+layers.push(L)
+;(seenZos?B:A).push(L)
+var q=tg==='path'?[c]:[].slice.call(c.querySelectorAll('path'))
+q.forEach(function(e){if(e.closest('defs,clipPath,mask,pattern')){return}var m=inv.multiply(e.getScreenCTM()),p=new Path2D(e.getAttribute('d'))
+if(!(m.a===1&&m.b===0&&m.c===0&&m.d===1&&m.e===0&&m.f===0)){var p2=new Path2D()
+p2.addPath(p,m)
+p=p2}L.items.push({el:e,p:p,d:e.getAttribute('d'),m:m})})})
+var all=[],map=new WeakMap()
+layers.forEach(function(L){L.items.forEach(function(it){all.push(it)
+map.set(it.el,it)})})
+return {A:A,B:B,layers:layers,all:all,map:map}}
+// Paint of each shape, read at rest (taps and the intro change it), kept as-is while fingers are down.
+var chg=0
+function lop(P){P.layers.forEach(function(L){var cs=getComputedStyle(L.el),o=(cs.display==='none')?0:(parseFloat(cs.opacity)||0)
+if(o!==L.op){chg=1}L.op=o})}
+function style(P,list){lop(P)
+;(list||P.all).forEach(function(it){var s=getComputedStyle(it.el),o=parseFloat(s.opacity)
+if(!list&&parseFloat(s.transitionDuration)>0){it.tr=1}
+var sg=[s.display,o,s.fill,s.fillOpacity,s.fillRule,s.stroke,s.strokeWidth,s.strokeOpacity,s.vectorEffect,s.strokeLinejoin,s.strokeLinecap].join('|')
+if(sg===it.sg){return}it.sg=sg
+chg=1
+it.on=s.display!=='none'&&o>0&&(paint(s.fill)||paint(s.stroke))
+if(!it.on){return}it.o=o
+it.f=paint(s.fill)?s.fill:''
+it.pat=it.f.indexOf('url(')===0
+it.rule=s.fillRule==='evenodd'?'evenodd':'nonzero'
+it.fo=parseFloat(s.fillOpacity)
+it.s=paint(s.stroke)?s.stroke:''
+it.sw=parseFloat(s.strokeWidth)||0
+it.ns=s.vectorEffect==='non-scaling-stroke'
+it.lj=s.strokeLinejoin
+it.lc=s.strokeLinecap
+it.so=parseFloat(s.strokeOpacity)})}
+function tile(ppu){var pt=D.getElementById('isgwi-tree')
+if(!pt){return null}var w=+pt.getAttribute('width'),h=+pt.getAttribute('height'),cv=D.createElement('canvas')
+cv.width=Math.max(2,Math.round(w*ppu))
+cv.height=Math.max(2,Math.round(h*ppu))
+var c=cv.getContext('2d'),sx=cv.width/w,sy=cv.height/h
+;[].forEach.call(pt.querySelectorAll('circle'),function(o){c.fillStyle=o.getAttribute('fill')||'#000'
+c.beginPath()
+c.ellipse(+o.getAttribute('cx')*sx,+o.getAttribute('cy')*sy,+o.getAttribute('r')*sx,+o.getAttribute('r')*sy,0,0,6.2832)
+c.fill()})
+return {cv:cv,sx:sx,sy:sy}}
+function tileGL(){var pt=D.getElementById('isgwi-tree')
+if(!pt){return null}var w=+pt.getAttribute('width'),h=+pt.getAttribute('height'),d=[],ar=0,cl=null;
+[].forEach.call(pt.querySelectorAll('circle'),function(o){var r=+o.getAttribute('r');d.push([+o.getAttribute('cx'),+o.getAttribute('cy'),r]);ar+=3.14159*r*r;if(!cl){cl=o.getAttribute('fill')||'#000'}})
+if(!d.length){return null}var x=parseInt((cl||'#000').slice(1),16)
+return {w:w,h:h,d:d,c:[(x>>16&255)/255,(x>>8&255)/255,(x&255)/255],av:Math.min(1,ar/(w*h))}}
+function hook(svg){if(svg.__isgpf){return}svg.__isgpf=1
+var box=svg.parentNode,P=plan(svg),dpr=Math.min(W.devicePixelRatio||1,3),cur=null,g=null,tb=0,T=null
+var fg=D.getElementById('isgwi-fg'),fy1=fg?+fg.getAttribute('y1'):1e9,fy2=fg?+fg.getAttribute('y2'):1e9
+var mo=null
+function own(){if(mo){mo.takeRecords()}}
+var css=D.createElement('style')
+css.textContent='.isg-wi__svg.isg-cv>[data-cv]{visibility:hidden!important}.isg-wi__svg.isg-cv [data-cvp]{pointer-events:painted}.isg-wi__cv{position:absolute;pointer-events:none}.isg-wi__svg.isg-cv{position:relative;z-index:1;will-change:auto!important}.isg-wi__cvB{z-index:2}.isg-wi__pzl{z-index:3}'
+D.head.appendChild(css)
+function mk(cls){var c=D.createElement('canvas')
+c.className='isg-wi__cv '+cls
+c.setAttribute('aria-hidden','true')
+return c}
+var cA=mk('isg-wi__cvA'),cB=mk('isg-wi__cvB'),GA=null,GB=null
+try{GA=isgGL(cA,dpr);GB=GA?isgGL(cB,dpr):null}catch(x){GA=GB=null}
+var xA=GA?null:cA.getContext('2d'),xB=GB?null:cB.getContext('2d')
+if(GA&&GB){var itA=[],itB=[]
+P.A.forEach(function(L){itA=itA.concat(L.items)})
+P.B.forEach(function(L){itB=itB.concat(L.items)})
+GA.build(itA)
+GB.build(itB)
+var TG=tileGL()
+GA.setTile(TG)
+GB.setTile(TG)}
+// a lost graphics context (phone memory pressure) shows the original map until it is back
+if(GA&&GB){[cA,cB].forEach(function(c){c.addEventListener('webglcontextlost',function(e){e.preventDefault()
+svg.classList.remove('isg-cv')},false)
+c.addEventListener('webglcontextrestored',function(){try{GA=isgGL(cA,dpr);GB=isgGL(cB,dpr);var a1=[],b1=[]
+P.A.forEach(function(L){a1=a1.concat(L.items)})
+P.B.forEach(function(L){b1=b1.concat(L.items)})
+GA.build(a1)
+GB.build(b1)
+var T2=tileGL()
+GA.setTile(T2)
+GB.setTile(T2)
+svg.classList.add('isg-cv')
+cur=null
+rest(2)}catch(x){}},false)})}
+if(getComputedStyle(box).position==='static'){box.style.position='relative'}
+box.insertBefore(cA,svg)
+box.insertBefore(cB,svg.nextSibling)
+// top layer: names and shields as pictures (the originals stay in the map, hidden, and stay the bundle's)
+var cN=mk('isg-wi__pzl')
+;[].forEach.call(svg.children,function(c){if(TOP.test(c.getAttribute('class')||'')){[c].concat([].slice.call(c.querySelectorAll('*'))).forEach(function(e){if(getComputedStyle(e).pointerEvents!=='none'){e.setAttribute('data-cvp','1')}})
+c.setAttribute('data-cv','1')}})
+box.insertBefore(cN,cB.nextSibling)
+var NM=namer(svg,cN,dpr),las='',lal=0
+svg.__isgnm=function(){NM.again()}
+// the names fade with their layer when the map opens or closes: follow that until it has settled
+function fade(){var a=NM.alpha();if(a!==las){las=a;NM.again()}if(performance.now()<lal){requestAnimationFrame(fade)}else{lal=0}}
+function fades(){var on=lal;lal=performance.now()+8000;if(!on){requestAnimationFrame(fade)}}
+function place(){var sr=svg.getBoundingClientRect(),br=box.getBoundingClientRect()
+var L=(sr.left-br.left+box.scrollLeft-box.clientLeft)+'px',Tp=(sr.top-br.top+box.scrollTop-box.clientTop)+'px'
+;[cA,cB,cN].forEach(function(c){c.style.left=L
+c.style.top=Tp
+c.style.width=sr.width+'px'
+c.style.height=sr.height+'px'})
+var cw=Math.round(sr.width*dpr),ch=Math.round(sr.height*dpr)
+;[cA,cB,cN].forEach(function(c){if(c.width!==cw||c.height!==ch){c.width=cw
+c.height=ch
+cur=null}})
+return sr}
+function one(ctx,cv,list,v,k,pat){ctx.setTransform(1,0,0,1,0,0)
+ctx.clearRect(0,0,cv.width,cv.height)
+ctx.setTransform(k,0,0,k,-v[0]*k,-v[1]*k)
+list.forEach(function(L){if(!L.op){return}for(var i=0;i<L.items.length;i++){var it=L.items[i]
+if(!it.on){continue}var a=L.op*it.o
+if(it.f){ctx.globalAlpha=a*(isNaN(it.fo)?1:it.fo)
+ctx.fillStyle=it.pat?(pat||'#ccc'):it.f
+ctx.fill(it.p,it.rule)}
+if(it.s){ctx.globalAlpha=a*(isNaN(it.so)?1:it.so)
+ctx.strokeStyle=it.s
+ctx.lineWidth=it.ns?it.sw*dpr/k:it.sw
+ctx.lineJoin=it.lj||'miter'
+ctx.lineCap=it.lc||'butt'
+ctx.stroke(it.p)}}})
+ctx.globalAlpha=1
+if(fy1<1e9){ctx.globalCompositeOperation='destination-out'
+var gr=ctx.createLinearGradient(0,fy1,0,fy2)
+gr.addColorStop(0,'rgba(0,0,0,0)')
+gr.addColorStop(1,'#000')
+ctx.fillStyle=gr
+ctx.fillRect(v[0]-10,fy1,v[2]+20,Math.max(0,v[1]+v[3]-fy1)+10)
+ctx.globalCompositeOperation='source-over'}}
+function draw(v){if(!v||v.length<4||!v[2]){return}var k=cA.width/v[2]
+if(GA&&GB){GA.draw(P.A,v,k,[fy1,fy2])
+GB.draw(P.B,v,k,[fy1,fy2])
+cur=v.join(' ')
+return}
+var b=Math.pow(2,Math.ceil(Math.log(k)/Math.LN2))
+if(!T||tb!==b){T=tile(b)
+tb=b}var pA=T?xA.createPattern(T.cv,'repeat'):null,pB=T?xB.createPattern(T.cv,'repeat'):null
+if(T){var mt=new DOMMatrix([1/T.sx,0,0,1/T.sy,0,0])
+pA.setTransform(mt)
+pB.setTransform(mt)}
+one(xA,cA,P.A,v,k,pA)
+one(xB,cB,P.B,v,k,pB)
+cur=v.join(' ')}
+var rq=0,dirty=[],full=0
+function rest(force){if(g){return}place()
+var v=vbOf(svg)
+chg=0
+if(force===2){style(P)}else if(force){style(P,dirty.length?dirty:[])}
+dirty=[]
+if(chg||v.join(' ')!==cur){draw(v)}
+NM.alpha();NM.draw(v)}
+function mark(t){if(full){return}if(t.nodeType!==1){return}var it=P.map.get(t)
+if(it){dirty.push(it)
+return}if(t===svg){return}var q=t.querySelectorAll?t.querySelectorAll('path'):[]
+for(var i=0;i<q.length;i++){var x=P.map.get(q[i])
+if(x){dirty.push(x)}}if(dirty.length>400){full=1}}
+function soon(){if(rq){return}rq=1
+requestAnimationFrame(function(){rq=0
+var f=full
+full=0
+rest(f?2:1)})}
+P.layers.forEach(function(L){[L.el].concat([].slice.call(L.el.querySelectorAll('*'))).forEach(function(e){if(getComputedStyle(e).pointerEvents!=='none'){e.setAttribute('data-cvp','1')}})
+L.el.setAttribute('data-cv','1')})
+svg.classList.add('isg-cv')
+rest(2)
+function on(){var vb=vbOf(svg)
+if(vb.length<4){return}g={vb:vb,r:svg.getBoundingClientRect(),w:vb[2],x:vb[0],y:vb[1]}}
+// 2026-12-22 x: in full screen the shaded area and the lit lake are still map shapes, not pictures: carry them along with every
+// step of a move (they used to stand still and jump at the end), and repaint what a tap changed while the map was moving.
+var rode=[]
+function ride(nv){if(!svg.__isgfs){return}var b=g.vb,k=b[2]/nv[2],t='translate('+(b[0]-nv[0]*k)+' '+(b[1]-nv[1]*k)+') scale('+k+')'
+;[].forEach.call(svg.children,function(c){if(c.hasAttribute('data-cv')||c.tagName!=='g'){return}
+if(c.__isgo==null){c.__isgo=c.getAttribute('transform')||'';rode.push(c)}c.setAttribute('transform',t+(c.__isgo?' '+c.__isgo:''))})}
+function unride(){rode.forEach(function(c){if(c.__isgo){c.setAttribute('transform',c.__isgo)}else{c.removeAttribute('transform')}c.__isgo=null});rode=[]}
+function off(){if(!g){return}unride();g=null;svg.__isgv=null
+var v=vbOf(svg)
+size(svg,v[2])
+shs(svg.querySelector('g.isg-wi__shs'),v[2])
+own()
+P.all.forEach(function(it){if(it.tr){dirty.push(it)}})
+rest(full?2:1);full=0}
+function follow(){if(!g){return}var tr=svg.style.transform
+if(svg.style.willChange){svg.style.willChange=''}
+if(!tr||tr.indexOf('scale(')<0){return}var a=tr.split('translate(')[1]||'0,0',n=parseFloat(a)||0,m=parseFloat(a.split(',')[1])||0,sc=parseFloat(tr.split('scale(')[1])||1,v=g.vb,r=g.r
+var w=v[2]/sc,h=v[3]/sc,x=v[0]-n*w/r.width,y=v[1]-m*h/r.height,nv=[x,y,w,h]
+shown(nv)}
+function shown(nv){var w=nv[2],x=nv[0],y=nv[1]
+if(dirty.length||full){if(full){style(P)}else{style(P,dirty)}full=0;dirty=[]}
+ride(nv)
+draw(nv)
+svg.__isgv=nv
+if(svg.querySelector('g.isg-wi__cl.is-on')){size(svg,w)}else if(svg.__isgzt){svg.__isgzt.upd(w/vw())}
+NM.draw(nv)
+own()}
+svg.addEventListener('touchstart',function(e){if(e.touches.length===2&&!g){on()}},{passive:true,capture:true})
+svg.addEventListener('touchend',function(e){if(e.touches.length<2&&!svg.__isgfs){off()}},{passive:true})
+svg.addEventListener('touchcancel',function(){if(!svg.__isgfs){off()}},{passive:true})
+svg.__isgdrv={begin:function(){if(!g){on()}},view:function(v){if(g){shown(v)}},end:off,relay:function(){unride();g=null;svg.__isgv=null
+var v=vbOf(svg)
+size(svg,v[2])
+shs(svg.querySelector('g.isg-wi__shs'),v[2])
+own()
+cur=null
+rest(0)}}
+mo=new MutationObserver(function(ms){var s=0,o=0
+ms.forEach(function(x){if(x.target===svg&&x.attributeName==='style'){s=1}else{o=1
+mark(x.target)
+for(var j=0;j<x.addedNodes.length;j++){mark(x.addedNodes[j])}}})
+if(g){if(s){follow()}return}
+if(o||s){var v=vbOf(svg)
+size(svg,v[2])
+own()
+soon()}})
+setTimeout(function(){svg.__isgzt=towns(svg,own);own();NM.again()},400)
+mo.observe(svg,{attributes:true,attributeFilter:['style','viewBox','class','opacity','transform'],childList:true,subtree:true})
+new MutationObserver(function(){fades();full=1;if(!g){
+soon()}}).observe(box,{attributes:true,attributeFilter:['class']})
+W.addEventListener('resize',function(){if(!g){cur=null
+rest(0)}})
+;(function intro(){if(performance.now()>9000){full=1
+soon()
+return}if(!g){P.all.forEach(function(it){if(it.tr){dirty.push(it)}})
+rest(1)}requestAnimationFrame(intro)})()
+}
+var k=0,iv=setInterval(function(){var s=D.querySelector('svg.isg-wi__svg')
+if(s&&s.__pz){clearInterval(iv)
+hook(s)}if(++k>120){clearInterval(iv)}},500)
+})();
+;(function(){
+var D=document,W=window
+function ev(svg,type,pts){if(svg.__isgfs){svg.__isgfs.ev(type,pts);return}var e=new Event(type,{bubbles:true,cancelable:true}),l=pts.map(function(p,i){return {identifier:90+i,clientX:p[0],clientY:p[1],pageX:p[0],pageY:p[1]+W.scrollY,target:svg}})
+Object.defineProperty(e,'touches',{value:type==='touchend'?[]:l})
+Object.defineProperty(e,'targetTouches',{value:type==='touchend'?[]:l})
+Object.defineProperty(e,'changedTouches',{value:l})
+e.isgCz=1
+svg.dispatchEvent(e)}
+function zoomed(svg){if(svg.__isgfs){return true}var c=W.ISG&&W.ISG.wiCrop,v=(svg.getAttribute('viewBox')||'').split(' ').map(Number)
+return !!(c&&v.length===4&&v[2]<c.VW*0.995)}
+function pan(svg,zip,lk){var r=svg.getBoundingClientRect(),hd=D.querySelector('.sp-header'),ht=0
+if(svg.__isgfs){ht=60}else if(hd){var hr=hd.getBoundingClientRect();if(getComputedStyle(hd).position==='fixed'||getComputedStyle(hd).position==='sticky'){ht=Math.max(0,hr.bottom)}}
+var top=Math.max(r.top,ht),bot=Math.min(r.bottom,W.innerHeight),lef=Math.max(r.left,0),rig=Math.min(r.right,W.innerWidth)
+if(bot-top<40||rig-lef<40){return}
+var b=[1e9,1e9,-1e9,-1e9];[].forEach.call(svg.querySelectorAll('path.isg-wi__zp[data-z="'+zip+'"]'),function(p){var q=p.getBoundingClientRect();if(q.width||q.height){b=[Math.min(b[0],q.left),Math.min(b[1],q.top),Math.max(b[2],q.right),Math.max(b[3],q.bottom)]}})
+if(lk){b=W.ISG.wiLakeBox(svg,lk)}
+if(b[0]>b[2]){return}
+var mp=svg.closest('.isg-wi'),bx=mp&&mp.querySelector('.isg-wibox.is-on'),bh=bx?(bx.offsetHeight||190):0,bot0=bot
+if(bx&&bot-top-bh-16>120){bot=bot-bh-16}
+var cx=(lef+rig)/2,cy=(top+bot)/2,zx=(b[0]+b[2])/2,zy=(b[1]+b[3])/2,dx=cx-zx,dy=cy-zy
+var c0=W.ISG&&W.ISG.wiCrop,vb=(svg.getAttribute('viewBox')||'').split(' ').map(Number),f=1
+if(c0&&vb[2]){f=Math.min((rig-lef)*0.8/Math.max(1,b[2]-b[0]),(bot-top)*0.8/Math.max(1,b[3]-b[1]))
+if(lk){f=f<1?f:Math.max(1,Math.min(f*0.55,1.8))}
+f=Math.max(vb[2]/c0.VW,Math.min(vb[2]/(c0.VW/8),f))}
+if(Math.abs(dx)+Math.abs(dy)<6&&Math.abs(f-1)<0.04){dx=0;dy=0;f=1}
+var s0=80,t0=0,ms=Math.abs(f-1)<0.04?320:480,l0=0,u0=0,l1=0,u1=0
+function fp(k){var mx=zx+dx*k,my=zy+dy*k,sp=s0*(1+(f-1)*k)/2;return [[mx-sp,my],[mx+sp,my]]}
+if(bx){var er=mp.getBoundingClientRect();l0=parseFloat(bx.style.left)||0;u0=parseFloat(bx.style.top)||0;l1=Math.max(8,Math.round(lef-er.left+8));u1=Math.max(8,Math.round(bot0-er.top-bh-8))}
+svg.__isgCzOn=1
+var lc=svg.querySelector('.isg-wi__c.is-on'),sl=lc&&lc.getAttribute('data-slug')
+ev(svg,'touchstart',fp(0))
+if(sl&&!svg.__isgfs&&W.ISG&&W.ISG.wiLight){W.ISG.wiLight(sl)}
+function step(t){if(!t0){t0=t}var s=Math.min(1,(t-t0)/ms),k=s<.5?2*s*s:1-Math.pow(-2*s+2,2)/2
+ev(svg,'touchmove',fp(k))
+if(bx){bx.style.left=Math.round(l0+(l1-l0)*k)+'px';bx.style.top=Math.round(u0+(u1-u0)*k)+'px'}
+if(s<1){requestAnimationFrame(step)}else{requestAnimationFrame(function(){ev(svg,'touchend',fp(1));svg.__isgCzOn=0})}}
+requestAnimationFrame(step)}
+function hit(svg,x,y){var ps=svg.querySelectorAll('path.isg-wi__zp'),pt=svg.createSVGPoint()
+for(var i=0;i<ps.length;i++){var p=ps[i],m=p.getScreenCTM(),q=p.getBoundingClientRect();if(!m||x<q.left||x>q.right||y<q.top||y>q.bottom){continue}
+pt.x=x;pt.y=y;var l=pt.matrixTransform(m.inverse());try{if(p.isPointInFill(l)){return p.getAttribute('data-z')}}catch(er){}}return null}
+function hook(svg){if(svg.__isgCz){return}svg.__isgCz=1
+try{var vbo=Object.getOwnPropertyDescriptor(SVGSVGElement.prototype,'viewBox')||Object.getOwnPropertyDescriptor(SVGElement.prototype,'viewBox')
+Object.defineProperty(svg,'viewBox',{configurable:true,get:function(){var c=W.ISG&&W.ISG.wiCrop;if(c&&c.VW){return {baseVal:{x:c.VX,y:0,width:c.VW,height:c.H}}}return vbo?vbo.get.call(svg):null}})}catch(er){}
+var t0=0,x0=0,y0=0
+svg.addEventListener('touchstart',function(e){if(e.isgCz){return}if(e.touches.length===1){t0=Date.now();x0=e.touches[0].clientX;y0=e.touches[0].clientY}else{t0=0}},{passive:true,capture:true})
+svg.addEventListener('touchend',function(e){if(e.isgCz||!t0||svg.__isgCzOn){return}var c=e.changedTouches&&e.changedTouches[0],dt=Date.now()-t0;t0=0
+if(!c||dt>500||Math.abs(c.clientX-x0)+Math.abs(c.clientY-y0)>12||(e.touches&&e.touches.length)){return}
+if(!zoomed(svg)||(!svg.__isgfs&&svg.__isgdrv&&W.matchMedia('(max-width:1099px)').matches)){return}var lk=W.ISG&&W.ISG.wiLakeAt&&W.ISG.wiLakeAt(svg,c.clientX,c.clientY);if(lk){setTimeout(function(){pan(svg,null,lk)},60);return}var zip=hit(svg,c.clientX,c.clientY);if(!zip){return}
+setTimeout(function(){pan(svg,zip)},60)},{passive:true,capture:true})}
+var lw=D.documentElement.clientWidth
+W.addEventListener('resize',function(){var w=D.documentElement.clientWidth,s=D.querySelector('svg.isg-wi__svg'),I=W.ISG
+if(w===lw&&s&&I&&zoomed(s)&&D.documentElement.classList.contains('isg-wi-ready')){I.__wiKey=w+'x'+W.innerHeight}lw=w})
+var k=0,iv=setInterval(function(){var s=D.querySelector('svg.isg-wi__svg');if(s&&s.__pz){clearInterval(iv);hook(s)}if(++k>120){clearInterval(iv)}},500)
+})();
+;(function(){
+// 2026-12-22 v: full screen map on phones (Alex: "a single tap on the map open a full screen mode on mobile so you can navigate with
+// one finger without the page scrolling"). One tap on the map opens it; one finger moves it, two zoom, a tap shows the card.
+// Close, or the phone's back button, returns to the page where it was. Drawn by the same code as the pinch, so nothing goes soft.
+var D=document,W=window,O=null
+function mob(){return !!(W.matchMedia&&W.matchMedia('(hover: none) and (max-width:1099px)').matches)}
+function btn(t,cls,p,f){var b=D.createElement('button');b.type='button';b.className='isg-wi__fsb '+cls;b.textContent=t;b.addEventListener('click',function(e){e.stopPropagation();f()});p.appendChild(b);return b}
+function open(svg,px,py){
+var mp=svg.closest('.isg-wi'),drv=svg.__isgdrv,C=W.ISG.wiCrop,sa=Element.prototype.setAttribute
+var r=svg.getBoundingClientRect(),v0=(svg.getAttribute('viewBox')||'').split(' ').map(Number),was=v0[2]<C.VW*0.995
+var cs=getComputedStyle(mp),ph=D.createElement('div'),sy=W.scrollY,wd,ht,hh,maxW,cur,base=null,act=0,moved=0,raf=0,fl=0,sx=0,s0=0,tr=[],czOff=0,box=mp.querySelector('.isg-wibox')
+ph.style.height=mp.offsetHeight+'px';ph.style.marginTop=cs.marginTop;ph.style.marginBottom=cs.marginBottom
+function wr(v){sa.call(svg,'viewBox',v.join(' '))}
+function lay(){wd=mp.clientWidth;ht=mp.clientHeight;hh=C.H*0.95;maxW=Math.min(C.VW,hh*wd/ht)}
+function clamp(x,y,w){w=Math.max(C.VW/8,Math.min(maxW,w));var h=w*ht/wd
+return [Math.max(C.VX,Math.min(C.VX+C.VW-w,x)),Math.max(0,Math.min(hh-h,y)),w,h].map(function(n){return Math.round(n*1000)/1000})}
+function paint(){raf=0;if(act){drv.view(cur)}rs.style.display=cur[2]<maxW*0.99?'':'none'}
+function set(v){cur=v;if(!raf){raf=requestAnimationFrame(paint)}}
+function begin(){if(!act){act=1;drv.begin()}}
+function end(){if(!act){return}if(raf){cancelAnimationFrame(raf)}paint();act=0;base=null;wr(cur);drv.end()}
+function stop(){if(fl){cancelAnimationFrame(fl);fl=0}}
+function rebase(p){var x=0,y=0;p.forEach(function(q){x+=q[0]/p.length;y+=q[1]/p.length});base={v:cur.slice(),x:x,y:y,n:p.length,d:p.length>1?(Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])||1):0}}
+function move(p){var x=0,y=0;p.forEach(function(q){x+=q[0]/p.length;y+=q[1]/p.length});var v=base.v,w=v[2]
+if(base.d&&p.length>1){w=v[2]*base.d/(Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])||1);w=Math.max(C.VW/8,Math.min(maxW,w))}
+var k=w/wd,k0=v[2]/wd;set(clamp(v[0]+base.x*k0-x*k,v[1]+base.y*k0-y*k,w))}
+function dark(){if(W.ISG.wiHook){W.ISG.wiHook(null)}if(W.ISG.wiLight){W.ISG.wiLight(null)}}
+function hide(){if(!box||!box.classList.contains('is-on')){return}box.style.transition='none';box.style.opacity='0';dark()
+setTimeout(function(){box.style.transition='';box.style.opacity=''},350)}
+function glide(to,ms){stop();begin();var a=cur.slice(),t0=0;(function f(t){if(!t0){t0=t||performance.now()}var s=Math.min(1,((t||t0)-t0)/ms),k=s<.5?2*s*s:1-Math.pow(-2*s+2,2)/2
+cur=a.map(function(n,i){return Math.round((n+(to[i]-n)*k)*1000)/1000});paint();if(s<1){fl=requestAnimationFrame(f)}else{fl=0;end()}})()}
+function fling(){var n=tr.length,a=tr[0],b=tr[n-1],dt=n>1?b[2]-a[2]:0;if(!dt||performance.now()-b[2]>60){end();return}
+var vx=(b[0]-a[0])/dt,vy=(b[1]-a[1])/dt,l=0;if(Math.hypot(vx,vy)<0.15){end();return}
+fl=requestAnimationFrame(function f(t){if(!l){l=t;fl=requestAnimationFrame(f);return}var d=Math.min(50,t-l),k=cur[2]/wd,q=Math.exp(-d/300);l=t
+var nv=clamp(cur[0]-vx*d*k,cur[1]-vy*d*k,cur[2]),st=nv[0]===cur[0]&&nv[1]===cur[1];vx*=q;vy*=q;cur=nv;paint()
+if(st||Math.hypot(vx,vy)<0.02){fl=0;end()}else{fl=requestAnimationFrame(f)}})}
+function P(e){return [].slice.call(e.touches).map(function(t){return [t.clientX,t.clientY]})}
+function skip(e){return !e.target.closest||!!e.target.closest('.isg-wibox,.isg-wi__fsb')}
+function ts(e){if(skip(e)){return}stop();czOff=1;var p=P(e);sx=p[0][0];s0=p[0][1];tr=[]
+if(p.length>1){e.stopPropagation();hide();begin();moved=1}else{moved=act?1:0}
+if(act){rebase(p)}}
+function tm(e){if(skip(e)){return}e.preventDefault();var p=P(e)
+if(p.length>1){e.stopPropagation()}
+if(!moved){if(Math.hypot(p[0][0]-sx,p[0][1]-s0)<8){return}moved=1;hide();begin();rebase(p)}
+if(!base||base.n!==p.length){rebase(p)}
+if(p.length===1){tr.push([p[0][0],p[0][1],performance.now()]);while(tr.length>2&&tr[tr.length-1][2]-tr[0][2]>90){tr.shift()}}
+move(p)}
+function te(e){if(!act||(skip(e)&&!base)){return}var p=P(e);if(p.length){tr=[];rebase(p);return}
+if(e.type==='touchcancel'){end();return}fling()}
+function onsize(){if(!mob()){W.history.back();return}stop();end();var c=[cur[0]+cur[2]/2,cur[1]+cur[3]/2];lay();var w=Math.min(cur[2],maxW);cur=clamp(c[0]-w/2,c[1]-w*ht/wd/2,w);wr(cur);drv.relay();paint()}
+function close(){stop();end();hide();dark();W.removeEventListener('popstate',close);W.removeEventListener('resize',onsize)
+;['touchstart','touchmove','touchend','touchcancel'].forEach(function(t,i){mp.removeEventListener(t,[ts,tm,te,te][i],true)})
+svg.__isgfs=null;O=null;delete svg.setAttribute;mp.classList.remove('is-fs');D.documentElement.classList.remove('isg-mapfs')
+bar.parentNode.removeChild(bar);ph.parentNode.removeChild(ph);wr([C.VX,0,C.VW,C.H]);drv.relay();W.scrollTo(0,sy)}
+if(W.ISG.wiHook){W.ISG.wiHook(null)}
+mp.parentNode.insertBefore(ph,mp);D.documentElement.classList.add('isg-mapfs');mp.classList.add('is-fs')
+var bar=D.createElement('div');bar.className='isg-wi__fsc';mp.appendChild(bar)
+var rs=btn('Reset','is-r',bar,function(){hide();var c=cur[0]+cur[2]/2;glide(clamp(c-maxW/2,0,maxW),350)});btn('Close','is-x',bar,function(){W.history.back()})
+svg.setAttribute=function(n,v){if(n!=='viewBox'){sa.call(svg,n,v)}}
+lay();var w=Math.min(v0[2],maxW),mx=v0[0]+(px-r.left)/r.width*v0[2],my=v0[1]+(py-r.top)/r.height*v0[3]
+cur=clamp(mx-w/2,my-w*ht/wd/2,w);wr(cur)
+svg.__isgfs={ev:function(type,p){if(type==='touchstart'){czOff=0;stop();begin();rebase(p);return}
+if(czOff||!act){return}if(type==='touchmove'){move(p)}else{move(p);end()}}}
+drv.relay();paint()
+if(was){var old=mp.querySelector('.isg-wi__reset');if(old){old.click()}}
+;['touchstart','touchmove','touchend','touchcancel'].forEach(function(t,i){mp.addEventListener(t,[ts,tm,te,te][i],{capture:true,passive:false})})
+W.addEventListener('resize',onsize);W.history.pushState({isgMap:1},'');W.addEventListener('popstate',close);O=svg}
+W.addEventListener('click',function(e){if(O||!mob()||!e.target.closest){return}var s=e.target.closest('svg.isg-wi__svg')
+if(!s||!s.__isgdrv||!s.closest('.isg-wi')||s.closest('.isg-wi.is-home')||!W.ISG.wiCrop){return}
+if(Date.now()-(W.ISG.__pinchT||0)<350){return}
+e.preventDefault();e.stopImmediatePropagation();open(s,e.clientX,e.clientY)},true)
+})();
+;(function(){
+// 2026-12-22 u: lake card. A lake with its own page gets the same card as a zip, with a button to that page.
+// Touch: tap a lake or its name while zoomed in. Mouse: rest on a lake to see the card, click to open the page.
+var D=document,W=window,NS='http://www.w3.org/2000/svg',URL='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@b12cbba2a3cf5382b3d2fe57bf9922706edece03/isg-wi-lakes-bb08acfd.json',pr=null,rows=null,ctx=D.createElement('canvas').getContext('2d'),forSale={}
+function get(){return pr||(pr=fetch(URL).then(function(r){return r.json()}).then(function(r){rows=r;r.forEach(function(k){k.p=k[9]?new Path2D(k[9]):null});return r}))}
+function touch(){return !!(W.matchMedia&&W.matchMedia('(hover: none)').matches)}
+function vb(svg){return svg.__isgv||(svg.getAttribute('viewBox')||'').split(' ').map(Number)}
+// screen to map: [map x at the left edge, map y at the top edge, map units per pixel, screen left, screen top]
+function geo(svg){var r,v,m;if(!svg.__isgv&&(m=svg.getScreenCTM())&&m.a){return [0,0,1/m.a,m.e,m.f]}
+r=svg.getBoundingClientRect();v=vb(svg);return [v[0],v[1],v[2]/r.width,r.left,r.top]}
+function box(){return D.querySelector('.isg-wi .isg-wibox')}
+// the lake at a screen point: exact shape first, then the nearest one within pad pixels
+function at(svg,x,y,pad,ok){if(!rows){return null}var g=geo(svg),k=g[2],X=(g[0]+(x-g[3])*k)*10,Y=(g[1]+(y-g[4])*k)*10,m=pad*k,n=null
+for(var i=0;i<rows.length;i++){var q=rows[i],b=q[11];if(!b||X<(b[0]-m)*10||X>(b[2]+m)*10||Y<(b[1]-m)*10||Y>(b[3]+m)*10||!ok(q)){continue}
+if(ctx.isPointInPath(q.p,X,Y,'evenodd')){return q}
+if(!n&&m){ctx.lineWidth=m*20;if(ctx.isPointInStroke(q.p,X,Y)){n=q}}}return n}
+function start(){var I=W.ISG
+I.wiLakes=get
+I.wiLakeAt=function(svg,x,y){var z=svg.__isgzt;if(!z||!z.on){return null}var g=geo(svg)
+return z.named(g[0]+(x-g[3])*g[2],g[1]+(y-g[4])*g[2],6)||at(svg,x,y,9,z.on)}
+I.wiLakeBox=function(svg,q){var g=geo(svg),k=1/g[2],b=q[11]||[q[6]-6,q[8],q[6]+6,q[7]]
+return [g[3]+(b[0]-g[0])*k,g[4]+(b[1]-g[1])*k,g[3]+(b[2]-g[0])*k,g[4]+(b[3]-g[1])*k]}}
+function el(c,t,p){var e=D.createElement(c==='a'?'a':'div');if(c!=='a'){e.className=c}if(t!=null){e.textContent=t}if(p){p.appendChild(e)}return e}
+function row(p,a,b,c){var r=el('isg-wibox__r'+(c||''),null,p),x=D.createElement('span'),y=D.createElement('span');x.textContent=a;y.textContent=b;r.appendChild(x);r.appendChild(y);return y}
+// the count is the total of the same search the lake's own page runs
+function sale(q,y){var c=W.ISG.PLACES&&W.ISG.PLACES[q[0]];if(!c||!c.cond){y.parentNode.style.display='none';return}
+var k=q[0];if(!forSale[k]){forSale[k]=fetch('/wp-admin/admin-ajax.php?action=lofty_idx_api&path='+encodeURIComponent('/search/realTimeListings')+'&condition='+encodeURIComponent(JSON.stringify(c.cond))+'&pageSize=1&page=1&currPage=1&listingSort=RELEVANCE&listingType=all-listing&timezone=GMT-0500',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){var n=j&&j.data&&j.data.counts;if(n==null||isNaN(n)){throw 0}return n})}
+forSale[k].then(function(n){y.textContent=String(n)},function(){delete forSale[k];y.parentNode.style.display='none'})}
+function fill(b,q,go){var f=D.createDocumentFragment(),w=el('isg-wibox__lk',null,f),h=el('isg-wibox__hd',null,w)
+el('isg-wibox__s',q[2],h);el('isg-wibox__h',q[1],h)
+row(w,'Acres',q[3].toLocaleString('en-US'))
+if(q[4]){row(w,'Deepest point',q[4].toLocaleString('en-US')+' ft')}
+if(q[5]){row(w,'Common fish',q[5],' isg-wibox__fi')}
+var y=row(w,'For sale','...')
+b.textContent='';b.appendChild(f)
+if(go){var a=el('a','View '+q[1],b);a.className='isg-wibox__go';a.href=q[0]}
+b.classList.add('is-on')
+return y}
+function phone(svg){var b=box(),hl=null
+function show(q){hl=svg.__isgll=q;if(svg.__isgnm){svg.__isgnm()}}
+function clear(){if(hl){show(null)}}
+function light(q){show(q[9]?q:null)}
+W.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('svg.isg-wi__svg')||!(svg.__isgfs||vb(svg)[2]<W.ISG.wiCrop.VW*0.995)){return}
+var q=W.ISG.wiLakeAt(svg,e.clientX,e.clientY);if(!q){return}
+e.preventDefault();e.stopImmediatePropagation()
+if(W.ISG.wiHook){W.ISG.wiHook(null)}
+var y=fill(b,q,1);light(q);sale(q,y)},true)
+new MutationObserver(function(){if(hl&&(!b.classList.contains('is-on')||!b.querySelector('.isg-wibox__lk'))){clear()}}).observe(b,{childList:true,attributes:true,attributeFilter:['class']})}
+function mouse(svg){var b=box(),mp=svg.closest('.isg-wi'),cur=null,cand=null,tm=0,ts=0,old=null,was=false,mo,ex=0,ey=0
+function drawn(q){return q[10]===0}
+function put(){old=[].slice.call(b.childNodes);was=b.classList.contains('is-on');draw()}
+function draw(){var y=fill(b,cur,0),q=cur;mp.dispatchEvent(new MouseEvent('mousemove',{clientX:ex,clientY:ey}));mo.takeRecords();clearTimeout(ts)
+if(forSale[q[0]]){sale(q,y)}else{ts=setTimeout(function(){if(cur===q){sale(q,y)}},300)}}
+function back(){if(!cur){return}cur=null;clearTimeout(ts);b.textContent='';(old||[]).forEach(function(n){b.appendChild(n)});b.classList.toggle('is-on',was);old=null;mo.takeRecords()}
+// the map keeps lighting zips under the lake; its card waits behind the lake's and comes back as the mouse leaves
+mo=new MutationObserver(function(){if(cur&&!b.querySelector('.isg-wibox__lk')){put()}else if(cur&&!b.classList.contains('is-on')){was=false;back()}})
+mo.observe(b,{childList:true,attributes:true,attributeFilter:['class']})
+function look(){var t=D.elementFromPoint(ex,ey),q=t&&t.closest&&t.closest('svg.isg-wi__svg')?at(svg,ex,ey,2,drawn):null
+if(q===cand){return}cand=q;clearTimeout(tm)
+if(cur&&q!==cur){back()}
+if(q){tm=setTimeout(function(){if(cand===q){cur=q;put()}},90)}}
+mp.addEventListener('mousemove',function(e){ex=e.clientX;ey=e.clientY;look()},{passive:true})
+mp.addEventListener('mouseleave',function(){cand=null;clearTimeout(tm);back()})
+W.addEventListener('click',function(e){if(!cur||e.button||!e.target.closest||!e.target.closest('svg.isg-wi__svg')){return}
+e.preventDefault();e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.shiftKey){W.open(cur[0],'_blank')}else{location.href=cur[0]}},true)}
+if(W.ISG){start()}
+var n=0,iv=setInterval(function(){var s=D.querySelector('svg.isg-wi__svg'),b=box();if(++n>200){clearInterval(iv);return}
+if(!W.ISG){return}if(!W.ISG.wiLakes){start()}
+if(!s||!b||!W.ISG.wiCrop||!W.ISG.wiCrop.VW||!D.documentElement.classList.contains('isg-wi-ready')){return}
+clearInterval(iv);get().then(function(){touch()?phone(s):mouse(s)})},300)
+})();
+</script>
