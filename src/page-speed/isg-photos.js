@@ -32,13 +32,16 @@
   var DETAIL = /^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname);
 
   /* Phones: the photo strip is as tall as its widest photo, so every photo's shape is read from a 1 KB copy
-     before the photo itself is needed. isg-ld-mobile reads __isgAsp and waits while __isgAspWait is above 0. */
+     before the photo itself is needed. isg-ld-mobile reads __isgAsp and waits while __isgAspWait is above 0.
+     The photo server can take seconds to make a size it has never made, so the page waits 0.9 s at most. */
   window.__isgAspWait = 0;
+  var gaveUp = false, waiting = 0;
   function shape(el, src) {
     var probe = new Image();
-    window.__isgAspWait++;
+    if (!waiting) { waiting = setTimeout(function () { gaveUp = true; window.__isgAspWait = 0; }, 900); }
+    if (!gaveUp) { window.__isgAspWait++; }
     probe.onload = probe.onerror = function () {
-      window.__isgAspWait--;
+      if (!gaveUp) { window.__isgAspWait--; }
       if (probe.naturalHeight > 0) { el.__isgAsp = probe.naturalWidth / probe.naturalHeight; }
     };
     probe.fetchPriority = "high";

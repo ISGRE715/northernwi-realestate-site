@@ -1,0 +1,7 @@
+// the page never waits more than 0.9 s for photo shapes, even when the photo server stalls
+const {chromium}=require('playwright'),fs=require('fs');const mod=fs.readFileSync('isg-photos.js','utf8');
+(async()=>{const b=await chromium.launch();for(const stall of [0,5000]){const p=await b.newPage({viewport:{width:412,height:823}});
+await p.route('**/*',async r=>{const u=r.request().url();if(u.includes('chime')){if(/w60_original_3/.test(u)&&stall)await new Promise(q=>setTimeout(q,stall));return r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"/>'}).catch(()=>{})}
+return r.fulfill({contentType:'text/html',body:`<html><head><script>${mod}</script></head><body><swiper-container>${[1,2,3,4].map(i=>'<swiper-slide><img src="https://img.chime.me/a/original_'+i+'.jpg"></swiper-slide>').join('')}</swiper-container></body></html>`})});
+await p.goto('https://northernwi.realestate/listing-detail/1/x?isg_fast=1',{waitUntil:'commit'});const t=Date.now();let seen=0,free=0;while(Date.now()-t<6500){const w=await p.evaluate(()=>window.__isgAspWait).catch(()=>0);if(w>0)seen=1;if(seen&&w<=0&&!free)free=Date.now()-t;if(w<0)console.log('NEGATIVE');await new Promise(r=>setTimeout(r,60))}
+console.log('stall',stall,'free after',free,'ms, shapes',await p.evaluate(()=>[...document.images].map(i=>(i.__isgAsp||0).toFixed(2)).join()));await p.close()}await b.close()})();
