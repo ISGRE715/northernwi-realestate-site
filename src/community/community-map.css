@@ -16,11 +16,8 @@
 .isg-cm:not(.has-build) .isg-cm__lines:not(.is-on) .isg-cm__build,.isg-cm:not(.has-keep) .isg-cm__keep.is-all,.isg-cm.is-open .isg-cm__keep.is-all,.isg-cm__lines:not(.is-on) .isg-cm__keep,.isg-cm__lines:not(.is-on) .isg-cm__ease{display:none}
 .isg-cm:not(.has-size) .isg-cm__ac{display:none}
 .isg-cm__tags{transition:opacity .25s}
-.is-fly .isg-cm__tags,.is-fly .isg-cm__pins{opacity:0;transition:none}
-.isg-cm__air{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.isg-cm .isg-cm__sheet{position:absolute;left:-50%;top:-50%;width:200%!important;height:200%!important;max-width:none!important;transform-origin:50% 50%;will-change:transform,opacity}
-.isg-cm__sheet *{vector-effect:non-scaling-stroke}
-.is-fly>.isg-cm__svg{visibility:hidden}
+.is-fly .isg-cm__tags,.is-fly .isg-cm__pins{opacity:0;transition:opacity .1s}
+.isg-cm__zone,.isg-cm__wave,.isg-cm__pipe{transition:opacity .25s}.is-fly .isg-cm__zone,.is-fly .isg-cm__wave,.is-fly .isg-cm__pipe{opacity:0;transition:none}
 .isg-cm__card.is-on{animation:isg-cm-up .55s cubic-bezier(.3,.7,.2,1)}
 @keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.isg-cm__card.is-on{animation:none}}
@@ -88,7 +85,7 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
    buildings, the same lettering. Lots are light and navy stays with the water (Alex 2026-12-23); height lines run over land and lots
    alike, each hundred feet written in its own line as a lake's depths are */
 .isg-cm.is-sheet{background:#eeeeee}
-.is-sheet .isg-cm__face{fill:#fff;fill-opacity:0;transition:fill .15s ease}
+.is-sheet .isg-cm__face{fill:#fff;fill-opacity:0;transition:fill .3s,fill-opacity .3s}
 .is-sheet .isg-cm__lot.is-live .isg-cm__face{fill:#506caa;fill-opacity:1}
 .is-sheet .isg-cm__lot.is-over .isg-cm__face{fill-opacity:1}
 .is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1}

@@ -182,37 +182,33 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, s = from.s * Math.pow(to.s / from.s, e), u = Math.abs(from.s / to.s - 1) < .02 ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s);
     return { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u };
   }
-  /* the browser flies two finished drawings, the map as it looks at the start and as it looks at the end, the first fading into the
-     second. Redrawing the lines every frame ran at 14 a second on his computer; this runs at full speed */
-  var air = null, trip = null;
-  function sheet(v) {
-    var s = svg.cloneNode(false), g = geo.cloneNode(true); s.removeAttribute('role'); s.removeAttribute('aria-label'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'isg-cm__sheet slick-slide');
-    g.lastChild.remove();   // the tap targets stay on the real map
-    s.setAttribute('viewBox', '0 0 ' + 2 * W + ' ' + 2 * H); g.setAttribute('transform', 'translate(' + (W - v.x * v.s) + ' ' + (H - v.y * v.s) + ') scale(' + v.s + ')');
-    s.style.setProperty('--road', roadw(v.s) + 'px'); s.appendChild(g); return air.appendChild(s);
-  }
-  function ground() { if (air) air.remove(); air = null; trip = null; host.classList.remove('is-fly'); }
+  /* one drawing, moved every frame: a real zoom in or out, and a straight pan between lots. Two pictures fading into each other
+     looked bad (Alex 2026-12-23); the drawing is light enough now to redraw each frame */
+  var trip = null;
+  function where() { return pose(trip.from, trip.to, Math.min(1, (performance.now() - trip.on) / trip.ms)); }
+  function halt() { if (!trip) return; view = where(); cancelAnimationFrame(trip.id); trip = null; host.classList.remove('is-fly'); }
   function glide(to) {
-    var from = view, ms = 900; if (trip) from = pose(trip.from, trip.to, Math.min(1, (trip.run.currentTime || 0) / ms)); ground();
-    function land_at() { view = to; draw(); ground(); }
-    if (still || calm || !from || !host.animate || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) return land_at();
-    air = div('isg-cm__air'); host.insertBefore(air, svg);
-    var one = sheet(from), two = sheet(to), r = Math.abs(Math.log(to.s / from.s)), n = 45, sets = [[], []];
-    for (var i = 0; i <= n; i++) {
-      var v = pose(from, to, i / n), done = r < .05 ? i / n : Math.abs(Math.log(v.s / from.s)) / r, f = Math.max(0, Math.min(1, (done - .35) / .4));
-      [from, to].forEach(function (q, h) { sets[h].push({ transform: 'translate(' + (q.x - v.x) * v.s + 'px,' + (q.y - v.y) * v.s + 'px) scale(' + v.s / q.s + ')', opacity: h ? f : 1 - f }); });
-    }
-    var run = two.animate(sets[1], { duration: ms, fill: 'both' }); one.animate(sets[0], { duration: ms, fill: 'both' });
-    trip = { from: from, to: to, run: run }; host.classList.add('is-fly'); run.onfinish = land_at;
+    halt(); var from = view, wide0 = parseFloat(svg.style.getPropertyValue('--road')) || roadw(to.s), wide1 = roadw(to.s);
+    function land_at() { trip = null; view = to; draw(); host.classList.remove('is-fly'); }
+    if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) return land_at();
+    var pan = Math.abs(from.s / to.s - 1) < .02, far = Math.hypot(from.x - to.x, from.y - to.y) * to.s;
+    trip = { from: from, to: to, on: performance.now(), ms: pan ? Math.max(380, Math.min(800, 300 + far * .7)) : 850 }; host.classList.add('is-fly');
+    (function step() {
+      var t = (performance.now() - trip.on) / trip.ms; if (t >= 1) return land_at();
+      place(where()); svg.style.setProperty('--road', (wide0 + (wide1 - wide0) * Math.max(0, t)).toFixed(2) + 'px'); trip.id = requestAnimationFrame(step);
+    })();
   }
   function pick(o) {
-    open = o; pickd.setAttribute('d', o ? path(o.l.f || o.l.r, 1) : ''); if (draft && o) shape.setAttribute('d', path(o.l.f || o.l.r, 1)); tip.classList.remove('is-on');
+    var near = open && o && !still && view; open = o; pickd.setAttribute('d', o ? path(o.l.f || o.l.r, 1) : ''); if (draft && o) shape.setAttribute('d', path(o.l.f || o.l.r, 1)); tip.classList.remove('is-on');
     host.classList.toggle('is-open', !!o);
     lots.forEach(function (q) { q.g.classList.toggle('is-on', q === o); q.lines.classList.toggle('is-on', q === o); if (q.wave) q.wave.classList.toggle('is-on', q === o); (q.pipe || []).forEach(function (e) { e.style.display = q === o ? '' : 'none'; }); q.hit.setAttribute('aria-pressed', q === o); });
     fill(o);
     if (!o) return glide(home());
     var c = card.offsetHeight, m = Math.min(W, H) < 460 ? 26 : 44;
-    var to = fit(o.box, m, m, m, c + m); glide(to);
+    var to = fit(o.box, m, m, m, c + m);
+    /* from one lot to the next the zoom stays put, unless the new lot would not fit or would stand tiny */
+    if (near) { var s0 = trip ? trip.to.s : view.s, s1 = Math.max(to.s / 1.6, Math.min(to.s, s0)); to = { s: s1, x: (o.box[0] + o.box[2]) / 2, y: (o.box[1] + o.box[3]) / 2 + c / 2 / s1 }; }
+    glide(to);
   }
 
   /* the card: the lot's facts in the site's grid, then its listing or its last sales */
@@ -444,7 +440,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* two fingers zoom, the names keep their size; one finger scrolls the page, or moves the map once it is zoomed in */
   var touch = {}, start = null;
   function mids() { var a = Object.keys(touch).map(function (i) { return touch[i]; }), r = svg.getBoundingClientRect(); return { n: a.length, x: a.reduce(function (s, p) { return s + p.x; }, 0) / a.length - r.left, y: a.reduce(function (s, p) { return s + p.y; }, 0) / a.length - r.top, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; }
-  svg.addEventListener('pointerdown', function (e) { if (trip) { var t = trip.to; ground(); view = t; draw(); } touch[e.pointerId] = { x: e.clientX, y: e.clientY }; var m = mids(); if (m.n === 1) moved = false; start = { m: m, v: view }; });
+  svg.addEventListener('pointerdown', function (e) { if (trip) { halt(); draw(); } touch[e.pointerId] = { x: e.clientX, y: e.clientY }; var m = mids(); if (m.n === 1) moved = false; start = { m: m, v: view }; });
   svg.addEventListener('pointermove', function (e) {
     if (!touch[e.pointerId] || !start) return; touch[e.pointerId] = { x: e.clientX, y: e.clientY };
     var m = mids(), h = home(), zoomed = view.s > h.s * 1.03;
