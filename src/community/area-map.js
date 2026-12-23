@@ -102,7 +102,7 @@ function isgAreaMap(hm, d, back) {
   }
   function airports() {
     var by = AIR.slice(0, -1).sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }).slice(0, 2);
-    return by.concat(AIR.slice(-1)).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
+    return by.concat(AIR.slice(-1)).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '', away: 1 }; });
   }
   function grades(a) { var g = String(a.GRADE_RANGE || '').split('-').map(function (x) { return x === 'PK' || x === 'KG' ? x.replace('KG', 'K') : String(Number(x) || x); }); return g[0] ? 'Grades ' + g.filter(function (x, i) { return !i || x !== g[0]; }).join(' to ') : ''; }
   function schools() {
@@ -226,9 +226,11 @@ function isgAreaMap(hm, d, back) {
   }
   function paint(still) {
     if (!map) return;
-    set('isg-area-way', shown.filter(function (p) { return p.route && (now === 0 || p.far); }).map(way));
+    set('isg-area-way', shown.filter(function (p) { return wide && p.route && (now === 0 || p.far); }).map(way));
     set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
-    if (!still && shown.length) frame(shown);
+    /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
+    var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
+    if (!still && shown.length) frame(near.length ? near : shown);
   }
   function pin() {
     var c = document.createElement('canvas'), k = 3 * 1.25, g; c.width = Math.round(28 * k); c.height = Math.round(38 * k); g = c.getContext('2d');
