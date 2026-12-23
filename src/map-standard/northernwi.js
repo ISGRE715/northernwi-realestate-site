@@ -111,6 +111,37 @@
     all.forEach(function (s) { s.e.classList.toggle('is-dot', s.dot); });
   }, wait); }
 
+  /* THE SOLD SEARCH: Lofty's small popup there has no button, so its facts are laid out again as the shared card. The town is only in the link. */
+  function soldCard(a) {
+    var q = function (c) { return a.querySelector(c); }, img = q('img'), addr = text(q('.addr')), slug = (a.pathname.match(/detail\/[0-9]+\/(.+?)-([A-Z]{2})\/?$/) || []), street = addr.replace(/[^A-Za-z0-9]+/g, '-').replace(/-$/, '');
+    var town = slug[1] && slug[1].indexOf(street + '-') === 0 ? slug[1].slice(street.length + 1).replace(/-/g, ' ') + ', ' + slug[2] : '';
+    var facts = [].map.call(a.querySelectorAll('.desc-span'), function (f) { var m = text(f).match(/^([0-9.,]+)\s+(.+)$/); return m ? '<span class="isg-mc__fact"><b>' + m[1] + '</b>' + esc(m[2].replace('SqFt', 'Sq ft')) + '</span>' : ''; }).join('');
+    var c = document.createElement('a'); c.className = 'isg-mc'; c.href = a.href; if (a.target) { c.target = a.target; c.rel = 'noopener noreferrer'; }
+    c.innerHTML = '<span class="isg-mc__photo"><span class="isg-chip is-sold">Sold</span><span class="isg-mc__price">' + esc(text(q('.price'))) + '</span></span><span class="isg-mc__where"><span class="isg-mc__street">' + esc(addr) + '</span><span class="isg-mc__town"><span>' + esc(town) + '</span></span></span>' + (facts ? '<span class="isg-mc__facts">' + facts + '</span>' : '') + '<span class="isg-mc__go">View Listing</span>';
+    if (img && img.src) c.firstChild.style.backgroundImage = 'url("' + img.src + '")';
+    return c;
+  }
+  function soldPop(m, tries) {
+    var pop = m.querySelector('.marker-pop'), homes = pop ? [].slice.call(pop.querySelectorAll('.house-list a[href]')) : [];
+    if (!homes.length) { if (tries < 10) setTimeout(function () { if (m.matches(':hover') || m.querySelector('.marker-pop')) soldPop(m, tries + 1); }, 60); return; }
+    var key = homes.map(function (a) { return a.href; }).join(), old = pop.querySelector(':scope > .isg-lpop');
+    if (!old || old.__key !== key) {
+      if (old) old.remove();
+      old = document.createElement('div'); old.className = 'isg-lpop'; old.__key = key;
+      homes.forEach(function (a) { old.appendChild(soldCard(a)); });
+      pop.appendChild(old);
+    }
+    /* above the bubble, or below it where there is more room, and never past the side of the map */
+    var set = function (n, v) { pop.style.setProperty(n, v, 'important'); }, map = (m.closest('.site-map') || document.body).getBoundingClientRect(), r = m.getBoundingClientRect();
+    var up = r.top - map.top, below = Math.min(map.bottom, innerHeight) - r.bottom, flip = up < pop.offsetHeight + 16 && below > up;
+    set('bottom', flip ? 'auto' : 'calc(100% + 10px)'); set('top', flip ? 'calc(100% + 10px)' : 'auto');
+    var half = pop.offsetWidth / 2, mid = r.left + r.width / 2;
+    set('margin-left', (mid - half < map.left + 8 ? map.left + 8 - mid + half : mid + half > map.right - 8 ? map.right - 8 - mid - half : 0) + 'px');
+  }
+  if (/^\/sold-listing\/?$/.test(location.pathname)) ['mouseover', 'click'].forEach(function (n) {
+    document.addEventListener(n, function (ev) { var m = ev.target.closest && ev.target.closest('.marker-house'); if (m && !(ev.target.closest('.isg-lpop'))) setTimeout(function () { soldPop(m, 0); }, n === 'click' ? 60 : 0); }, true);
+  });
+
   /* a zoom moves the bubbles without redrawing them, so they are seated again once it settles */
   if (results) {
     search(0);

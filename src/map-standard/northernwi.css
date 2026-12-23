@@ -71,6 +71,10 @@ html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .mapboxgl-popup-close-
 
 /* the search pages: the card in Lofty's popup, and the status words (the bubbles are in lofty.css) */
 html body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop) { padding: 0 !important; border: 0 !important; background: none !important; }
+html[data-isg-map="sold"] body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop) { left: 50% !important; width: var(--isg-card-wide) !important; border-radius: 0 !important; box-shadow: none !important; transform: translateX(-50%) !important; }
+html[data-isg-map="sold"] body .marker-pop:has(> .isg-lpop) > :not(.isg-lpop) { display: none !important; }
+html[data-isg-map="sold"] body .marker-pop > .isg-lpop { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+html[data-isg-map="sold"] body .site-map .map-box *:has(.marker-house:hover) { z-index: 999 !important; }
 html body .marker-pop .isg-lpop .isg-mc { box-shadow: 0 4px 16px rgba(12, 15, 36, .28); }
 html body .lofty-status-tag.lofty-status-tag:is(.active, .comingsoon, [class*="coming" i]) { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="conting" i], [class*="pending" i], [class*="contract" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
