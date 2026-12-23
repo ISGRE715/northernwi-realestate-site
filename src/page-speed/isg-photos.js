@@ -29,6 +29,7 @@
   /* One photo fills a phone. On wider screens the largest listing photo is about two thirds of the page. */
   var IMG = width(vw < 992 ? vw : Math.min(vw * 0.62, 1000));
   var CARD = width(vw < 576 ? vw : 400);
+  var DETAIL = /^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname);
 
   /* Phones: the photo strip is as tall as its widest photo, so every photo's shape is read from a 1 KB copy
      before the photo itself is needed. isg-ld-mobile reads __isgAsp and waits while __isgAspWait is above 0. */
@@ -61,7 +62,7 @@
       else if (!slide.previousElementSibling) { el.setAttribute("fetchpriority", "high"); }
     } else if (!el.hasAttribute("loading")) { el.setAttribute("loading", "lazy"); }
     if (box && vw < 992) { shape(el, src); }
-    var small = sized(src, IMG);
+    var small = sized(src, DETAIL || box ? IMG : CARD);
     if (small === src) { return; }
     el.addEventListener("error", function back() {
       el.removeEventListener("error", back);
