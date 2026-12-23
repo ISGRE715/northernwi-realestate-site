@@ -181,8 +181,8 @@ function isgAreaMap(hm, d, back) {
     m.addLayer({ id: 'isg-area-case', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } });
     m.addLayer({ id: 'isg-area-way', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0C0F24', 'line-width': 3 } });
     /* dots are brand blue, solid, no outline: never navy or white (Alex 2026-12-22). The community is the big one, and its name wins any clash */
-    m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', paint: { 'circle-radius': 8, 'circle-color': '#283362' } });
-    m.addLayer({ id: 'isg-area-home', type: 'circle', source: 'isg-area-home', paint: { 'circle-radius': 13, 'circle-color': '#283362' } });
+    m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', paint: { 'circle-radius': 8, 'circle-color': '#506caa' } });
+    m.addLayer({ id: 'isg-area-home', type: 'circle', source: 'isg-area-home', paint: { 'circle-radius': 13, 'circle-color': '#506caa' } });
     [['isg-area-names', 'isg-area-pts'], ['isg-area-homename', 'isg-area-home']].forEach(function (q) {
       m.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': q[1] === 'isg-area-home' ? 1.3 : 1, 'text-justify': 'auto', 'text-max-width': m.getContainer().clientWidth < 600 ? 8 : 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     });
