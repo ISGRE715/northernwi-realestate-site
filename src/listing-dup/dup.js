@@ -97,16 +97,26 @@
   }
 
   /* ---- showing ---- */
+  /* A mouse opens the box by resting on the i, and it closes when the mouse leaves. A click or tap keeps it open until the next one. */
+  var held = false, later = 0;
   function info(par) {
-    var b = mk('button', 'isg-dup-i', par, 'i'); b.type = 'button'; b.setAttribute('aria-label', 'About duplicate listings'); b.setAttribute('aria-expanded', 'false');
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pop(b); });
+    var b = mk('button', 'isg-dup-i', par); b.type = 'button'; b.setAttribute('aria-label', 'About duplicate listings'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 7v5" stroke="#fff" stroke-width="2"/><circle cx="8" cy="4.4" r="1.2" fill="#fff"/></svg>';
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (held && b.getAttribute('aria-expanded') === 'true') { shut(); return; }
+      pop(b); held = true;
+    });
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(later); if (!held) pop(b); });
+    b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') leave(); });
     return b;
   }
-  function shut() { var p = document.querySelector('.isg-dup-pop'); if (!p) return; p.remove(); [].forEach.call(document.querySelectorAll('.isg-dup-i'), function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+  function leave() { clearTimeout(later); if (!held) later = setTimeout(shut, 250); }
+  function shut() { held = false; clearTimeout(later); var p = document.querySelector('.isg-dup-pop'); if (!p) return; p.remove(); [].forEach.call(document.querySelectorAll('.isg-dup-i'), function (b) { b.setAttribute('aria-expanded', 'false'); }); }
   function pop(b) {
-    var open = b.getAttribute('aria-expanded') === 'true'; shut(); if (open) return;
+    if (b.getAttribute('aria-expanded') === 'true') return; shut();
     b.setAttribute('aria-expanded', 'true');
-    var p = mk('div', 'isg-dup-pop', document.body); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'About duplicate listings');
+    var p = mk('div', 'isg-dup-pop', document.body); p.addEventListener('pointerenter', function () { clearTimeout(later); }); p.addEventListener('pointerleave', leave); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'About duplicate listings');
     mk('strong', '', p, 'We check for duplicate listings');
     mk('p', '', p, 'The same property is sometimes entered in the MLS more than once, and the entries do not always agree. MLS data can also be incomplete.');
     mk('p', '', p, 'Inter-State Group finds likely duplicates, compares them detail by detail and shows you every difference, so you have the most complete information available. If a detail here matters to you, ask us and we will look into it.');
@@ -148,7 +158,7 @@
     if ((parts.length < 2 && r.v.indexOf(',') < 0) || /[0-9],[0-9]/.test(v)) { mk('b', '', par, v); return; }
     parts.forEach(function (p, i) { var c = canon(r.k, p); mk(c && mine.indexOf('|' + c + '|') < 0 ? 'b' : 'span', '', par, p); if (i < parts.length - 1) par.appendChild(document.createTextNode(', ')); });
   }
-  /* the other listing's value sits straight under this one's: the row keeps the column widths it had before it was marked */
+  /* the other listing's value sits under this one's, in the same column: the row keeps the column widths it had before it was marked */
   var wide = 0;
   function line(row) {
     var v = row.querySelector(ROW.v); row.classList.remove('isg-dup-row');
@@ -169,7 +179,7 @@
       state.others.forEach(function (o, i) {
         var v = state.cmp[i].diff[r.k.toLowerCase()]; if (v == null || r.el.querySelector('.isg-dup-v[data-n="' + i + '"]')) return;
         if (!r.el.classList.contains('isg-dup-row')) line(r.el);
-        var e = mk('span', 'isg-dup-v', r.el); e.setAttribute('data-n', i); mk('small', '', e, 'MLS ' + o.no); said(r, v, mk('span', '', e));
+        var e = mk('span', 'isg-dup-v', r.el); e.setAttribute('data-n', i); mk('small', '', e, (state.others.length > 1 ? 'MLS ' + o.no : 'Other listing') + ': '); said(r, v, mk('span', '', e));
       });
     });
   }
