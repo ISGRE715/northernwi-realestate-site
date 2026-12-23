@@ -68,7 +68,6 @@
     var n = 0;
     data.then(function (d) {
       if (!d) return;
-      if (d.relief) d.reliefSrc = BASE + slug + '.webp';
       (function look() {
         /* the older pages keep their map in its own section, and phones lift it into the hero */
         var hm = document.querySelector('.isg-sec-hero .isg-heromap') || document.querySelector('.isg-sec .isg-maplist-map.mapboxgl-map');

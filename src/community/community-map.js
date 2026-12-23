@@ -2,7 +2,8 @@
    isgCommunityMap(host, data, feed) draws it into host and keeps it fitted to host's size.
    data is community/{slug}.json (metres from data.at, y down). feed is a promise of the page's listings.
    Overview: every lot with its number, its building area and where no building may go; a lot for sale is filled navy with its price.
-   A tap on a lot closes in on it: side lengths, each zone named, and a card with its facts, its listing and its sales.
+   A tap on a lot closes in on it: side lengths, each zone named, and a card with its facts, its listing and every past sale.
+   Drawn like the lake maps on the lake pages: flat #eee ground, white roads, navy water, no shading and no height lines.
    Zones differ by pattern and label, never by color alone. Names keep their size at every zoom. */
 function isgCommunityMap(host, data, feed, state_sales) {
   var NS = 'http://www.w3.org/2000/svg', FT = 0.3048, uid = 'cm' + Math.random().toString(36).slice(2, 7);
@@ -72,11 +73,8 @@ function isgCommunityMap(host, data, feed, state_sales) {
     pattern('hold', 8, 45, function (p) { el('rect', { width: 8, height: 8, fill: '#0C0F24' }, p); el('path', { d: 'M1.2 0V8', stroke: '#fff', 'stroke-width': 2 }, p); })
   ];
   pats.slice(0, 3).forEach(function (p) { var c = p.cloneNode(true); c.id = p.id + 'K'; c.setAttribute('patternTransform', 'rotate(' + p.turn + ')'); defs.appendChild(c); });
-  var geo = el('g', {}, svg), gRel = el('g', { 'class': 'isg-cm__rel' }, geo), gCon = el('g', { 'class': 'isg-cm__con' }, geo), gRoad = el('g', { 'class': 'isg-cm__road' }, geo), gLot = el('g', {}, geo), gBld = el('g', { 'class': 'isg-cm__bld' }, geo), gHit = el('g', {}, geo), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
-  /* the ground's own shape, shaded, under everything */
-  if (data.relief && data.reliefSrc) el('image', { href: data.reliefSrc, x: data.relief[0], y: data.relief[1], width: data.relief[2], height: data.relief[3], preserveAspectRatio: 'none' }, gRel);
+  var geo = el('g', {}, svg), gCon = el('g', { 'class': 'isg-cm__con' }, geo), gRoad = el('g', { 'class': 'isg-cm__road' }, geo), gLot = el('g', {}, geo), gBld = el('g', { 'class': 'isg-cm__bld' }, geo), gHit = el('g', {}, geo), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
   (data.water || []).forEach(function (w) { el('path', { d: path(w, 1), 'class': 'isg-cm__water' }, gCon); });
-  (data.con || []).forEach(function (c) { el('path', { d: path(c[1]), 'class': c[0] % 100 ? '' : 'is-hundred' }, gCon); });
   var homes = (data.bld || []).map(function (b) { return heart(pts(b)); });
   var FILL = { V: 'view', N: 'clear', E: 'land' };
   lots.forEach(function (o) {
@@ -91,9 +89,14 @@ function isgCommunityMap(host, data, feed, state_sales) {
   });
   lots.forEach(function (o) { el('path', { d: path(o.l.r, 1), 'class': 'isg-cm__edge' }, gLot); });
   var pickd = el('path', { 'class': 'isg-cm__out is-pick' });
-  /* a road is one solid line everywhere, highways a little wider, over the lot lines and under the outline */
-  geo.insertBefore(gRoad, gBld); (data.roads || []).forEach(function (r) { el('path', { d: path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, gRoad); });
-  if (data.out && data.out.length > 6) gRoad.classList.add('is-many'); (data.out || []).forEach(function (p) { el('path', { d: p.map(function (q) { return path(q, 1); }).join(''), 'class': 'isg-cm__out' }, gRoad); });
+  /* a road is one solid line, highways a little wider: white on the ground, the ground's own grey across the white lots */
+  geo.insertBefore(gRoad, gBld);
+  var hole = el('clipPath', { id: uid + 'in' }, defs), gIn = el('g', { 'class': 'isg-cm__in' });
+  (data.out || []).forEach(function (p) { el('path', { d: p.map(function (q) { return path(q, 1); }).join(''), 'clip-rule': 'evenodd' }, hole); });
+  [gRoad, gIn].forEach(function (g) { (data.roads || []).forEach(function (r) { el('path', { d: path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, g); }); });
+  gIn.setAttribute('clip-path', 'url(#' + uid + 'in)'); gRoad.appendChild(gIn);
+  if (data.out && data.out.length > 6) gRoad.classList.add('is-many');
+  (data.out || []).forEach(function (p) { el('path', { d: p.map(function (q) { return path(q, 1); }).join(''), 'class': 'isg-cm__out' }, gRoad); });
   (data.bld || []).forEach(function (b) { el('path', { d: path(b, 1) }, gBld); });
   lots.forEach(function (o) {
     o.hit = el('path', { d: path(o.l.r, 1), 'class': 'isg-cm__hit', tabindex: 0, role: 'button', 'aria-label': o.name + ', ' + acres(o.l.ac) }, gHit);
@@ -106,13 +109,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
   });
   geo.insertBefore(pickd, gHit);
   svg.addEventListener('click', function () { if (!moved && open) pick(null); });
-  /* the same lots two ways: what is for sale, or what each one last sold for */
-  var sales = false, views = div('isg-cm__views', host); views.setAttribute('role', 'group'); views.setAttribute('aria-label', 'Show on the lots');
-  ['For Sale', 'Sales History'].forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', !i); if (!i) b.className = 'is-on'; b.addEventListener('click', function (e) { e.stopPropagation(); sales = !!i; [].forEach.call(views.children, function (q, j) { q.classList.toggle('is-on', i === j); q.setAttribute('aria-pressed', i === j); }); pick(null); }); views.appendChild(b); });
   var tip = div('isg-cm__flag', host), card = div('isg-cm__card', host), moved = false;
 
   function status(o) {
-    var a = sales && o.sold.length ? null : o.live; if (a) return state_of(a) + ' $' + comma(a.price);
+    var a = o.live; if (a) return state_of(a) + ' $' + comma(a.price);
     var s = o.sold[0]; return s ? 'Sold ' + day(s.on) + ', $' + comma(s.price) : '';
   }
   function flag(o) {
@@ -127,13 +127,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
   function at(p) { return [(p[0] - view.x) * view.s + W / 2, (p[1] - view.y) * view.s + H / 2]; }
 
   function fit(b, l, t, r, m) { var s = Math.min((W - l - r) / (b[2] - b[0]), (H - t - m) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2 - (l - r) / 2 / s, y: (b[1] + b[3]) / 2 - (t - m) / 2 / s }; }
-  function home() { var b = data.box, p = Math.max(12, Math.min(W, H) * .035); var v = fit(b, p, p, p, p), w = views.offsetWidth;
-    /* the whole frame, unless a lot would sit under the two buttons at the top left */
-    if (w && lots.some(function (o) { return pts(o.l.r).some(function (q) { return (q[0] - v.x) * v.s + W / 2 < w + 6 && (q[1] - v.y) * v.s + H / 2 < 50; }); })) v = fit(b, p, 52, p, p);
-    return v; }
+  function home() { var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p, p); }
   function pick(o) {
     open = o; pickd.setAttribute('d', o ? path(o.l.r, 1) : ''); tip.classList.remove('is-on');
-    host.classList.toggle('is-open', !!o); host.classList.toggle('is-sales', sales && !o);
+    host.classList.toggle('is-open', !!o);
     lots.forEach(function (q) { q.g.classList.toggle('is-on', q === o); q.hit.setAttribute('aria-pressed', q === o); });
     fill(o);
     if (!o) { view = home(); return draw(); }
@@ -150,12 +147,13 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var x = document.createElement('button'); x.type = 'button'; x.className = 'isg-cm__x'; x.setAttribute('aria-label', 'Show every lot'); x.innerHTML = '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6"/></svg>';
     x.addEventListener('click', function (e) { e.stopPropagation(); pick(null); }); top.appendChild(x);
     var g = div('isg-cm__grid', card);
-    [['Lot size', acres(l.ac)], l.ba ? ['Building area', comma(l.ba) + ' sq ft'] : null, l.up ? [W < 440 ? 'Above lake' : 'Above Lake Superior', comma(l.up) + ' ft'] : null].forEach(function (f) {
-      if (!f) return; var c = div('isg-cm__cell', g); div('isg-cm__k', c, f[0]); div('isg-cm__v', c, f[1]);
+    [['Lot size', acres(l.ac)], l.ba ? ['Building area', comma(l.ba) + ' sq ft'] : null, l.up ? [W < (l.ba ? 900 : 440) ? 'Above lake' : 'Above Lake Superior', comma(l.up) + ' ft'] : null, l.pid ? ['Tax ID', String(l.pid)] : null].filter(Boolean).forEach(function (f, i, all) {
+      g.classList.toggle('is-two', all.length > 3 && W < 560); var c = div('isg-cm__cell', g); div('isg-cm__k', c, f[0]); div('isg-cm__v', c, f[1]);
     });
     var a = o.live, s = o.sold;
     if (a) { var row = div('isg-cm__row is-live', card); div('isg-cm__say', row, state_of(a) + ', $' + comma(a.price)); link(row, a, 'View Listing'); }
-    else if (s.length) s.slice(0, H < 420 ? 1 : 3).forEach(function (q) { var row = div('isg-cm__row', card); div('isg-cm__say', row, 'Sold ' + day(q.on) + ' for $' + comma(q.price) + (q.lots > 1 ? ', with ' + (q.lots - 1) + ' other ' + (q.deed ? 'parcel' : 'lot') + (q.lots > 2 ? 's' : '') : '')); if (q.x) link(row, q.x, 'View Sale'); });
+    if (!s.length) return; var list = div('isg-cm__past', card); list.style.maxHeight = (H < 420 ? 86 : 144) + 'px';
+    s.forEach(function (q) { var row = div('isg-cm__row', list); div('isg-cm__say', row, 'Sold ' + day(q.on) + ' for $' + comma(q.price) + (q.lots > 1 ? ', with ' + (q.lots - 1) + ' other ' + (q.deed ? 'parcel' : 'lot') + (q.lots > 2 ? 's' : '') : '')); if (q.x) link(row, q.x, 'View Sale'); });
   }
   function link(p, x, t) { var a = document.createElement('a'); a.className = 'isg-cm__go'; a.href = x.detailUrl; a.textContent = t; p.appendChild(a); }
 
@@ -176,10 +174,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var tags2 = [];
     lots.forEach(function (o) {
       if (open === o) return;
-      var p = at(o.mid), a = sales ? null : o.live, st = a && state_of(a), was = sales && !open && o.sold[0]; o.g.classList.toggle('is-sold', !!was);
+      var p = at(o.mid), a = o.live, st = a && state_of(a);
       o.g.classList.toggle('is-live', !!a && st === 'For sale'); o.g.classList.toggle('is-hold', !!a && st !== 'For sale');
       if (p[0] < 8 || p[1] < 8 || p[0] > W - 8 || p[1] > H - 8) return;
-      if (tight && a) return tags2.push(o); if (was) return past(o, was);
+      if (tight && a) return tags2.push(o);
       var room = Math.min((o.box[2] - o.box[0]), (o.box[3] - o.box[1])) * k; if (room < 15 && !a) return; if (tight && !a) return;
       var t = a && !open ? short(a.price) : o.l.n, bs = (k * 12 < 6 ? [] : homes).filter(function (b) { return inside(b, o.ring); }).map(at);
       /* a price sits on solid navy that hides the house, so only a lot number steps aside for one */
@@ -196,9 +194,8 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (s.some(hits) && !a) return; used = used.concat(s); text(p, t, 'isg-cm__n' + (a ? ' is-live' : ''), deg);
     });
     if (!open) key();
-    if (!sales) tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
+    tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
     (data.roads || []).forEach(function (r) { road(r); });
-    (data.con || []).forEach(function (c) { if (c[0] % 100 || W < 420) return; height(c); });
 
     function zones(o) {
       o.g.classList.remove('is-live', 'is-hold');
@@ -244,7 +241,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     /* what each pattern means, and how far a stretch of the map is, in whichever corner the lots leave open */
     function key() {
       var has = {}; lots.forEach(function (o) { (o.l.z || []).forEach(function (z) { has[z[0]] = 1; }); });
-      var rows = sales ? [['S', tight ? 'Sold, tap for the price' : 'Last sale price']] : tight || W < 420 ? [] : [['B', 'Building area'], ['V', 'View corridor'], ['N', 'Clear zone'], ['E', 'Landscape easement']].filter(function (q) { return has[q[0]]; });
+      var rows = tight || W < 420 ? [] : [['B', 'Building area'], ['V', 'View corridor'], ['N', 'Clear zone'], ['E', 'Landscape easement']].filter(function (q) { return has[q[0]]; });
       var ft = [2000, 1000, 500, 200, 100].filter(function (f) { return f * FT * k <= 110; })[0]; if (!ft) return;
       var bar = ft * FT * k, w = Math.max(rows.length ? 40 + Math.max.apply(0, rows.map(function (q) { return wide(q[1], '400 12px Roboto'); })) : 0, bar + 62), h = rows.length * 19 + 16, g = 14;
       var spot = [[W - w - g, H - h - g], [g, H - h - g], [W - w - g, g], [g, g]].filter(function (c) {
@@ -258,27 +255,12 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var x = spot[0], y = spot[1], wet = dip(spot) === 6, on = 'isg-cm__key' + (wet ? ' is-wet' : '');
       rows.forEach(function (q, i) {
         el('rect', { x: x, y: y + i * 19, width: 24, height: 13, 'class': 'isg-cm__chip' }, tags);
-        el('rect', q[0] === 'B' || q[0] === 'S' ? { x: x, y: y + i * 19, width: 24, height: 13, 'class': q[0] === 'S' ? 'isg-cm__soldkey' : 'isg-cm__build' } : { x: x, y: y + i * 19, width: 24, height: 13, fill: 'url(#' + uid + FILL[q[0]] + 'K)' }, tags);
+        el('rect', q[0] === 'B' ? { x: x, y: y + i * 19, width: 24, height: 13, 'class': 'isg-cm__build' } : { x: x, y: y + i * 19, width: 24, height: 13, fill: 'url(#' + uid + FILL[q[0]] + 'K)' }, tags);
         text([x + 32, y + i * 19 + 6.5], q[1], on).setAttribute('text-anchor', 'start');
       });
       var by = y + h - 6; el('path', { d: 'M' + x + ' ' + (by - 5) + 'v5h' + bar.toFixed(1) + 'v-5', 'class': 'isg-cm__bar' + (wet ? ' is-wet' : '') }, tags);
       text([x + bar + 8, by - 3], comma(ft) + ' ft', on).setAttribute('text-anchor', 'start');
       used.push([x - 6, y - 6, x + w + 6, y + h + 6]);
-    }
-    /* the last sale: price over year, level or along the lot, whichever fits whole; a lot too small keeps its shade and answers a tap */
-    function past(o, q) {
-      var t = [short(q.price), (q.lots > 1 ? q.lots + (q.deed ? ' parcels ' : ' lots ') : '') + String(q.on).slice(0, 4)], w = Math.max(wide(t[0], '800 12px Manrope'), wide(t[1], '400 12px Roboto')) + 4, ring = o.ring.map(at), far = 0, deg = 0, spots = [at(heart(o.ring)), at(o.mid), at(roomy(o))];
-      ring.forEach(function (a, i) { var n = ring[(i + 1) % ring.length], l = Math.hypot(n[0] - a[0], n[1] - a[1]); if (l > far) { far = l; deg = Math.atan2(n[1] - a[1], n[0] - a[0]) * 180 / Math.PI; } });
-      if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
-      (q.lots > 1 ? [[0, 1], [deg, 1]] : [[0, 1], [deg, 1], [0, 0], [deg, 0]]).some(function (g) {
-        return spots.some(function (p) {
-          var a = g[0] * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), hw = (g[1] ? w : wide(t[0], '800 12px Manrope') + 2) / 2, hh = g[1] ? 14 : 6;
-          if (![[-1, -1], [1, -1], [1, 1], [-1, 1]].every(function (c) { return inside([p[0] + ux * c[0] * hw - uy * c[1] * hh, p[1] + uy * c[0] * hw + ux * c[1] * hh], ring); })) return false;
-          var s = spans(p, hw * 2, hh * 2, g[0]); if (s.some(hits)) return false; used = used.concat(s);
-          if (g[1]) { text([p[0] + uy * 7, p[1] - ux * 7], t[0], 'isg-cm__n is-past', g[0]); text([p[0] - uy * 7, p[1] + ux * 7], t[1], 'isg-cm__yr', g[0]); } else text(p, t[0], 'isg-cm__n is-past', g[0]);
-          return true;
-        });
-      });
     }
     function sections() {
       var by = {}; lots.forEach(function (o) { if (o.l.s) (by[o.l.s] = by[o.l.s] || []).push(at(o.mid)); });
@@ -314,16 +296,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
           var cost = bow + over * 6 + Math.abs(d - len / 2) / len * 3; if (!best || cost < best.cost) best = { cost: cost, c: c, deg: deg, s: s };
         });
       }
-      if (best && !(best.cost > 14 && (open || tight || sales))) { text(best.c, t, 'isg-cm__r', best.deg); used = used.concat(best.s); }
-    }
-    function height(c) {
-      var p = pts(c[1]).map(at), t = comma(c[0]) + ' ft', w = wide(t, '400 12px Roboto') + 4;
-      for (var i = 2; i < p.length - 2; i++) {
-        var m = p[i]; if (m[0] < 30 || m[1] < 14 || m[0] > W - 30 || m[1] > H - 14) continue;
-        var g = Math.atan2(p[i + 1][1] - p[i - 1][1], p[i + 1][0] - p[i - 1][0]) * 180 / Math.PI; if (g > 90) g -= 180; if (g < -90) g += 180;
-        var s = spans(m, w, 14, g); if (s.some(hits) || lots.some(function (o) { var r = o.ring.map(at); return s.some(function (b) { return away([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], r) < 10; }); })) continue;
-        text(m, t, 'isg-cm__h', g); used = used.concat(s); return;
-      }
+      if (best && !(best.cost > 14 && (open || tight))) { text(best.c, t, 'isg-cm__r', best.deg); used = used.concat(best.s); }
     }
   }
 
@@ -381,7 +354,6 @@ function isgCommunityMap(host, data, feed, state_sales) {
       });
       o.sold.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
     });
-    past = lots.some(function (o) { return o.sold.length; }); views.classList.toggle('is-on', past); if (!open) view = home();
     draw(); if (open) pick(open);
     host.dispatchEvent(new CustomEvent('isg-cm-ready', { bubbles: true }));
   }

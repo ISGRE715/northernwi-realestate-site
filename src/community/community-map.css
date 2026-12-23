@@ -1,28 +1,17 @@
-.isg-cm{position:relative;overflow:hidden;background:#e6e6e6;font-family:Roboto,Arial,sans-serif;color:#0C0F24}
+.isg-cm{position:relative;overflow:hidden;background:#eee;font-family:Roboto,Arial,sans-serif;color:#0C0F24}
 .isg-cm .isg-cm__svg{position:absolute;inset:0;width:100%;height:100%!important;display:block;float:none}
 .isg-cm__svg *{vector-effect:non-scaling-stroke}
-.isg-cm__con path{fill:none;stroke:#0C0F24;stroke-opacity:.07;stroke-width:1}
-.isg-cm__con .is-hundred{stroke-opacity:.2;stroke-width:1.2}
 .isg-cm__con path.isg-cm__water{fill:#0C0F24;stroke:none}
-.isg-cm__road path{fill:none;stroke:#b9b9c2;stroke-width:var(--road,4px);stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.isg-cm__road path{fill:none;stroke:#fff;stroke-width:var(--road,4px);stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.isg-cm__road .isg-cm__in path{stroke:#eee}
 .isg-cm__road .is-hwy{stroke-width:calc(var(--road,4px) + 1px)}
 .isg-cm__road .isg-cm__out{stroke:#0C0F24;stroke-width:2.4;stroke-linejoin:miter}
 .isg-cm__road.is-many .isg-cm__out{stroke-width:1.6}
 .isg-cm .isg-cm__out.is-pick{fill:none;stroke:#0C0F24;stroke-width:3;pointer-events:none}
-.isg-cm__lot.is-sold .isg-cm__face{fill:#c9cde0;fill-opacity:.9}
-.isg-cm.is-sales .isg-cm__lot path:not(.isg-cm__face){opacity:0}
-.isg-cm__soldkey{fill:#c9cde0;stroke:#0C0F24;stroke-opacity:.35}
-.isg-cm__tags .isg-cm__n.is-past{font-weight:800;stroke:none}
-.isg-cm__tags .isg-cm__yr{stroke:none}
-.isg-cm__views{position:absolute;left:0;top:0;z-index:3;display:none;gap:18px;padding:0 14px;background:#fff}
-.isg-cm__views.is-on{display:flex}
-.isg-cm.is-open .isg-cm__views{display:none}
-body .isg-sec .isg-cm__views button,.isg-cm__views button{width:auto;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#686672;font:400 13px/44px Roboto,Arial,sans-serif;letter-spacing:.02em;text-transform:none;box-shadow:none;cursor:pointer}
-body .isg-sec .isg-cm__views button.is-on,.isg-cm__views button.is-on{color:#000;background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .isg-cm__chip{fill:#fff}
 .isg-cm__bar{fill:none;stroke:#0C0F24;stroke-width:1.5}
 .isg-cm__bar.is-wet{stroke:#fff}
-.isg-cm__face{fill:#fff;fill-opacity:.74}
+.isg-cm__face{fill:#fff}
 .isg-cm__build{fill:#0C0F24;fill-opacity:.16}
 .isg-cm__edge{fill:none;stroke:#8b8b95;stroke-width:1.2;stroke-linejoin:round;pointer-events:none}
 .isg-cm__trees{display:none}
@@ -35,8 +24,8 @@ body .isg-sec .isg-cm__views button.is-on,.isg-cm__views button.is-on{color:#000
 .isg-cm__hit:focus-visible{stroke:#283362;stroke-width:4}
 .isg-cm.is-open .isg-cm__lot:not(.is-on){opacity:.45}
 .isg-cm__tags{pointer-events:none}
-.isg-cm__tags text{font:400 12px Roboto,Arial,sans-serif;fill:#0C0F24;paint-order:stroke;stroke:#e9e9ea;stroke-width:3px;stroke-linejoin:round}
-.isg-cm__tags .isg-cm__n{font:700 12px Manrope,Arial,sans-serif;stroke:#f1f1f2;stroke-width:2.5px}
+.isg-cm__tags text{font:400 12px Roboto,Arial,sans-serif;fill:#0C0F24;paint-order:stroke;stroke:#eee;stroke-width:3px;stroke-linejoin:round}
+.isg-cm__tags .isg-cm__n{font:700 12px Manrope,Arial,sans-serif;stroke:#fff;stroke-width:2.5px}
 .isg-cm__tags .isg-cm__n.is-live,.isg-cm__tags .isg-cm__n.is-tag,.isg-cm__tags .isg-cm__n.is-part{font-weight:800;font-size:13px}
 .isg-cm__tags .isg-cm__n.is-live{fill:#fff;stroke:#283362}
 .isg-cm__tags .isg-cm__z{font-weight:500;stroke:#fff;stroke-width:4px}
@@ -45,9 +34,8 @@ body .isg-sec .isg-cm__views button.is-on,.isg-cm__views button.is-on{color:#000
 .isg-cm__tag{fill:#283362;stroke:none}
 .isg-cm__tags .isg-cm__n.is-part{stroke:#fff;stroke-width:5px}
 .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none;font-weight:500;font-size:13px;letter-spacing:.06em}
-.isg-cm__tags .isg-cm__key{stroke:#e6e6e6}
+.isg-cm__tags .isg-cm__key{stroke:#eee}
 .isg-cm__tags .isg-cm__key.is-wet{fill:#fff;stroke:none}
-.isg-cm__tags .isg-cm__h{fill:#6d6d76}
 .isg-cm__flag{position:absolute;left:0;top:0;padding:9px 13px;background:#0C0F24;color:#fff;font:400 13px/1.35 Roboto,Arial,sans-serif;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:3}
 .isg-cm__flag.is-on{visibility:visible}
 .isg-cm__flag b{display:block;font:800 14px/1.3 Manrope,Arial,sans-serif}
@@ -60,10 +48,15 @@ body .isg-sec .isg-cm__views button.is-on,.isg-cm__views button.is-on{color:#000
 .isg-cm__grid{display:flex;border-top:1.5px solid #dcdce0}
 .isg-cm__cell{flex:1 1 0;min-width:0;padding:10px 8px 11px 16px;border-left:1.5px solid #dcdce0}
 .isg-cm__cell:first-child{border-left:0}
+.isg-cm__grid.is-two{flex-wrap:wrap}
+.isg-cm__grid.is-two .isg-cm__cell{flex:1 1 40%}
+.isg-cm__grid.is-two .isg-cm__cell:nth-child(odd){border-left:0}
+.isg-cm__grid.is-two .isg-cm__cell:nth-child(n+3){border-top:1.5px solid #dcdce0}
 .isg-cm__k{font:400 12px/1.3 Roboto,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}
 .isg-cm__v{font:800 17px/1.3 Manrope,Arial,sans-serif;margin-top:2px}
 .isg-cm__row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:1.35}
 .isg-cm__row.is-live .isg-cm__say{font:800 16px/1.3 Manrope,Arial,sans-serif}
+.isg-cm__past{overflow-y:auto;overscroll-behavior:contain}
 .isg-cm__go{color:#0C0F24!important;font-weight:500;text-decoration:underline!important;text-underline-offset:3px;white-space:nowrap}
 .isg-cm.is-low .isg-cm__card{padding-top:9px}
 .isg-cm.is-low .isg-cm__top{padding-bottom:7px}
@@ -148,4 +141,3 @@ body .isg-sec .isg-amap :focus-visible{outline:2px solid #283362!important;outli
 @media (prefers-reduced-motion:reduce){.isg-amap{transition:none}}
 
 /* a price or a sale is read over the house it belongs to */
-.isg-cm.is-sales .isg-cm__bld path{fill-opacity:.22}
