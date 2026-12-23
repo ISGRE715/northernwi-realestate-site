@@ -25,9 +25,10 @@
      The two nearest show, then Minneapolis, which nearly everyone here flies from. */
   var AIR = [['Duluth (DLH)', -92.1801, 46.8380], ['Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander (RHI)', -89.4602, 45.6253],
     ['Eau Claire (EAU)', -91.4812, 44.8606], ['Wausau, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis (MSP)', -93.2107, 44.8831]];
+  /* Mapbox files BP and Amoco gas stations that take Kroger fuel points as Kroger supermarkets; Kroger's own stores here are Pick 'n Save and Metro Market */
   /* label, Mapbox category, farthest miles, names to keep, names to drop: the Area Map's own table */
   var KINDS = [['Drive Times'], ['Schools'],
-    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
+    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of|^kroger/i],
     ['Hardware', 'hardware_store', 45, /hardware|hank|true value|do it best|fleet|lumber|building center|home center|harbor freight|northern tool/i, /bissell|rug doctor|menards|home depot|lowe.?s|re-?builders/i],
     ['Dining', 'restaurant', 18, null, null],
     ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial/i],
