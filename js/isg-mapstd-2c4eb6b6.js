@@ -135,10 +135,6 @@
     [].forEach.call(all('.isg-maplist-pin'), function (e) { if (e.__map) later(e.__map.getContainer(), 0); });
     [].forEach.call(all('.isg-maplegend__dot:not(.isg-maplegend__dot--comm)'), function (d) { c = d.classList; c.add('isg-bubkey'); var s = state(d.parentNode ? text(d.parentNode) : ''); if (s) c.add(s); });
     [].forEach.call(all('.isg-gpt'), function (g) { if (g.__gs && g.__gs.length && g.__gs.every(function (e) { return e[5]; })) g.classList.add('is-held'); });
-    [].forEach.call(all('.isg-whp.is-held'), function (a) {
-      var m = a.closest('.isg-whm'); if (!m) return;
-      var g = m.querySelectorAll('svg > g')[[].indexOf.call(m.querySelectorAll('.isg-whp'), a)]; if (g) g.classList.add('is-held');
-    });
   }
   /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */
   if (/^\/wi\/?$/.test(location.pathname)) return;
