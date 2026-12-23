@@ -463,10 +463,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     var W = window.ISG && window.ISG.water, rec = W && W.rec, svg = document.querySelector('.isg-wmap__svg');
     if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 100); return; }
     if (svg.querySelector('.isg-wdl')) return;
-    var whole = null, live = /\/wi\/lake-millicent-2903700\//.test(location.pathname), homes = live ? isgLakeHomes(svg, rec.map, wtm) : { list: [], ready: Promise.resolve([]), draw: function () {} }, soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
+    var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
-    /* first page only, until Alex has looked at it; then every lake and chain page (drop `live`) */
-    if (live) isgLakeArea(svg, rec.map, wtm);
+    isgLakeArea(svg, rec.map, wtm);
     (chain ? get('chain-' + chain + '.json') : Promise.resolve(null)).then(function (c) { whole = c; return get('index.json'); }).then(function (ix) {
       return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return ix && ix[k] && a.indexOf(k) === i; })
         .map(function (k) { return get(k + '.json'); }));
