@@ -1,0 +1,77 @@
+<script id="isg-county-one">
+/* ISG one county, one tag (Alex 2026-12-22). MLSs file a county two ways ("Bayfield County, WI" and "Bayfield, WI"),
+   so the search box showed two tags for one county, and the suggestion list offered the county under its town's name.
+   1. The address and the search box carry one name, "Bayfield County, WI".
+   2. Every search or save request asks for both spellings behind it.
+   3. The County rows in the suggestion list read "Bayfield County, WI", once each.
+   Goes in the Head box right after isg-search-status. No backslashes. Rollback: delete this block. */
+(function(){
+  if(window.__isgCountyOne)return;window.__isgCountyOne=1;
+  var STATES=['WI','MN','MI'];
+  function split(v){var s=String(v),i=s.lastIndexOf(', ');if(i<1)return null;var st=s.slice(i+2);return STATES.indexOf(st)<0?null:[s.slice(0,i).replace(/ County$/i,''),st];}
+  function one(v){var p=split(v);return p?p[0]+' County, '+p[1]:v;}
+  function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
+  function names(a){return uniq(a.map(one));}
+  function both(a){var o=[];a.forEach(function(v){var p=split(v);if(p){o.push(p[0]+' County, '+p[1],p[0]+', '+p[1]);}else{o.push(v);}});return uniq(o);}
+  /* change every location.county list inside a parsed value; true when something changed */
+  function walk(x,fn){
+    var hit=false;if(!x||typeof x!=='object')return false;
+    Object.keys(x).forEach(function(k){
+      if(k==='location'&&x[k]&&Array.isArray(x[k].county)){var n=fn(x[k].county);if(JSON.stringify(n)!==JSON.stringify(x[k].county)){x[k].county=n;hit=true;}}
+      else if(typeof x[k]==='string'&&x[k].indexOf('"county"')>0){try{var j=JSON.parse(x[k]);if(walk(j,fn)){x[k]=JSON.stringify(j);hit=true;}}catch(e){}}
+      else if(walk(x[k],fn))hit=true;
+    });
+    return hit;
+  }
+  function dec(s){return decodeURIComponent(s.split('+').join('%20'));}
+  /* a query string or form body: each value that is JSON holding a county list */
+  function params(q,fn){
+    return q.split('&').map(function(p){
+      var i=p.indexOf('=');if(i<0||p.indexOf('county')<0)return p;
+      try{var j={location:null},v=JSON.parse(dec(p.slice(i+1)));j={v:v};if(!walk(j,fn))return p;return p.slice(0,i+1)+encodeURIComponent(JSON.stringify(j.v));}catch(e){return p;}
+    }).join('&');
+  }
+  function addr(u,fn){
+    if(u===null||u===undefined)return u;var s=String(u),i=s.indexOf('?');if(i<0||s.indexOf('county')<0)return u;
+    var h=s.indexOf('#',i),q=h<0?s.slice(i+1):s.slice(i+1,h);return s.slice(0,i+1)+params(q,fn)+(h<0?'':s.slice(h));
+  }
+  function body(b){
+    if(typeof b!=='string'||b.indexOf('county')<0)return b;
+    if(b.charAt(0)==='{'||b.charAt(0)==='['){try{var j={v:JSON.parse(b)};return walk(j,both)?JSON.stringify(j.v):b;}catch(e){return b;}}
+    return params(b,both);
+  }
+  function plugin(u){return typeof u==='string'&&u.indexOf('lofty_idx')>0;}
+  function sugg(u){return typeof u==='string'&&dec(u).indexOf('/search/suggestions/listing/location')>0;}
+  /* "bayfield county" finds nothing where the MLS files it as "Bayfield": ask for the name alone */
+  function key(u){return u.replace(/([?&]key=[^&]*?[^&])(%20|[+])coun(t|ty)?(?=&|$)/i,'$1');}
+  function rows(t){
+    try{var j=JSON.parse(t),ch=false;
+      (Array.isArray(j)?j:j.data||[]).forEach(function(g){
+        if(g.type!=='county'||!Array.isArray(g.list))return;var seen=[];
+        g.list=g.list.filter(function(r){var n=one(r.value);r.label=n;r.value=n;if(seen.indexOf(n)>=0)return false;seen.push(n);return true;});ch=true;
+      });return ch?JSON.stringify(j):t;
+    }catch(e){return t;}
+  }
+
+  ['pushState','replaceState'].forEach(function(n){var o=history[n];history[n]=function(st,t,u){return o.call(this,st,t,addr(u,names));};});
+  var here=addr(location.href,names);if(here!==location.href)history.replaceState(history.state,'',here);
+
+  var X=XMLHttpRequest.prototype,open=X.open,send=X.send;
+  function get(k){return Object.getOwnPropertyDescriptor(X,k).get;}
+  var gt=get('responseText'),gr=get('response');
+  X.open=function(m,url){
+    var a=[].slice.call(arguments);url=String(url);
+    this.__isgPlug=plugin(url)||url.indexOf('admin-ajax')>0;
+    if(sugg(url)){
+      a[1]=key(url);
+      Object.defineProperty(this,'responseText',{configurable:true,get:function(){var t=gt.call(this);return this.readyState===4?rows(t):t;}});
+      Object.defineProperty(this,'response',{configurable:true,get:function(){var r=gr.call(this);if(this.readyState!==4||!r)return r;return typeof r==='string'?rows(r):this.responseType==='json'?JSON.parse(rows(JSON.stringify(r))):r;}});
+    }else if(this.__isgPlug){a[1]=addr(url,both);}
+    return open.apply(this,a);
+  };
+  X.send=function(b){return send.call(this,this.__isgPlug?body(b):b);};
+  if(window.fetch){var f=window.fetch;window.fetch=function(i,n){
+    if(plugin(i)){i=addr(i,both);if(n&&typeof n.body==='string')n=Object.assign({},n,{body:body(n.body)});}
+    return f.call(this,i,n);};}
+})();
+</script>
