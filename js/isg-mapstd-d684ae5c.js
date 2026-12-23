@@ -43,6 +43,8 @@
       if (p && l.id === 'isg-pc') { p['circle-color'] = ['case', ['>', ['get', 'x'], 0], color('-held'), color('')]; p['circle-stroke-width'] = 0; }
       if (p && l.id === 'isg-pn') p['text-color'] = ['case', ['>', ['get', 'x'], 0], color('-held-ink'), color('-ink')];
       if (p && l.id === 'isg-pt') { p['circle-color'] = ['match', ['get', 's'], 1, color('-held'), 2, color('-sold'), color('')]; p['circle-stroke-width'] = 0; }
+      /* What's Nearby on listing pages: homes carry a price, shops and towns a name */
+      if (p && l.id === 'isg-near-pts') p['circle-color'] = ['case', ['==', ['slice', ['get', 'name'], 0, 1], '$'], color(''), p['circle-color']];
       if (p && l.id === 'isg-hl') { p['circle-color'] = color('-on'); p['circle-stroke-width'] = 0; }
       return layer.apply(this, arguments);
     };

@@ -61,8 +61,22 @@
     var over = r.left < m.left + 6 ? m.left + 6 - r.left : r.right > m.right - 6 ? m.right - 6 - r.right : 0;
     if (over) pop.style.setProperty("margin-left", Math.round(over) + "px", "important");
   }
+  // What's Nearby on listing pages: homes carry a price, shops and towns a name.
+  function nearby(gl) {
+    if (!gl || !gl.Map || gl.__isgStd) return;
+    gl.__isgStd = 1;
+    var layer = gl.Map.prototype.addLayer;
+    gl.Map.prototype.addLayer = function (l) {
+      if (l && l.id === "isg-near-pts") {
+        var amber = getComputedStyle(document.documentElement).getPropertyValue("--isg-bub").trim() || "#EF9F27";
+        l.paint["circle-color"] = ["case", ["==", ["slice", ["get", "name"], 0, 1], "$"], amber, l.paint["circle-color"]];
+      }
+      return layer.apply(this, arguments);
+    };
+  }
   function look() {
     queued = 0;
+    nearby(window.__isgGL);
     var root = document.documentElement, sold = /^\/sold-listing\/?$/.test(location.pathname);
     if (sold !== (root.getAttribute("data-isg-map") === "sold")) {
       if (sold) root.setAttribute("data-isg-map", "sold"); else root.removeAttribute("data-isg-map");
