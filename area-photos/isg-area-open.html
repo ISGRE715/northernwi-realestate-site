@@ -1,0 +1,15 @@
+<script id="isg-area-open">
+/* Opening picture on area pages with no photo of ours (Alex 2026-12-22: aerials for now). To use a real photo: move the page from AER to OWN. */
+(function () {
+  var I = window.ISG, m = location.pathname.match(/^\/wi\/([a-z-]+)\/?$/);
+  if (!m || !I || !I.AREA_IMG) return;
+  var UP = 'https://assets.agentfire3.com/uploads/sites/2744/2026/12/', k = m[1];
+  var OWN = { 'iron-river': 'iron-river-wi-scenic-drive', 'bayfield-county': 'bayfield-county-wi-lake-superior-bluff' };
+  var AER = 'almena ashland ashland-county barnes barron barron-county barronett birchwood brantwood bruce brule burnett-county butternut cable cameron catawba chetek clam-lake comstock conrath couderay cumberland dallas danbury douglas-county drummond exeland fifield foxboro glen-flora glidden gordon grand-view grantsburg hawkins hawthorne hayward hertel highbridge hurley iron-belt iron-county kennan la-pointe ladysmith lake-nebagamon maple marengo mason mellen mercer minong montreal odanah ogema ojibwa park-falls phillips poplar prairie-farm prentice price-county radisson rice-lake ridgeland rusk-county sarona sawyer-county saxon sheldon shell-lake siren solon-springs south-range spooner springbrook stone-lake superior tony trego turtle-lake upson washburn-county webster weyerhaeuser winter';
+  var f = OWN[k] || ((' ' + AER + ' ').indexOf(' ' + k + ' ') > -1 ? k + '-wi-aerial-opening' : '');
+  if (!f) return;
+  var u = UP + f + (window.innerWidth < 768 ? (OWN[k] ? (k === 'iron-river' ? '-1024x767.fit' : '-1024x768.fit') : '-1024x683.fit') : '') + '.jpg', p = '/wi/' + k + '/';
+  I.AREA_IMG[p] = /-county$/.test(k) ? u : [u, (I.AREA_IMG[p] || [])[1] || u];
+  if (window.innerWidth < 768 || !/-county$/.test(k)) new Image().src = u;
+})();
+</script>
