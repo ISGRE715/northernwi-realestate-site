@@ -1,5 +1,5 @@
 """Adds the survey sheet's own drafting to a lot file whose zones come from recorded survey maps: no-build hatching, landscape easement
-dots, the wavy no-cutting lines, both edges of each road, a pipe at each lot corner. Run after near.py: draft.py {slug} {sheet line} ..."""
+edges, the no-cutting lines, the road on its recorded strip, a mark at each lot corner. Run after near.py: draft.py {slug} {sheet line} ..."""
 import json,sys,math,random
 from shapely.geometry import Polygon,LineString,MultiLineString,Point,box
 from shapely.ops import unary_union,linemerge
@@ -10,27 +10,16 @@ geoms=lambda g:list(getattr(g,'geoms',[g]))
 zone=lambda ks:unary_union([Polygon(pts(r)).buffer(.05) for l in d['lots'] for k,r in l['z'] if k in ks])
 own=unary_union([Polygon(pts(l['r'])).buffer(.6) for l in d['lots']])
 FT=.3048
-# hatching: broken strokes at one steep angle, staggered row to row, the way the 2024 sheet draws it
-nb=zone('VN');b=nb.bounds;c=((b[0]+b[2])/2,(b[1]+b[3])/2);R=900;L=[];gap=7.5;on,off=15,5
-for i in range(int(-R/gap),int(R/gap)):
-    x=c[0]+i*gap;y=c[1]-R+(i%3)*(on+off)/3
-    while y<c[1]+R: L.append(LineString([(x,y),(x,y+on)]));y+=on+off
-h=affinity.rotate(MultiLineString(L),12,origin=c).intersection(nb.buffer(-.4))
-d['hatch']=[flat(q.coords) for q in geoms(h) if q.geom_type=='LineString' and q.length>2]
+# hatching: thin even lines at one steep angle
+nb=zone('VN');b=nb.bounds;c=((b[0]+b[2])/2,(b[1]+b[3])/2);R=900;gap=6
+h=affinity.rotate(MultiLineString([[(c[0]+i*gap,c[1]-R),(c[0]+i*gap,c[1]+R)] for i in range(int(-R/gap),int(R/gap))]),12,origin=c).intersection(nb.buffer(-.4))
+d['hatch']=[flat(q.coords) for q in geoms(h) if q.geom_type=='LineString' and q.length>1.5]
 d['zone']=[flat(p.simplify(.3).exterior.coords[:-1]) for p in geoms(nb.buffer(.5).buffer(-.5)) if p.area>200]
-# easement: even dots, nudged so no rows show
-random.seed(35);E=zone('E');D=[];s=3.1
-if not E.is_empty:
-    x0,y0,x1,y1=E.bounds;y=y0;n=0
-    while y<y1:
-        x=x0+(n%2)*s/2
-        while x<x1:
-            p=(x+random.uniform(-.7,.7),y+random.uniform(-.7,.7))
-            if E.buffer(-1).contains(Point(p)): D+=[round(p[0],1),round(p[1],1)]
-            x+=s
-        y+=s*.87;n+=1
-d['dots']=D
-d['ease']=[flat(p.simplify(.3).exterior.coords[:-1]) for p in geoms(E.buffer(.5).buffer(-.5))] if D else []
+E=zone('E')
+for old in('dots','edge'): d.pop(old,None)
+# its own edge only: where it meets a no-build zone, that zone's line is the line
+rest=E.boundary.difference(nb.buffer(1.5)) if not E.is_empty else E
+d['ease']=[flat(q.coords) for q in geoms(linemerge(rest) if rest.geom_type=='MultiLineString' else rest) if q.geom_type=='LineString' and q.length>3]
 # no-cutting line: the building area's sides, 25 ft in from each side lot line
 for l in d['lots']:
     l['w']=[];c=pts(l['c']);sides=[LineString(c[:2]),LineString(c[2:])]
@@ -81,11 +70,6 @@ for q in out:
 out+=J
 u=unary_union([S]+[q.buffer(25*FT,cap_style=2,join_style=1).difference(own) for q in wide+J]).buffer(4).buffer(-4).simplify(.3)
 u=unary_union([g for g in geoms(u) if g.area>400])
-# a strip's edge that is a lot line is already drawn, heavier
-rim=unary_union([Polygon(pts(l['r'])).exterior for l in d['lots']]).buffer(1.5) if strips else Polygon()
-E1=unary_union([g.exterior for g in geoms(u)]+[LineString(i.coords) for g in geoms(u) for i in g.interiors]).difference(rim)
-E1=linemerge(E1) if E1.geom_type!='LineString' else E1
-d['edge']=[flat(q.coords) for q in geoms(E1) if q.length>3]
 M=linemerge(unary_union(mid+out)) if len(mid+out)>1 else (mid+out)[0]
 d['center']=[flat(q.simplify(.3).coords) for q in geoms(M)]
 # pipes: one at each corner two lots share
@@ -96,4 +80,4 @@ for l in d['lots']:
 d['pipe']=flat(P)
 if sheet: d['sheet']=sheet
 json.dump(d,open(F,'w'),separators=(',',':'),ensure_ascii=False)
-print({k:len(d[k]) for k in('hatch','dots','ease','edge','pipe','zone')},[len(l['w']) for l in d['lots']])
+print({k:len(d[k]) for k in('hatch','ease','center','pipe','zone')},[len(l['w']) for l in d['lots']])
