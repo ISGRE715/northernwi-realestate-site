@@ -8,14 +8,13 @@
 .isg-cm__road .isg-cm__out{stroke:#0C0F24;stroke-width:2.4;stroke-linejoin:miter}
 .isg-cm__road.is-many .isg-cm__out{stroke-width:1.6}
 .isg-cm .isg-cm__out.is-pick{fill:none;stroke:#0C0F24;stroke-width:3;pointer-events:none}
-.isg-cm__chip{fill:#fff}
 .isg-cm__bar{fill:none;stroke:#0C0F24;stroke-width:1.5}
 .isg-cm__bar.is-wet{stroke:#fff}
 .isg-cm__face{fill:#fff}
 .isg-cm__build{fill:#0C0F24;fill-opacity:.16}
+.isg-cm__lot:not(.is-on) path:not(.isg-cm__face){display:none}
+.isg-cm__keep{fill:none;stroke:#8b8b95;stroke-width:1;stroke-dasharray:5 4}
 .isg-cm__edge{fill:none;stroke:#8b8b95;stroke-width:1.2;stroke-linejoin:round;pointer-events:none}
-.isg-cm__trees{display:none}
-.isg-cm.is-near .isg-cm__trees{display:block}
 .isg-cm__lot.is-live .isg-cm__face{fill:#283362;fill-opacity:1}
 .isg-cm__lot.is-live .isg-cm__build{fill:none}
 .isg-cm__lot.is-live path:not(.isg-cm__face):not(.isg-cm__build){opacity:.35}
@@ -28,6 +27,7 @@
 .isg-cm__tags .isg-cm__n{font:700 12px Manrope,Arial,sans-serif;stroke:#fff;stroke-width:2.5px}
 .isg-cm__tags .isg-cm__n.is-live,.isg-cm__tags .isg-cm__n.is-tag,.isg-cm__tags .isg-cm__n.is-part{font-weight:800;font-size:13px}
 .isg-cm__tags .isg-cm__n.is-live{fill:#fff;stroke:#283362}
+.isg-cm__tags .isg-cm__ac{font-weight:500;stroke:#fff}
 .isg-cm__tags .isg-cm__z{font-weight:500;stroke:#fff;stroke-width:4px}
 .isg-cm__tags .isg-cm__z.is-build{stroke:#e4e4e8}
 .isg-cm__tags .isg-cm__n.is-tag{fill:#fff;stroke:none}
