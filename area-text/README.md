@@ -30,7 +30,7 @@
 - Drummond: drummondwi.com community park and recreation; fs.usda.gov Drummond trail and Two Lakes.
 
 ## Batch 3 (2026-12-23): Rice Lake, Cumberland, Chetek, Ladysmith, Shell Lake, Grantsburg, Siren, Webster, Barnes, Herbster
-`about-batch3.json`, `copy-batch3.txt`. Scan clean with batches 1 and 2, one cold read and its fixes applied. NOT saved to the site yet; page ids not looked up; confirm each widget is empty first.
+`about-batch3.json`, `copy-batch3.txt`. Scan clean with batches 1 and 2, one cold read, then a separate fact check (2026-12-23); fixes from both applied. NOT saved to the site yet; page ids not looked up; confirm each widget is empty first.
 - Rice Lake: ricelakechamber.org attractions; DNR boat landing 1206; practicelink.com hospital; dnr.wisconsin.gov Tuscobia. (A "Rice Lake" parks PDF from bolton-menk is the Minnesota city, never use it.)
 - Cumberland: Wikipedia; DNR waterDetail 15718; cityofcumberland.net; travelwisconsin.com; thedyrt.com Eagle Point.
 - Chetek: chetek.squarespace.com lakes and parks.
@@ -41,3 +41,4 @@
 - Webster: dnr.wisconsin.gov Yellow Lake and Yellow Lake fishery area; websterwisconsin.com.
 - Barnes: townofbarneswi.gov lakes and parks.
 - Herbster: cloverwi.gov; Wikipedia; herbsterwisconsin.com; dnr.wisconsin.gov Bark Bay Slough.
+- Fact check corrections: Barnes lock is between the Middle and Lower lakes and takes small boats only; Tuscobia bans ATVs between the Wild Rivers junction and Red Cedar Lake; Lenawee Road to the national forest is unsourced, left out; sources disagree on Prairie Lake (1,408 to 1,545 acres), no figure used; Cedar Mall's state not confirmed, left out.
