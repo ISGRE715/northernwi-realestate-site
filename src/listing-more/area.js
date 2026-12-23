@@ -74,21 +74,26 @@
     '.isg-near__row b.isg-near__min{font-weight:700;text-decoration:none!important}' +
     '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
     '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
-    '.isg-near__ink{display:none}.isg-near__side{order:0}.isg-near__map{order:1}.isg-near__page{display:none;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0}.isg-near__page.is-now{display:flex}.isg-near__page .isg-near__list{flex:1 1 auto;min-height:0}' +
+    '.isg-near__side{order:0}.isg-near__map{order:1}.isg-near__page{display:none;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0}.isg-near__page.is-now{display:flex}.isg-near__page .isg-near__list{flex:1 1 auto;min-height:0}' +
     /* phones and upright tablets (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or
        it gets a scroll on the list"): one row of names, then the map and the list share one screen (--near-h, set in fit()), and the list is a row of
        pages the thumb swipes through. A page longer than its room scrolls inside; at its end the site scrolls on */
-    '@media (max-width:991px){.isg-near__bar,.isg-near__bar.is-nine{position:relative;order:1;display:flex;flex-wrap:nowrap;gap:0 24px;margin:0;padding:4px 16px 0;box-sizing:border-box;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--l,0px),#000 calc(100% - var(--r,44px)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--l,0px),#000 calc(100% - var(--r,44px)),transparent 100%)}.isg-near__bar::-webkit-scrollbar,.isg-near__side::-webkit-scrollbar{display:none}' +
-    '.isg-near__bar button.isg-near__k{min-height:44px;white-space:nowrap}.isg-near__bar button.isg-near__k.is-on{box-shadow:none}.isg-near__ink{display:block;position:absolute;left:0;bottom:0;height:3px;background:#0C0F24;pointer-events:none}.is-jump .isg-near__ink{transition:transform .28s ease,width .28s ease}' +
-    '.isg-near__body,.isg-near__body.is-free,.isg-near__body.is-homes{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42fr) auto minmax(0,58fr);height:var(--near-h,640px);min-height:0;background:#eee}.isg-near__map{order:0}.isg-near__side{order:2}' +
-    '.isg-near__side{flex-direction:row;gap:10px;padding:10px 0 0;box-sizing:border-box;background:#eee;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.isg-near__page,.isg-near__page.is-now{display:block;position:relative;flex:0 0 calc(100% - var(--peek));background:#fff;box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}.isg-near__page:last-child{flex-basis:100%}.isg-near__side{--peek:52px}.isg-near .isg-near__body,.isg-near .isg-near__side{background:#e4e4e9}.isg-near__page .isg-near__list{background:none}' +
-    '.isg-near__page .isg-near__list{padding:2px 16px 14px;overflow:visible}.isg-near__find{padding:14px 16px 2px}.isg-near__opts{left:16px;right:16px;max-height:230px}}' +
-    '@media (max-width:767px){.isg-near__page .isg-near__list,.isg-near__find{padding-right:20px}.isg-near__opts{right:20px}}@media (max-width:479px){.isg-near__side{--peek:44px}.isg-near__page .isg-near__pic{flex-basis:124px;height:93px}.isg-near__page .isg-near__home{gap:12px}}' +
+    '.isg-near__arrow,.isg-near__dots{display:none}' +
+    '@media (max-width:991px){.isg-near__head{order:1;display:flex;align-items:center;gap:6px;min-width:0;padding:10px 12px 0}' +
+    '.isg-near__head button.isg-near__arrow{display:flex;flex:0 0 46px;width:46px;height:46px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#0C0F24;color:#fff;box-shadow:none;cursor:pointer}.isg-near__arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6}' +
+    '.isg-near__bar,.isg-near__bar.is-nine{position:relative;flex:1 1 0;display:flex;flex-wrap:nowrap;gap:0 24px;margin:0;padding:0;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}.isg-near__bar:before,.isg-near__bar:after{content:"";flex:0 0 50%}.isg-near__bar::-webkit-scrollbar,.isg-near__side::-webkit-scrollbar{display:none}' +
+    '.isg-near__bar button.isg-near__k{min-height:46px;white-space:nowrap;font:800 18px/1.2 Manrope,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#686672}.isg-near__bar button.isg-near__k.is-on{color:#0C0F24;box-shadow:none}' +
+    '.isg-near__body,.isg-near__body.is-free,.isg-near__body.is-homes{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40fr) auto auto minmax(0,60fr);height:var(--near-h,640px);min-height:0}.isg-near .isg-near__body,.isg-near .isg-near__side{background:#e2e2e8}.isg-near__map{order:0}' +
+    '.isg-near__side{--in:26px;order:3;flex-direction:row;gap:10px;padding:0 0 10px;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.isg-near__side:before,.isg-near__side:after{content:"";flex:0 0 calc(var(--in) - 10px)}' +
+    '.isg-near__page,.isg-near__page.is-now{display:block;position:relative;flex:0 0 calc(100% - var(--in) - var(--in));background:#fff;border:1px solid #bdbdc8;box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always}' +
+    '.isg-near__page:not(.is-now){background:#f3f3f6}.isg-near__page{transition:background .2s}.isg-near__body{outline:1px solid #c9c9d2}.isg-near__page .isg-near__list{padding:2px 16px 14px;overflow:visible;background:none}.isg-near__find{padding:14px 16px 2px}.isg-near__opts{left:16px;right:16px;max-height:230px}' +
+    '.isg-near__dots{order:2;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;padding:0 0 6px;margin-top:-4px}.isg-near__page h4.is-same{display:none}.isg-near__page h4.is-same+.isg-near__row{margin-top:6px}.isg-near__dots i{width:8px;height:8px;border-radius:50%;background:#9c9cab}.isg-near__dots i.is-on{width:24px;border-radius:4px;background:#0C0F24}}' +
+    '@media (max-width:479px){.isg-near__side{--in:22px}.isg-near__head{padding:8px 8px 0;gap:4px}.isg-near__page .isg-near__list{padding-left:13px;padding-right:13px}.isg-near__page .isg-near__pic{flex-basis:104px;height:78px}.isg-near__page .isg-near__home{gap:10px}}' +
     '.isg-near-off{display:none!important}';
   /* site.css hides this section on phones, where Lofty's own map was no use */
   if (IDX) CSS = CSS.replace(/font:(400|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace(/font:(500) ([^;}]*?)Roboto,/g, 'font:400 $2font-Roboto-500,Roboto,') +
     '.md-map[data-isg-near][data-isg-near]{display:block!important}.md-map[data-isg-near]>.mg-container>*:not(.isg-near):not(.mg-title){display:none!important}' +
-    '.isg-near{padding-bottom:10px}.isg-near__bar{margin-top:6px}.isg-near__body{background:#fff;box-shadow:var(--isg-sh-2)}.isg-near__list,.isg-near__side{background:#fff}.isg-near__row b.isg-near__min{font-family:font-Roboto-700,Roboto,sans-serif;font-weight:400}' +
+    '@media (max-width:991px){.isg-near__head button.isg-near__arrow{border-radius:50%}}.isg-near{padding-bottom:10px}.isg-near__bar{margin-top:6px}.isg-near__body{background:#fff;box-shadow:var(--isg-sh-2)}.isg-near__list,.isg-near__side{background:#fff}.isg-near__row b.isg-near__min{font-family:font-Roboto-700,Roboto,sans-serif;font-weight:400}' +
     '.md-map[data-isg-near] .mg-title{margin-bottom:0!important}' +
     '@media (max-width:767px){.md-map[data-isg-near]>.mg-container{padding-left:15px!important;padding-right:15px!important;box-sizing:border-box}}';
 
@@ -126,15 +131,21 @@
     if (!IDX) [].forEach.call(host.children, function (c) { if (!c.classList.contains('lofty-detail-title')) c.classList.add('isg-near-off'); });
     var title = host.querySelector('.lofty-detail-title'); if (title) title.textContent = 'What’s Nearby';
     var box = mk('div', 'isg-near', host); if (IDX) hold1(host, box);
-    var bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), side = mk('div', 'isg-near__side', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
+    var head = mk('div', 'isg-near__head', box); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
+    var bar = mk('div', 'isg-near__bar', head), body = mk('div', 'isg-near__body', box), side = mk('div', 'isg-near__side', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
     if (matchMedia('(max-width:991px)').matches) { body.appendChild(hold); body.appendChild(side); } else { body.appendChild(side); body.appendChild(hold); }
     /* one page of the list for each name; schools are Wisconsin's own, so elsewhere there is no such page */
     var pages = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var e = mk('div', 'isg-near__page' + (i ? '' : ' is-now'), side), f = i ? null : mk('div', 'isg-near__find', e); return { el: e, find: f, list: mk('div', 'isg-near__list', e), shown: [], note: '', state: 0 }; });
     var order = KINDS.map(function (k, i) { return i; }).filter(function (i) { return pages[i]; }), find = pages[0].find, list = pages[0].list, stack = matchMedia('(max-width:991px)');
-    var ink = mk('span', 'isg-near__ink', bar);
-    /* on phones the names sit on the list they turn, under the map (Alex 2026-12-23: "the location of the categories and the animations do not make it intuitive") */
-    function seat() { if (stack.matches) body.insertBefore(bar, side); else box.insertBefore(bar, body); }
+    /* on phones the names sit on the list they turn, under the map (Alex 2026-12-23: "the location of the categories and the animations do not make it intuitive"; "I don't know if a user would see it and expect it to work that way"): arrows, one card a category, dots */
+    function seat() { if (stack.matches) body.insertBefore(head, side); else box.insertBefore(head, body); }
+    var dots1 = mk('div', 'isg-near__dots', body); dots1.setAttribute('aria-hidden', 'true'); var dot = order.map(function () { return mk('i', '', dots1); });
+    function arrow(say, d, by) {
+      var b = mk('button', 'isg-near__arrow', head); b.type = 'button'; b.setAttribute('aria-label', say); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+      b.addEventListener('click', function () { start(); choose(order[(order.indexOf(now) + by + order.length) % order.length]); }); return b;
+    }
     seat(); if (stack.addEventListener) stack.addEventListener('change', function () { seat(); setTimeout(fit, 0); });
+    arrow('Next category', 'M9 5l7 7-7 7', 1);
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby');
     var el = mk('div', '', hold);
     var keys = KINDS.map(function (k, i) { if (!pages[i]) return null; var b = mk('button', 'isg-near__k', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
@@ -354,7 +365,7 @@
       if (p.route) { mk('b', 'isg-near__min', r, time(p.route.duration)); mk('i', '', r, miles(p.route.distance)); }
       p.row = b; b.addEventListener('click', function () { pick(p); }); return b;
     }
-    function group(name, L, note) { mk('h4', '', list, name); if (note) mk('p', '', list, note); L.forEach(function (p, i) { row(p, !i); }); }
+    function group(name, L, note) { mk('h4', KINDS.some(function (k) { return k[0] === name; }) ? 'is-same' : '', list, name); if (note) mk('p', '', list, note); L.forEach(function (p, i) { row(p, !i); }); }
     function source(i) { return (i === 1 ? 'School districts and schools: Wisconsin Department of Public Instruction. Confirm the assigned school with the district. ' : 'Places and drive times: Mapbox. ') + (zip === '54850' || (!i && mine.some(function (p) { return /54850|la pointe/i.test(p.name + p.sub); })) ? 'Allow extra time for the Madeline Island ferry.' : ''); }
 
     function choose(i, swiped) {
@@ -375,38 +386,20 @@
       if (far) { bar.classList.add('is-jump'); clearTimeout(jump); jump = setTimeout(function () { bar.classList.remove('is-jump'); }, 320); }
       side.scrollTo({ left: x, behavior: far ? 'auto' : calmly() });
     }
-    /* the line under the name, and the row of names, move with the finger */
+    /* the row of names moves with the finger */
     function follow() {
       if (!stack.matches) return;
       var v = stand(), n = Math.floor(v), t = v - n, a = keys[order[n]], b = keys[order[Math.min(n + 1, order.length - 1)]], x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t, w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t;
-      ink.style.width = w + 'px'; ink.style.transform = 'translateX(' + x + 'px)';
       bar.scrollTo({ left: x + w / 2 - bar.clientWidth / 2, behavior: bar.classList.contains('is-jump') ? calmly() : 'auto' });
-      var on = order[Math.round(v)]; keys.forEach(function (k, j) { if (k) k.classList.toggle('is-on', j === on); });
+      var m = Math.round(v), on = order[m]; dot.forEach(function (e, j) { e.classList.toggle('is-on', j === m); }); keys.forEach(function (k, j) { if (k) k.classList.toggle('is-on', j === on); });
     }
     /* the next list shows its edge; a tap there turns to it */
     side.addEventListener('click', function (e) { if (!stack.matches || e.target !== side) return; var n = order.indexOf(now) + (e.clientX - side.getBoundingClientRect().left > side.clientWidth / 2 ? 1 : -1); if (order[n] != null) { start(); choose(order[n]); } });
-    /* once a visit, when the panel is first in full view, the lists slide a little and back */
-    function nudge() {
-      var id = 'isg-near-nudge'; try { if (sessionStorage.getItem(id)) return; } catch (e) { }
-      if (!stack.matches || calmly() === 'auto' || !side.animate || !window.IntersectionObserver) return;
-      var gone = 0, wait = 0, seen = false, held = false;
-      function arm() { clearTimeout(wait); if (!gone && seen && !held) wait = setTimeout(go, 700); }
-      function go() {
-        gone = 1; io.disconnect(); if (side.scrollLeft > 2) return; try { sessionStorage.setItem(id, '1'); } catch (e) { }
-        pages.forEach(function (q) { if (q) q.el.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .45 }, { transform: 'none' }], { duration: 1000, easing: 'ease-in-out' }); });
-      }
-      var io = new IntersectionObserver(function (L) { seen = L[L.length - 1].isIntersecting; arm(); }, { threshold: .8 });
-      side.addEventListener('touchstart', function () { held = true; arm(); }, { passive: true });
-      ['touchend', 'touchcancel'].forEach(function (t) { side.addEventListener(t, function (e) { held = e.touches.length > 0; arm(); }, { passive: true }); });
-      io.observe(side);
-    }
     /* the page the thumb came to rest on is the one the map shows */
     var rest = 0;
     side.addEventListener('scroll', function () { follow(); clearTimeout(rest); rest = setTimeout(function () { if (!stack.matches || !started) return; var i = order[Math.round(stand())]; if (i != null && i !== now) choose(i, true); }, 90); }, { passive: true });
     /* the pages on either side are filled as soon as a finger lands, so a swipe never opens on an empty one */
     side.addEventListener('touchstart', function () { if (!started) return; var n = order.indexOf(now); [order[n + 1], order[n - 1]].forEach(function (i) { if (i != null) load(i); }); }, { passive: true });
-    function edges() { bar.style.setProperty('--l', bar.scrollLeft > 4 ? '28px' : '0px'); bar.style.setProperty('--r', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4 ? '44px' : '0px'); }
-    bar.addEventListener('scroll', edges, { passive: true });
     /* what the site keeps fixed over the top and bottom of a phone screen: its header, and the Get in Touch bar */
     function covered(top) {
       var most = 0; [40, innerWidth / 2].forEach(function (x) {
@@ -416,7 +409,7 @@
       }); return Math.round(most);
     }
     function fit() {
-      if (!stack.matches) return; edges();
+      if (!stack.matches) return;
       box.style.setProperty('--near-h', 'clamp(400px,calc(100svh - ' + (covered(true) + covered(false) + 20) + 'px),860px)');
       if (now > 0) side.scrollLeft = left(order.indexOf(now)); follow(); if (map) map.resize();
     }
@@ -510,7 +503,7 @@
       var t = setInterval(function () { n++; if (window.mapboxgl && mapboxgl.Map && mapboxgl !== was) { window.__isgGL = mapboxgl; if (was) window.mapboxgl = was; clearInterval(t); cb(); } else if (n > 100) clearInterval(t); }, 150);
     }
     function start() {
-      if (started) return; started = 1; fit(); setTimeout(fit, 1200); if (now < 0) choose(0); nudge();
+      if (started) return; started = 1; fit(); setTimeout(fit, 1200); if (now < 0) choose(0);
       gl(function () {
         var G = window.__isgGL; G.accessToken = token;
         try { map = new G.Map({ container: el, style: mapStyle(), center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
