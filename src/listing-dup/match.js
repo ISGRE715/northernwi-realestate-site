@@ -29,7 +29,7 @@ var isgAddr = (function () {
 })();
 
 function isgFacts(l) {
-  var n = function (v) { return Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')) || 0; };
+  var n = function (v) { return Math.max(0, Number(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')) || 0); }; /* the feed sends -1 for unknown */
   var kind = (l.propertyType || '') + ' ' + (l.secondaryType || '');
   return { id: String(l.id || l.listingId || ''), mls: String(l.mlsOrgId || ''), no: String(l.mlsListingId || ''), price: n(l.price), lot: n(l.lotSize), sqft: n(l.sqft), zip: String(l.zipCode || '').slice(0, 5),
     lat: Number(l.latitude) || 0, lng: Number(l.longitude) || 0, kind: kind.toUpperCase().trim(), land: /land|lot/i.test(kind) && !n(l.sqft), lease: /lease|rent/i.test(l.purchaseType || ''), a: isgAddr(l.streetAddress) };
