@@ -3,7 +3,7 @@
 One file, built from the four sources here and loaded by one line in the site's Body box:
 
 - area.js: "What's Nearby" on listing and sold pages (drive times, schools, places, similar listings for sale).
-- sheet.js: Share > Print gives the one-page client data sheet.
+- sheet.js: Share > Print gives the one-page client data sheet. It reads the sold page labels "Listing Agent" and "Selling Agent" set by src/listing-sold-names.
 - crumbs.js: search page breadcrumb that follows the search, and BreadcrumbList data on area and listing pages.
 - sold-date.js: the sold badge date reads like the cards.
 
