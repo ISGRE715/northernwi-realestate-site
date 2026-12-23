@@ -67,7 +67,7 @@
     function bar(name) { var s = mk('div', 's-sec', box); mk('div', 's-bar', s, name); return s; }
 
     var one = mk('div', 's-one' + (hasMap ? '' : ' no-map'), bar('Listing Detail'));
-    if (P[0]) { var m0 = mk('img', '', one); m0.src = P[0]; m0.alt = ''; } else mk('div', '', one);
+    if (P[0]) { var m0 = mk('img', '', one); m0.src = P[0]; m0.alt = ''; } else one.style.gridTemplateColumns = 'minmax(0,1fr)' + (hasMap ? ' 1.95in' : '');
     var mid = mk('div', '', one), addr = head.querySelector('.lofty-address-text'), city = txt(head, '.lofty-city-address'), street = addr ? addr.textContent.replace(/\s+/g, ' ').trim() : '';
     if (IDX) { addr = [].filter.call(head.querySelectorAll('.address .street, .address-container .street'), function (e) { return e.textContent.trim(); })[0]; street = addr ? txt(addr.parentNode, '.street') : ''; city = addr ? txt(addr.parentNode, '.city') : ''; }
     if (city && street.slice(-city.length) === city) street = street.slice(0, -city.length).trim();
@@ -127,12 +127,12 @@
        the photos take the room, in whichever grid keeps them nearest their own shape */
     function room() { var e = box.lastElementChild; return Math.max(0, Math.floor(box.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(e).marginBottom) || 0))); }
     var top1 = one.querySelectorAll('img'), left = room();
-    if (left > 260 || (left > 60 && more.length < 3)) { var up = Math.min(58, Math.floor(left / 3)); [].forEach.call(top1, function (i) { i.style.height = 187 + up + 'px'; }); one.style.gridTemplateColumns = '2.95in minmax(0,1fr)' + (hasMap ? ' 1.95in' : ''); }
+    if (P[0] && (left > 260 || (left > 60 && more.length < 3))) { var up = Math.min(58, Math.floor(left / 3)); [].forEach.call(top1, function (i) { i.style.height = 187 + up + 'px'; }); one.style.gridTemplateColumns = '2.95in minmax(0,1fr)' + (hasMap ? ' 1.95in' : ''); }
     if (pc) {
       var H = pc.offsetHeight + room(), W = box.clientWidth, best = null;
       for (var c1 = 1; c1 <= 6; c1++) for (var r1 = 1; r1 <= 3 && c1 * r1 <= more.length; r1++) {
         var h1 = (H - 10 * (r1 - 1)) / r1, w1 = Math.min((W - 10 * (c1 - 1)) / c1, h1 * 1.6), h2 = Math.min(h1, w1 / 1.2);
-        var bad = Math.abs(Math.log(w1 / h2 / 1.4)) + 2 * (1 - (w1 * c1 + 10 * (c1 - 1)) / W) + 2 * (1 - (h2 * r1 + 10 * (r1 - 1)) / H);
+        var bad = Math.abs(Math.log(w1 / h2 / 1.4)) + 2 * (1 - (w1 * c1 + 10 * (c1 - 1)) / W) + 2 * (1 - (h2 * r1 + 10 * (r1 - 1)) / H) + .02 * c1 * r1;
         if (!best || bad < best.bad) best = { bad: bad, c: c1, r: r1, w: w1, h: h2 };
       }
       strip(Math.floor(best.h * best.r + 10 * (best.r - 1))); pc.style.gridTemplateColumns = 'repeat(' + best.c + ',' + Math.floor(best.w * 10) / 10 + 'px)'; pc.style.gridTemplateRows = 'repeat(' + best.r + ',minmax(0,1fr))';
