@@ -1,0 +1,56 @@
+/* THE MAP STANDARD: one look for every listing bubble and the card it opens, on northernwi.realestate and idx.inter-state.realestate.
+   Alex 2026-12-23: "let's set a standard for these bubbles so we can edit them all uniformly in the future".
+   The lake pages' price tags are the model. Change a value in :root, run build.py, and both sites get it.
+   No borders (Alex 2026-12-23). For sale is amber with dark text, under contract the darker brand blue with white text, sold gray and
+   its tag says Sold ("Nearly disappear is ok. It builds the visual hierarchy"). The status words on listing cards take the same colors. */
+:root {
+  --isg-bub: #EF9F27;          /* for sale */
+  --isg-bub-ink: #0c0f24;
+  --isg-bub-held: #283362;        /* contingent, pending */
+  --isg-bub-held-ink: #fff;
+  --isg-bub-sold: #a9adb8;
+  --isg-bub-sold-ink: #0c0f24;
+  --isg-bub-on: #0c0f24;       /* under the pointer, or open */
+  --isg-bub-corner: 0;
+  --isg-bub-size: 12px;        /* price text; 11px on phones */
+  --isg-bub-tall: 21px;        /* 19px on phones */
+  --isg-bub-dot: 14px;
+}
+@media (max-width: 767px) { :root { --isg-bub-size: 11px; --isg-bub-tall: 19px; } }
+
+/* the price tag */
+.isg-bub {
+  box-sizing: border-box; display: inline-block; height: var(--isg-bub-tall); padding: 0 6px; border: 0; border-radius: var(--isg-bub-corner);
+  background: var(--isg-bub); color: var(--isg-bub-ink);
+  font: 500 var(--isg-bub-size)/var(--isg-bub-tall) Roboto, Arial, sans-serif; letter-spacing: .2px; text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.isg-bub.is-held { background: var(--isg-bub-held); color: var(--isg-bub-held-ink); }
+.isg-bub.is-sold { background: var(--isg-bub-sold); color: var(--isg-bub-sold-ink); }
+/* no room for a price: a dot, which opens the same card */
+.isg-bub.is-dot { width: var(--isg-bub-dot); height: var(--isg-bub-dot); padding: 0; border-radius: 50%; font-size: 0; }
+.isg-bub.is-dot.is-sold { width: 10px; height: 10px; }
+/* several homes at one spot: how many */
+.isg-bub.is-many { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; line-height: 24px; }
+.isg-bub:hover, .isg-bub.is-on { background: var(--isg-bub-on); color: #fff; }
+
+/* the status word on a card's photo follows its bubble */
+.isg-chip { display: inline-block; padding: 6px 8px 5px; background: var(--isg-bub); color: var(--isg-bub-ink); font: 500 10px/1 Roboto, Arial, sans-serif; letter-spacing: 1.4px; text-transform: uppercase; }
+.isg-chip.is-held { background: var(--isg-bub-held); color: var(--isg-bub-held-ink); }
+.isg-chip.is-sold { background: var(--isg-bub-sold); color: var(--isg-bub-sold-ink); }
+
+/* the card a bubble opens: the listing card, with View Listing always showing */
+.isg-mc { display: block; width: 280px; max-width: calc(100vw - 24px); background: #fff; color: #0c0f24; box-shadow: 0 4px 16px rgba(12, 15, 36, .28); font: 400 12px/1.35 Roboto, Arial, sans-serif; text-align: left; text-decoration: none; overflow: hidden; }
+.isg-mc__photo { position: relative; display: block; height: 150px; background: #eee center/cover no-repeat; }
+.isg-mc__photo::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12, 15, 36, .78)); }
+.isg-mc__photo .isg-chip { position: absolute; right: 10px; top: 10px; }
+.isg-mc__price s, .isg-mc__price small { margin-left: 8px; font: 400 12px/1 Roboto, Arial, sans-serif; }
+.isg-mc__price { position: absolute; z-index: 1; left: 14px; bottom: 9px; color: #fff; font: 800 21px/1.1 Manrope, Arial, sans-serif; }
+.isg-mc__where { display: block; padding: 10px 14px 11px; background: #eee; }
+.isg-mc__street { display: block; overflow: hidden; font: 800 15px/1.3 Manrope, Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.isg-mc__town { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.isg-mc__town span + span { color: #55586a; }
+.isg-mc__facts { display: flex; }
+.isg-mc__fact { flex: 1; padding: 8px 2px 7px; border-left: 1px solid #e3e3e6; text-align: center; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.isg-mc__fact:first-child { border-left: 0; }
+.isg-mc__fact b { display: block; font: 700 14px/1.25 Manrope, Arial, sans-serif; letter-spacing: 0; }
+.isg-mc__go { display: block; height: 44px; background: #0c0f24; color: #fff; font: 500 13px/44px Roboto, Arial, sans-serif; letter-spacing: .1em; text-align: center; text-transform: uppercase; }

@@ -1,0 +1,128 @@
+/* northernwi.realestate: hands every listing map the shared bubble and card (standard.css). Loaded in the Head box, before the maps draw. */
+(function () {
+  if (window.__isgMapStd) return;
+  window.__isgMapStd = 1;
+  var st = document.createElement('style'); st.id = 'isg-mapstd-css'; st.textContent = '__CSS__';
+  /* last in the page's order of styles, so it is moved to the end once the page has loaded */
+  document.head.appendChild(st);
+  window.addEventListener('load', function () { document.head.appendChild(st); });
+  function color(n) { return getComputedStyle(document.documentElement).getPropertyValue('--isg-bub' + n).trim(); }
+  function state(t) { return /sold|closed/i.test(t) ? 'is-sold' : /conting|pending|contract|bump|accepted/i.test(t) ? 'is-held' : ''; }
+  function text(e) { return e ? e.textContent.trim() : ''; }
+  function esc(t) { var d = document.createElement('i'); d.textContent = t; return d.innerHTML; }
+
+  /* THE CARD. The site's own card is read and laid out again, so its price, sold price and status rules stay the site's. */
+  function card(html) {
+    var box = document.createElement('div'); box.innerHTML = html;
+    var a = box.querySelector('a.isg-pc'); if (!a || a.classList.contains('isg-mc')) return html;
+    var q = function (c) { return a.querySelector('.isg-pc__' + c); }, chip = text(q('st')), town = [].map.call(a.querySelectorAll('.isg-pc__r2 span'), text);
+    var names = { bd: 'Beds', ba: 'Baths', 'sq ft': 'Sq ft', acres: 'Acres' };
+    var facts = text(q('sp')).split('\u00b7').map(function (f) { var m = f.trim().match(/^([0-9.,]+)\s+(.+)$/); return m && names[m[2]] ? '<span class="isg-mc__fact"><b>' + m[1] + '</b>' + names[m[2]] + '</span>' : ''; }).join('');
+    var p = q('p'), pic = p && p.getAttribute('style');
+    return '<a class="isg-pc isg-mc" href="' + esc(a.getAttribute('href')).replace(/"/g, '&quot;') + '"><span class="isg-mc__photo"' + (pic ? ' style="' + esc(pic).replace(/"/g, '&quot;') + '"' : '') + '>' +
+      '<span class="isg-pc__st isg-chip ' + state(chip) + '">' + esc(chip) + '</span><span class="isg-mc__price">' + esc(text(q('pr'))) + (q('was') ? '<s>' + esc(text(q('was'))) + '</s>' : '') + (q('pct') ? '<small>' + esc(text(q('pct'))) + '</small>' : '') + '</span></span>' +
+      '<span class="isg-mc__where"><span class="isg-mc__street">' + esc(text(q('ad'))) + '</span><span class="isg-mc__town">' + town.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span></span>' +
+      (facts ? '<span class="isg-mc__facts">' + facts + '</span>' : '') + '<span class="isg-mc__go">View Listing</span></a>';
+  }
+  function wrap() {
+    var I = window.ISG; if (!I || !I.popCard || I.popCard.__std) return;
+    var was = I.popCard; I.popCard = function () { var h = was.apply(this, arguments); try { return card(h); } catch (e) { return h; } }; I.popCard.__std = 1;
+  }
+
+  /* THE MAP LIBRARY: which map a bubble is on, and the Lake Superior phone map's colors */
+  function lib(L) {
+    if (!L || !L.Marker || L.__isgStd) return; L.__isgStd = 1;
+    var add = L.Marker.prototype.addTo, layer = L.Map.prototype.addLayer;
+    L.Marker.prototype.addTo = function (map) {
+      var e = this.getElement && this.getElement();
+      if (e && e.classList.contains('isg-maplist-pin')) { e.__map = map; if (!map.__isgStd) { map.__isgStd = 1; ['moveend', 'zoomend', 'resize'].forEach(function (n) { map.on(n, function () { later(map.getContainer(), 0); }); }); map.on('zoom', function () { later(map.getContainer(), 120); }); } }
+      return add.apply(this, arguments);
+    };
+    L.Map.prototype.addLayer = function (l) {
+      var p = l && l.paint;
+      if (p && l.id === 'isg-pc') { p['circle-color'] = ['case', ['>', ['get', 'x'], 0], color('-held'), color('')]; p['circle-stroke-width'] = 0; }
+      if (p && l.id === 'isg-pn') p['text-color'] = ['case', ['>', ['get', 'x'], 0], color('-held-ink'), color('-ink')];
+      if (p && l.id === 'isg-pt') { p['circle-color'] = ['match', ['get', 's'], 1, color('-held'), 2, color('-sold'), color('')]; p['circle-stroke-width'] = 0; }
+      if (p && l.id === 'isg-hl') { p['circle-color'] = color('-on'); p['circle-stroke-width'] = 0; }
+      return layer.apply(this, arguments);
+    };
+  }
+
+  /* PRICE, DOT OR COUNT. A price shows where there is room for it, a dot where there is not, and a number where several homes share a
+     spot. Zooming in makes room, so the dots become prices. Homes for sale choose first. */
+  var due = new Map();
+  function later(box, wait) { if (due.has(box)) { if (wait) return; clearTimeout(due.get(box)); } due.set(box, setTimeout(function () { due.delete(box); try { seat(box); } catch (e) { } }, wait)); }
+  function seat(box) {
+    var rank = { '': 0, 'is-held': 1, 'is-sold': 2 }, small = innerWidth < 768, size = small ? 11 : 12, tall = small ? 19 : 21, set = [], spots = [];
+    [].forEach.call(box.querySelectorAll('.isg-maplist-pin'), function (e) {
+      if (!e.__map || !e.__ll) return;
+      dress(e); e.classList.remove('is-under', 'is-many', 'is-dot'); e.__in = null;
+      if (e.style.display === 'none') return;
+      var p = e.__map.project(e.__ll); spots.push({ e: e, x: p.x, y: p.y, w: e.__price.length * size * .6 + 13, k: rank[e.__state] });
+    });
+    spots.sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
+    /* homes nearly on top of each other are one number */
+    var lead = [];
+    spots.forEach(function (s) { var l = lead.filter(function (t) { return Math.hypot(t.x - s.x, t.y - s.y) < 13; })[0]; if (l) l.all.push(s); else { s.all = [s]; lead.push(s); } });
+    /* a number that would touch another number, or cover a dot, takes it in */
+    function touch() {
+      for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
+        var s = lead[i], t = lead[j], big = (s.all.length > 1) + (t.all.length > 1);
+        if (big && Math.hypot(t.x - s.x, t.y - s.y) < (big > 1 ? 26 : 20)) { s.all = s.all.concat(t.all); lead.splice(j, 1); return true; }
+      }
+    }
+    while (touch()) { }
+    lead.forEach(function (s) {
+      var many = s.all.length > 1, w = many ? 24 : s.w, h = many ? 24 : tall;
+      s.r = [s.x - w / 2, s.y - h / 2, s.x + w / 2, s.y + h / 2];
+      if (many) { s.e.textContent = s.all.length; s.e.classList.add('is-many'); s.e.__in = s.all.map(function (t) { return t.e; }); s.e.title = s.all.length + ' homes here'; s.all.slice(1).forEach(function (t) { t.e.classList.add('is-under'); }); set.push(s.r); }
+      else { s.e.textContent = s.e.__price; s.e.removeAttribute('title'); }
+    });
+    lead.forEach(function (s) {
+      if (s.all.length > 1) return;
+      var r = s.r, bad = set.some(function (t) { return t !== r && r[0] < t[2] + 3 && r[2] > t[0] - 3 && r[1] < t[3] + 3 && r[3] > t[1] - 3; }) ||
+        lead.some(function (t) { return t !== s && t.x > r[0] - 9 && t.x < r[2] + 9 && t.y > r[1] - 9 && t.y < r[3] + 9; });
+      if (bad) { s.e.classList.add('is-dot'); set.push([s.x - 7, s.y - 7, s.x + 7, s.y + 7]); } else set.push(r);
+    });
+  }
+  function dress(e) {
+    if (e.__price !== undefined) return;
+    e.__state = state(e.__g || ''); e.__price = (e.__state === 'is-sold' ? 'Sold ' : '') + text(e); e.textContent = e.__price;
+    e.classList.add('isg-bub'); if (e.__state) e.classList.add(e.__state);
+  }
+  /* a number opens up: the map moves in on its homes, or lists them when they share one spot */
+  function many(ev) { var e = ev.target && ev.target.closest && ev.target.closest('.isg-maplist-pin.is-many'); return e && e.__in ? e : null; }
+  ['mouseenter', 'mouseover', 'touchstart'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.nodeType === 1 && many(ev)) ev.stopImmediatePropagation(); }, { capture: true, passive: true }); });
+  document.addEventListener('click', function (ev) {
+    var e = many(ev), key = ev.target.closest && ev.target.closest('.isg-maplegend');
+    if (key) { var host = key.closest('.mapboxgl-map') || key.parentNode; setTimeout(function () { later(host, 0); }, 30); }
+    if (!e) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    var map = e.__map, x = e.__in.map(function (t) { return t.__ll[0]; }), y = e.__in.map(function (t) { return t.__ll[1]; }), a = [Math.min.apply(0, x), Math.min.apply(0, y)], b = [Math.max.apply(0, x), Math.max.apply(0, y)];
+    if (Math.max(b[0] - a[0], b[1] - a[1]) > .0004 && map.getZoom() < map.getMaxZoom() - .5) { map.fitBounds([a, b], { padding: 90, maxZoom: Math.min(map.getMaxZoom(), map.getZoom() + 4), duration: 600 }); return; }
+    var L = window.__isgGL || window.mapboxgl;
+    window.__isgPopSticky = true;
+    new L.Popup({ closeButton: false, closeOnClick: true, offset: 16, maxWidth: '330px', className: 'isg-mappop-wrap' }).setLngLat(e.__ll).setHTML(window.ISG.popCard(e.__in.map(function (t) { return t.__l; }))).addTo(map);
+  }, true);
+
+  /* the map library puts the focus on a card as it opens; its ring is for people moving by keyboard */
+  document.addEventListener('keydown', function () { document.documentElement.setAttribute('data-isg-keys', ''); }, true);
+  ['pointerdown', 'pointermove'].forEach(function (n) { document.addEventListener(n, function () { if (document.documentElement.hasAttribute('data-isg-keys')) document.documentElement.removeAttribute('data-isg-keys'); }, { capture: true, passive: true }); });
+
+  /* what the maps draw is dressed as it arrives, before it is painted */
+  function look(n) {
+    if (n.nodeType !== 1) return;
+    var c = n.classList, all = function (s) { return n.matches(s) ? [n] : n.querySelectorAll(s); };
+    [].forEach.call(all('.isg-maplist-pin'), function (e) { if (e.__map) later(e.__map.getContainer(), 0); });
+    [].forEach.call(all('.isg-maplegend__dot:not(.isg-maplegend__dot--comm)'), function (d) { c = d.classList; c.add('isg-bubkey'); var s = state(d.parentNode ? text(d.parentNode) : ''); if (s) c.add(s); });
+    [].forEach.call(all('.isg-gpt'), function (g) { if (g.__gs && g.__gs.length && g.__gs.every(function (e) { return e[5]; })) g.classList.add('is-held'); });
+    [].forEach.call(all('.isg-whp.is-held'), function (a) {
+      var m = a.closest('.isg-whm'); if (!m) return;
+      var g = m.querySelectorAll('svg > g')[[].indexOf.call(m.querySelectorAll('.isg-whp'), a)]; if (g) g.classList.add('is-held');
+    });
+  }
+  /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */
+  if (/^\/wi\/?$/.test(location.pathname)) return;
+  new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  var n = 0, t = setInterval(function () { wrap(); lib(window.mapboxgl); lib(window.__isgGL); if (++n > 600 || (window.ISG && ISG.popCard && ISG.popCard.__std && window.__isgGL && window.__isgGL.__isgStd)) clearInterval(t); }, 50);
+})();
