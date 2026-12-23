@@ -225,6 +225,9 @@ function isgLakeMapDepth(get, chain) {
       });
       if (window.ISG && ISG.water && ISG.water.labels) ISG.water.labels();
       var missed = [], lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); })), paved = isgSpots([lines]);
+      /* rivers and creeks are drawn as thin lines: a name lies across one, its own aside, only when it has no other place */
+      var flows = (map.st || []).map(function (s) { return { name: s[0], pts: [].concat.apply([], rings(s[1]).map(function (l) { return fine(l.map(px), 4, true); })) }; });
+      function dry(name) { return isgSpots([[].concat.apply([], flows.filter(function (s) { return s.name !== name; }).map(function (s) { return s.pts; }))]); }
       /* other lakes: inside when it fits, else right beside their own shore and far from any other */
       var named = many ? crew.map(function (m) { return { name: m.name, rings: all(m.rings), own: true }; }) : [], every = named.concat(near);
       /* among several lakes, the ones between them are named before the ones at the edges */
@@ -232,7 +235,7 @@ function isgLakeMapDepth(get, chain) {
       every.forEach(function (o) { o.pts = [].concat.apply([], o.rings.map(function (r) { return fine(r, 5); })); o.seen = o.pts.filter(function (p) { return p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H; }); });
       var shores = isgSpots(every.map(function (o) { return o.pts; }).concat(many ? [] : [[].concat.apply([], mine.map(function (r) { return fine(r, 5); }))]));
       every.filter(function (o) { return o.name && o.seen.length > 8; }).sort(function (a, b) { return (b.own ? 1 : 0) - (a.own ? 1 : 0) || (a.far || 0) - (b.far || 0) || b.seen.length - a.seen.length; }).forEach(function (o) {
-          var forms = rowsOf(o.name), at = inside(o.rings, forms, 12, 3), me = every.indexOf(o), seen = isgSpots([o.seen]), c = mid(o.seen);
+          var forms = rowsOf(o.name), at = inside(o.rings, forms, 12, 3), me = every.indexOf(o), calm = dry(o.name), seen = isgSpots([o.seen]), c = mid(o.seen);
           if (!at && o.own) at = inside(o.rings, forms, 12, 1) || along(o.rings, forms, 12) || along(o.rings, forms, 10.5);
           var wetName = !!at;
           [0, 1].forEach(function (tight) { if (!at) forms.forEach(function (rows, two) {
@@ -244,7 +247,7 @@ function isgLakeMapDepth(get, chain) {
               if (gap < 3 || gap > 12) return;
               var far = shores(x, y, w, h, 30, me);
               if (far < gap * 2 + (tight ? 1 : 4)) return;
-              var score = 30 - gap - Math.abs(d[0] ? y - c[1] : x - c[0]) * .4 + (d[1] ? 4 : 0) - (two ? 4 : 0);
+              var score = 30 - gap - Math.abs(d[0] ? y - c[1] : x - c[0]) * .4 + (d[1] ? 4 : 0) - (two ? 4 : 0) - (calm(x, y, w + 2, h + 2, 1) < 1 ? 60 : 0);
               if (!at || score > at.score) at = { rows: rows, x: x, y: y, w: w, h: h, score: score };
             }); });
           }); });
@@ -264,7 +267,7 @@ function isgLakeMapDepth(get, chain) {
                   var lx = heart[0] + dx * t, ly = heart[1] + dy * t;
                   ok = (self(lx, ly) || !wet(lx, ly)) && !taken.some(function (b) { return lx > b[0] - 3 && lx < b[2] + 3 && ly > b[1] - 3 && ly < b[3] + 3; });
                 }
-                var score = paved(x, y, w, h, 16) - (two ? 2 : 0);
+                var score = paved(x, y, w, h, 16) - (two ? 2 : 0) - (calm(x, y, w + 2, h + 2, 1) < 1 ? 30 : 0);
                 if (ok && (!at || score > at.score)) at = { rows: rows, x: x, y: y, w: w, h: h, score: score, tie: [heart, [ex, ey]] };
               }
             }); });
@@ -290,7 +293,7 @@ function isgLakeMapDepth(get, chain) {
       badges.forEach(function (g) { g.line.forEach(function (l) { list.push({ name: '', big: 1, lots: 0, p: l.map(px) }); }); });
       var got = isgRoadNames(list, { size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return fine(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
-        banks: [].concat.apply([], near.map(function (o) { return o.pts; })) });
+        banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
       list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; });
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
