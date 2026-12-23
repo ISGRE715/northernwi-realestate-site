@@ -47,3 +47,5 @@
 An independent fact check of the 19 saved texts. `corrections-2026-12-23.json` holds old and new HTML for ten pages: Bayfield, Washburn, Superior, Cable, Port Wing, Park Falls, Phillips, Mercer, La Pointe, Drummond. Before each save, confirm the widget still equals `old`.
 - Superior: the line about the bridges to Duluth is cut (MnDOT: the Blatnik Bridge closes as early as March 2027, new one due 2031). Mercer: only four of eight flowage sites have concrete ramps. La Pointe: the windsled is passengers only and the ferry runs all winter in some years. Cable: 300 miles is trail plus gravel routes.
 - From batch 4 on, a separate fact check comes before the save, not after.
+Page ids (from the editor's page menu, 2026-12-23): Bayfield 2003, Washburn 2083, Superior 2059, Cable 2061, Port Wing 2071, Park Falls 2229, Phillips 2230, Mercer 2207, La Pointe/Madeline Island 2087, Drummond 2063, Cumberland 2248, Chetek 2245, Ladysmith 2239, Grantsburg 2219, Siren 2221, Webster 2220, Barnes 2177, Herbster 2073. Rice Lake is 2246 or a later lake page of the same name, Shell Lake 2217 or 2584: confirm /wi/{slug}/ first.
+- Corrections saved: Mercer 12:42 PM CT (200).
