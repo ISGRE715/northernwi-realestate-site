@@ -7,7 +7,8 @@
    address: optional, the listing's own address; the road it names is always drawn and named, and the map reaches out to it.
    The element picks its own arrangement: it tries every place for the title and the legend around this lake's shape,
    at the width it is given, and keeps the one that shows the lake largest without any text touching the water. */
-function isgDepthMap(host, data, home, address) {
+/* room: gives the height in px the whole section may take, so it is seen at once with no scrolling (left out: no limit) */
+function isgDepthMap(host, data, home, address, room) {
   var NS = 'http://www.w3.org/2000/svg';
   /* surveys differ in line spacing, so a pattern belongs to a line's place (shallowest first), never to a depth */
   /* never a solid one: only the shoreline is solid */
@@ -133,7 +134,7 @@ function isgDepthMap(host, data, home, address) {
   });
   if (!facts.length) div('isg-dm-key', deep, 'Deepest point ' + data.max + ' ft');
   /* lake and shoreline facts, in the space the lake's shape leaves empty. On a phone the first few show and a button opens the rest. */
-  var info = null, cols = [], shut = true, groups = facts.map(function (g) {
+  var info = null, cols = [], page = 0, PAGES = [], groups = facts.map(function (g) {
     if (!info) { info = div('isg-dm-info', frame); cols = [div('isg-dm-part', info), div('isg-dm-part', info)]; }
     var d = div('isg-dm-group', cols[g[2] ? 1 : 0]);
     var top = div('isg-dm-head', d, g[3] ? '' : g[0]);
@@ -145,12 +146,12 @@ function isgDepthMap(host, data, home, address) {
   });
   if (info) {
     var more = document.createElement('button');
-    more.type = 'button'; more.className = 'isg-dm-go isg-dm-more';
-    more.addEventListener('click', function () { shut = !shut; lastW = 0; draw(); });
+    more.type = 'button'; more.className = 'isg-dm-go isg-dm-more'; more.textContent = 'More facts';
+    more.addEventListener('click', function () { page = (page + 1) % PAGES.length; turn(); });
     info.appendChild(more);
   }
   var TALL = .45;   /* on a phone the lake comes first: a taller map costs less than a smaller lake */
-  var svg = null, drawnAt = 0, firstAt = 0, lastW = 0, nameBoxes = [], written = [], unnamed = [];
+  var svg = null, drawn = null, most = 1e9, SIZES = {}, drawnAt = 0, firstAt = 0, lastW = 0, nameBoxes = [], written = [], unnamed = [];
   var next = (data.next || []).map(function (n) {
     for (var i = 0, p = []; i < n[2].length; i += 2) p.push([n[2][i], n[2][i + 1]]);
     return { name: n[0], page: n[1], ring: p, open: n[3] };
@@ -175,30 +176,103 @@ function isgDepthMap(host, data, home, address) {
     return { w: Math.ceil(legend.offsetWidth), h: Math.ceil(legend.offsetHeight) };
   }
 
-  /* the facts block as it would stand: cls side (everything down the right), split (the lake's facts right, the shoreline's under the legend) or foot */
-  function infoSize(cls, w) {
-    info.className = 'isg-dm-info isg-dm-' + cls + (cls === 'foot' && w < 600 ? ' isg-dm-fold' + (shut ? ' isg-dm-shut' : '') : '');
+  /* what the facts block shows: `rows` holds, for each group, the first and last fact shown, or null for a group left out */
+  function show(rows, button) {
+    var first = true;
+    cols.forEach(function (c, k) {
+      var any = false;
+      [].forEach.call(c.children, function (d) {
+        var i = groups.indexOf(d), r = rows ? rows[i] : [0, 1e9];
+        d.style.display = r ? '' : 'none';
+        d.style.marginTop = r && rows ? (first ? 0 : 18) + 'px' : '';
+        if (r) { any = true; first = false; }
+        [].forEach.call(d.children, function (f, n) {
+          f.style.display = !n || (r && n - 1 >= r[0] && n - 1 <= r[1]) ? '' : 'none';
+          f.style.borderTop = n && r && n - 1 === r[0] ? '0' : '';
+        });
+      });
+      c.style.display = any ? '' : 'none';
+      c.style.marginTop = rows ? '0' : '';
+    });
+    more.style.display = button ? 'block' : 'none';
+  }
+  /* the facts block as it would stand: cls side (everything down the right), split (the lake's facts right, the shoreline's under the legend) or foot.
+     o.tight: rows closer together. o.rows: on a phone, how many facts show under the map. o.fit: facts beside the map turn in pages of this height. */
+  function infoSize(cls, w, o) {
+    o = o || {};
+    var id = [cls, w, o.tight, o.rows, o.fit].join(), fold = cls === 'foot' && w < 600;
+    info.className = 'isg-dm-info isg-dm-' + cls + (fold ? ' isg-dm-fold' : '') + (o.tight ? ' isg-dm-tight' : '');
     info.style.width = w + 'px';
-    more.textContent = shut ? 'More facts' : 'Fewer facts';
-    more.setAttribute('aria-expanded', String(!shut));
-    var last = cols[1];
-    groups.forEach(function (d) { d.style.marginTop = ''; });
+    var last = cols[1], out = { cls: cls, w: w, o: o };
     if (cls !== 'split') last.style.cssText = '';
-    return { cls: cls, w: w, h: Math.ceil(info.offsetHeight), low: cls === 'split' ? Math.ceil(last.offsetHeight) : 0 };
+    if (o.fit) out.pages = SIZES[id] ? SIZES[id].pages : pagesOf(o.fit);
+    show(o.fit ? out.pages[page] || out.pages[0] : fold ? groups.map(function (d, i) { return i || !o.rows ? null : [0, o.rows - 1]; }) : null, fold || (o.fit && out.pages.length > 1));
+    if (!SIZES[id]) SIZES[id] = Object.assign(out, { h: o.fit || Math.ceil(info.offsetHeight), low: cls === 'split' ? Math.ceil(last.offsetHeight) : 0 });
+    return SIZES[id];
+  }
+  /* the facts cut into pages no taller than `most`: a group stays whole when it can, and its heading is repeated when it can't */
+  function pagesOf(most) {
+    show(null, true);
+    var free = most - more.offsetHeight - 14, pages = [], rows = null, used = 0;
+    function fresh() { rows = groups.map(function () { return null; }); pages.push(rows); used = 0; }
+    fresh();
+    groups.forEach(function (d, i) {
+      var hs = [].map.call(d.children, function (f) { return f.offsetHeight; }), all = hs.reduce(function (a, b) { return a + b; });
+      if (used && used + 18 + all > free) fresh();
+      used += (used ? 18 : 0) + hs[0];
+      for (var n = 1; n < hs.length; n++) {
+        if (rows[i] && used + hs[n] > free) { fresh(); used = hs[0]; }
+        rows[i] = [rows[i] ? rows[i][0] : n - 1, n - 1];
+        used += hs[n];
+      }
+    });
+    return pages;
+  }
+  /* the button turns the pages: beside the map only the facts change; on a phone the facts take the map's place, in a section of the same height */
+  function turn() {
+    var L = drawn, W = lastW, fold = L.al !== 'side' && W < 600, on = fold && page > 0;
+    legend.style.visibility = svg.style.visibility = on ? 'hidden' : '';
+    if (on) {
+      show(PAGES[page], true);
+      info.style.top = title.offsetHeight + 18 + 'px';
+      more.style.marginTop = '14px';
+      more.style.marginTop = Math.max(14, L.H - title.offsetHeight - 18 - info.offsetHeight + 14) + 'px';
+    } else {
+      more.style.marginTop = '';
+      infoSize(L.info.cls, L.info.w, L.info.o);
+      info.style.top = L.iy + 'px';
+      if (L.al === 'side') spread(L, W);
+    }
+    more.textContent = PAGES.length > 1 && page === PAGES.length - 1 ? 'Fewer facts' : 'More facts';
+    more.setAttribute('aria-expanded', String(page > 0));
   }
 
+  /* the roomiest layout that fits the height: first as it is, then with closer rows, then with some of the facts behind the button.
+     A lake is not drawn more than a fifth smaller only to keep every fact in view. */
   function arrange(W) {
+    var best = layout(W, 1e9, 0);
+    if (best.H <= most) return best;
+    for (var cap = most, all = []; !all.length; cap += 40) all = [0, 1, 2].map(function (k) { return layout(W, cap, k); }).filter(Boolean);
+    var top = Math.max.apply(0, all.map(function (L) { return L.s; }));
+    return all.filter(function (L) { return L.s >= top * .8; })[0];
+  }
+  function layout(W, cap, step) {
     var T = { w: Math.ceil(title.offsetWidth), h: Math.ceil(title.offsetHeight) };
     var row = size('isg-dm-row'), col = size('isg-dm-col'), narrow = W < 600;
     /* the lake is drawn as large as its space allows: with facts beside it, as tall as they are; else up to this height */
     var maxH = narrow ? Math.min(W, 480) : info ? 500 : 420, best = null;
     var legends = ['under', 'bl', 'br', 'tr', 'row'];
     var sides = [];
-    if (info && W >= 600) [300, 260, 230].forEach(function (w) { sides.push(infoSize('side', w)); if (cols[1].firstChild) sides.push(infoSize('split', w)); });
-    var foot = info ? infoSize('foot', W) : null;
-    var tall = sides.reduce(function (m, d) { return Math.max(m, d.h - 2 * RIM); }, maxH), full = Math.min((W - 2 * EDGE) / LW, tall / LH);
-    for (var step = 0; step < 26; step++) {
-      var s = full * (1 - step * .035), w = LW * s, h = LH * s, over = [0, 0, 0, 0];
+    if (info && W >= 600) [300, 260, 230].forEach(function (w) { 
+      var o = { tight: step > 0 };
+      if (step > 1) return sides.push(infoSize('side', w, { tight: true, fit: cap }));
+      sides.push(infoSize('side', w, o)); if (cols[1].firstChild) sides.push(infoSize('split', w, o));
+    });
+    /* under the map: on a phone the first facts, fewer when the height is short */
+    var feet = !info ? [null] : W >= 600 ? [infoSize('foot', W, { tight: step > 0 })] : [[3], [2, 1], [0]][step].map(function (n) { return infoSize('foot', W, { rows: n, tight: step > 0 }); });
+    var tall = sides.reduce(function (m, d) { return Math.max(m, d.h - 2 * RIM); }, maxH), full = Math.min((W - 2 * EDGE) / LW, Math.min(tall, cap) / LH);
+    for (var cut = 0; cut < 27; cut++) {
+      var s = full * (1 - cut * .035), w = LW * s, h = LH * s, over = [0, 0, 0, 0];
       stay.forEach(function (m) {
         var x = (m[0][0] - x0) * s, y = (m[0][1] - y0) * s, b = m[1];
         over = [Math.max(over[0], b[0] - x), Math.max(over[1], b[1] - y), Math.max(over[2], x + b[2] - w), Math.max(over[3], y + b[3] - h)];
@@ -212,7 +286,7 @@ function isgDepthMap(host, data, home, address) {
         if (side && w > W - side.w - 2 * GAP - (split ? side.w + RIM : 0)) return;
         /* facts down the right side: the lake sits in the middle of what is left, or tight against them */
         var ox = side ? Math.max(EDGE, (Math.min(free, W - side.w - GAP - w) + W - side.w - GAP - w) / 2) : al === 'mid' ? (W - w) / 2 : al === 'beside' ? (W + free - w) / 2 : al === 'right' ? W - w - EDGE : EDGE;
-        ox = Math.max(EDGE + over[0], Math.min(ox, W - w - EDGE - over[2]));
+        ox = Math.max(EDGE + over[0], Math.min(ox, W - w - over[2] - (side ? side.w + GAP : EDGE)));
         /* highest and lowest water inside an x range, so a text block's distance is one look-up */
         function top(a, b) {
           var m = 1e9;
@@ -258,7 +332,11 @@ function isgDepthMap(host, data, home, address) {
               low = Math.min(low, H - side.low);
             }
           }
-          else if (foot) { iy = H + 22; H = iy + foot.h; }
+          else {
+            var M = H, foot = feet.filter(function (f) { return !f || M + 22 + f.h <= cap; })[0];
+            if (foot) { iy = H + 22; H = iy + foot.h; }
+          }
+          if (H > cap || (!side && !foot && info)) return;
           var score = s / full - (narrow ? TALL : .8) * H / maxH - (side ? (split ? 0 : .04) + (300 - side.w) / 1500 : { mid: .02, beside: 0, right: .04, left: .05 }[al]) - { under: 0, bl: .03, br: .03, tr: .05, row: narrow ? -.02 : .05 }[lg];
           if (!best || score > best.score) best = { M: iy ? iy - 22 : Math.ceil(H), open: split && top(0, side.w) > 1e8, score: score, s: s, ox: ox, oy: oy, H: Math.ceil(H), lg: lg, lx: lx, ly: ly, al: side ? 'side' : al, info: side || foot, iy: iy, low: low };
         });
@@ -554,9 +632,13 @@ function isgDepthMap(host, data, home, address) {
 
   var KEPT = {}, KEY = '';
   function draw() {
-    var W = frame.clientWidth;
-    if (!W || W === lastW) return;
+    var W = frame.clientWidth, cap = room ? room() - (host.offsetHeight - frame.offsetHeight) : 1e9;
+    if (!W || (W === lastW && Math.abs(cap - most) < 2)) return;
     lastW = W;
+    most = cap;
+    host.classList.toggle('isg-dm-low', cap < 320);   /* a phone on its side: the name and its button share a line */
+    SIZES = {};
+    page = 0;
     KEPT = {};
     /* the first layout that names the property's own road and every other road on the road itself; else the one that names the most, with the fewest names on a thin line */
     var tries = ROOMS.map(function (p) { return [p, null]; }), best = null, set = false;
@@ -576,6 +658,11 @@ function isgDepthMap(host, data, home, address) {
     }
     i = best.i;
     render(W, tries[i][0], tries[i][1]);
+    if (info) {
+      PAGES = drawn.info.pages || [null];
+      if (drawn.al !== 'side' && W < 600) { infoSize('foot', W, drawn.info.o); PAGES = [null].concat(pagesOf(drawn.H - title.offsetHeight - 18)); }
+      turn();
+    }
     host.setAttribute('data-try', i);
   }
   /* columns beside the lake run the full height: first block at the top edge, last at the bottom edge, even space between, so all four corners are marked */
@@ -584,7 +671,14 @@ function isgDepthMap(host, data, home, address) {
       var sum = list.reduce(function (n, e) { return n + e.offsetHeight; }, from);
       return Math.max(least, (L.H - sum) / list.length);
     }
-    var right = [].slice.call(cols[0].children).concat(L.low ? [] : [].slice.call(cols[1].children));
+    function seen(e) { return e.offsetHeight; }
+    var right = [].slice.call(cols[0].children).concat(L.low ? [] : [].slice.call(cols[1].children)).filter(seen);
+    if (L.info.o.fit) {   /* a page of facts: its button is the last block */
+      if (seen(more)) right.push(more);
+      var gap = right.length > 1 ? fall(right.slice(1), right[0].offsetHeight, 14) : 0;
+      right.slice(1).forEach(function (e) { e.style.marginTop = gap + 'px'; });
+      return;
+    }
     if (right.length > 1) { var a = fall(right.slice(1), right[0].offsetHeight, 18); right.slice(1).forEach(function (e) { e.style.marginTop = a + 'px'; }); if (!L.low && cols[1].firstChild) { cols[1].firstChild.style.marginTop = (a - 18) + 'px'; } }
     if (!L.open) return;
     var left = [].slice.call(cols[1].children), t = title.offsetHeight, b = fall([legend].concat(left), t, 16);
@@ -597,12 +691,12 @@ function isgDepthMap(host, data, home, address) {
     KEY = W + '|' + pad + '|' + skirt;
     keepRoom(pad, skirt);
     if (svg) svg.remove();
-    var L = arrange(W), s = drawnAt = L.s;
+    var L = drawn = arrange(W), s = drawnAt = L.s;
     legend.className = 'isg-dm-legend ' + (L.lg === 'row' ? 'isg-dm-row' : 'isg-dm-col');
     legend.style.left = L.lx + 'px';
     legend.style.top = L.ly + 'px';
     if (info) {
-      infoSize(L.info.cls, L.info.w);
+      infoSize(L.info.cls, L.info.w, L.info.o);
       info.style.left = (W - L.info.w) + 'px';
       info.style.top = L.iy + 'px';
       if (L.low) cols[1].style.cssText = 'left:' + (L.info.w - W) + 'px;top:' + L.low + 'px;width:' + L.info.w + 'px';
@@ -700,5 +794,6 @@ function isgDepthMap(host, data, home, address) {
     return miss;
   }
   draw();
-  if (window.ResizeObserver) new ResizeObserver(draw).observe(frame); else addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(frame);
+  var later; addEventListener('resize', function () { clearTimeout(later); later = setTimeout(draw, 120); });
 }

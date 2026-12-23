@@ -101,6 +101,18 @@
       '.isg-dm{box-sizing:border-box;background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}' +
       '@media(max-width:767px){.isg-dm{padding:18px 15px}}';
   }
+  /* the height a visitor sees at once: the screen (a phone's with its address bar showing) less the site's sticky header and bottom bar, and a little air */
+  var probe;
+  function room() {
+    if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;left:-9px;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe); }
+    function bar(sel, least) {
+      return [].reduce.call(document.querySelectorAll(sel), function (m, e) { return /fixed|sticky/.test(getComputedStyle(e).position) ? Math.max(m, e.offsetHeight) : m; }, least);
+    }
+    var phone = ISG ? document.body.classList.contains('mobile') : innerWidth < 992;
+    return Math.min(innerHeight, probe.offsetHeight || innerHeight) - 24 -
+      (ISG ? bar('.pc-fixed-banner,.mobile-fixed-banner', phone ? 86 : 111) + bar('.detail-bottom-menu', phone ? 65 : 0)
+        : bar('.sp-header', phone ? 88 : 164) + bar('.lofty-mobile-fix-bottom', phone ? 70 : 0));
+  }
   var index = get('index.json');
   var tries = 0;
   function start() {
@@ -144,7 +156,7 @@
       document.head.appendChild(st);
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
-      isgDepthMap(host, best.d, best.h, decodeURIComponent(location.pathname.replace(/[/]$/, '').split('/').pop()));
+      isgDepthMap(host, best.d, best.h, decodeURIComponent(location.pathname.replace(/[/]$/, '').split('/').pop()), room);
       /* Lofty redraws parts of the page as it goes: the map is put back where it was */
       if (ISG) setInterval(function () { var k = spot(); if (k && host.nextElementSibling !== k) k.parentNode.insertBefore(host, k); }, 1000);
     }).then(show, show);
