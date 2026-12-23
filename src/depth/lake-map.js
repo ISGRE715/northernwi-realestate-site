@@ -44,7 +44,7 @@ function isgLakeMapDepth(get, chain) {
   /* The surroundings: view, roads, buildings and names. Returns the function that sets the view and places the names for the size on screen. */
   /* many: the page shows several lakes (a chain), so each of them is named on its own water */
   function around(svg, map, lakes, many) {
-    var pj = map.pj, own = [], home = null, lastW = 0, lastH = 0;
+    var pj = map.pj, own = [], home = null, lastW = 0, lastH = 0, lastT = 0;
     var crew = map.mb.map(function (m) { return { name: m[0], rings: rings(m[3]), own: true }; });
     crew.forEach(function (m) { own = own.concat(m.rings); });
     var next = [].concat.apply([], lakes.map(function (d) { return (d.next || []).map(function (n) {
@@ -130,8 +130,10 @@ function isgLakeMapDepth(get, chain) {
     return function () {
       var b = svg.getBoundingClientRect();
       if (b.width < 100) return;
-      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && home) return;
-      lastW = b.width; lastH = b.height;
+      /* the page adds its town names late, once its own data is in */
+      var towns = svg.querySelectorAll('text.isg-wl--zn').length;
+      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && home) return;
+      lastW = b.width; lastH = b.height; lastT = towns;
       /* as close as every road and lake can still be named; each step back shows a little more land; on a small screen road names go a size down last */
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
       /* several lakes at once: the frame is theirs, and one layout is slow enough on a phone */
@@ -224,6 +226,12 @@ function isgLakeMapDepth(get, chain) {
         if (best.tie) tie(best.tie);
       });
       if (window.ISG && ISG.water && ISG.water.labels) ISG.water.labels();
+      /* town and county names belong to the page and stay put: every other name keeps off them */
+      var at0 = svg.getBoundingClientRect();
+      [].forEach.call(svg.querySelectorAll('text.isg-wl--zn,text.isg-wl--co,g.isg-wcn'), function (t) {
+        var r = t.getBoundingClientRect();
+        if (r.width && getComputedStyle(t).visibility !== 'hidden') taken.push([r.left - at0.left, r.top - at0.top, r.right - at0.left, r.bottom - at0.top]);
+      });
       var missed = [], lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); })), paved = isgSpots([lines]);
       /* rivers and creeks are drawn as thin lines: a name lies across one, its own aside, only when it has no other place */
       var flows = (map.st || []).map(function (s) { return { name: s[0], pts: [].concat.apply([], rings(s[1]).map(function (l) { return fine(l.map(px), 4, true); })) }; });
@@ -411,7 +419,7 @@ function isgLakeMapDepth(get, chain) {
     function soon() { clearTimeout(due); due = setTimeout(place, 150); }
     place();
     /* the page finishes its names and crop a little later; a zoom or a new crop changes the view box */
-    [600, 1500, 3500].forEach(function (t) { setTimeout(place, t); });
+    [600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(place, t); });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }
