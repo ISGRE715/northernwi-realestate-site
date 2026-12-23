@@ -128,7 +128,7 @@
       '<div class="isgx__p"><h3>Get new listings by email</h3><a class="btn btn-spark btn-spark--square isg-alert-btn" href="#" data-isg-cond="' + JSON.stringify(c || cond()).replace(/"/g, '&quot;') + '">Get Alerts</a></div></div>');
   };
   /* drafts: shown only with ?text=new until Alex approves the words (VOICE.md) */
-  X.OK = {};
+  X.OK = { homes: 1, waterfront: 1, land: 1, cabins: 1, condos: 1, commercial: 1, hunting: 1, farms: 1, businesses: 1 };
   X.COPY = {
     homes: ['Homes in Northern Wisconsin offer a place of your own with lakes, public forest and trails close by in every season. As year-round residences, homes in town put shops, restaurants and services nearby, while homes in the country offer acreage, privacy and room for a garden or workshop.',
       'As seasonal residences, homes provide a base for summers on the water, fall hunting and winter snowmobiling. Multi-family homes also give owners the opportunity to live in one unit and earn rental income from the others.'],
