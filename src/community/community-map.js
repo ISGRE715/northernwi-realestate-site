@@ -187,7 +187,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   }
   function film(im) {
     var c = document.createElement('canvas'), g = c.getContext('2d', { alpha: false }); c.width = im.naturalWidth; c.height = im.naturalHeight; g.drawImage(im, 0, 0);
-    if (!air) { air = div('isg-cm__air'); host.insertBefore(air, svg); shapes = lots.map(function (o) { return new Path2D(path(o.l.r, 1)); }); shapes.rim = (data.out || []).map(function (p) { return new Path2D(p.map(function (q) { return path(q, 1); }).join('')); }); }
+    if (!air) { air = div('isg-cm__air'); host.insertBefore(air, land); shapes = lots.map(function (o) { return new Path2D(path(o.l.r, 1)); }); shapes.rim = (data.out || []).map(function (p) { return new Path2D(p.map(function (q) { return path(q, 1); }).join('')); }); }
     if (air.film) air.film.c.remove(); air.film = { c: c, k: pic.cam.w / c.width, x: 0, y: 0 }; air.insertBefore(c, air.firstChild);
   }
   function fly(from, to, ms, done) {
