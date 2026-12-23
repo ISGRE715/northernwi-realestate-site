@@ -146,3 +146,6 @@ body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0}
 body .isg-sec .isg-amap :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
 @media (max-width:1199px){.isg-amap{grid-template-columns:320px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.isg-amap{transition:none}}
+
+/* a price or a sale is read over the house it belongs to */
+.isg-cm.is-sales .isg-cm__bld path{fill-opacity:.22}

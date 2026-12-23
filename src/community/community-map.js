@@ -186,7 +186,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (bs.length && (!a || open)) { var dy = bs.some(function (q) { return Math.abs(q[0] - p[0]) < 16 && Math.abs(q[1] - p[1]) < 14; }); if (dy) { var side = [[0, 20], [0, -20], [22, 0], [-22, 0]].map(function (q) { return [p[0] + q[0], p[1] + q[1]]; }).filter(function (q) { return inside(q, o.ring.map(at)) && !bs.some(function (c) { return Math.hypot(c[0] - q[0], c[1] - q[1]) < 15; }); }); if (side.length) p = side[0]; } }
       /* a price that is wider than its lot turns to run along the lot */
       var w = wide(t, '800 13px Manrope') + 2, deg = 0, ring = o.ring.map(at);
-      if (a && !open && ![-1, 1].every(function (q) { return [-6, 6].every(function (h) { return inside([p[0] + q * w / 2, p[1] + h], ring); }); })) {
+      function fits(c) { return [-1, 1].every(function (q) { return [-6, 6].every(function (h) { return inside([c[0] + q * (w / 2 + 5), c[1] + h], ring); }); }); }
+      if (a && !open && fits(at(heart(o.ring)))) p = at(heart(o.ring));
+      if (a && !open && !fits(p)) {
         var far = 0; ring.forEach(function (q, i) { var n = ring[(i + 1) % ring.length], d = Math.hypot(n[0] - q[0], n[1] - q[1]); if (d > far) { far = d; deg = Math.atan2(n[1] - q[1], n[0] - q[0]) * 180 / Math.PI; } });
         if (deg > 90) deg -= 180; if (deg < -90) deg += 180; p = at(heart(o.ring));
       }
