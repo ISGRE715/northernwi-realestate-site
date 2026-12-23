@@ -239,7 +239,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
         var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2], nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
         if ((m[0] - q[0]) * nx + (m[1] - q[1]) * ny < 0) { nx = -nx; ny = -ny; }
         var turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (turn > 90) turn -= 180; if (turn < -90) turn += 180;
-        var p = [m[0] + nx * 11, m[1] + ny * 11]; text(p, t, 'isg-cm__d', turn); used = used.concat(spans(p, w, 14, turn));
+        var p = [m[0] + nx * 11, m[1] + ny * 11];
+        /* black letters never stand on a neighbor that is for sale */
+        if (lots.some(function (n) { return n !== o && n.live && inside(p, n.ring.map(at)); })) p = [m[0] - nx * 11, m[1] - ny * 11];
+        text(p, t, 'isg-cm__d', turn); used = used.concat(spans(p, w, 14, turn));
       });
       var turn = c ? Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]) * 180 / Math.PI : 0, tries = c ? [turn, turn + 90, 0] : [0];
       function put(r, lines, cls, ways) {
