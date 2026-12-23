@@ -16,7 +16,8 @@ function isgAreaMap(hm, d, back) {
     ['Eau Claire (EAU)', -91.4812, 44.8606], ['Wausau, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis (MSP)', -93.2107, 44.8831]];
   /* label, Mapbox category, farthest miles, names to keep, names to drop */
   var KINDS = [['Drive Times'], ['Schools'],
-    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
+    /* Mapbox files BP and Amoco gas stations that take Kroger fuel points as Kroger supermarkets */
+    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of|^kroger/i],
     ['Hardware', 'hardware_store', 45, /hardware|hank|true value|do it best|fleet|lumber|building center|home center|harbor freight|northern tool/i, /bissell|rug doctor|menards|home depot|lowe.?s|re-?builders/i],
     ['Dining', 'restaurant', 18, null, null],
     ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial/i],
