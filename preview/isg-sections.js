@@ -116,10 +116,23 @@
     return X.sec('isgx-two', '<div class="isgx__two"><div class="isgx__p is-n"><h3>What is your property worth?</h3><a class="btn btn-spark btn-spark--square" href="/evaluation/">Request an Evaluation</a></div>' +
       '<div class="isgx__p"><h3>Get new listings by email</h3><a class="btn btn-spark btn-spark--square isg-alert-btn" href="#" data-isg-cond="' + JSON.stringify(c || cond()).replace(/"/g, '&quot;') + '">Get Alerts</a></div></div>');
   };
+  /* drafts: shown only with ?text=new until Alex approves the words (VOICE.md) */
+  X.OK = {};
   X.COPY = {
+    homes: ['Homes in Northern Wisconsin offer a place of your own with lakes, public forest and trails close by in every season. As year-round residences, homes in town put shops, restaurants and services nearby, while homes in the country offer acreage, privacy and room for a garden or workshop.',
+      'As seasonal residences, homes provide a base for summers on the water, fall hunting and winter snowmobiling. Multi-family homes also give owners the opportunity to live in one unit and earn rental income from the others.'],
     waterfront: ['Waterfront property in Northern Wisconsin offers a place of your own on an inland lake, a river or the shore of Lake Superior. As year-round residences, waterfront homes put swimming, boating and fishing outside your door, with ice fishing and snowmobiling through the winter.',
-      'As seasonal residences, lake homes and cabins provide a home base for summers on the water and fall weekends in the woods. Undeveloped frontage also gives you the opportunity to build on the water.']
+      'As seasonal residences, lake homes and cabins provide a home base for summers on the water and fall weekends in the woods. Undeveloped frontage also gives you the opportunity to build on the water.'],
+    land: ['Land in Northern Wisconsin offers room of your own in the woods, from building lots near town to large wooded acreage. As hunting land, a wooded parcel gives you a place to return to each season, with trails, stands and food plots laid out the way you want them.',
+      'As a building site, land gives you the opportunity to build a year-round home or a cabin in a setting you choose yourself. Recreational land also provides a base for snowmobiling, ATV riding and hiking through the forest.'],
+    cabins: ['Cabins in Northern Wisconsin offer a place of your own in the woods, often on or near a lake. As seasonal residences, cabins provide a home base for summers of swimming, boating and fishing, and for fall weekends of hunting and hiking.',
+      'Cabins built for year-round use also keep snowmobiling, skiing and ice fishing within reach all winter. Cabins suitable for short-term rentals give owners the opportunity to earn rental income from visitors while they are away.'],
+    condos: ['Condos in Northern Wisconsin offer a place of your own near the water, on the shore of Lake Superior and on inland lakes. As year-round residences, many condos offer lake views and shoreline to enjoy in every season.',
+      'As seasonal residences, condos provide a home base for summers of boating and fishing and for winter weekends on the trails. Condo cabins on inland lakes also give owners use of the shoreline without buying a whole lake lot.'],
+    commercial: ['Commercial property in Northern Wisconsin offers a place to run a business that serves residents all year and visitors in season. Storefronts, offices and restaurants sit on the main streets and highways customers already travel, and shops and warehouses offer room to work and store equipment.',
+      'As an investment, apartment buildings, lodging and leased storefronts give owners the opportunity to earn rental income. Commercial land also gives you a site to build for the business you have in mind.']
   };
+  X.text = function (k) { return X.OK[k] || location.search.indexOf('text=new') > -1 ? X.COPY[k] || [] : []; };
   var med = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
   X.all = function (c, sort) {
     var out = [], go = function (p) {
@@ -141,7 +154,7 @@
   X.type = function (k, host) {
     X.css(); var t = T[k], c = cond(t.c), lc = t.t.toLowerCase();
     var hero = X.sec('isgx-hero', '<div class="isgx__hero"><div class="isgx__tx"><p class="cb-title h2 isg-kicker">Northern Wisconsin</p><h1 class="cb-title h1">' + t.t + '</h1><div class="isgx__lead">' +
-      (X.COPY[k] || [t.d]).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div><div class="isg-cta2"><a class="btn btn-spark btn-spark--square" href="' + url(c) + '">Browse Listings</a><a class="btn btn-spark btn-spark--square isg-ghost" href="/evaluation/">Sell with us</a></div>' +
+      X.text(k).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div><div class="isg-cta2"><a class="btn btn-spark btn-spark--square" href="' + url(c) + '">Browse Listings</a><a class="btn btn-spark btn-spark--square isg-ghost" href="/evaluation/">Sell with us</a></div>' +
       '<div class="isgx__st"><div><span>For sale</span><b data-s="n">&nbsp;</b></div><div><span>New in 30 days</span><b data-s="w">&nbsp;</b></div><div><span>Median price</span><b data-s="m">&nbsp;</b></div></div></div>' +
       '<div class="isgx__map"><div class="isg-heromap"><div class="isg-maplist-map"></div></div></div></div>');
     var grid = X.sec('isgx-list', X.head('For Sale', url(c), 'View All') + '<div class="isgx__grid isgx__slot"></div>' + X.more(url(c), 'View All'));
@@ -190,4 +203,21 @@
       rv.after(r[1]); var t = X.two(); t.classList.add('is-last'); r[1].after(t); X.done();
     });
   };
+  /* property-type pages: the page holds only <div id="isg-ptype" data-k="..."></div> */
+  var img = function () { return [].slice.call(D.querySelectorAll('header img, .sp-header img')).filter(function (i) { var r = i.getBoundingClientRect(); return r.width > 150 && r.width / r.height > 3; })[0]; };
+  X.head2 = function () {
+    /* content edges are the header's: navy square on the left, ISG logo on the right (rule 89); one margin both sides under 992 */
+    var h = D.documentElement, w = h.clientWidth, i = img(), row = i && i.closest('.cbl__row, .row'); if (!i) { return; }
+    var r = i.getBoundingClientRect(), l = r.left + r.width / 32, R = l;
+    if (W.innerWidth >= 992) { [].forEach.call(D.querySelectorAll('header img, header svg, .sp-header img, .sp-header svg'), function (g) { var b = g.getBoundingClientRect(); if (b.width > 60 && b.width < 220 && b.left > w / 2) { R = w - b.right; } }); }
+    if (l > 0 && l < w / 3) { h.style.setProperty('--isgx-l', l + 'px'); h.style.setProperty('--isgx-r', Math.max(R, 8) + 'px'); }
+  };
+  var boot = function () {
+    var p = D.getElementById('isg-ptype'); if (!p || p.dataset.on) { return !!p; }
+    if (!I.fsCard || !I.COUNTIES || !W.ISG_MAP) { return false; }
+    p.dataset.on = 1; var m = D.getElementById('page-container'); m.innerHTML = ''; m.appendChild(p); p.innerHTML = '';
+    X.head2(); W.addEventListener('resize', X.head2); [300, 1500, 4000].forEach(function (t) { setTimeout(X.head2, t); });
+    X.type(p.dataset.k, p); p.classList.add('on'); return true;
+  };
+  if (D.getElementById('isg-ptype') && !boot()) { var bn = 0, bi = setInterval(function () { if (boot() || ++bn > 200) { clearInterval(bi); } }, 50); }
 })();
