@@ -304,8 +304,8 @@
       map.addLayer({ id: 'isg-near-case', type: 'line', source: 'isg-near-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } });
       map.addLayer({ id: 'isg-near-way', type: 'line', source: 'isg-near-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0C0F24', 'line-width': 3 } });
       /* dots are brand blue, solid, no outline: never navy or white (Alex 2026-12-22). The home is the big one, and its name wins any clash */
-      map.addLayer({ id: 'isg-near-pts', type: 'circle', source: 'isg-near-pts', paint: { 'circle-radius': 8, 'circle-color': '#283362' } });
-      map.addLayer({ id: 'isg-near-home', type: 'circle', source: 'isg-near-home', paint: { 'circle-radius': 13, 'circle-color': '#283362' } });
+      map.addLayer({ id: 'isg-near-pts', type: 'circle', source: 'isg-near-pts', paint: { 'circle-radius': 8, 'circle-color': '#506caa' } });
+      map.addLayer({ id: 'isg-near-home', type: 'circle', source: 'isg-near-home', paint: { 'circle-radius': 13, 'circle-color': '#506caa' } });
       [['isg-near-names', 'isg-near-pts'], ['isg-near-homename', 'isg-near-home']].forEach(function (q) {
         map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': q[1] === 'isg-near-home' ? 1.3 : 1, 'text-justify': 'auto', 'text-max-width': el.clientWidth < 600 ? 8 : 11 }, paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       });
