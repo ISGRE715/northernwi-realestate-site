@@ -35,6 +35,11 @@ body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0}
 .isg-amap__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444}
 .isg-amap__row:hover b,.isg-amap__row.is-on b{text-decoration:underline;text-underline-offset:3px}
 .isg-amap__row b.isg-amap__min{font-weight:700;text-decoration:none!important}
+/* Drive Times never scrolls: one line a row (Alex 2026-12-23) */
+body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padding:6px 0}
+.is-short .isg-amap__row b{white-space:nowrap}
+.is-short .isg-amap__row span+span{display:flex;align-items:baseline;gap:10px}
+.is-short .isg-amap__row span+span i{width:62px}
 body .isg-sec .isg-amap :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
-@media (max-width:1199px){.isg-amap{grid-template-columns:320px minmax(0,1fr)}}
+@media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
 @media (prefers-reduced-motion:reduce){.isg-amap{transition:none}}

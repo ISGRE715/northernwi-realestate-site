@@ -46,7 +46,9 @@ function isgLakeMapDepth(get, chain, wtm) {
   /* many: the page shows several lakes (a chain), so each of them is named on its own water */
   function around(svg, map, lakes, many, homes) {
     var pj = map.pj, own = [], home = null, lastW = 0, lastH = 0, lastT = 0, lastN = 0;
-    var crew = map.mb.map(function (m) { return { name: m[0], rings: rings(m[3]), own: true }; });
+    /* the state's list adds a number to some flowages, and still carries one name nobody should read on a map */
+    function tidy(n) { return /^negro /i.test(n || '') ? '' : (n || '').replace(/ \d{3}$/, ''); }
+    var crew = map.mb.map(function (m) { return { name: tidy(m[0]), rings: rings(m[3]), own: true }; });
     crew.forEach(function (m) { own = own.concat(m.rings); });
     var next = [].concat.apply([], lakes.map(function (d) { return (d.next || []).map(function (n) {
       for (var i = 0, p = []; i < n[2].length; i += 2) p.push([n[2][i], n[2][i + 1]]);
@@ -55,7 +57,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     function mid(r) { return r.reduce(function (a, p) { return [a[0] + p[0] / r.length, a[1] + p[1] / r.length]; }, [0, 0]); }
     /* a lake the page's record leaves unnamed takes the name the lake file has for it */
     var others = map.ow.map(function (o) {
-      var rs = rings(o[2]), name = o[0];
+      var rs = rings(o[2]), name = tidy(o[0]);
       if (/^un(named)? (spring|lake|pond)$/i.test(name)) name = '';
       return { name: name, rings: rs };
     });

@@ -11,6 +11,9 @@ function isgAreaMap(hm, d, back) {
     ['Tomahawk', -89.7293, 45.4711], ['Merrill', -89.6835, 45.1805], ['Antigo', -89.1523, 45.1402], ['Crandon', -88.9029, 45.5719], ['Grantsburg', -92.6824, 45.7763],
     ['Siren', -92.3810, 45.7858], ['St. Croix Falls', -92.6402, 45.4099], ['Amery', -92.3621, 45.3069], ['Menomonie', -91.9193, 44.8755], ['Chippewa Falls', -91.3929, 44.9369],
     ['Eau Claire', -91.4985, 44.8113, 1], ['Wausau', -89.6301, 44.9591, 1], ['Marshfield', -90.1718, 44.6688], ['Stevens Point', -89.5746, 44.5236, 1], ['Green Bay', -88.0133, 44.5133, 1], ['Minneapolis', -93.2650, 44.9778, 1]];
+  /* airports with airline flights, the same table as What's Nearby on listing pages; the two nearest show, then Minneapolis */
+  var AIR = [['Duluth (DLH)', -92.1801, 46.8380], ['Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander (RHI)', -89.4602, 45.6253],
+    ['Eau Claire (EAU)', -91.4812, 44.8606], ['Wausau, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis (MSP)', -93.2107, 44.8831]];
   /* label, Mapbox category, farthest miles, names to keep, names to drop */
   var KINDS = [['Drive Times'], ['Schools'],
     ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
@@ -95,6 +98,10 @@ function isgAreaMap(hm, d, back) {
     var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), near = by.filter(function (t) { return !t[3]; }).slice(0, 3).filter(function (t, i) { return !i || flat([t[1], t[2]]) < 45; }), big = by.filter(function (t) { return t[3]; }).slice(0, 1);
     return near.concat(big).filter(function (t) { return flat([t[1], t[2]]) < 160; }).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
   }
+  function airports() {
+    var by = AIR.slice(0, -1).sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }).slice(0, 2);
+    return by.concat(AIR.slice(-1)).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
+  }
   function grades(a) { var g = String(a.GRADE_RANGE || '').split('-').map(function (x) { return x === 'PK' || x === 'KG' ? x.replace('KG', 'K') : String(Number(x) || x); }); return g[0] ? 'Grades ' + g.filter(function (x, i) { return !i || x !== g[0]; }).join(' to ') : ''; }
   function schools() {
     return get(DPI + 'Wisconsin_School_Districts/FeatureServer/9/query?f=json&where=1%3D1&outFields=DISTRICT,SDID,TYPE&returnGeometry=false&geometry=' + home.map(function (v) { return v.toFixed(5); }).join(',') + '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects', 1).then(function (d) {
@@ -126,18 +133,18 @@ function isgAreaMap(hm, d, back) {
     if (t !== turn) return; groups = groups.filter(function (g) { return g[1].length; });
     shown = [].concat.apply([], groups.map(function (g) { return g[1]; }));
     if (!shown.length) note(none);
-    else { say(); if (ui) { ui.list.innerHTML = ''; groups.forEach(function (g) { mk('h4', '', ui.list, g[0]); g[1].forEach(function (p, i) { line(p, !i); }); }); mk('p', 'isg-amap__src', ui.list, now === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.'); } }
+    else { say(); if (ui) { ui.list.classList.toggle('is-short', now === 0); ui.list.innerHTML = ''; groups.forEach(function (g) { mk('h4', '', ui.list, g[0]); g[1].forEach(function (p, i) { line(p, !i); }); }); mk('p', 'isg-amap__src', ui.list, now === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.'); } }
     paint();
   }
   function begin(i) {
     now = i; keys.forEach(function (q) { q[1].classList.toggle('is-on', q[0] === i); q[1].setAttribute('aria-pressed', q[0] === i); });
     shown = []; paint(true); note('Loading'); if (ui) ui.list.scrollTop = 0; return ++turn;
   }
-  function near(name, n) { return places(KINDS[kind(name)]).then(function (L) { return timed(L.slice(0, n)); }).catch(function () { return []; }); }
   function choose(i) {
     if (ui) ui.find.value = ''; var t = begin(i), k = KINDS[i];
-    if (i === 0) return Promise.all([timed(towns()), near('Hospital', 3), near('Groceries', 3)]).then(function (q) {
-      fill(t, q[0].some(function (p) { return p.route; }) ? [['Towns', q[0]], ['Nearest hospital', q[1].slice(0, 1)], ['Nearest groceries', q[2].slice(0, 1)]] : [], 'Drive times could not be loaded.');
+    /* only what no other tab shows, short enough never to scroll (Alex 2026-12-23) */
+    if (i === 0) return Promise.all([timed(towns()), timed(airports())]).then(function (q) {
+      fill(t, q[0].some(function (p) { return p.route; }) ? [['Towns', q[0]], ['Airports with airline flights', q[1]]] : [], 'Drive times could not be loaded.');
     });
     if (i === 1) return schools().then(function (s) { return timed(s.list).then(function (L) { fill(t, [[s.ds.map(function (x) { return x.DISTRICT; }).join(' and ') + ' School District', L]], 'No schools found.'); }); }).catch(function () { fill(t, [], 'Schools could not be loaded.'); });
     if (k[0] === 'Hardware') return Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) { fill(t, [['Hardware', q[0]], ['Large home stores', q[1]]], 'None within a two hour drive.'); });

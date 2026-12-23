@@ -8,7 +8,7 @@
   function abroad(d) {
     function to(p) { return p && p.charAt(0) === '/' ? HOME + p : p; }
     if (d.page) d.page = to(d.page);
-    (d.next || []).forEach(function (n) { n[1] = to(n[1]); });
+    (d.next || []).forEach(function (n) { n[1] = to(n[1]); n[0] = n[0].replace(/ \d{3}$/, ''); });
     (d.info || []).forEach(function (g) { if (g[3]) g[3] = to(g[3]); g[1].forEach(function (f) { if (f[2]) f[2] = to(f[2]); }); });
     return d;
   }
