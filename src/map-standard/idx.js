@@ -50,18 +50,21 @@
     pop.appendChild(box);
     pop.classList.add("isg-full");
   }
-  // Lofty always opens the card above its bubble, where the edge of the map can cut it off.
+  // Lofty always opens the card above its bubble, where the edge of the map can cut it off: above, below or beside, wherever all of it fits.
   function place(pop) {
     var map = pop.closest(".map-box");
     if (!map || !pop.offsetWidth) return;
     pop.style.cssText = "";
-    var m = map.getBoundingClientRect(), r = pop.getBoundingClientRect(), pin = pop.parentNode.getBoundingClientRect();
-    if (r.top < m.top + 6 && m.bottom - pin.bottom > pin.top - m.top) {
-      pop.style.setProperty("top", pin.height + 10 + "px", "important");
-      pop.style.setProperty("bottom", "auto", "important");
-    }
-    var over = r.left < m.left + 6 ? m.left + 6 - r.left : r.right > m.right - 6 ? m.right - 6 - r.right : 0;
-    if (over) pop.style.setProperty("margin-left", Math.round(over) + "px", "important");
+    var box = map.getBoundingClientRect(), pin = pop.parentNode.getBoundingClientRect(), r = pop.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+    var top = Math.max(box.top, 0) + 8, bottom = Math.min(box.bottom, innerHeight) - 8, left = box.left + 8, right = box.right - 8;
+    var above = pin.top - 10 - h >= top, below = pin.bottom + 10 + h <= bottom, after = pin.right + 10 + w <= right, before = pin.left - 10 - w >= left;
+    var x = Math.max(left, Math.min(right - w, pin.left + pin.width / 2 - w / 2)), y = pin.top - 10 - h;
+    if (!above && below) y = pin.bottom + 10;
+    else if (!above && (after || before)) { x = after ? pin.right + 10 : pin.left - 10 - w; y = Math.max(top, Math.min(bottom - h, pin.top + pin.height / 2 - h / 2)); }
+    else if (!above && bottom - pin.bottom > pin.top - top) y = pin.bottom + 10;
+    pop.style.setProperty("top", Math.round(y - pin.top) + "px", "important");
+    pop.style.setProperty("bottom", "auto", "important");
+    if (Math.abs(x - r.left) > 1) pop.style.setProperty("margin-left", Math.round(x - r.left) + "px", "important");
   }
   // What's Nearby on listing pages: homes carry a price, shops and towns a name.
   function nearby(gl) {
