@@ -148,7 +148,7 @@
   var wide = 0;
   function line(row) {
     var v = row.querySelector(ROW.v); row.classList.remove('isg-dup-row');
-    row.style.setProperty('--isg-dup-x', Math.round(v.getBoundingClientRect().left - row.getBoundingClientRect().left) + 'px');
+    row.style.setProperty('--isg-dup-x', Math.round(v.getBoundingClientRect().left + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - row.getBoundingClientRect().left) + 'px');
     row.classList.add('isg-dup-row');
   }
   function draw() {
