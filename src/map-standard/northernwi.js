@@ -131,12 +131,13 @@
       homes.forEach(function (a) { old.appendChild(soldCard(a)); });
       pop.appendChild(old);
     }
-    /* above the bubble, or below it where there is more room, and never past the side of the map */
+    /* above the bubble, below it, or beside it: wherever all of the card fits on the map */
     var set = function (n, v) { pop.style.setProperty(n, v, 'important'); }, map = (m.closest('.site-map') || document.body).getBoundingClientRect(), r = m.getBoundingClientRect();
-    var up = r.top - map.top, below = Math.min(map.bottom, innerHeight) - r.bottom, flip = up < pop.offsetHeight + 16 && below > up;
-    set('bottom', flip ? 'auto' : 'calc(100% + 10px)'); set('top', flip ? 'calc(100% + 10px)' : 'auto');
-    var half = pop.offsetWidth / 2, mid = r.left + r.width / 2;
-    set('margin-left', (mid - half < map.left + 8 ? map.left + 8 - mid + half : mid + half > map.right - 8 ? map.right - 8 - mid - half : 0) + 'px');
+    var top = Math.max(map.top, 0) + 8, bottom = Math.min(map.bottom, innerHeight) - 8, h = pop.offsetHeight, w = pop.offsetWidth, mid = r.left + r.width / 2, over = r.top - 10 - h >= top, under = r.bottom + 10 + h <= bottom;
+    var right = map.right - r.right >= w + 16, beside = !over && !under && (right || r.left - map.left >= w + 16);
+    set('bottom', over || (!under && !beside) ? 'calc(100% + 10px)' : 'auto');
+    set('top', beside ? Math.max(top, Math.min(bottom - h, r.top - h / 2)) - r.top + 'px' : over || !under ? 'auto' : 'calc(100% + 10px)');
+    set('margin-left', (beside ? (right ? 1 : -1) * (r.width / 2 + 6 + w / 2) : mid - w / 2 < map.left + 8 ? map.left + 8 - mid + w / 2 : mid + w / 2 > map.right - 8 ? map.right - 8 - mid - w / 2 : 0) + 'px');
   }
   if (/^\/sold-listing\/?$/.test(location.pathname)) ['mouseover', 'click'].forEach(function (n) {
     document.addEventListener(n, function (ev) { var m = ev.target.closest && ev.target.closest('.marker-house'); if (m && !(ev.target.closest('.isg-lpop'))) setTimeout(function () { soldPop(m, 0); }, n === 'click' ? 60 : 0); }, true);
