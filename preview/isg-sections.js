@@ -118,7 +118,7 @@
   };
   X.COPY = {
     waterfront: ['Waterfront property in Northern Wisconsin offers a place of your own on an inland lake, a river or the shore of Lake Superior. As year-round residences, waterfront homes put swimming, boating and fishing outside your door, with ice fishing and snowmobiling through the winter.',
-      'As seasonal residences, lake homes and cabins provide a home base for summers on the water and fall weekends in the woods. Undeveloped frontage also gives you the opportunity to build on a site you choose yourself.']
+      'As seasonal residences, lake homes and cabins provide a home base for summers on the water and fall weekends in the woods. Undeveloped frontage also gives you the opportunity to build on the water.']
   };
   var med = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
   X.all = function (c, sort) {
