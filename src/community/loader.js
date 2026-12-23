@@ -1,15 +1,16 @@
 /* Subdivision pages: the hero map gets two views, Community Map (the lots) and Area Map (the page's own Mapbox map).
-   PAGES names the pages that have a lot file in community/. LIVE false keeps it to browsers that opened a page with #cmap (#cmap-off ends it). */
+   PAGES names the pages that have a lot file in community/. LIVE names the ones visitors see; the rest show only in browsers
+   that opened a page with #cmap (#cmap-off ends it). */
 (function () {
-  var LIVE = false, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek', '/wi/cornucopia/sawgrass': 'sawgrass' };
+  var LIVE = { 'bolder-pointe': 1 }, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek', '/wi/cornucopia/sawgrass': 'sawgrass' };
   var here = location.pathname.replace(/[/]+$/, ''), slug = PAGES[here];
   cards();
   if (!slug) return;
   try {
     if (location.hash === '#cmap') localStorage.setItem('isg-cmap', '1');
     if (location.hash === '#cmap-off') localStorage.removeItem('isg-cmap');
-    if (!LIVE && !localStorage.getItem('isg-cmap')) return;
-  } catch (e) { if (!LIVE) return; }
+    if (!LIVE[slug] && !localStorage.getItem('isg-cmap')) return;
+  } catch (e) { if (!LIVE[slug]) return; }
   var BASE = window.ISG_COMMUNITY_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'community/')) || '';
   var data = fetch(BASE + slug + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 
