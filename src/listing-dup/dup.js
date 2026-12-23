@@ -62,7 +62,7 @@
   ];
   function canon(k, v) {
     k = k.toLowerCase(); var set = {}, how = MEANS.filter(function (m) { return m[0].test(k); });
-    tidy(v).toLowerCase().split(/sewer|dining|parking/.test(k) ? /[,;]/ : /[,;/]/).forEach(function (p) {
+    tidy(v).toLowerCase().split(/sewer|dining|parking|^water/.test(k) ? /[,;]/ : /[,;/]/).forEach(function (p) {
       p = p.trim(); how.forEach(function (m) { m[1].forEach(function (x) { p = p.replace(x[0], x[1]).trim(); }); });
       p = p.replace(/[$]/g, '').replace(/[^a-z0-9. ]+/g, ' ').trim().split(' ').map(function (w) { return w === 'true' || w === 'y' ? 'yes' : w === 'false' || w === 'n' ? 'no' : NUM[w] != null ? String(NUM[w]) : /^[0-9]*[.]?[0-9]+$/.test(w) ? String(Number(w)) : w.replace(/[.]/g, ''); })
         .filter(function (w) { return w && !FILL.test(w); }).join(' ').replace(/windows/g, 'window');
