@@ -22,6 +22,6 @@ TEAM=[('Alexander Dempsey','/alexander-dempsey/','alexander-dempsey','715-681-28
 def team(kick,h2,lead):
     c=''.join('<a class="pg-card" href="%s"><img src="https://assets.agentfire3.com/uploads/sites/2744/2026/12/%s-headshot.jpg" alt="%s" loading="lazy"><div class="pg-cbd"><b>%s</b><span>REALTOR®</span><span class="pg-tel">%s</span><span class="pg-go">View profile</span></div></a>'%(u,f,n,n,t) for n,u,f,t in TEAM)
     return '<section class="pg-team"><div class="pg-wrap"><h2 class="cb-title h2">%.0s%s</h2>%s<div class="pg-cards">%s</div></div></section>'%(kick,h2,'<p class="pg-lead">%s</p>'%lead if lead else '',c)
-def top(kick,h1,para,bs): return '<section class="pg-top"><div class="pg-wrap"><h2 class="cb-title h2 isg-kicker">%s</h2><h1 class="cb-title h1">%s</h1><div class="cbl__text"><p>%s</p></div>%s</div></section>'%(kick,h1,para,btns(bs))
+def top(kick,h1,para,bs): return '<section class="pg-top"><div class="pg-wrap"><p class="cb-title h2 isg-kicker">%s</p><h1 class="cb-title h1">%s</h1><div class="cbl__text"><p>%s</p></div>%s</div></section>'%(kick,h1,para,btns(bs))
 def cta2(bs): return '<section class="pg-cta"><div class="pg-wrap">%s</div></section>'%btns(bs)
 def team2(kick,h2): return team(kick,h2,'')

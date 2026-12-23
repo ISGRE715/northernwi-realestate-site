@@ -20,13 +20,13 @@ page('about',[top('About us','Inter-State Group, <span style="text-transform:non
  reviews('Reviews','Client reviews',R('lauren','davev','linda','steve','anna','diane')),
  links('Area guides','Areas we serve','',AREAS),
  cta2([('Search properties','/listing/'),('Get your home value','/evaluation/'),('Contact us','/contact/')])])
-page('sell',[top('Selling','Selling your property',C['sell intro'],[('Get your home value','/evaluation/'),('See active searches','/buyers/')]),
+page('sell',[top('Sellers','Selling your property',C['sell intro'],[('Get your home value','/evaluation/'),('See active searches','/buyers/')]),
  links('Property types','Properties we sell','',TYPES),
  reviews('Reviews','Seller reviews',R('davev','lauren','tom')),
  cta2([('Contact us','/contact/'),('Get your home value','/evaluation/')])])
-page('buy',[top('Buying','Buying a property',C['buy intro'],[('Search properties','/listing/'),('Contact us','/contact/')]),
+page('buy',[top('Buyers','Buying a property',C['buy intro'],[('Search properties','/listing/'),('Contact us','/contact/')]),
  links('Property types','Find a property by type','',TYPES),
  reviews('Reviews','Buyer reviews',R('anna','rebecca','linda','matt','nancy','steve')),
  cta2([('Search properties','/listing/'),('Contact us','/contact/'),('Area guides','/wi/')])])
-page('join',[top('Join','Join our team',C['join intro'],[('Apply below','#contact')]),
+page('join',[top('Careers','Join our team',C['join intro'],[('Apply below','#contact')]),
  team2('Our agents','Meet the team')])
