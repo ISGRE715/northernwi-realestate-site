@@ -126,13 +126,14 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var y = p[1] - h - 8; if (y < 6) y = Math.min(H - h - 6, q[1] + 8);
     tip.style.transform = 'translate(' + Math.round(Math.max(6, Math.min(W - w - 6, p[0] - w / 2))) + 'px,' + Math.round(y) + 'px)';
   }
+  function roadw(k) { return Math.max(3, Math.min(open ? 12 : 6, 9 * k)); }
   function at(p) { return [(p[0] - view.x) * view.s + W / 2, (p[1] - view.y) * view.s + H / 2]; }
 
   function fit(b, l, t, r, m) { var s = Math.min((W - l - r) / (b[2] - b[0]), (H - t - m) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2 - (l - r) / 2 / s, y: (b[1] + b[3]) / 2 - (t - m) / 2 / s }; }
   function home() {
     var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p, p + (sw && W < 560 ? 38 : 0)); }
   /* the view glides: one zoom about a fixed point, the names wait until it lands */
-  var still = true, flight = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var still = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function place(v) {
     geo.setAttribute('transform', 'translate(' + (W / 2 - v.x * v.s) + ' ' + (H / 2 - v.y * v.s) + ') scale(' + v.s + ')');
   }
@@ -140,16 +141,28 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, s = from.s * Math.pow(to.s / from.s, e), u = Math.abs(from.s / to.s - 1) < .02 ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s);
     return { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u };
   }
+  /* the browser flies two finished drawings, the map as it looks at the start and as it looks at the end, the first fading into the
+     second. Redrawing the lines every frame ran at 14 a second on his computer; this runs at full speed */
+  var air = null, trip = null;
+  function sheet(v) {
+    var s = svg.cloneNode(false), g = geo.cloneNode(true); s.removeAttribute('role'); s.removeAttribute('aria-label'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'isg-cm__sheet slick-slide');
+    g.lastChild.remove();   // the tap targets stay on the real map
+    s.setAttribute('viewBox', '0 0 ' + 2 * W + ' ' + 2 * H); g.setAttribute('transform', 'translate(' + (W - v.x * v.s) + ' ' + (H - v.y * v.s) + ') scale(' + v.s + ')');
+    s.style.setProperty('--road', roadw(v.s) + 'px'); s.appendChild(g); return air.appendChild(s);
+  }
+  function ground() { if (air) air.remove(); air = null; trip = null; host.classList.remove('is-fly'); }
   function glide(to) {
-    cancelAnimationFrame(flight); var from = view, t0 = 0, ms = 1000;
-    function land_at() { view = to; draw(); host.classList.remove('is-fly'); }
-    if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) return land_at();
-    host.classList.add('is-fly'); lots.forEach(function (o) { o.g.classList.toggle('is-live', !!o.live && open !== o && state_of(o.live) === 'For sale'); });
-    flight = requestAnimationFrame(function step(now) {
-      t0 = t0 || now; var t = Math.min(1, (now - t0) / ms);
-      if (t < 1) { view = pose(from, to, t); place(view); flight = requestAnimationFrame(step); return; }
-      land_at();
-    });
+    var from = view, ms = 900; if (trip) from = pose(trip.from, trip.to, Math.min(1, (trip.run.currentTime || 0) / ms)); ground();
+    function land_at() { view = to; draw(); ground(); }
+    if (still || calm || !from || !host.animate || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) return land_at();
+    air = div('isg-cm__air'); host.insertBefore(air, svg);
+    var one = sheet(from), two = sheet(to), r = Math.abs(Math.log(to.s / from.s)), n = 45, sets = [[], []];
+    for (var i = 0; i <= n; i++) {
+      var v = pose(from, to, i / n), done = r < .05 ? i / n : Math.abs(Math.log(v.s / from.s)) / r, f = Math.max(0, Math.min(1, (done - .35) / .4));
+      [from, to].forEach(function (q, h) { sets[h].push({ transform: 'translate(' + (q.x - v.x) * v.s + 'px,' + (q.y - v.y) * v.s + 'px) scale(' + v.s / q.s + ')', opacity: h ? f : 1 - f }); });
+    }
+    var run = two.animate(sets[1], { duration: ms, fill: 'both' }); one.animate(sets[0], { duration: ms, fill: 'both' });
+    trip = { from: from, to: to, run: run }; host.classList.add('is-fly'); run.onfinish = land_at;
   }
   function pick(o) {
     open = o; pickd.setAttribute('d', o ? path(o.l.r, 1) : ''); tip.classList.remove('is-on');
@@ -183,7 +196,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   function draw() {
     if (!view) return;
     var k = view.s; place(view);
-    svg.style.setProperty('--road', Math.max(3, Math.min(open ? 12 : 6, 9 * k)) + 'px');
+    svg.style.setProperty('--road', roadw(k) + 'px');
     gBld.style.display = k * 12 < 6 ? 'none' : '';
     tags.innerHTML = ''; lots.forEach(function (o) { o.tag = null; }); var used = sw && !open ? [[W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : [], built = host.classList.contains('has-build'), rims = (data.out || []).map(function (q) { return pts(q[0]).map(at); });
     function hits(b) { return used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }); }
@@ -318,7 +331,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       for (var d = w / 2; d <= len - w / 2; d += 8) {
         var a = on(d - w / 2), b = on(d + w / 2), ch = Math.hypot(b[0] - a[0], b[1] - a[1]), turn = Math.atan2(b[1] - a[1], b[0] - a[0]), bow = 0;
         for (var q = 1; q < 6; q++) { var m = on(d - w / 2 + w * q / 6); bow = Math.max(bow, Math.abs(-(m[0] - a[0]) * Math.sin(turn) + (m[1] - a[1]) * Math.cos(turn))); }
-        if (bow > 5) continue;
+        if (bow > 11) continue;
         [-1, 1, -2, 2, -3, 3].forEach(function (step) {
           var side = step < 0 ? -1 : 1, more = Math.abs(step) - 1, off = side * (9 + more * 8 + bow + Math.min(12, 9 * k) / 2), c = [(a[0] + b[0]) / 2 - Math.sin(turn) * off, (a[1] + b[1]) / 2 + Math.cos(turn) * off], deg = turn * 180 / Math.PI; if (deg > 90) deg -= 180; if (deg < -90) deg += 180;
           var s = spans(c, w, 14, deg); if (s.some(function (b) { return b[0] < 3 || b[1] < 3 || b[2] > W - 3 || b[3] > H - (open ? card.offsetHeight : 0) - 3 || hits(b); })) return;
@@ -343,7 +356,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* two fingers zoom, the names keep their size; one finger scrolls the page, or moves the map once it is zoomed in */
   var touch = {}, start = null;
   function mids() { var a = Object.keys(touch).map(function (i) { return touch[i]; }), r = svg.getBoundingClientRect(); return { n: a.length, x: a.reduce(function (s, p) { return s + p.x; }, 0) / a.length - r.left, y: a.reduce(function (s, p) { return s + p.y; }, 0) / a.length - r.top, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; }
-  svg.addEventListener('pointerdown', function (e) { cancelAnimationFrame(flight); host.classList.remove('is-fly'); touch[e.pointerId] = { x: e.clientX, y: e.clientY }; var m = mids(); if (m.n === 1) moved = false; start = { m: m, v: view }; });
+  svg.addEventListener('pointerdown', function (e) { if (trip) { var t = trip.to; ground(); view = t; draw(); } touch[e.pointerId] = { x: e.clientX, y: e.clientY }; var m = mids(); if (m.n === 1) moved = false; start = { m: m, v: view }; });
   svg.addEventListener('pointermove', function (e) {
     if (!touch[e.pointerId] || !start) return; touch[e.pointerId] = { x: e.clientX, y: e.clientY };
     var m = mids(), h = home(), zoomed = view.s > h.s * 1.03;

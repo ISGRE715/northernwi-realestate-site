@@ -17,6 +17,10 @@
 .isg-cm:not(.has-size) .isg-cm__ac{display:none}
 .isg-cm__tags{transition:opacity .25s}
 .is-fly .isg-cm__tags{opacity:0;transition:none}
+.isg-cm__air{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.isg-cm .isg-cm__sheet{position:absolute;left:-50%;top:-50%;width:200%!important;height:200%!important;max-width:none!important;transform-origin:50% 50%;will-change:transform,opacity}
+.isg-cm__sheet *{vector-effect:non-scaling-stroke}
+.is-fly>.isg-cm__svg{visibility:hidden}
 .isg-cm__card.is-on{animation:isg-cm-up .55s cubic-bezier(.3,.7,.2,1)}
 @keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.isg-cm__card.is-on{animation:none}}
