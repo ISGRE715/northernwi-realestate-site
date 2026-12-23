@@ -338,7 +338,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (!open) return FC([]); var l = open.l, f = [];
       (l.z || []).forEach(function (z) {
         var say = { B: 'Building area\n' + comma(l.ba) + ' sq ft', V: 'View corridor\nno buildings', N: 'Clear zone\nno buildings', E: 'Landscape easement' }[z[0]]; if (!say) return;
-        f.push(F(area(z[1]), { k: z[0] === 'B' ? 'build' : 'zone' })); f.push(F(spot(heart(pts(z[1]))), { k: 'say', t: say }));
+        f.push(F(area(z[1]), { k: z[0] === 'B' ? 'build' : 'zone' })); f.push(F(spot(heart(pts(z[1]))), { k: 'say', t: say, o: z[0] === 'B' ? 0 : 1 }));
       });
       (l.nc || []).forEach(function (t) { f.push(F(area(t), { k: 'keep' })); });
       if (l.c && l.d) { var c = pts(l.c), m = heart(c); [0, 1, 2, 3].forEach(function (i) { var a = c[i], b = c[(i + 1) % 4], q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = Math.hypot(q[0] - m[0], q[1] - m[1]) || 1; f.push(F(spot([q[0] + (q[0] - m[0]) / n * 7, q[1] + (q[1] - m[1]) / n * 7]), { k: 'side', t: l.d[i] + ' ft' })); }); }
@@ -362,13 +362,13 @@ function isgCommunityMap(host, data, feed, state_sales) {
     add('cm-pick', 'line', 'cm-lots', ['==', ['get', 'on'], 1], { 'line-color': '#fff', 'line-width': 5 }, { 'line-join': 'round' });
     add('cm-place', 'symbol', 'cm-place', null, { 'text-color': '#fff', 'text-halo-color': 'rgba(12,15,36,.55)', 'text-halo-width': 1 }, { 'text-field': ['get', 't'], 'text-font': mid, 'text-size': 14, 'text-letter-spacing': .05 });
     add('cm-side', 'symbol', 'cm-in', kind('side'), halo, { 'text-field': ['get', 't'], 'text-font': mid, 'text-size': 13, 'text-padding': 1 });
-    add('cm-say', 'symbol', 'cm-in', kind('say'), halo, { 'text-field': ['get', 't'], 'text-font': bold, 'text-size': 13, 'text-allow-overlap': true });
-    add('cm-price', 'symbol', 'cm-names', null, { 'text-color': '#fff', 'text-halo-color': '#283362', 'text-halo-width': 1.5 }, { 'text-field': ['get', 't'], 'text-font': bold, 'text-size': W < 480 ? 14 : 16, 'text-allow-overlap': true });
+    add('cm-say', 'symbol', 'cm-in', kind('say'), halo, { 'text-field': ['get', 't'], 'text-font': bold, 'text-size': W < 480 ? 12 : 13, 'text-padding': 3, 'symbol-sort-key': ['get', 'o'] });
+    add('cm-price', 'symbol', 'cm-names', null, { 'text-color': '#fff', 'text-halo-color': '#283362', 'text-halo-width': 1.5 }, { 'text-field': ['get', 't'], 'text-font': bold, 'text-size': W < 480 ? 13 : 16, 'text-allow-overlap': true });
     function camera(o) {
       var c = data.cam, px = Math.min(W / 692, H / 660);
-      if (!o) return { center: c.center, zoom: c.zoom + Math.log(px) / Math.LN2, pitch: c.pitch, bearing: c.bearing, padding: { top: 0, right: 0, bottom: 0, left: 0 } };
+      if (!o) return { center: c.center, zoom: c.zoom + Math.log(px) / Math.LN2 + (W < 480 ? .2 : 0), pitch: c.pitch, bearing: c.bearing, padding: { top: 0, right: 0, bottom: 0, left: 0 } };
       var far = 0; o.ring.forEach(function (a) { o.ring.forEach(function (b) { far = Math.max(far, Math.hypot(a[0] - b[0], a[1] - b[1])); }); });
-      var deep = card.offsetHeight, room = Math.min(W, (H - deep) * 1.35);
+      var deep = card.offsetHeight, room = Math.min(W * (W < 480 ? 1.12 : 1), (H - deep) * 1.45);
       return { center: ll(heart(o.ring)), zoom: Math.log(78271.5 * Math.cos(data.at[0] * Math.PI / 180) * room * .74 / far) / Math.LN2, pitch: 52, bearing: c.bearing, padding: { top: 0, right: 0, bottom: deep, left: 0 } };
     }
     function hover(o) { if (o === over) return; over = o; map.getCanvas().style.cursor = o ? 'pointer' : ''; map.setFilter('cm-over', ['==', ['get', 'i'], o && !open ? lots.indexOf(o) : -1]); flag(o); }
