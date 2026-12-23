@@ -95,7 +95,7 @@
   };
   X.typeRow = function (skip) {
     var ks = Object.keys(T).filter(function (k) { return k !== skip; });
-    var e = X.sec('isgx-types', X.head('By Property Type') + '<div class="isgx__cty">' + ks.map(function (k) { return '<a data-k="' + k + '" href="' + url(cond(T[k].c)) + '"><b>' + T[k].t + '</b><span class="isgx__n">&nbsp;</span></a>'; }).join('') + '</div>');
+    var e = X.sec('isgx-types', X.head('By Property Type') + '<div class="isgx__cty">' + ks.map(function (k) { return '<a data-k="' + k + '" href="' + T[k].u + '"><b>' + T[k].t + '</b><span class="isgx__n">&nbsp;</span></a>'; }).join('') + '</div>');
     ks.forEach(function (k) { q(cond(T[k].c)).then(function (d) { e.querySelector('[data-k=' + k + '] .isgx__n').textContent = num(d.counts) + ' for sale'; }); });
     return e;
   };
