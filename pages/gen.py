@@ -1,6 +1,6 @@
 import json, sys, html as H
 P='/tmp/work/pages/'
-CSS=open(P+'pg.css').read()
+CSS=None
 STAR='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L1.4 7.8l6-.8z"></path></svg>'
 LOGO={'google':'<img src="/wp-content/plugins/agentfire-testimonials-v2/images/source/google-small.png" alt="Google">',
       'zillow':'<img src="/wp-content/plugins/agentfire-testimonials-v2/images/source/zillow-small.png" alt="Zillow">'}
@@ -11,6 +11,7 @@ def links(kick,h2,lead,items,grey=True,cls='pg-areas'): return '<section class="
 def reviews(kick,h2,rs): return '<section class="pg-reviews"><div class="pg-wrap"><span class="pg-kick">%s</span><h2>%s</h2><div class="pg-rvg">%s</div><a class="pg-btn sec pg-more" href="/testimonials/">More reviews</a></div></section>'%(kick,h2,''.join('<figure class="pg-rv"><div class="pg-rvtop"><span class="pg-st" aria-label="5 stars">'+STAR*5+'</span>'+LOGO[s]+'</div><blockquote>'+H.escape(t,quote=False)+'</blockquote><figcaption>'+n+'</figcaption></figure>' for n,t,s in rs))
 def cta(line,bs,small='Listings from the local MLS'): return '<section class="pg-cta"><div class="pg-wrap"><p>%s</p>%s<small>%s</small></div></section>'%(line,btns(bs),small)
 def page(name,sections):
+    CSS=open(P+'pg.css').read()
     twig='<style>\n.cbl__block:has(#isg-pg){padding-top:0 !important;padding-bottom:0 !important}\n'+CSS+'</style>\n<div id="isg-pg">'+''.join(sections)+'</div>'
     js=open('/tmp/work/about/isg-about.js').read().replace("'isg-about'","'isg-pg'")
     for bad in ['{#','{{','{%']: assert bad not in twig, bad
@@ -21,3 +22,6 @@ TEAM=[('Alexander Dempsey','/alexander-dempsey/','alexander-dempsey','715-681-28
 def team(kick,h2,lead):
     c=''.join('<a class="pg-card" href="%s"><img src="https://assets.agentfire3.com/uploads/sites/2744/2026/12/%s-headshot.jpg" alt="%s" loading="lazy"><div class="pg-cbd"><b>%s</b><span>REALTOR®</span><span class="pg-tel">%s</span><span class="pg-go">View profile</span></div></a>'%(u,f,n,n,t) for n,u,f,t in TEAM)
     return '<section class="pg-team"><div class="pg-wrap"><span class="pg-kick">%s</span><h2>%s</h2>%s<div class="pg-cards">%s</div></div></section>'%(kick,h2,'<p class="pg-lead">%s</p>'%lead if lead else '',c)
+def top(kick,h1,para,bs): return '<section class="pg-top"><div class="pg-wrap"><span class="pg-kick">%s</span><h1 class="pg-h1">%s</h1><p>%s</p>%s</div></section>'%(kick,h1,para,btns(bs))
+def cta2(bs): return '<section class="pg-cta"><div class="pg-wrap">%s</div></section>'%btns(bs)
+def team2(kick,h2): return team(kick,h2,'')
