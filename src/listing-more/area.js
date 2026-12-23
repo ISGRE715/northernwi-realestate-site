@@ -262,6 +262,7 @@
         });
       }
       base.forEach(function (g) { if (g[1].length) group(g[0], g[1]); });
+      source(0); /* Mapbox drives across to the island in six minutes, so the ferry is said in words */
       shown = mine.concat.apply(mine, base.map(function (g) { return g[1].filter(function (p) { return !p.quiet; }); })); paint(!fresh);
       if (fresh) { list.scrollTop = 0; pick(fresh); }
     }
@@ -328,7 +329,7 @@
       p.row = b; b.addEventListener('click', function () { pick(p); }); return b;
     }
     function group(name, L, note) { mk('h4', '', list, name); if (note) mk('p', '', list, note); L.forEach(function (p, i) { row(p, !i); }); }
-    function source(school) { src.textContent = (school ? 'School districts and schools: Wisconsin Department of Public Instruction. Confirm the assigned school with the district. ' : 'Places and drive times: Mapbox. ') + (zip === '54850' ? 'Drive times include the ferry crossing, not the wait for it.' : ''); }
+    function source(school) { src.textContent = (school ? 'School districts and schools: Wisconsin Department of Public Instruction. Confirm the assigned school with the district. ' : 'Places and drive times: Mapbox. ') + (zip === '54850' || (!now && mine.some(function (p) { return /54850|la pointe/i.test(p.name + p.sub); })) ? 'Allow extra time for the Madeline Island ferry.' : ''); }
 
     function choose(i) {
       var t = ++turn, k = KINDS[i]; now = i; find.hidden = i !== 0; shut(); base = null;
