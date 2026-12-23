@@ -161,7 +161,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var c = b.lots.map(function (o) { return at(heart(o.ring)); }), n = c.length, e = document.createElement('a');
       b.at = [c.reduce(function (t, q) { return t + q[0]; }, 0) / n, c.reduce(function (t, q) { return t + q[1]; }, 0) / n];
       if (b.at[0] < 20 || b.at[1] < 10 || b.at[0] > W - 20 || b.at[1] > H - 10) return;
-      e.className = 'isg-cm__pin' + (state_of(b.x) === 'Under contract' ? ' is-hold' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = short(b.x.price);
+      e.className = 'isg-cm__pin isg-bub' + (state_of(b.x) === 'Under contract' ? ' is-held' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = short(b.x.price);
       e.setAttribute('aria-label', state_of(b.x) + ', $' + comma(b.x.price) + ', ' + b.lots.map(function (o) { return o.name; }).join(' and ')); e.style.left = b.at[0].toFixed(1) + 'px'; e.style.top = b.at[1].toFixed(1) + 'px';
       if (mouse) { e.addEventListener('mouseenter', function () { peek(b); }); e.addEventListener('mouseleave', function () { bye = setTimeout(function () { peek(null); }, 120); }); }
       e.addEventListener('focus', function () { if (mouse) peek(b); }); e.addEventListener('blur', function () { if (mouse) peek(null); });
@@ -301,10 +301,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
           while (deep < 80 && !clear([m[0] - nx * deep, m[1] - ny * deep])) deep += 3;
           if (deep >= 80) return; p = [m[0] - nx * deep, m[1] - ny * deep];
         }
-        /* black letters never stand on a neighbor that is for sale: they move inside, or turn white on the plat */
+        /* black letters never stand on a neighbor that is for sale: they move inside (the plat's tints are pale enough for them) */
         var blue = !paved && lots.some(function (n) { return n !== o && n.live && inside(p, n.ring.map(at)); });
         if (!draft && blue) p = [m[0] - nx * 11, m[1] - ny * 11];
-        text(p, t, 'isg-cm__d' + (paved ? ' is-in' : '') + (blue ? ' is-blue' : ''), turn); used = used.concat(spans(p, w, 14, turn));
+        text(p, t, 'isg-cm__d' + (paved ? ' is-in' : ''), turn); used = used.concat(spans(p, w, 14, turn));
       });
       var turn = c ? Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]) * 180 / Math.PI : 0, tries = c ? [turn, turn + 90, 0] : [0];
       function put(r, lines, cls, ways) {
