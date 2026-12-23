@@ -12,6 +12,11 @@
   var BASE = window.ISG_COMMUNITY_BASE || (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'community/')) || '';
   var data = fetch(BASE + slug + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 
+  /* the state's transfer returns by parcel, date, price and lots in the sale, never a name: added to every month by a scheduled task, so
+     it is read from the branch and not from the fixed version; the fixed copy stands in when that fails */
+  function read(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  var sold = read('https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/claude/project-thread-ffulzj/community/sales.json').catch(function () { return read(BASE + 'sales.json'); }).then(function (j) { return j.sales || {}; }).catch(function () { return {}; });
+
   function listings() {
     var place = ((window.ISG && ISG.PLACES) || {})[here + '/'];
     if (!place || !place.ring) return Promise.resolve([]);
@@ -47,7 +52,7 @@
     seat(); window.addEventListener('resize', seat);
     new MutationObserver(seat).observe(hm.parentNode, { childList: true });
     show(true);
-    window.ISG_COMMUNITY = isgCommunityMap(host, d, listings()); facts(d);
+    window.ISG_COMMUNITY = isgCommunityMap(host, d, listings(), sold); facts(d);
   }
   /* a few facts about the community in the site's grid. No table of lots: the map is the list (Alex 2026-12-22) */
   function facts(d) {
