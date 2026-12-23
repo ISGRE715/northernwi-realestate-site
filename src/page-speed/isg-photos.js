@@ -45,13 +45,44 @@
     probe.src = sized(src, 60);
   }
 
+  /* Sets a photo's address without passing through the search page step below. */
+  var setAttr = Element.prototype.setAttribute;
+  function put(el, url) { setAttr.call(el, "src", url); }
+  function orFull(el, small, src) {
+    if (el.__isgBack === small) { return; }
+    el.__isgBack = small;
+    el.addEventListener("error", function back() {
+      el.removeEventListener("error", back);
+      if (el.getAttribute("src") === small) { setAttr.call(el, "data-isg-full", "1"); put(el, src); }
+    });
+  }
+  /* The search page gives a photo its address before adding it to the page, and the browser starts on it at once.
+     So there the size is set at that moment. Listing pages come with their photos already in the page. */
+  if (!DETAIL) {
+    var early = function (el, url) {
+      if (typeof url !== "string" || url.indexOf(HOST) < 0 || url.indexOf("/original_") < 0 || el.hasAttribute("data-isg-full") || el.closest(FULL)) { return url; }
+      var small = sized(url, CARD);
+      if (small !== url) { el.__isgOrig = url; orFull(el, small, url); }
+      return small;
+    };
+    var own = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      configurable: true, enumerable: own.enumerable, get: own.get,
+      set: function (v) { own.set.call(this, early(this, v)); }
+    });
+    HTMLImageElement.prototype.setAttribute = function (name, v) {
+      setAttr.call(this, name, String(name).toLowerCase() === "src" ? early(this, v) : v);
+    };
+  }
+
   function img(el) {
-    var src = el.getAttribute("src");
+    var now = el.getAttribute("src"), src = now;
+    if (src && el.__isgOrig && src === sized(el.__isgOrig, CARD)) { src = el.__isgOrig; }
     if (!src || src.indexOf(HOST) < 0) { return; }
     if (el.closest(FULL)) {
       var whole = src.replace(/[/]w[0-9]+_original_/, "/original_");
       if (!el.hasAttribute("loading")) { el.setAttribute("loading", "lazy"); }
-      if (whole !== src) { el.setAttribute("src", whole); }
+      if (whole !== now) { put(el, whole); }
       return;
     }
     if (src.indexOf("/original_") < 0) { return; }
@@ -64,16 +95,21 @@
     if (box && vw < 992) { shape(el, src); }
     var small = sized(src, DETAIL || box ? IMG : CARD);
     if (small === src) { return; }
-    el.addEventListener("error", function back() {
-      el.removeEventListener("error", back);
-      if (el.getAttribute("src") === small) { el.setAttribute("data-isg-full", "1"); el.setAttribute("src", src); }
-    });
-    el.setAttribute("src", small);
+    orFull(el, small, src);
+    if (now !== small) { put(el, small); }
   }
 
+  function show(el) { near.unobserve(el); el.classList.remove("isg-lz"); }
   var near = window.IntersectionObserver ? new IntersectionObserver(function (rows) {
     rows.forEach(function (r) {
-      if (r.isIntersecting) { near.unobserve(r.target); r.target.classList.remove("isg-lz"); }
+      if (!r.isIntersecting) { return; }
+      show(r.target);
+      /* The next two cards in the same row come along, so a swipe never lands on an empty photo. */
+      var card = r.target.closest(".slick-slide,.isg-fstype__grid > *");
+      for (var i = 0; card && i < 2; i++) {
+        card = card.nextElementSibling;
+        if (card) { [].forEach.call(card.querySelectorAll(".isg-lz"), show); }
+      }
     });
   }, { rootMargin: "900px 500px" }) : null;
 
@@ -101,11 +137,11 @@
   }
 
   function cover(el) {
-    var bg = el.style.backgroundImage;
+    var bg = el.style && el.style.backgroundImage;
     if (!bg || bg.indexOf(HOST) < 0) { return; }
     var url = bg.replace(/^url[(]["']?/, "").replace(/["']?[)]$/, ""), small = sized(url, CARD);
     if (small !== url) { el.style.backgroundImage = 'url("' + small + '")'; }
-    if (near && !el.__isgLz) { el.__isgLz = 1; el.classList.add("isg-lz"); whenLaid(function () { near.observe(el); }); }
+    if (near && !el.__isgLz) { el.__isgLz = 1; el.classList.add("isg-lz"); whenLaid(function () { if (el.classList.contains("isg-lz")) { near.observe(el); } }); }
   }
   function scan(n) {
     if (n.nodeType !== 1) { return; }
@@ -128,10 +164,12 @@
     for (var i = 0; i < list.length; i++) {
       var m = list[i];
       if (m.type === "attributes") {
-        if (!m.target.hasAttribute("data-isg-full")) { img(m.target); }
+        /* Our card builder also swaps photos on cards that are already in the page. */
+        if (m.attributeName === "style") { cover(m.target); }
+        else if (!m.target.hasAttribute("data-isg-full")) { img(m.target); }
       } else {
         for (var k = 0; k < m.addedNodes.length; k++) { scan(m.addedNodes[k]); }
       }
     }
-  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "style"] });
 })();
