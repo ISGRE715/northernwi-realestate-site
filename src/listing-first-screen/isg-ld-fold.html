@@ -63,12 +63,14 @@ html.isg-l2e .isg-ld-mosaic.isg-n2 > .isg-ld-tile{grid-row:1 !important;grid-col
 html.isg-l2e .isg-ld-mosaic.isg-n2 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
 html.isg-l1e .isg-ld-mosaic.isg-n1{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p1,0px) !important}
 html.isg-l1e .isg-ld-mosaic.isg-n1 > .isg-ld-tile{grid-row:1 !important;grid-column:1 !important}
+/* active and sold alike, on every screen this covers: 24px above and below the beds and baths row, 28px under the breadcrumb (each row adds
+   10px of its own). Alex 2026-12-22: "breadcrumb is a bit tight under here now. do a consistency pass between active and sold on both sites" */
+html.isg-ldf .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{margin-top:14px !important;margin-bottom:14px !important}
+html.isg-ldf .isg-ld-head.isg-ld-head > .isg-crumbs{margin-bottom:18px !important}
 /* short screens: tighter space between the lines before the photos get any smaller */
 html.isg-ldc .isg-ld-head{margin-top:20px !important}
 html.isg-ldc .isg-ld-head > .lofty-update-time,html.isg-ldc .isg-ld-head > .lofty-mls-info{margin-bottom:8px !important}
 html.isg-ldc .isg-ld-head > .isg-ld-status{margin-bottom:8px !important}
-html.isg-ldc .isg-ld-head > .lofty-baseinfo-detail{margin-top:12px !important;margin-bottom:0 !important}
-html.isg-ldc .isg-ld-head > .isg-crumbs{margin-bottom:14px !important}
 </style>
 <script id="isg-ld-fold">
 /* Listing and sold pages, desktop layout on landscape screens (Alex 2026-12-22: "adjust listing page images on desktop landscape screens to adjust to
@@ -97,7 +99,7 @@ html.isg-ldc .isg-ld-head > .isg-crumbs{margin-bottom:14px !important}
   function under(){ /* from the bottom of the photos to the rule above Key Details */
     var g = document.querySelector('.isg-ld-mosaic'), head = document.querySelector('.isg-ld-head'); if (!g || !head) return null;
     var c = head.querySelector(':scope > .isg-crumbs'), last = c && c.getBoundingClientRect().height > 2 ? c : head.querySelector(':scope > .lofty-baseinfo-detail'); if (!last) return null;
-    var lb = last.getBoundingClientRect().bottom, rule = lb + (H.classList.contains('isg-ldc') ? 24 : 38), ti = head.querySelectorAll(':scope > .lofty-info-title');
+    var lb = last.getBoundingClientRect().bottom, rule = lb + 28, ti = head.querySelectorAll(':scope > .lofty-info-title');
     for (var i = 0; i < ti.length; i++) { var t = ti[i].getBoundingClientRect(); if (t.height > 2 && t.top >= lb) { if (t.top - lb < 70) rule = t.top; break; } }
     return { g: g, top: g.getBoundingClientRect().top + window.scrollY, rest: rule - 2 - g.getBoundingClientRect().bottom };
   }
@@ -105,13 +107,13 @@ html.isg-ldc .isg-ld-head > .isg-crumbs{margin-bottom:14px !important}
   function fit(){
     var w = window.innerWidth, v = window.innerHeight; W = w; V = v;
     if (w < 992 || w <= v || document.querySelector('.lofty-request-tour-mobile')) { off(); return 'off'; }
-    H.classList.remove('isg-ldc'); var m = under(); if (!m) { if (window.innerHeight - 544 < 300) H.classList.add('isg-ldc'); return ''; }
+    H.classList.remove('isg-ldc'); var m = under(); if (!m) { if (window.innerHeight - 514 < 300) H.classList.add('isg-ldc'); return ''; }
     var h = v - m.top - m.rest;
     if (h < 300) { H.classList.add('isg-ldc'); m = under(); h = v - m.top - m.rest; }
     return put(h, w);
   }
   /* a close guess before anything is drawn, so even a very slow page has nothing to jump to */
-  (function(){ var w = window.innerWidth, v = window.innerHeight; if (w < 992 || w <= v) return; var h = v - 544; if (h < 300) { h += 80; H.classList.add('isg-ldc'); } put(h, w); })();
+  (function(){ var w = window.innerWidth, v = window.innerHeight; if (w < 992 || w <= v) return; var h = v - 514; if (h < 300) { h += 32; H.classList.add('isg-ldc'); } put(h, w); })();
   var last = '', since = 0, seen = 0, held = H.classList.contains('isg-ldf'); if (held) H.classList.add('isg-ldw');
   function show(){ if (!held) return; held = false; H.classList.add('isg-ldo'); H.classList.remove('isg-ldw'); setTimeout(function(){ H.classList.remove('isg-ldo'); }, 400); }
   setTimeout(show, 4000);
