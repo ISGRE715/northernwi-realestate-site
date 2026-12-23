@@ -48,7 +48,7 @@
     go.addEventListener("click", function (e) { e.stopPropagation(); });
     box.appendChild(go);
     pop.appendChild(box);
-    pop.classList.add("isg-full");
+    pop.setAttribute("data-isg-full", ""); // not a class: Lofty rewrites those
   }
   // Lofty always opens the card above its bubble, where the edge of the map can cut it off: above, below or beside, wherever all of it fits.
   function place(pop) {
@@ -94,6 +94,7 @@
       var held = list.every(function (h) { return HELD.test(h.listingStatus || "") && !SOLD.test(h.listingStatus || ""); });
       if (shape && shape.classList.contains("is-held") !== held) shape.classList.toggle("is-held", held);
       if (pop && pop.classList.contains("single") && list.length === 1) card(pop, list[0]);
+      else if (pop && pop.hasAttribute("data-isg-full")) { pop.removeAttribute("data-isg-full"); var was = pop.querySelector(":scope > .isg-mc"); if (was) was.remove(); }
       if (pop) place(pop);
     });
   }
