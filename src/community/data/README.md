@@ -6,3 +6,6 @@ Raw pulls (bp.json, ah.json, bc.json, county.json, elev.json, sales_all.json) ar
 - sales.py: state transfer returns (RETR) into community/sales.json, the past sales on each lot's card. lots-by-tax-number.json ties the number the state prints to the county's lot id;
   add a new place's lots there when its lot file is built. The weekly RETR task runs it for every month it files. Dates, prices and lot counts only, never a name or address.
 - draft.py {slug} "{line 1}" "{line 2}": run after near.py for a place whose no-build zones, easements and no-cutting lines come from recorded survey maps. Adds the survey sheet's drafting (hatching, dots, wavy lines, road edges and centerlines, corner pipes) and the sheet's two lines of land description, copied from the recorded maps' own titles.
+- mixed_build.py {slug}: a place that mixes platted lots and condominium buildings (Telemark Village, Port Superior). Each building is one shape with its units listed inside it. PHASE2 holds the tax numbers of lots the county has mapped but not yet numbered.
+- ring.py: the search ring and outline for a new place, drawn round its lots.
+- site_places.py {main script}: adds the new places' ring, outline and name to the site's main script and prints the new file.
