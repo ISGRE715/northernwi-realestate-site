@@ -49,7 +49,7 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 .isgb-pin.isgb-pin:hover { background: var(--isg-bub-on); }
 
 /* the card: laid over the site's own card styles */
-html body .isg-pc.isg-mc { width: 280px; }
+html body .isg-pc.isg-mc.isg-mc { width: 280px; padding: 0 !important; }
 html body .isg-mc .isg-chip { left: 10px; right: auto; top: 10px; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; }
 html body .isg-mc .isg-chip.is-held { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
 html body .isg-mc .isg-chip.is-sold { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
