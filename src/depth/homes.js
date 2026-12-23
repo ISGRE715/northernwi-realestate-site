@@ -21,11 +21,12 @@ function isgLakeHomes(svg, map, wtm) {
       return { l: l, p: [(p[0] - pj[0]) * pj[2], (pj[1] - p[1]) * pj[2]], text: money(+l.price), held: /contingent|pending|contract|bump/i.test(l.listingStatus || '') };
     });
     /* one home entered twice (as a house and as a business, say) stands once, and its card shows both listings */
-    var one = {};
+    var one = {}, agree = function (p, q) { return (!p.type || !q.type || p.type === q.type) && (!p.dir.length || !q.dir.length || p.dir.some(function (d) { return q.dir.indexOf(d) >= 0; })); };
     me.list = me.list.filter(function (h) {
-      var l = h.l, k = l.streetAddress && /^\s*[NSEW]?\d/i.test(l.streetAddress) ? [l.streetAddress.trim().toLowerCase(), +l.price, h.held].join('|') : '', f = k && one[k];
-      if (f && Math.abs(l.latitude - f.l.latitude) < .0006 && Math.abs(l.longitude - f.l.longitude) < .0009) { f.all.push(l); return false; }
-      h.all = [l]; if (k && !f) one[k] = h;
+      var l = h.l, a = h.addr = isgAddr(l.streetAddress), k = a.num && a.name ? [a.num, a.name, a.unit, a.lot, +l.price, h.held].join('|') : '', same = k ? one[k] = one[k] || [] : [];
+      var f = same.filter(function (o) { return agree(a, o.addr) && Math.abs(l.latitude - o.l.latitude) < .0006 && Math.abs(l.longitude - o.l.longitude) < .0009; })[0];
+      if (f) { f.all.push(l); return false; }
+      h.all = [l]; same.push(h);
       return true;
     });
     return me.list;
