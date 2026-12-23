@@ -58,9 +58,9 @@ function isgLakeHomes(svg, map, wtm) {
           if (seen.some(function (t) { return t !== s && (hit(r, [t.a[0], t.a[1], t.a[0], t.a[1]], 5) || Math.hypot(t.a[0] - s.a[0], t.a[1] - s.a[1]) > 9 && near(s.a, edge, t.a) < 6); })) continue;
           if (o.taken.some(function (t) { return hit(r, t, 3); })) continue;
           var wet = 0, sea = 0;
-          for (var i = 0; i <= 4; i++) for (var j = 0; j <= 2; j++) { var X = r[0] - 2 + (w + 4) * i / 4, Y = r[1] - 2 + (tall + 4) * j / 2; wet += o.own(X, Y) ? 5 : o.wet(X, Y) ? 1 : 0; }
+          for (var i = 0; i <= 4; i++) for (var j = 0; j <= 2; j++) { var X = r[0] - 2 + (w + 4) * i / 4, Y = r[1] - 2 + (tall + 4) * j / 2; wet += o.own(X, Y) ? 5 : o.wet(X, Y) ? 2.5 : 0; }
           for (i = 1; i <= 8; i++) if (o.own(s.a[0] + dx * far * i / 8, s.a[1] + dy * far * i / 8)) sea++;
-          some.push({ h: s.h, a: s.a, e: edge, r: r, w: w, t: tall, size: size, score: far + wet * 6 + sea * far / 5 + (o.paved && o.paved(x, y, w, tall, 1) < 1 ? 14 : 0) });
+          some.push({ h: s.h, a: s.a, e: edge, r: r, w: w, t: tall, size: size, score: far + wet * 6 + sea * far / 2 + (o.paved && o.paved(x, y, w, tall, 1) < 1 ? 14 : 0) + (o.shy ? 2 * Math.max(0, 26 - o.shy(x, y, w, tall, 26)) : 0) });
         }
         s.can = s.can.concat(some.sort(function (a, b) { return a.score - b.score; }).slice(0, seen.length > 30 ? 3 : 8));
       }

@@ -144,6 +144,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       svg.__isgLeast = function (w) { return Math.round(many ? Math.max(w * .72, Math.min(w * 1.2, w * span(1) / span(0) / 1.3)) : Math.max(w * .5, Math.min(Math.max(w * .74, 340), w * span(1) / span(0) / 1.75))); };
       if (window.isgLakeFit) window.isgLakeFit();
     })();
+    var shy = [];
     var turn = 0, busy = false, next1 = null, cover = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
     return function (done) {
@@ -157,12 +158,14 @@ function isgLakeMapDepth(get, chain, wtm) {
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
       /* several lakes at once: the frame is theirs, and one layout is slow enough on a phone */
       many && (tries = [[1, 12], [1, 10.5]]);
-      var left = tries.map(function () { return 1e9; }), me = ++turn, still = cover || svg.cloneNode(true);
+      var left = tries.map(function () { return 1e9; }), asks = [[]], me = ++turn, still = cover || svg.cloneNode(true);
       busy = true; next1 = done || next1;
       function step(i) {
         if (me !== turn) return;
         if (i < tries.length) {
-          left[i] = lay(b, tries[i][0], tries[i][1]);
+          shy = asks[i]; left[i] = lay(b, tries[i][0], tries[i][1]);
+          /* the next try keeps the prices away from every road this one could not name */
+          asks[i + 1] = shy.concat((svg.getAttribute('data-bare') || '').split(', ').filter(function (n) { return n && shy.indexOf(n) < 0; }));
           if (left[i]) {
             if (!cover) {
               cover = still; cover.setAttribute('aria-hidden', 'true'); cover.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;background:#eee';
@@ -171,7 +174,7 @@ function isgLakeMapDepth(get, chain, wtm) {
             }
             return setTimeout(function () { step(i + 1); }, 0);
           }
-        } else { var t = tries[left.indexOf(Math.min.apply(0, left))]; lay(b, t[0], t[1]); }
+        } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; shy = asks[win]; lay(b, t[0], t[1]); }
         /* the phone page crops its map from this view each time it fits the first screen */
         svg.__isgFull = home.slice();
         homes.draw();
@@ -246,7 +249,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         return best;
       }
       /* homes for sale first: every name and sign keeps off their prices */
-      if (homes.list.length) homes.seat(px, W, H, { taken: [], wet: nearWet, own: mineWet, paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
+      if (homes.list.length) homes.seat(px, W, H, { taken: [], wet: nearWet, own: mineWet, shy: shy.length && isgSpots([[].concat.apply([], roads.filter(function (r) { return shy.indexOf(r.name) >= 0; }).map(function (r) { return fine(r.p.map(px), 5, true); }))]), paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
         .forEach(function (s) { taken.push(s.r); if (!s.dot) for (var t = 0; t <= 1; t += .25) { var x = s.a[0] + (s.e[0] - s.a[0]) * t, y = s.a[1] + (s.e[1] - s.a[1]) * t; taken.push([x - 4, y - 4, x + 4, y + 4]); } });
       /* highway badges: on their own road, in view, never over water */
       var lost = [];
