@@ -116,6 +116,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var s = o.sold[0]; return s ? 'Sold ' + day(s.on) + ', $' + comma(s.price) : '';
   }
   function flag(o) {
+    if (open) o = null;   // the map moves under a still mouse once a lot is open, and a neighbor's name would stand on it
     tip.classList.toggle('is-on', !!o && open !== o);
     if (!o || open === o) return;
     tip.innerHTML = ''; var b = document.createElement('b'); b.textContent = o.name; tip.appendChild(b);
