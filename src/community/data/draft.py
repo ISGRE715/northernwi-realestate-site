@@ -79,5 +79,22 @@ for l in d['lots']:
         if all(math.dist(q,o)>2.5 for o in P): P.append(q)
 d['pipe']=flat(P)
 if sheet: d['sheet']=sheet
+# wells: the state's well construction reports give each one a position good to about 40 ft; it goes on the lot it falls in. No recorded
+# document places the water main, electric or phone lines, so none is drawn
+d.pop('well',None)
+for l in d['lots']:
+    for k in('sw','wl','wp','f'): l.pop(k,None)
+if slug=='bolder-pointe':
+    for a,o,n in ((46.8581,-90.8256,2),(46.8561,-90.8232,2),(46.8571,-90.8264,1)):
+        p=((o-d['at'][1])*d['k'][0],(d['at'][0]-a)*d['k'][1]);l=min(d['lots'],key=lambda l:Polygon(pts(l['r'])).distance(Point(p)))
+        l['wp']=flat([p]);l['wl']='Shared well' if n>1 else 'Well'
+    # the county's line stops short of the last two lots; the recorded strip carries the road on to its end
+    for r in d['roads']:
+        if r[:2]==['Glacial Shores','Private'] and r[2][:2]!=[96,386]: r[2]=[96,386,65,334,35,281]+r[2]
+# the lot as drawn: its shape up to the road, so no strip of it shows on the far side
+lane=unary_union([LineString(pts(r[2])).buffer(10.5) for r in d['roads']])
+for l in d['lots']:
+    g=Polygon(pts(l['r'])).buffer(0).difference(lane);g=max(geoms(g),key=lambda q:q.area)
+    l['f']=flat(g.simplify(.2).exterior.coords[:-1])
 json.dump(d,open(F,'w'),separators=(',',':'),ensure_ascii=False)
 print({k:len(d[k]) for k in('hatch','ease','center','pipe','zone')},[len(l['w']) for l in d['lots']])
