@@ -153,6 +153,7 @@
   }
   function draw() {
     if (!state) return;
+    if (!isgDupStyle.isConnected) document.head.appendChild(isgDupStyle); /* Inter-State clears styles it did not add while the page starts up */
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-detail-wrapper, .lofty-key-detail');
     if (first && first.firstElementChild && !document.querySelector('.isg-dup')) panel(first);
     [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
