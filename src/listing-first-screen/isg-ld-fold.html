@@ -1,0 +1,62 @@
+<style id="isg-ld-fold-css">
+/* Save and Share: one line weight (Alex 2026-12-22: "line weight of the save and share icons are inconsistent"). The heart's line is .050em and the
+   arrow's .038em, and the arrow was also thickened by a bold weight; both are now drawn at .078em, 1.25px at 16px. */
+.isg-ld-head .lofty-btn-item .lofty-icon-heart,.isg-ld-head .lofty-btn-item .lofty-icon-heart::before,.isg-ld-head .lofty-btn-item .lofty-icon-big-normal-share,.isg-ld-head .lofty-btn-item .lofty-icon-big-normal-share::before{font-weight:400 !important}
+.isg-ld-head .lofty-btn-item .lofty-icon-heart::before{-webkit-text-stroke:.028em currentColor !important}
+.isg-ld-head .lofty-btn-item .lofty-icon-big-normal-share::before{-webkit-text-stroke:.040em currentColor !important}
+/* First screen: see the script below */
+html.isg-ldw body{opacity:0 !important}
+html.isg-ldf .lofty-listing-detail .isg-ld-mosaic.isg-ld-mosaic{height:var(--isg-mh) !important}
+/* a low photo strip: the lead photo and the rest side by side, so no photo is cut to a sliver */
+html.isg-ldrow .isg-ld-mosaic.isg-n5{grid-template-columns:1.6fr repeat(4,1fr) !important}
+html.isg-ldrow .isg-ld-mosaic.isg-n4{grid-template-columns:1.6fr repeat(3,1fr) !important}
+html.isg-ldrow .isg-ld-mosaic.isg-n3{grid-template-columns:1.6fr repeat(2,1fr) !important}
+html.isg-ldrow .isg-ld-mosaic{grid-template-rows:minmax(0,1fr) !important}
+html.isg-ldrow .isg-ld-mosaic .isg-ld-right{display:contents !important}
+html.isg-ldrow .isg-ld-mosaic .isg-ld-tile{grid-area:auto !important;min-width:0 !important;min-height:0 !important;height:100% !important}
+/* short screens: tighter space between the lines before the photos get any smaller */
+html.isg-ldc .isg-ld-head{margin-top:20px !important}
+html.isg-ldc .isg-ld-head > .lofty-update-time,html.isg-ldc .isg-ld-head > .lofty-mls-info{margin-bottom:8px !important}
+html.isg-ldc .isg-ld-head > .isg-ld-status{margin-bottom:8px !important}
+html.isg-ldc .isg-ld-head > .lofty-baseinfo-detail{margin-top:12px !important;margin-bottom:0 !important}
+html.isg-ldc .isg-ld-head > .isg-crumbs{margin-bottom:14px !important}
+</style>
+<script id="isg-ld-fold">
+/* Listing and sold pages, desktop layout on landscape screens (Alex 2026-12-22: "adjust listing page images on desktop landscape screens to adjust to
+   everything above the line above key details appears above the fold always"). The photo height is whatever is left of the first screen
+   after the header and every line down to the rule above Key Details. At most 40% of the width, so very tall windows keep normal photos.
+   Under 300px the lines close up first (html.isg-ldc); a low strip shows its photos side by side (html.isg-ldrow). A lake map under the
+   breadcrumb is not counted: the first screen then ends at the breadcrumb. The page stays hidden (html.isg-ldw) until the photos have
+   their final size, at most 4 s, so nothing moves after it shows; later only when the window changes. Phones and portrait tablets are isg-ld-mobile's. Backslash-free. Rollback: delete both blocks. */
+(function(){
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  var H = document.documentElement, W = 0, V = 0, t0 = Date.now(), touch = navigator.maxTouchPoints > 1 && !window.matchMedia('(hover: hover)').matches;
+  function off(){ H.classList.remove('isg-ldf', 'isg-ldc', 'isg-ldrow'); }
+  function under(){ /* from the bottom of the photos to the rule above Key Details */
+    var g = document.querySelector('.isg-ld-mosaic'), head = document.querySelector('.isg-ld-head'); if (!g || !head) return null;
+    var c = head.querySelector(':scope > .isg-crumbs'), last = c && c.getBoundingClientRect().height > 2 ? c : head.querySelector(':scope > .lofty-baseinfo-detail'); if (!last) return null;
+    var lb = last.getBoundingClientRect().bottom, rule = lb + (H.classList.contains('isg-ldc') ? 24 : 38), ti = head.querySelectorAll(':scope > .lofty-info-title');
+    for (var i = 0; i < ti.length; i++) { var t = ti[i].getBoundingClientRect(); if (t.height > 2 && t.top >= lb) { if (t.top - lb < 70) rule = t.top; break; } }
+    return { g: g, top: g.getBoundingClientRect().top + window.scrollY, rest: rule + 3 - g.getBoundingClientRect().bottom };
+  }
+  function put(h, w){ h = Math.floor(Math.max(120, Math.min(w * 0.4, h))); H.style.setProperty('--isg-mh', h + 'px'); H.classList.add('isg-ldf'); H.classList.toggle('isg-ldrow', h < w * 0.195); return h + 'px'; }
+  function fit(){
+    var w = window.innerWidth, v = window.innerHeight; W = w; V = v;
+    if (w < 992 || w <= v || document.querySelector('.lofty-request-tour-mobile')) { off(); return 'off'; }
+    H.classList.remove('isg-ldc'); var m = under(); if (!m) { if (window.innerHeight - 549 < 300) H.classList.add('isg-ldc'); return ''; }
+    var h = v - m.top - m.rest;
+    if (h < 300) { H.classList.add('isg-ldc'); m = under(); h = v - m.top - m.rest; }
+    return put(h, w);
+  }
+  /* a close guess before anything is drawn, so even a very slow page has nothing to jump to */
+  (function(){ var w = window.innerWidth, v = window.innerHeight; if (w < 992 || w <= v) return; var h = v - 549; if (h < 300) { h += 80; H.classList.add('isg-ldc'); } put(h, w); })();
+  var last = '', since = 0, seen = 0, held = H.classList.contains('isg-ldf'); if (held) H.classList.add('isg-ldw');
+  function show(){ if (!held) return; held = false; H.classList.add('isg-ldo'); H.classList.remove('isg-ldw'); setTimeout(function(){ H.classList.remove('isg-ldo'); }, 400); }
+  setTimeout(show, 4000);
+  (function loop(){ if (window.scrollY > 40) { show(); return; } var s = fit(), now = Date.now();
+    if (s && !seen) seen = now; if (s !== last) { last = s; since = now; }
+    if ((s && now - since >= 200 && !H.classList.contains('isg-ldh')) || (!s && now - t0 > 2600 && document.readyState === 'complete')) show();
+    if (now - (seen || t0) < (seen ? 8000 : 30000)) setTimeout(loop, held || !seen || now - seen < 1500 ? 40 : 400); })();
+  var tm = 0; window.addEventListener('resize', function(){ if (touch && window.innerWidth === W) return; clearTimeout(tm); tm = setTimeout(fit, 80); });
+})();
+</script>
