@@ -24,8 +24,8 @@
   if(window.__isgPinch)return;window.__isgPinch=1;
   function touch(){return !!(window.matchMedia&&window.matchMedia('(hover: none), (pointer: coarse)').matches);}
   var maps=[];
-  // A map that opens full screen on a tap: the same test the full screen code in isg-wi-fold uses.
-  function full(s){return !!(s.__isgdrv&&s.closest&&s.closest('.isg-wi')&&!s.closest('.isg-wi.is-home')&&window.ISG&&window.ISG.wiCrop&&window.matchMedia('(hover: none) and (max-width:1099px)').matches);}
+  // A map that opens full screen on a tap: any map whose code sets svg.__isgtapfs=1 (it puts is-fs on the svg's box when open), or /wi/, the same test the full screen code in isg-wi-fold uses.
+  function full(s){return s.__isgtapfs===1||!!(s.__isgdrv&&s.closest&&s.closest('.isg-wi')&&!s.closest('.isg-wi.is-home')&&window.ISG&&window.ISG.wiCrop&&window.matchMedia('(hover: none) and (max-width:1099px)').matches);}
   var PINCH='<svg viewBox="0 0 28 28"><circle class="isg-pf1" cx="14" cy="14" r="3.5" fill="currentColor"/><circle class="isg-pf2" cx="14" cy="14" r="3.5" fill="currentColor"/></svg><span>Pinch to zoom</span>';
   var TAP='<svg viewBox="0 0 28 28"><circle class="isg-pt0" cx="14" cy="14" r="3.5" fill="currentColor"/><g class="isg-pt"><path class="isg-pt1" d="M2 8V2H8"/><path class="isg-pt2" d="M20 2H26V8"/><path class="isg-pt3" d="M26 20V26H20"/><path class="isg-pt4" d="M8 26H2V20"/></g></svg><span>Tap for full screen</span>';
   function box(el){return (el.closest&&el.closest('.isg-wi'))||el.parentElement;}
@@ -35,7 +35,7 @@
     for(var i=0;i<all.length;i++){
       var s=all[i];
       if(s.__isgPin||!s.style||String(s.style.touchAction).indexOf('pan-x pan-y')<0)continue;
-      s.__isgPin=1;var o={s:s,m:box(s),done:0};maps.push(o);if(s.closest('.isg-wi'))watch(o);
+      s.__isgPin=1;var o={s:s,m:box(s),done:0};maps.push(o);watch(o);
     }
     var gl=document.querySelectorAll('.mapboxgl-canvas-container.mapboxgl-touch-zoom-rotate');
     for(var j=0;j<gl.length;j++){
