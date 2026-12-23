@@ -20,38 +20,76 @@ function isgLakeHomes(svg, map, wtm) {
       var p = wtm(+l.latitude, +l.longitude);
       return { l: l, p: [(p[0] - pj[0]) * pj[2], (pj[1] - p[1]) * pj[2]], text: money(+l.price), held: /contingent|pending|contract|bump/i.test(l.listingStatus || '') };
     });
+    /* one home entered twice (as a house and as a business, say) stands once, and its card shows both listings */
+    var one = {};
+    me.list = me.list.filter(function (h) {
+      var l = h.l, k = l.streetAddress && /^\s*[NSEW]?\d/i.test(l.streetAddress) ? [l.streetAddress.trim().toLowerCase(), +l.price, h.held].join('|') : '', f = k && one[k];
+      if (f && Math.abs(l.latitude - f.l.latitude) < .0006 && Math.abs(l.longitude - f.l.longitude) < .0009) { f.all.push(l); return false; }
+      h.all = [l]; if (k && !f) one[k] = h;
+      return true;
+    });
     return me.list;
   }).catch(function () { return []; });
 
-  /* A price stands on open land near its home: clear of every other price, off the lake and the roads as far as it can. o.taken holds what may not be covered. */
+  /* A price stands on open land near its home: clear of every other price, off the lake and the roads as far as it can. o.taken holds what may not be covered.
+     Two lines never cross, and a line stays off the lake, so a price sits on its own home's side (Alex 2026-12-23: "Why the crisscross?"). */
   me.seat = function (px, W, H, o) {
     var seen = me.list.map(function (h) { return { h: h, a: px(h.p) }; }).filter(function (s) { return s.a[0] > 4 && s.a[0] < W - 4 && s.a[1] > 4 && s.a[1] < H - 4; });
-    var size = W < 600 ? 11 : 12, tall = W < 600 ? 19 : 21, set = [];
+    var size = W < 600 ? 11 : 12, tall = W < 600 ? 19 : 21, NONE = 400;
     me.missing = me.list.length - seen.length;
     function hit(r, q, gap) { return r[0] < q[2] + gap && r[2] > q[0] - gap && r[1] < q[3] + gap && r[3] > q[1] - gap; }
-    function cross(a, b, r) { for (var t = 0; t <= 1; t += .1) { var x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (x > r[0] - 2 && x < r[2] + 2 && y > r[1] - 2 && y < r[3] + 2) return true; } return false; }
+    function side(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
+    function meet(a, b, c, d) { return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0; }
+    function over(a, b, r) {
+      var x0 = r[0] - 2, y0 = r[1] - 2, x1 = r[2] + 2, y1 = r[3] + 2;
+      return [a, b].some(function (p) { return p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1; }) || meet(a, b, [x0, y0], [x1, y1]) || meet(a, b, [x1, y0], [x0, y1]);
+    }
+    function near(a, b, p) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); }
+    function clash(p, q) { return hit(p.r, q.r, 4) || over(q.a, q.e, p.r) || over(p.a, p.e, q.r) || meet(p.a, p.e, q.a, q.e); }
+    /* every place a price could stand, the best few in each direction */
+    seen.forEach(function (s) {
+      var w = Math.round(s.h.text.length * size * .6 + 13);
+      s.can = [];
+      for (var k = 0; k < 24; k++) {
+        var dx = Math.cos(k * Math.PI / 12), dy = Math.sin(k * Math.PI / 12), reach = Math.min(w / 2 / Math.max(1e-6, Math.abs(dx)), tall / 2 / Math.max(1e-6, Math.abs(dy))), some = [];
+        for (var far = 9; far <= 84; far += 5) {
+          var x = s.a[0] + dx * (far + reach), y = s.a[1] + dy * (far + reach), r = [x - w / 2, y - tall / 2, x + w / 2, y + tall / 2], edge = [s.a[0] + dx * far, s.a[1] + dy * far];
+          if (r[0] < 5 || r[2] > W - 5 || r[1] < 5 || r[3] > H - 5) continue;
+          if (seen.some(function (t) { return t !== s && (hit(r, [t.a[0], t.a[1], t.a[0], t.a[1]], 5) || Math.hypot(t.a[0] - s.a[0], t.a[1] - s.a[1]) > 9 && near(s.a, edge, t.a) < 6); })) continue;
+          if (o.taken.some(function (t) { return hit(r, t, 3); })) continue;
+          var wet = 0, sea = 0;
+          for (var i = 0; i <= 4; i++) for (var j = 0; j <= 2; j++) { var X = r[0] - 2 + (w + 4) * i / 4, Y = r[1] - 2 + (tall + 4) * j / 2; wet += o.own(X, Y) ? 5 : o.wet(X, Y) ? 1 : 0; }
+          for (i = 1; i <= 8; i++) if (o.own(s.a[0] + dx * far * i / 8, s.a[1] + dy * far * i / 8)) sea++;
+          some.push({ h: s.h, a: s.a, e: edge, r: r, w: w, t: tall, size: size, score: far + wet * 6 + sea * far / 5 + (o.paved && o.paved(x, y, w, tall, 1) < 1 ? 14 : 0) });
+        }
+        s.can = s.can.concat(some.sort(function (a, b) { return a.score - b.score; }).slice(0, seen.length > 30 ? 3 : 8));
+      }
+      s.can.sort(function (a, b) { return a.score - b.score; });
+    });
     /* the most crowded homes choose first */
     seen.forEach(function (s) { s.n = seen.filter(function (t) { return Math.hypot(t.a[0] - s.a[0], t.a[1] - s.a[1]) < 60; }).length; });
     seen.sort(function (a, b) { return b.n - a.n || a.a[1] - b.a[1]; });
-    seen.forEach(function (s) {
-      var w = Math.round(s.h.text.length * size * .6 + 13), best = null;
-      for (var far = 9; far <= 84; far += 5) for (var k = 0; k < 24; k++) {
-        var dx = Math.cos(k * Math.PI / 12), dy = Math.sin(k * Math.PI / 12), reach = Math.min(w / 2 / Math.max(1e-6, Math.abs(dx)), tall / 2 / Math.max(1e-6, Math.abs(dy)));
-        var x = s.a[0] + dx * (far + reach), y = s.a[1] + dy * (far + reach), r = [x - w / 2, y - tall / 2, x + w / 2, y + tall / 2], edge = [s.a[0] + dx * far, s.a[1] + dy * far];
-        if (r[0] < 5 || r[2] > W - 5 || r[1] < 5 || r[3] > H - 5) continue;
-        if (set.some(function (t) { return hit(r, t.r, 4) || cross(t.a, t.e, r) || cross(s.a, edge, t.r); })) continue;
-        if (seen.some(function (t) { return t !== s && hit(r, [t.a[0], t.a[1], t.a[0], t.a[1]], 5); })) continue;
-        if (o.taken.some(function (t) { return hit(r, t, 3); })) continue;
-        var wet = 0;
-        for (var i = 0; i <= 4; i++) for (var j = 0; j <= 2; j++) { var X = r[0] - 2 + (w + 4) * i / 4, Y = r[1] - 2 + (tall + 4) * j / 2; wet += o.own(X, Y) ? 5 : o.wet(X, Y) ? 1 : 0; }
-        var score = far + wet * 6 + (o.paved && o.paved(x, y, w, tall, 1) < 1 ? 14 : 0);
-        if (!best || score < best.score) best = { h: s.h, a: s.a, e: edge, r: r, w: w, t: tall, size: size, score: score };
-      }
-      /* no room for a price: the home keeps its dot, which opens the same card */
-      set.push(best || { h: s.h, a: s.a, e: s.a, r: [s.a[0] - 7, s.a[1] - 7, s.a[0] + 7, s.a[1] + 7], w: 14, t: 14, dot: true });
-    });
-    me.at = set;
-    return set;
+    function free(s, but) { for (var i = 0; i < s.can.length; i++) if (!seen.some(function (t) { return t !== s && t !== but && t.at && clash(s.can[i], t.at); })) return s.can[i]; return null; }
+    function cost(s) { return s.at ? s.at.score : NONE; }
+    seen.forEach(function (s) { s.at = free(s); });
+    /* then each may move a neighbor along when the two do better together */
+    for (var turn = 0, moved = true; moved && turn < 4; turn++) {
+      moved = false;
+      seen.forEach(function (s) {
+        for (var i = 0; i < s.can.length && s.can[i].score < cost(s) - 1; i++) {
+          var c = s.can[i], foes = seen.filter(function (t) { return t !== s && t.at && clash(c, t.at); });
+          if (foes.length > 1) continue;
+          var f = foes[0], was = s.at, old = f && f.at, before = cost(s) + (f ? cost(f) : 0);
+          s.at = c;
+          if (f) { f.at = null; f.at = free(f); }
+          if (cost(s) + (f ? cost(f) : 0) < before - 1) { moved = true; break; }
+          s.at = was; if (f) f.at = old;
+        }
+      });
+    }
+    /* no room for a price: the home keeps its dot, which opens the same card */
+    me.at = seen.map(function (s) { return s.at || { h: s.h, a: s.a, e: s.a, r: [s.a[0] - 7, s.a[1] - 7, s.a[0] + 7, s.a[1] + 7], w: 14, t: 14, dot: true }; });
+    return me.at;
   };
 
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
@@ -59,7 +97,7 @@ function isgLakeHomes(svg, map, wtm) {
   function open(a, s, touch) {
     if (!window.ISG || !ISG.popCard) return;
     shut(); a.classList.add('is-on');
-    card = el('div', 'isg-whc' + (touch ? ' is-touch' : ''), document.body); card.innerHTML = ISG.popCard([s.h.l]);
+    card = el('div', 'isg-whc' + (touch ? ' is-touch' : ''), document.body); card.innerHTML = ISG.popCard(s.h.all);
     var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), top = head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
     var x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)), up = b.top - h - 10, down = b.bottom + 10;
     var y = up >= top + 4 ? up : down + h <= innerHeight - 4 ? down : null;
@@ -78,19 +116,20 @@ function isgLakeHomes(svg, map, wtm) {
     shut(); layer.textContent = '';
     var ties = document.createElementNS(NS, 'svg'); layer.appendChild(ties);
     me.at.forEach(function (s) {
-      var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp' + (s.h.held ? ' is-held' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
+      var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp isg-bub' + (s.h.held ? ' is-held' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
       if (!s.dot) g.innerHTML = '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/><circle r="3.5"/>';
+      if (s.h.held) g.setAttribute('class', 'is-held');
       ties.appendChild(g);
       a.href = s.h.l.detailUrl || '/listing-detail/' + s.h.l.id + '/';
-      a.setAttribute('aria-label', s.h.text + ', ' + (s.h.l.streetAddress || '') + ', ' + (s.h.l.listingStatus || ''));
+      a.setAttribute('aria-label', s.h.text + ', ' + (s.h.l.streetAddress || '') + ', ' + (s.h.l.listingStatus || '') + (s.h.all.length > 1 ? ', ' + s.h.all.length + ' listings' : ''));
       if (!s.dot) { a.textContent = s.h.text; a.style.fontSize = s.size + 'px'; }
       a.style.width = s.w + 'px'; a.style.height = a.style.lineHeight = s.t + 'px';
       a.addEventListener('pointerdown', function (e) { tap = e.pointerType !== 'mouse'; });
       a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(a, s); });
-      a.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { clearTimeout(off); off = setTimeout(shut, 180); } });
+      a.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { clearTimeout(off); off = setTimeout(shut, 300); } });
       a.addEventListener('focus', function () { if (!tap) open(a, s); });
       /* a finger sees the card first, and the card opens the listing */
-      a.addEventListener('click', function (e) { if (tap) { e.preventDefault(); open(a, s, true); } });
+      a.addEventListener('click', function (e) { if (tap || s.h.all.length > 1) { e.preventDefault(); open(a, s, true); } });
     });
     me.move();
   };
