@@ -143,13 +143,13 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* the card: the lot's facts in the site's grid, then its listing or its last sales */
   function fill(o) {
     card.innerHTML = ''; card.classList.toggle('is-on', !!o); if (!o) return;
-    var l = o.l, top = div('isg-cm__top', card), name = div('isg-cm__name', top, o.name);
-    var sub = [l.n ? l.addr : '', /^[0-9]+$/.test(l.s || '') ? '' : l.s || l.where].filter(Boolean).join(', '); if (sub) div('isg-cm__addr', top, sub);
+    var l = o.l, slim = l.ba && W < 560, top = div('isg-cm__top', card), name = div('isg-cm__name', top, o.name);
+    var sub = [l.n ? l.addr : '', /^[0-9]+$/.test(l.s || '') ? '' : l.s || l.where, slim && l.pid ? 'Tax ID ' + l.pid : ''].filter(Boolean).join(', '); if (sub) div('isg-cm__addr', top, sub);
     var x = document.createElement('button'); x.type = 'button'; x.className = 'isg-cm__x'; x.setAttribute('aria-label', 'Show every lot'); x.innerHTML = '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6"/></svg>';
     x.addEventListener('click', function (e) { e.stopPropagation(); pick(null); }); top.appendChild(x);
     var g = div('isg-cm__grid', card);
-    [['Lot size', acres(l.ac)], l.ba ? ['Building area', comma(l.ba) + ' sq ft'] : null, l.up ? [W < (l.ba ? 900 : 440) ? 'Above lake' : 'Above Lake Superior', comma(l.up) + ' ft'] : null, l.pid ? ['Tax ID', String(l.pid)] : null].filter(Boolean).forEach(function (f, i, all) {
-      g.classList.toggle('is-two', all.length > 3 && W < 560); var c = div('isg-cm__cell', g); div('isg-cm__k', c, f[0]); div('isg-cm__v', c, f[1]);
+    [['Lot size', acres(l.ac)], l.ba ? ['Building area', comma(l.ba) + ' sq ft'] : null, l.up ? [W < (l.ba ? 900 : 440) ? 'Above lake' : 'Above Lake Superior', comma(l.up) + ' ft'] : null, l.pid && !slim ? ['Tax ID', String(l.pid)] : null].filter(Boolean).forEach(function (f) {
+      var c = div('isg-cm__cell', g); div('isg-cm__k', c, f[0]); div('isg-cm__v', c, f[1]);
     });
     var a = o.live, s = o.sold;
     if (a) { var row = div('isg-cm__row is-live', card); div('isg-cm__say', row, state_of(a) + ', $' + comma(a.price)); link(row, a, 'View Listing'); }
