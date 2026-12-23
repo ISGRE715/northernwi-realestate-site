@@ -503,7 +503,8 @@ function isgLakeMapDepth(get, chain, wtm) {
   wait(200);
 }
 
-/* A lake on a chain that has its own page links up to it, right under the lake's name. */
+/* A lake on a chain that has its own page links up to it, right under the lake's name. Two lakes that already name and link
+   each other on their own maps carry no such line (the 1 at the end of a row in chains.json): their shared page adds nothing (Alex 2026-12-23). */
 function isgChainLink(id) {
   var c = CHAINS.filter(function (c) { return c[2].indexOf(id) >= 0; })[0];
   function put() {
@@ -517,6 +518,6 @@ function isgChainLink(id) {
     p.appendChild(a);
     box.parentNode.insertBefore(p, box.nextSibling);
   }
-  if (!c) return;
+  if (!c || c[3]) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
 }
