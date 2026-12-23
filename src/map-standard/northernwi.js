@@ -94,18 +94,30 @@
   }
   /* a number opens up: the map moves in on its homes, or lists them when they share one spot */
   function many(ev) { var e = ev.target && ev.target.closest && ev.target.closest('.isg-maplist-pin.is-many'); return e && e.__in ? e : null; }
-  ['mouseenter', 'mouseover', 'touchstart'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.nodeType === 1 && many(ev)) ev.stopImmediatePropagation(); }, { capture: true, passive: true }); });
+  ['mouseenter', 'mouseover'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.nodeType === 1 && many(ev)) ev.stopImmediatePropagation(); }, { capture: true, passive: true }); });
   document.addEventListener('click', function (ev) {
     var e = many(ev), key = ev.target.closest && ev.target.closest('.isg-maplegend');
     if (key) { var host = key.closest('.mapboxgl-map') || key.parentNode; setTimeout(function () { later(host, 0); }, 30); }
     if (!e) return;
-    ev.stopImmediatePropagation(); ev.preventDefault();
+    ev.stopImmediatePropagation(); ev.preventDefault(); open(e);
+  }, true);
+  /* the map's own code answers a finger lifting off a price before any click comes, so a number has to answer there too */
+  var down = null;
+  document.addEventListener('touchstart', function (ev) { var t = ev.touches[0]; down = null; if (many(ev)) { if (ev.touches.length === 1) down = [t.clientX, t.clientY]; ev.stopImmediatePropagation(); } }, { capture: true, passive: true });
+  document.addEventListener('touchend', function (ev) {
+    var e = many(ev), t = ev.changedTouches[0]; if (!e) return;
+    ev.stopImmediatePropagation();
+    if (!down || Math.abs(t.clientX - down[0]) + Math.abs(t.clientY - down[1]) > 12) return;
+    down = null; ev.preventDefault(); open(e);
+  }, { capture: true, passive: false });
+  function open(e) {
+    [].forEach.call(document.querySelectorAll('.isg-mappop-wrap'), function (w) { w.remove(); });
     var map = e.__map, x = e.__in.map(function (t) { return t.__ll[0]; }), y = e.__in.map(function (t) { return t.__ll[1]; }), a = [Math.min.apply(0, x), Math.min.apply(0, y)], b = [Math.max.apply(0, x), Math.max.apply(0, y)];
     if (Math.max(b[0] - a[0], b[1] - a[1]) > .0004 && map.getZoom() < map.getMaxZoom() - .5) { map.fitBounds([a, b], { padding: 90, maxZoom: Math.min(map.getMaxZoom(), map.getZoom() + 4), duration: 600 }); return; }
     var L = window.__isgGL || window.mapboxgl;
     window.__isgPopSticky = true;
     new L.Popup({ closeButton: false, closeOnClick: true, offset: 16, maxWidth: '330px', className: 'isg-mappop-wrap' }).setLngLat(e.__ll).setHTML(window.ISG.popCard(e.__in.map(function (t) { return t.__l; }))).addTo(map);
-  }, true);
+  }
 
   /* the map library puts the focus on a card as it opens; its ring is for people moving by keyboard */
   document.addEventListener('keydown', function () { document.documentElement.setAttribute('data-isg-keys', ''); }, true);

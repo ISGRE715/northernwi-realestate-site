@@ -42,7 +42,7 @@
 .isg-mc { display: block; width: 280px; max-width: calc(100vw - 24px); background: #fff; color: #0c0f24; box-shadow: 0 4px 16px rgba(12, 15, 36, .28); font: 400 12px/1.35 Roboto, Arial, sans-serif; text-align: left; text-decoration: none; overflow: hidden; }
 .isg-mc__photo { position: relative; display: block; height: 150px; background: #eee center/cover no-repeat; }
 .isg-mc__photo::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12, 15, 36, .78)); }
-.isg-mc__photo .isg-chip { position: absolute; right: 10px; top: 10px; }
+.isg-mc__photo .isg-chip { position: absolute; left: 10px; top: 10px; }
 .isg-mc__price s, .isg-mc__price small { margin-left: 8px; font: 400 12px/1 Roboto, Arial, sans-serif; }
 .isg-mc__price { position: absolute; z-index: 1; left: 14px; bottom: 9px; color: #fff; font: 800 21px/1.1 Manrope, Arial, sans-serif; }
 .isg-mc__where { display: block; padding: 10px 14px 11px; background: #eee; }
