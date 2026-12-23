@@ -172,7 +172,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
 
   function fit(b, l, t, r, m) { var s = Math.min((W - l - r) / (b[2] - b[0]), (H - t - m) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2 - (l - r) / 2 / s, y: (b[1] + b[3]) / 2 - (t - m) / 2 / s }; }
   function home() {
-    var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p, p + (sw && W < 560 ? 38 : 0)); }
+    var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p + (draft ? 40 : 0), p + (sw && W < 560 ? 38 : 0)); }
   /* the view glides: one zoom about a fixed point, the names wait until it lands */
   var still = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function place(v) {
@@ -283,6 +283,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     });
     if (!open && !draft) key();
     tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
+    if (draft) heights();
     (data.roads || []).forEach(function (r) { road(r); });
 
     function zones(o) {
@@ -327,6 +328,23 @@ function isgCommunityMap(host, data, feed, state_sales) {
         if (say) put(pts(z[1]).map(at), say, 'isg-cm__z' + (z[0] === 'B' ? ' is-build' : ''), z[0] === 'E' ? [turn + 90, turn] : tries);
       });
       if (!draft) (l.nc || []).forEach(function (t) { put(pts(t).map(at), ['25 ft, no cutting'], 'isg-cm__z', [turn]); });
+    }
+    /* every height line runs off the right side, so its height stands there, all in one column (Alex 2026-12-23) */
+    function heights() {
+      var x = W - (W < 460 ? 22 : 30), low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [];
+      (data.con || []).forEach(function (c) {
+        var q = pts(c[1]), m = q.slice(1).map(function (v, i) { return at([(v[0] + q[i][0]) / 2, (v[1] + q[i][1]) / 2]); });
+        m.forEach(function (v, i) { var u = m[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > 10 && y < low) all.push([y, c[0]]); });
+      });
+      /* round hundreds first, then whatever has room */
+      all.sort(function (a, b) { return (a[1] % 100 ? 1 : 0) - (b[1] % 100 ? 1 : 0) || a[0] - b[0]; }).forEach(function (h) {
+        if (took.some(function (t) { return Math.abs(t[0] - h[0]) < 11; }) || hits([x - 30, h[0] - 6, x + 4, h[0] + 6]) || lots.some(function (o) { return [-32, -14, 2].some(function (e) { return inside([x + e, h[0]], o.face); }); })) return;
+        took.push(h);
+      });
+      took.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (h, i) {
+        text([x, h[0]], comma(h[1]), 'isg-cm__ht' + (h[1] % 100 ? '' : ' is-hundred')).setAttribute('text-anchor', 'end'); used.push([x - 32, h[0] - 7, x + 4, h[0] + 7]);
+        if (!i) text([x + 4, h[0]], 'ft', 'isg-cm__ht').setAttribute('text-anchor', 'start');
+      });
     }
     function free(p, w, h) { var b = [p[0] - w / 2, p[1] - h / 2, p[0] + w / 2, p[1] + h / 2]; return b[0] > 3 && b[1] > 3 && b[2] < W - 3 && b[3] < H - (open ? card.offsetHeight : 0) - 3 && !hits(b) ? b : null; }
     /* on the tight overview a price sits level in its own tag, touching its lot */
