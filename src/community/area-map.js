@@ -41,8 +41,17 @@ function isgAreaMap(hm, d, back) {
     KINDS.forEach(function (k, i) { var b = mk('button', '', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { choose(i); }); keys.push([i, b]); });
   }
   /* phones and upright tablets: the map, one row of names under it, and the lists as pages the thumb swipes through, all in one screen
-     (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list") */
-  var bar = mk('div', 'isg-areabar', hm), side = mk('div', 'isg-areapages', hm), pages = []; choices(bar);
+     (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list"). The look is the one he approved on What's Nearby:
+     arrows, names, a dot a category, cards */
+  var foot = mk('div', 'isg-areafoot', hm), head = mk('div', 'isg-areahead', foot); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
+  var bar = mk('div', 'isg-areabar', head); arrow('Next category', 'M9 5l7 7-7 7', 1);
+  var dots = mk('div', 'isg-areadots', foot), side = mk('div', 'isg-areapages', foot), pages = []; dots.setAttribute('aria-hidden', 'true'); KINDS.forEach(function () { mk('i', '', dots); }); choices(bar);
+  function arrow(say, d, by) {
+    var b = mk('button', 'isg-areaarrow', head); b.type = 'button'; b.setAttribute('aria-label', say); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+    b.addEventListener('click', function () { choose((Math.max(0, now) + by + KINDS.length) % KINDS.length); });
+  }
+  /* one card a category, its neighbors showing at both edges */
+  function step() { return pages[1].el.offsetLeft - pages[0].el.offsetLeft; }
 
   function get(url, abs) {
     var id = 'isg-area:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
@@ -132,7 +141,7 @@ function isgAreaMap(hm, d, back) {
     if (!all.length) note(none, list);
     else {
       list.classList.toggle('is-short', i === 0); list.innerHTML = '';
-      groups.forEach(function (g) { if (!g[1].length) return; mk('h4', '', list, g[0]); g[1].forEach(function (p, n) { line(p, !n, list); }); });
+      groups.forEach(function (g) { if (!g[1].length) return; mk('h4', KINDS[i] && KINDS[i][0] === g[0] ? 'is-same' : '', list, g[0]); g[1].forEach(function (p, n) { line(p, !n, list); }); });
       mk('p', 'isg-amap__src', list, i === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.');
     }
     return all;
@@ -161,9 +170,16 @@ function isgAreaMap(hm, d, back) {
   /* ---- the swiped pages ---- */
   function turnTo(i, swiped) {
     mark(i); pages.forEach(function (P, j) { P.el.inert = i !== j; });
-    if (!swiped) { var x = i * side.clientWidth; side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > side.clientWidth * 1.5 ? 'auto' : 'smooth' }); }
-    var b = bar.children[i]; bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: calmMotion ? 'auto' : 'smooth' });
+    if (!swiped) { var x = i * step(); side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > step() * 1.5 ? 'auto' : 'smooth' }); }
+    if (!swiped) follow(i, calmMotion ? 'auto' : 'smooth');
     shown = pages[i].shown; paint(!shown.length); load(i);
+  }
+  /* the names move with the finger, and the dots say where it is */
+  function follow(v, how) {
+    var n = Math.floor(v), t = v - n, a = bar.children[n], b = bar.children[Math.min(n + 1, KINDS.length - 1)]; if (!a) return;
+    var mid = function (e) { return e.offsetLeft + e.offsetWidth / 2; }; bar.scrollTo({ left: mid(a) + (mid(b) - mid(a)) * t - bar.clientWidth / 2, behavior: how || 'auto' });
+    [].forEach.call(dots.children, function (e, j) { e.classList.toggle('is-on', j === Math.round(v)); });
+    if (!how) keys.forEach(function (q) { if (bar.contains(q[1])) q[1].classList.toggle('is-on', q[0] === Math.round(v)); });
   }
   function load(i, job) {
     var P = pages[i]; if (!P || (P.state && !job)) return; var t = P.turn = (P.turn || 0) + 1; P.state = 1; P.shown = []; note('Loading', P.list);
@@ -172,7 +188,8 @@ function isgAreaMap(hm, d, back) {
   KINDS.forEach(function (k, i) { var e = mk('div', 'isg-areapage', side); if (!i) finder(e, function (q) { load(0, q ? find(q) : gather(0)); }); pages.push({ el: e, list: mk('div', 'isg-amap__list', e), shown: [], state: 0 }); });
   /* the page the thumb came to rest on is the one the map shows; its neighbors are filled as soon as a finger lands */
   var rest = 0;
-  side.addEventListener('scroll', function () { clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / side.clientWidth); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
+  side.addEventListener('scroll', function () { if (!wide && side.clientWidth) follow(Math.max(0, Math.min(KINDS.length - 1, side.scrollLeft / step()))); clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / step()); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
+  side.addEventListener('click', function (e) { if (e.target === side) choose(Math.max(0, Math.min(KINDS.length - 1, now + (e.clientX > innerWidth / 2 ? 1 : -1)))); });
   side.addEventListener('touchstart', function () { load(now + 1); load(now - 1); }, { passive: true });
   /* what the site keeps fixed over the top and bottom of the screen: its header, and the Get in Touch bar */
   function covered(top) {
@@ -185,7 +202,9 @@ function isgAreaMap(hm, d, back) {
   function fit(go) {
     if (wide || !hm.classList.contains('isg-cmarea')) return; var row = hm.querySelector('.isg-wtabs'), top = covered(true) + (row && row.getBoundingClientRect().top >= hm.getBoundingClientRect().top ? 8 : 44);
     hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
-    if (now > 0) side.scrollLeft = now * side.clientWidth; if (map) map.resize();
+    var b = hm.getBoundingClientRect(), left = Math.round(b.left), right = Math.round(document.documentElement.clientWidth - b.right);
+    /* the cards run to both edges of the screen where the map fills its width */
+    foot.style.setProperty('--out', (Math.abs(left - right) < 6 && left > 0 && left < 60 ? left : 0) + 'px'); if (now > 0) side.scrollLeft = now * step(); follow(Math.max(0, now)); if (map) map.resize();
     if (go !== true) return;
     /* the page can still be settling and cut the first scroll short; one more try, unless a finger is already moving things */
     var from = window.pageYOffset, hand = 0; function to() { window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' }); }
@@ -222,7 +241,7 @@ function isgAreaMap(hm, d, back) {
   function frame(L) {
     seen = L; if (!wide && map.getMaxBounds()) { map.setMaxBounds(null); map.setMinZoom(3); }
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: bar.offsetHeight + side.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: foot.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
   }
   function paint(still) {
     if (!map) return;
