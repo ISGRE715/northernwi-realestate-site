@@ -17,51 +17,21 @@
   --isg-bub-tall: 21px;        /* 19px on phones */
   --isg-bub-dot: 14px;
   --isg-bub-many: 24px;        /* the round number where several homes share a spot */
-  --isg-card-wide: 280px;      /* the card a bubble opens */
-  --isg-card-photo: 150px;
-  --isg-card-go: #0c0f24;      /* View Listing */
-  --isg-card-go-ink: #fff;
-  --isg-f-text: Roboto, Arial, sans-serif;      /* the typefaces; a site that names them differently says so in its own file */
-  --isg-f-bub: Roboto, Arial, sans-serif;
-  --isg-f-head: Manrope, Arial, sans-serif;
-  --isg-f-fact: Manrope, Arial, sans-serif;
-}
-@media (max-width: 767px) { :root { --isg-bub-size: 11px; --isg-bub-tall: 19px; } }
-
-/* the price tag */
-.isg-bub {
-  box-sizing: border-box; display: inline-block; height: var(--isg-bub-tall); padding: 0 6px; border: 0; border-radius: var(--isg-bub-corner);
-  background: var(--isg-bub); color: var(--isg-bub-ink);
-  font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub); letter-spacing: .2px; text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer;
-}
-.isg-bub.is-held { background: var(--isg-bub-held); color: var(--isg-bub-held-ink); }
-.isg-bub.is-sold { background: var(--isg-bub-sold); color: var(--isg-bub-sold-ink); }
-/* no room for a price: a dot, which opens the same card */
-.isg-bub.is-dot { width: var(--isg-bub-dot); height: var(--isg-bub-dot); padding: 0; border-radius: 50%; font-size: 0; }
-.isg-bub.is-dot.is-sold { width: 10px; height: 10px; }
-/* several homes at one spot: how many */
-.isg-bub.is-many { min-width: var(--isg-bub-many); height: var(--isg-bub-many); padding: 0 5px; border-radius: calc(var(--isg-bub-many) / 2); line-height: var(--isg-bub-many); }
-.isg-bub:hover, .isg-bub.is-on { background: var(--isg-bub-on); color: #fff; }
-.isg-bub.isg-bub:hover, .isg-bub.isg-bub:focus { text-decoration: none !important; }
-
-/* the status word on a card's photo follows its bubble */
-.isg-chip { display: inline-block; padding: 6px 8px 5px; background: var(--isg-bub); color: var(--isg-chip-ink); font: 500 10px/1 var(--isg-f-bub); letter-spacing: 1.4px; text-transform: uppercase; }
-.isg-chip.is-held { background: var(--isg-bub-held); color: var(--isg-bub-held-ink); }
-.isg-chip.is-sold { background: var(--isg-bub-sold); color: var(--isg-bub-sold-ink); }
-
-/* the card a bubble opens: the listing card, with View Listing always showing */
-.isg-mc { display: block; width: var(--isg-card-wide); max-width: calc(100vw - 24px); background: #fff; color: #0c0f24; box-shadow: 0 4px 16px rgba(12, 15, 36, .28); font: 400 12px/1.35 var(--isg-f-text); text-align: left; text-decoration: none; overflow: hidden; }
+  --isg-card-wide: 288px;      /* the card a bubble opens: a clean photo, then the price, where it is, what it is, and View Listing, all on white
+   (Alex 2026-12-23 on the first one, with its darkened photo, gray band and boxed facts: "kind of ugly") */
+.isg-mc { display: block; width: var(--isg-card-wide); max-width: calc(100vw - 24px); background: #fff; color: #0c0f24; box-shadow: var(--isg-card-lift); font: 400 13px/1.4 var(--isg-f-text); text-align: left; text-decoration: none; overflow: hidden; }
 .isg-mc__photo { position: relative; display: block; height: var(--isg-card-photo); background: #eee center/cover no-repeat; }
-.isg-mc__photo::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12, 15, 36, .78)); }
-.isg-mc__photo .isg-chip { position: absolute; left: 10px; top: 10px; }
-.isg-mc__price s, .isg-mc__price small { margin-left: 8px; font: 400 12px/1 var(--isg-f-text); }
-.isg-mc__price { position: absolute; z-index: 1; left: 14px; bottom: 9px; color: #fff; font: 800 21px/1.1 var(--isg-f-head); }
-.isg-mc__where { display: block; padding: 10px 14px 11px; background: #eee; }
-.isg-mc__street { display: block; overflow: hidden; font: 800 15px/1.3 var(--isg-f-head); text-overflow: ellipsis; white-space: nowrap; }
-.isg-mc__town { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
-.isg-mc__town span + span { color: #55586a; }
-.isg-mc__facts { display: flex; }
-.isg-mc__fact { flex: 1; padding: 8px 2px 7px; border-left: 1px solid #e3e3e6; text-align: center; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
-.isg-mc__fact:first-child { border-left: 0; }
-.isg-mc__fact b { display: block; font: 700 14px/1.25 var(--isg-f-fact); letter-spacing: 0; }
-.isg-mc__go { display: block; height: 44px; background: var(--isg-card-go); color: var(--isg-card-go-ink); font: 500 13px/44px var(--isg-f-bub); letter-spacing: .1em; text-align: center; text-transform: uppercase; }
+.isg-mc__photo .isg-chip { position: absolute; left: 12px; top: 12px; }
+.isg-mc__body { display: block; padding: 14px 16px 0; }
+.isg-mc__price { display: block; font: 800 22px/1.15 var(--isg-f-head); letter-spacing: -.2px; }
+.isg-mc__price s, .isg-mc__price small { margin-left: 8px; color: #686672; font: 400 12px/1 var(--isg-f-text); letter-spacing: 0; }
+.isg-mc__street { display: block; margin-top: 7px; overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.isg-mc__town { display: block; color: #686672; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isg-mc__facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 9px; color: #686672; }
+.isg-mc__fact b { margin-right: 4px; color: #0c0f24; font: 700 14px/1.4 var(--isg-f-fact); }
+.isg-mc__go { display: block; height: 42px; margin: 14px 16px 16px; background: var(--isg-card-go); color: var(--isg-card-go-ink); font: 500 14px/42px var(--isg-f-bub); letter-spacing: .02em; text-align: center; }
+/* it eases in; the bubble's color does too */
+@keyframes isg-calm { from { opacity: 0; } }
+.isg-mc { animation: isg-calm .16s ease-out; }
+.isg-ghost .isg-mc { animation: none; }
+@media (prefers-reduced-motion: reduce) { .isg-mc { animation: none; } }

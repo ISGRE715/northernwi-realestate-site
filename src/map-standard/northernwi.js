@@ -18,13 +18,13 @@
     var box = document.createElement('div'); box.innerHTML = html;
     var a = box.querySelector('a.isg-pc'); if (!a || a.classList.contains('isg-mc')) return html;
     var q = function (c) { return a.querySelector('.isg-pc__' + c); }, chip = text(q('st')), town = [].map.call(a.querySelectorAll('.isg-pc__r2 span'), text);
-    var names = { bd: 'Beds', ba: 'Baths', 'sq ft': 'Sq ft', acres: 'Acres' };
-    var facts = text(q('sp')).split('\u00b7').map(function (f) { var m = f.trim().match(/^([0-9.,]+)\s+(.+)$/); return m && names[m[2]] ? '<span class="isg-mc__fact"><b>' + m[1] + '</b>' + names[m[2]] + '</span>' : ''; }).join('');
+    var names = { bd: 'beds', ba: 'baths', 'sq ft': 'sq ft', acres: 'acres' };
+    var facts = text(q('sp')).split('\u00b7').map(function (f) { var m = f.trim().match(/^([0-9.,]+)\s+(.+)$/); return m && names[m[2]] ? '<span class="isg-mc__fact"><b>' + m[1] + '</b>' + (m[1] === '1' ? names[m[2]].replace(/s$/, '') : names[m[2]]) + '</span>' : ''; }).join('');
     var p = q('p'), pic = p && p.getAttribute('style');
     return '<a class="isg-pc isg-mc" href="' + esc(a.getAttribute('href')).replace(/"/g, '&quot;') + '"><span class="isg-mc__photo"' + (pic ? ' style="' + esc(pic).replace(/"/g, '&quot;') + '"' : '') + '>' +
-      '<span class="isg-pc__st isg-chip ' + state(chip) + '">' + esc(chip) + '</span><span class="isg-mc__price">' + esc(text(q('pr'))) + (q('was') ? '<s>' + esc(text(q('was'))) + '</s>' : '') + (q('pct') ? '<small>' + esc(text(q('pct'))) + '</small>' : '') + '</span></span>' +
-      '<span class="isg-mc__where"><span class="isg-mc__street">' + esc(text(q('ad'))) + '</span><span class="isg-mc__town">' + town.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span></span>' +
-      (facts ? '<span class="isg-mc__facts">' + facts + '</span>' : '') + '<span class="isg-mc__go">View Listing</span></a>';
+      '<span class="isg-pc__st isg-chip ' + state(chip) + '">' + esc(chip) + '</span></span><span class="isg-mc__body"><span class="isg-mc__price">' + esc(text(q('pr'))) + (q('was') ? '<s>' + esc(text(q('was'))) + '</s>' : '') + (q('pct') ? '<small>' + esc(text(q('pct'))) + '</small>' : '') + '</span>' +
+      '<span class="isg-mc__street">' + esc(text(q('ad'))) + '</span><span class="isg-mc__town">' + esc(town[0] || '') + '</span>' +
+      (facts ? '<span class="isg-mc__facts">' + facts + '</span>' : '') + '</span><span class="isg-mc__go">View Listing</span></a>';
   }
   function wrap() {
     var I = window.ISG; if (!I || !I.popCard || I.popCard.__std) return;
@@ -115,9 +115,9 @@
   function soldCard(a) {
     var q = function (c) { return a.querySelector(c); }, img = q('img'), addr = text(q('.addr')), slug = (a.pathname.match(/detail\/[0-9]+\/(.+?)-([A-Z]{2})\/?$/) || []), street = addr.replace(/[^A-Za-z0-9]+/g, '-').replace(/-$/, '');
     var town = slug[1] && slug[1].indexOf(street + '-') === 0 ? slug[1].slice(street.length + 1).replace(/-/g, ' ') + ', ' + slug[2] : '';
-    var facts = [].map.call(a.querySelectorAll('.desc-span'), function (f) { var m = text(f).match(/^([0-9.,]+)\s+(.+)$/); return m ? '<span class="isg-mc__fact"><b>' + m[1] + '</b>' + esc(m[2].replace('SqFt', 'Sq ft')) + '</span>' : ''; }).join('');
+    var facts = [].map.call(a.querySelectorAll('.desc-span'), function (f) { var m = text(f).match(/^([0-9.,]+)\s+(.+)$/); return m ? '<span class="isg-mc__fact"><b>' + m[1] + '</b>' + esc(m[2].toLowerCase().replace('sqft', 'sq ft')) + '</span>' : ''; }).join('');
     var c = document.createElement('a'); c.className = 'isg-mc'; c.href = a.href; if (a.target) { c.target = a.target; c.rel = 'noopener noreferrer'; }
-    c.innerHTML = '<span class="isg-mc__photo"><span class="isg-chip is-sold">Sold</span><span class="isg-mc__price">' + esc(text(q('.price'))) + '</span></span><span class="isg-mc__where"><span class="isg-mc__street">' + esc(addr) + '</span><span class="isg-mc__town"><span>' + esc(town) + '</span></span></span>' + (facts ? '<span class="isg-mc__facts">' + facts + '</span>' : '') + '<span class="isg-mc__go">View Listing</span>';
+    c.innerHTML = '<span class="isg-mc__photo"><span class="isg-chip is-sold">Sold</span></span><span class="isg-mc__body"><span class="isg-mc__price">' + esc(text(q('.price'))) + '</span><span class="isg-mc__street">' + esc(addr) + '</span>' + (town ? '<span class="isg-mc__town">' + esc(town) + '</span>' : '') + (facts ? '<span class="isg-mc__facts">' + facts + '</span>' : '') + '</span><span class="isg-mc__go">View Listing</span>';
     if (img && img.src) c.firstChild.style.backgroundImage = 'url("' + img.src + '")';
     return c;
   }
@@ -149,6 +149,75 @@
     var calm = 0, settle = function (ev) { if (!(ev.target.closest && ev.target.closest('.site-map'))) return; search(300); clearTimeout(calm); calm = setTimeout(function () { search(0); }, 1200); };
     ['wheel', 'click', 'touchend'].forEach(function (n) { document.addEventListener(n, settle, { capture: true, passive: true }); });
   }
+
+  /* CALM. Sweeping the pointer across a map must not flash things on and off (Alex 2026-12-23: "a strobey flickering nightmare").
+     A bubble opens its card, and a town lights up, only when the pointer rests there; what leaves fades out as what arrives fades in. */
+  var REST = 110, HOT = '.isg-gpt,.isg-maplist-pin,.isg-whp,.isg-lotmap__pin', still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, rest = 0;
+  function mouse(ev) { return ev.isTrusted && window.matchMedia('(hover: hover)').matches && (!ev.pointerType || ev.pointerType === 'mouse'); }
+  ['mouseenter', 'pointerenter'].forEach(function (n) {
+    document.addEventListener(n, function (ev) {
+      var e = ev.target; if (e.nodeType !== 1 || !mouse(ev) || !e.matches(HOT) || e.matches('.is-many')) return;
+      /* a lake price listens for the pointer, every other bubble for the mouse */
+      if (n !== (e.matches('.isg-whp') ? 'pointerenter' : 'mouseenter')) return;
+      ev.stopImmediatePropagation(); clearTimeout(rest);
+      var x = ev.clientX, y = ev.clientY;
+      rest = setTimeout(function () { if (e.isConnected && e.matches(':hover')) e.dispatchEvent(new (n === 'mouseenter' ? MouseEvent : PointerEvent)(n, { clientX: x, clientY: y, pointerType: 'mouse' })); }, REST);
+    }, true);
+  });
+  function fade(e, from, to, ms) { return e.animate ? e.animate([{ opacity: from }, { opacity: to }], { duration: still ? 1 : ms, easing: 'ease-out', fill: 'forwards' }) : null; }
+  function ghost(e, home, next) {
+    e.classList.add('isg-ghost'); [].forEach.call(e.querySelectorAll('[id]'), function (i) { i.removeAttribute('id'); });
+    home.insertBefore(e, next && next.parentNode === home ? next : null);
+    var a = fade(e, 1, 0, 160); if (a) a.onfinish = function () { e.remove(); }; else e.remove();
+  }
+  /* a card taken off the page leaves a copy that fades */
+  function gone(m) {
+    [].forEach.call(m.removedNodes, function (n) {
+      if (n.nodeType !== 1 || still || n.classList.contains('isg-ghost') || !n.matches('.isg-whc,.isg-mappop-wrap') || !m.target.isConnected) return;
+      if (n.isConnected) return;
+      var c = n.cloneNode(true); ghost(c, m.target, m.nextSibling);
+    });
+  }
+
+  /* Lake Superior: crossing the shore redrew the town box, its shading and the roads at every step. Now a town waits for the pointer to rest,
+     and nothing about it changes while a home's card is open. */
+  function shore() {
+    var band = null, wait = 0, now = null, want = null;
+    function town(t) { var e = t && t.closest && t.closest('[data-t]'); return e ? e.getAttribute('data-t') : null; }
+    function open() { return document.querySelector('.isg-sec-hero > .isg-glc.is-on'); }
+    document.addEventListener('mousemove', function (ev) {
+      var t = ev.target, b = t.closest && t.closest('.isg-gband'); if (!b || !mouse(ev) || b.classList.contains('is-stack')) return;
+      ev.stopImmediatePropagation(); band = b;
+      if (open() || t.closest('.isg-gpt,.isg-gcl')) { clearTimeout(wait); want = now; return; }
+      var to = town(t); if (to === want) return;
+      want = to; clearTimeout(wait); if (to === now) return;
+      wait = setTimeout(function () { if (open() || !t.isConnected) { want = now; return; } swap(b, function () { t.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); }); now = to; }, to ? 140 : 320);
+    }, true);
+    document.addEventListener('mouseleave', function (ev) { if (ev.target.nodeType === 1 && ev.target.matches('.isg-gband')) { clearTimeout(wait); now = want = null; } }, true);
+    function swap(b, go) {
+      var box = b.querySelector('.isg-wibox:not(.isg-ghost)'), on = box && box.classList.contains('is-on'), old = on && !still ? box.cloneNode(true) : null, g = b.querySelector('.isg-grt'), was = g && !still ? g.cloneNode(true) : null;
+      go();
+      if (old) { ghost(old, b); if (box.classList.contains('is-on')) fade(box, 0, 1, 200).onfinish = function () { this.cancel(); }; }
+      g = b.querySelector('.isg-grt:not(.isg-ghost)');
+      if (was && g && was.firstChild) ghost(was, g.parentNode, g);
+    }
+    /* the card goes where it leaves the town box alone, so opening one changes nothing else */
+    new MutationObserver(function (l) {
+      l.forEach(function (m) {
+        var c = m.target; if (!c.matches || !c.matches('.isg-sec-hero > .isg-glc.is-on') || (m.oldValue || '').indexOf('is-on') > -1) return;
+        var box = document.querySelector('.isg-gband:not(.is-stack) .isg-wibox.is-on:not(.isg-ghost)'); if (!box) return;
+        var dot = document.querySelector('.isg-gpt:hover'), r = c.getBoundingClientRect(), k = box.getBoundingClientRect(), d = dot && dot.getBoundingClientRect(), head = document.querySelector('.sp-header'), top = head ? head.getBoundingClientRect().bottom + 6 : 8;
+        function hits(x, y) { return x < k.right + 8 && x + r.width > k.left - 8 && y < k.bottom + 8 && y + r.height > k.top - 8; }
+        if (!d || !hits(r.left, r.top)) return;
+        var mid = d.left + d.width / 2 - r.width / 2, half = d.top + d.height / 2 - r.height / 2, tries = [[mid, d.top - r.height - 8], [mid, d.bottom + 8], [d.right + 10, half], [d.left - r.width - 10, half], [d.right + 10, d.top - r.height], [d.left - r.width - 10, d.top - r.height], [d.right + 10, d.bottom], [d.left - r.width - 10, d.bottom]];
+        for (var i = 0; i < tries.length; i++) {
+          var x = tries[i][0], y = tries[i][1];
+          if (x > 8 && x + r.width < document.documentElement.clientWidth - 8 && y > top && y + r.height < innerHeight - 4 && !hits(x, y)) { c.style.left = parseFloat(c.style.left) + x - r.left + 'px'; c.style.top = parseFloat(c.style.top) + y - r.top + 'px'; return; }
+        }
+      });
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  }
+  if (/^\/wi\/lake-superior\/?$/.test(location.pathname)) shore();
 
   /* a number opens up: the map moves in on its homes, or lists them when they share one spot */
   function many(ev) { var e = ev.target && ev.target.closest && ev.target.closest('.isg-maplist-pin.is-many'); return e && e.__in ? e : null; }
@@ -207,7 +276,7 @@
   }
   /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */
   if (/^\/wi\/?$/.test(location.pathname)) return;
-  new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); if (m.removedNodes.length) gone(m); }); }).observe(document.documentElement, { childList: true, subtree: true });
   /* town maps draw the moment the map library arrives, before the timer below can look: this runs ahead of the page's own load handler */
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { wrap(); lib(window.mapboxgl); lib(window.__isgGL); } }, true);
   var n = 0, t = setInterval(function () { wrap(); lib(window.mapboxgl); lib(window.__isgGL); if (++n > 600 || (window.ISG && ISG.popCard && ISG.popCard.__std && window.__isgGL && window.__isgGL.__isgStd)) clearInterval(t); }, 50);

@@ -42,10 +42,29 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 :is(.isg-wibox__l i, .isg-gmb__dot, .isg-gmb i, .isg-gmb span):is([style*="34, 197, 94"]) { background: var(--isg-bub) !important; }
 :is(.isg-wibox__l i, .isg-gmb__dot, .isg-gmb i, .isg-gmb span):is([style*="239, 159, 39"], [style*="245, 158, 11"]) { background: var(--isg-bub-held) !important; }
 .isg-gmb__dot[style*="12, 15, 36"] { background: var(--isg-bub-sold) !important; }
-.isg-glc .isg-glc__go { margin: 0; padding: 0; height: 44px; font: 500 13px/44px var(--isg-f-bub); letter-spacing: .1em; }
+/* its card carries the drive times too, in the same clothes */
+.isg-sec-hero > .isg-glc.isg-glc { box-shadow: var(--isg-card-lift); }
+.isg-glc .isg-glc__p.isg-glc__p { height: var(--isg-card-photo); }
+.isg-glc .isg-glc__b { padding: 14px 16px 0; }
+.isg-glc .isg-glc__pr { font: 800 22px/1.15 var(--isg-f-head); letter-spacing: -.2px; }
+.isg-glc .isg-glc__one .isg-glc__ad { margin-top: 7px; font-size: 14px; font-weight: 500; }
+.isg-glc .isg-glc__ci { color: #686672; font-size: 13px; }
+.isg-glc .isg-glc__one .isg-glc__sp { flex-wrap: wrap; gap: 2px 14px; margin-top: 9px; color: #686672; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.isg-glc .isg-glc__one .isg-glc__sp span { padding: 0; border: 0; }
+.isg-glc .isg-glc__one .isg-glc__tt { gap: 0 16px; margin: 12px 16px 0; padding-top: 10px; border-top: 1px solid #e3e3e6; }
+.isg-glc .isg-glc__one .isg-glc__tr { padding: 0; border: 0; }
+.isg-glc .isg-glc__tl { color: #686672; font-size: 12px; letter-spacing: 0; text-transform: none; }
+.isg-glc .isg-glc__tv { margin-top: 0; }
+.isg-glc .isg-glc__td { color: #686672; }
+.isg-glc .isg-glc__go { margin: 14px 16px 16px; padding: 0; height: 42px; font: 500 14px/42px var(--isg-f-bub); letter-spacing: .02em; text-transform: none; }
 
-/* a town's summary box steps aside while a listing's card is open over it */
-.isg-sec-hero:has(> .isg-glc.is-on) .isg-gband .isg-wibox.isg-wibox { opacity: 0; }
+/* calm hover: what arrives fades in, what leaves fades out (northernwi.js) */
+.isg-ghost, .isg-ghost * { pointer-events: none !important; }
+.isg-gband .isg-wibox { transition: opacity .2s !important; }
+.isg-gband .isg-gzip { transition: fill-opacity .25s !important; }
+.isg-gband .isg-grt > *, .isg-gband .isg-gqr > * { animation: isg-calm .25s ease-out; }
+.isg-gband .isg-grt.isg-ghost > * { animation: none; }
+.isg-sec-hero > .isg-glc.isg-glc { transition: opacity .16s ease-out; }
 
 /* sold homes on the Buyers page map */
 .isgb-pin.isgb-pin { width: 10px; height: 10px; background: var(--isg-bub-sold); }
@@ -53,7 +72,7 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 
 /* the card: laid over the site's own card styles */
 html body .isg-pc.isg-mc.isg-mc { width: var(--isg-card-wide); padding: 0 !important; }
-html body .isg-mc .isg-chip { left: 10px; right: auto; top: 10px; background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
+html body .isg-mc .isg-chip { left: 12px; right: auto; top: 12px; background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
 html body .isg-mc .isg-chip.is-held { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
 html body .isg-mc .isg-chip.is-sold { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
 .isg-mc .isg-mc__go { color: #fff !important; }
@@ -75,7 +94,7 @@ html[data-isg-map="sold"] body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop
 html[data-isg-map="sold"] body .marker-pop:has(> .isg-lpop) > :not(.isg-lpop) { display: none !important; }
 html[data-isg-map="sold"] body .marker-pop > .isg-lpop { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
 html[data-isg-map="sold"] body .site-map .map-box *:has(.marker-house:hover) { z-index: 999 !important; }
-html body .marker-pop .isg-lpop .isg-mc { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: 0 4px 16px rgba(12, 15, 36, .28); }
+html body .marker-pop .isg-lpop .isg-mc { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: var(--isg-card-lift); }
 html body .lofty-status-tag.lofty-status-tag:is(.active, .comingsoon, [class*="coming" i]) { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="conting" i], [class*="pending" i], [class*="contract" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="sold" i], [class*="closed" i]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
