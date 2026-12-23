@@ -15,10 +15,10 @@
   }
   function facts(h) {
     var out = [], acres = parseFloat(h.chimeLotAcreage), sqft = parseFloat(h.sqft);
-    if (h.bedrooms > 0) out.push([h.bedrooms, h.bedrooms == 1 ? "Bed" : "Beds"]);
-    if (h.bathrooms > 0) out.push([h.bathrooms, h.bathrooms == 1 ? "Bath" : "Baths"]);
-    if (sqft > 0) out.push([Math.round(sqft).toLocaleString("en-US"), "Sq Ft"]);
-    if (acres > 0) out.push([acres >= 100 ? Math.round(acres) : +acres.toFixed(2), acres == 1 ? "Acre" : "Acres"]);
+    if (h.bedrooms > 0) out.push([h.bedrooms, h.bedrooms == 1 ? "bed" : "beds"]);
+    if (h.bathrooms > 0) out.push([h.bathrooms, h.bathrooms == 1 ? "bath" : "baths"]);
+    if (sqft > 0) out.push([Math.round(sqft).toLocaleString("en-US"), "sq ft"]);
+    if (acres > 0) out.push([acres >= 100 ? Math.round(acres) : +acres.toFixed(2), acres == 1 ? "acre" : "acres"]);
     return out;
   }
   function card(pop, h) {
@@ -27,19 +27,21 @@
     var key = h.id + "|" + h.price + "|" + link.getAttribute("href"), old = pop.querySelector(":scope > .isg-mc");
     if (old && old.dataset.key === key) return;
     if (old) old.remove();
-    var box = el("div", "isg-mc"), where = el("span", "isg-mc__where"), town = el("span", "isg-mc__town"), row = el("span", "isg-mc__facts");
+    var paid = pop.querySelector(".house-sold-price, .house-price"), drop = paid && paid.querySelector(".isg-drop");
+    var cost = paid && (paid.textContent.match(/\$[\d,.]+[KM]?/) || [])[0]; if (!cost) return;
+    var box = el("div", "isg-mc"), body = el("span", "isg-mc__body"), row = el("span", "isg-mc__facts"), price = el("span", "isg-mc__price", cost);
+    if (drop && drop.textContent.trim()) price.appendChild(el("small", "", drop.textContent.trim()));
     box.dataset.key = key;
-    where.appendChild(el("span", "isg-mc__street", h.streetAddress));
-    town.appendChild(el("span", "", [h.city, [h.state, h.zipCode].filter(Boolean).join(" ")].filter(Boolean).join(", ")));
-    if (h.mlsListingId) town.appendChild(el("span", "", "MLS " + h.mlsListingId));
-    where.appendChild(town);
-    box.appendChild(where);
+    body.appendChild(price);
+    body.appendChild(el("span", "isg-mc__street", h.streetAddress));
+    body.appendChild(el("span", "isg-mc__town", [h.city, [h.state, h.zipCode].filter(Boolean).join(" ")].filter(Boolean).join(", ")));
     facts(h).forEach(function (f) {
       var c = el("span", "isg-mc__fact", f[1]);
       c.insertBefore(el("b", "", String(f[0])), c.firstChild);
       row.appendChild(c);
     });
-    if (row.firstChild) box.appendChild(row);
+    if (row.firstChild) body.appendChild(row);
+    box.appendChild(body);
     var go = el("a", "isg-mc__go", "View Listing");
     go.href = link.href;
     if (link.target) go.target = link.target;
@@ -81,6 +83,8 @@
     if (sold !== (root.getAttribute("data-isg-map") === "sold")) {
       if (sold) root.setAttribute("data-isg-map", "sold"); else root.removeAttribute("data-isg-map");
     }
+    // the map's own buttons step aside for an open card on phones
+    document.querySelectorAll(".site-map").forEach(function (s) { s.toggleAttribute("data-isg-open", !!s.querySelector(".marker-house.active .marker-pop")); });
     document.querySelectorAll(".marker-house").forEach(function (m) {
       var list = homes(m), shape = m.querySelector(".marker-shape, .marker-shape-circle"), pop = m.querySelector(".marker-pop");
       if (!list.length) return;

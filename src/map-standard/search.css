@@ -1,0 +1,7 @@
+/* northernwi.realestate: Lofty's popup on the two search pages. Loaded only there. */
+html body .marker-pop.marker-pop.marker-pop[data-isg-own] { padding: 0 !important; border: 0 !important; background: none !important; }
+html[data-isg-map="sold"] body .marker-pop.marker-pop.marker-pop[data-isg-own] { left: 50% !important; width: var(--isg-card-wide) !important; border-radius: 0 !important; box-shadow: none !important; transform: translateX(-50%) !important; }
+html[data-isg-map="sold"] body .marker-pop[data-isg-own] > :not(.isg-lpop) { display: none !important; }
+html[data-isg-map="sold"] body .marker-pop > .isg-lpop { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+html[data-isg-map="sold"] body .site-map .map-box [data-isg-up] { z-index: 999 !important; }
+html body .marker-pop .isg-lpop .isg-mc { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: var(--isg-card-lift); }

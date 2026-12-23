@@ -66,5 +66,5 @@
 /* it eases in; the bubble's color does too */
 @keyframes isg-calm { from { opacity: 0; } }
 .isg-mc { animation: isg-calm .16s ease-out; }
-.isg-ghost .isg-mc { animation: none; }
+.isg-fading .isg-mc { animation: none; }
 @media (prefers-reduced-motion: reduce) { .isg-mc { animation: none; } }

@@ -3,6 +3,7 @@
   if (window.__isgMapStd) return;
   window.__isgMapStd = 1;
   var st = document.createElement('style'); st.id = 'isg-mapstd-css'; st.textContent = '__CSS__';
+  if (/^\/(listing|sold-listing)\/?$/.test(location.pathname)) st.textContent += '__SEARCH__';
   /* last in the page's order of styles, so it is moved to the end once the page has loaded */
   document.head.appendChild(st);
   window.addEventListener('load', function () { document.head.appendChild(st); });
@@ -129,7 +130,7 @@
       if (old) old.remove();
       old = document.createElement('div'); old.className = 'isg-lpop'; old.__key = key;
       homes.forEach(function (a) { old.appendChild(soldCard(a)); });
-      pop.appendChild(old);
+      pop.appendChild(old); pop.setAttribute('data-isg-own', '');
     }
     /* above the bubble, below it, or beside it: wherever all of the card fits on the map */
     var set = function (n, v) { pop.style.setProperty(n, v, 'important'); }, map = (m.closest('.site-map') || document.body).getBoundingClientRect(), r = m.getBoundingClientRect();
@@ -142,6 +143,13 @@
   if (/^\/sold-listing\/?$/.test(location.pathname)) ['mouseover', 'click'].forEach(function (n) {
     document.addEventListener(n, function (ev) { var m = ev.target.closest && ev.target.closest('.marker-house'); if (m && !(ev.target.closest('.isg-lpop'))) setTimeout(function () { soldPop(m, 0); }, n === 'click' ? 60 : 0); }, true);
   });
+
+  /* the bubble under the pointer, and its card, sit above the others. Marked by hand: a :has() rule here made every page slow. */
+  if (results) document.addEventListener('mouseover', function (ev) {
+    var m = ev.target.closest && ev.target.closest('.marker-house'), e = m;
+    [].forEach.call(document.querySelectorAll('[data-isg-up]'), function (u) { if (!m || !u.contains(m)) u.removeAttribute('data-isg-up'); });
+    while (sold && e && (e = e.parentElement) && !e.matches('.map-box')) e.setAttribute('data-isg-up', '');
+  }, { capture: true, passive: true });
 
   /* a zoom moves the bubbles without redrawing them, so they are seated again once it settles */
   if (results) {
@@ -166,20 +174,20 @@
   });
   function fade(e, from, to, ms) { return e.animate ? e.animate([{ opacity: from }, { opacity: to }], { duration: still ? 1 : ms, easing: 'ease-out', fill: 'forwards' }) : null; }
   function ghost(e, home, next) {
-    e.classList.add('isg-ghost'); [].forEach.call(e.querySelectorAll('[id]'), function (i) { i.removeAttribute('id'); });
+    e.classList.add('isg-fading'); [].forEach.call(e.querySelectorAll('[id]'), function (i) { i.removeAttribute('id'); });
     home.insertBefore(e, next && next.parentNode === home ? next : null);
     var a = fade(e, 1, 0, 160); if (a) a.onfinish = function () { e.remove(); }; else e.remove();
   }
   /* a card taken off the page leaves a copy that fades */
   function gone(m) {
     /* roads on the Lake Superior map: the old ones stay until the new ones are in, so a road both share never blinks */
-    if (!still && m.target.matches && m.target.matches('.isg-gqr:not(.isg-ghost),.isg-grt:not(.isg-ghost)') && m.target.parentNode) {
-      var was = m.target.cloneNode(false); was.classList.add('isg-ghost'); [].forEach.call(m.removedNodes, function (n) { if (!n.isConnected) was.appendChild(n); });
+    if (!still && m.target.matches && m.target.matches('.isg-gqr:not(.isg-fading),.isg-grt:not(.isg-fading)') && m.target.parentNode) {
+      var was = m.target.cloneNode(false); was.classList.add('isg-fading'); [].forEach.call(m.removedNodes, function (n) { if (!n.isConnected) was.appendChild(n); });
       if (was.firstChild) { m.target.parentNode.insertBefore(was, m.target); was.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 220, fill: 'both' }).onfinish = function () { was.remove(); }; }
       return;
     }
     [].forEach.call(m.removedNodes, function (n) {
-      if (n.nodeType !== 1 || still || n.classList.contains('isg-ghost') || !n.matches('.isg-whc,.isg-mappop-wrap') || !m.target.isConnected) return;
+      if (n.nodeType !== 1 || still || n.classList.contains('isg-fading') || !n.matches('.isg-whc,.isg-mappop-wrap') || !m.target.isConnected) return;
       if (n.isConnected) return;
       var c = n.cloneNode(true); ghost(c, m.target, m.nextSibling);
     });
@@ -201,7 +209,7 @@
     }, true);
     document.addEventListener('mouseleave', function (ev) { if (ev.target.nodeType === 1 && ev.target.matches('.isg-gband')) { clearTimeout(wait); now = want = null; } }, true);
     function swap(b, go) {
-      var box = b.querySelector('.isg-wibox:not(.isg-ghost)'), on = box && box.classList.contains('is-on'), old = on && !still ? box.cloneNode(true) : null;
+      var box = b.querySelector('.isg-wibox:not(.isg-fading)'), on = box && box.classList.contains('is-on'), old = on && !still ? box.cloneNode(true) : null;
       go();
       if (old) { ghost(old, b); if (box.classList.contains('is-on')) fade(box, 0, 1, 200).onfinish = function () { this.cancel(); }; }
     }
@@ -209,7 +217,7 @@
     new MutationObserver(function (l) {
       l.forEach(function (m) {
         var c = m.target; if (!c.matches || !c.matches('.isg-sec-hero > .isg-glc.is-on') || (m.oldValue || '').indexOf('is-on') > -1) return;
-        var box = document.querySelector('.isg-gband:not(.is-stack) .isg-wibox.is-on:not(.isg-ghost)'); if (!box) return;
+        var box = document.querySelector('.isg-gband:not(.is-stack) .isg-wibox.is-on:not(.isg-fading)'); if (!box) return;
         var dot = document.querySelector('.isg-gpt:hover'), r = c.getBoundingClientRect(), k = box.getBoundingClientRect(), d = dot && dot.getBoundingClientRect(), head = document.querySelector('.sp-header'), top = head ? head.getBoundingClientRect().bottom + 6 : 8;
         function hits(x, y) { return x < k.right + 8 && x + r.width > k.left - 8 && y < k.bottom + 8 && y + r.height > k.top - 8; }
         if (!d || !hits(r.left, r.top)) return;
@@ -268,7 +276,7 @@
   ['pointerdown', 'pointermove'].forEach(function (n) { document.addEventListener(n, function () { if (document.documentElement.hasAttribute('data-isg-keys')) document.documentElement.removeAttribute('data-isg-keys'); }, { capture: true, passive: true }); });
 
   /* what the maps draw is dressed as it arrives, before it is painted */
-  var OURS = '.isg-maplist-pin,.isg-maplegend__dot,.isg-gpt,.marker-house';
+  var OURS = '.isg-maplist-pin,.isg-maplegend__dot,.isg-gpt,.marker-house,.isg-lpop';
   function look(n) {
     /* one question for everything a page adds; almost all of it is not a map, and stops here */
     if (n.nodeType !== 1 || !(n.matches(OURS) || (n.firstElementChild && n.querySelector(OURS)))) return;
@@ -276,11 +284,12 @@
     [].forEach.call(all('.isg-maplist-pin'), function (e) { if (e.__map) later(e.__map.getContainer(), 0); });
     [].forEach.call(all('.isg-maplegend__dot:not(.isg-maplegend__dot--comm)'), function (d) { c = d.classList; c.add('isg-bubkey'); var s = state(d.parentNode ? text(d.parentNode) : ''); if (s) c.add(s); });
     if (all('.marker-house').length) search(60);
+    [].forEach.call(all('.isg-lpop'), function (p) { if (p.parentNode) p.parentNode.setAttribute('data-isg-own', ''); });
     [].forEach.call(all('.isg-gpt'), function (g) { if (g.__gs && g.__gs.length && g.__gs.every(function (e) { return e[5]; })) g.classList.add('is-held'); });
   }
   /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */
   if (/^\/wi\/?$/.test(location.pathname)) return;
-  new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); if (m.removedNodes.length) gone(m); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); if (results && m.removedNodes.length && m.target.matches && m.target.matches('[data-isg-own]') && !m.target.querySelector(':scope > .isg-lpop')) m.target.removeAttribute('data-isg-own'); if (m.removedNodes.length) gone(m); }); }).observe(document.documentElement, { childList: true, subtree: true });
   /* town maps draw the moment the map library arrives, before the timer below can look: this runs ahead of the page's own load handler */
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { wrap(); lib(window.mapboxgl); lib(window.__isgGL); } }, true);
   var n = 0, t = setInterval(function () { wrap(); lib(window.mapboxgl); lib(window.__isgGL); if (++n > 600 || (window.ISG && ISG.popCard && ISG.popCard.__std && window.__isgGL && window.__isgGL.__isgStd)) clearInterval(t); }, 50);

@@ -59,11 +59,11 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 .isg-glc .isg-glc__go { margin: 14px 16px 16px; padding: 0; height: 42px; font: 500 14px/42px var(--isg-f-bub); letter-spacing: .02em; text-transform: none; }
 
 /* calm hover: what arrives fades in, what leaves fades out (northernwi.js) */
-.isg-ghost, .isg-ghost * { pointer-events: none !important; }
+.isg-fading, .isg-fading * { pointer-events: none !important; }
 .isg-gband .isg-wibox { transition: opacity .2s !important; }
 .isg-gband .isg-gzip { transition: fill-opacity .25s !important; }
 .isg-gband .isg-grt > *, .isg-gband .isg-gqr > * { animation: isg-calm .25s ease-out; }
-.isg-gband .isg-ghost > * { animation: none; }
+.isg-gband .isg-fading > * { animation: none; }
 .isg-sec-hero > .isg-glc.isg-glc { transition: opacity .16s ease-out; }
 
 /* sold homes on the Buyers page map */
@@ -89,12 +89,6 @@ html body .af-status-badge.af-status-badge:is([class*="--sold"], [class*="--clos
 html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .mapboxgl-popup-close-button.mapboxgl-popup-close-button { pointer-events: auto !important; right: 8px !important; top: 8px !important; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; color: #0c0f24 !important; font: 400 22px/32px Roboto, Arial, sans-serif !important; z-index: 2; }
 
 /* the search pages: the card in Lofty's popup, and the status words (the bubbles are in lofty.css) */
-html body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop) { padding: 0 !important; border: 0 !important; background: none !important; }
-html[data-isg-map="sold"] body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop) { left: 50% !important; width: var(--isg-card-wide) !important; border-radius: 0 !important; box-shadow: none !important; transform: translateX(-50%) !important; }
-html[data-isg-map="sold"] body .marker-pop:has(> .isg-lpop) > :not(.isg-lpop) { display: none !important; }
-html[data-isg-map="sold"] body .marker-pop > .isg-lpop { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
-html[data-isg-map="sold"] body .site-map .map-box *:has(.marker-house:hover) { z-index: 999 !important; }
-html body .marker-pop .isg-lpop .isg-mc { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: var(--isg-card-lift); }
 html body .lofty-status-tag.lofty-status-tag:is(.active, .comingsoon, [class*="coming" i]) { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="conting" i], [class*="pending" i], [class*="contract" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="sold" i], [class*="closed" i]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
