@@ -145,7 +145,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (window.isgLakeFit) window.isgLakeFit();
     })();
     var shy = [];
-    var turn = 0, busy = false, next1 = null, cover = null;
+    var turn = 0, busy = false, next1 = null, cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
     return function (done) {
       var b = svg.getBoundingClientRect();
@@ -158,15 +158,21 @@ function isgLakeMapDepth(get, chain, wtm) {
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
       /* several lakes at once: the frame is theirs, and one layout is slow enough on a phone */
       many && (tries = [[1, 12], [1, 10.5]]);
-      var left = tries.map(function () { return 1e9; }), asks = [[]], me = ++turn, still = cover || svg.cloneNode(true);
+      /* the order they are tried in: most likely winner first, measured on eight lakes at phone and computer size. A slow phone stops once it has spent half a second
+         and keeps the best so far, since eight layouts held the finished map back about four seconds there (Alex 2026-12-23: "the load times on these lake maps are
+         insanely long"). A map laid out before starts from what won last time and stops if it names as much */
+      var order = many ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
+      if (best) { order.splice(order.indexOf(best[0]), 1); order.unshift(best[0]); }
+      var left = tries.map(function () { return 1e9; }), asks = [[]], keep = [], me = ++turn, still = cover || svg.cloneNode(true);
       busy = true; next1 = done || next1;
       function step(i) {
         if (me !== turn) return;
-        if (i < tries.length) {
-          shy = asks[i]; left[i] = lay(b, tries[i][0], tries[i][1]);
+        var n = order[i], enough = i > 1 && performance.now() - began > 500 || i === 1 && best && left[last] <= best[1];
+        if (i < tries.length && !enough) {
+          shy = asks[i]; left[n] = lay(b, tries[n][0], tries[n][1]); last = n; keep[n] = shy;
           /* the next try keeps the prices away from every road this one could not name */
           asks[i + 1] = shy.concat((svg.getAttribute('data-bare') || '').split(', ').filter(function (n) { return n && shy.indexOf(n) < 0; }));
-          if (left[i]) {
+          if (left[n]) {
             if (!cover) {
               cover = still; cover.setAttribute('aria-hidden', 'true'); cover.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;background:#eee';
               [].forEach.call(cover.querySelectorAll('[id]'), function (e) { var old = 'url(#' + e.id + ')'; e.id += '-still'; [].forEach.call(cover.querySelectorAll('[mask],[clip-path],[fill]'), function (u) { ['mask', 'clip-path', 'fill'].forEach(function (k) { if (u.getAttribute(k) === old) u.setAttribute(k, 'url(#' + e.id + ')'); }); }); });
@@ -174,7 +180,8 @@ function isgLakeMapDepth(get, chain, wtm) {
             }
             return setTimeout(function () { step(i + 1); }, 0);
           }
-        } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; shy = asks[win]; lay(b, t[0], t[1]); }
+        } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; if (win !== last) { shy = keep[win]; lay(b, t[0], t[1]); } }
+        n = left.indexOf(Math.min.apply(0, left)); best = [n, left[n]];
         /* the phone page crops its map from this view each time it fits the first screen */
         svg.__isgFull = home.slice();
         homes.draw();
@@ -511,8 +518,9 @@ function isgLakeMapDepth(get, chain, wtm) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
         [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
       }
-      draw(svg, rec.map, d, whole, homes);
-      isgLakeShow();
+      function go() { draw(svg, rec.map, d, whole, homes); isgLakeShow(); }
+      /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
+      if (document.documentElement.classList.contains('isg-area-hold') || document.hidden) go(); else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); });
     });
   }
   wait(400);
