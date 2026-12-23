@@ -36,6 +36,9 @@
     ['Marinas', 'marina', 20, /marina/i, /park|association|storage/i],
     ['Golf', 'golf_course', 30, null, null], ['Similar Properties']];
   function kind(name) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === name) return i; }
+  /* pins Mapbox drops far from the store's own address, by street number and town. Found 2026-12-23 by checking all 1,042 addresses these lists can show
+     in our area against Mapbox's own address lookup; only these three were off. How to run it again: README. */
+  var MOVED = { '5159n|winter': [-91.0117, 45.8217], '11602|presque isle': [-89.7290, 46.2441], '11679|grantsburg': [-92.5835, 45.7714] };
   /* never shown, whatever list they turn up in (Alex 2026-12-22) */
   var NEVER = /smoke ?shop|tobacco|vape|vapor|cigar|liquor/i;
   /* the big home stores, however far, as long as the drive is under two hours (Alex 2026-12-22) */
@@ -175,30 +178,29 @@
         return all.filter(function (p) { return p.route ? p.route.distance / 1609.344 < flat(p.at) * 3 + 6 : !some; }).sort(function (a, b) { return a.route && b.route ? a.route.duration - b.route.duration : flat(a.at) - flat(b.at); });
       });
     }
+    /* One store is one row, at its own address. Mapbox lists many stores two or three times: under their own name and under the co-op, fuel brand
+       or old name. Same street number in the same town is the same store, and its own name wins. Restaurants are left alone: two can share a building. */
+    function rank(n) { return /^(hardware hank|ace hardware)$/i.test(n) ? 1 : /^true value$/i.test(n) ? 2 : /^do it best/i.test(n) ? 3 : /^(bp|amoco|cenex|citgo.*|mobil|shell|sunoco|exxon|marathon|holiday station.*)$|gas station$|lp gas|^atm/i.test(n) ? 2 : /emergency|urgent care|walk-in|^er -|memorial|sacred heart|flambeau|maintenance|storage/i.test(n) ? 2 : 0; }
+    function door(p) { var m = String(p.address || '').match(/^[A-Z]*[0-9]+[A-Z]?(?![A-Za-z])/i); return m ? m[0].toLowerCase() + '|' + (p.place_formatted || '').split(',')[0].toLowerCase() : ''; }
     function places(k) {
       return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
-        var had = {};
-        return (j.features || []).filter(function (f) { var n = f.properties.name, a = f.properties.address || n; if (NEVER.test(n + ' ' + (f.properties.poi_category || []).slice(0, 1)) || had[n] || had[a] || (k[3] && !k[3].test(n)) || (k[4] && k[4].test(n)) || flat(f.geometry.coordinates) > k[2]) return false; had[n] = had[a] = 1; return true; })
-          .map(function (f) { return { name: f.properties.name, at: f.geometry.coordinates, sub: [calm(f.properties.address), (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; })
-          .sort(function (a, b) { return flat(a.at) - flat(b.at); });
-      });
-    }
-    /* a store listed twice, once by its own name and once by the co-op it buys from, is one store: keep its own name */
-    function stores() {
-      var bare = /^(true value|do it best|ace hardware|hardware hank)$/i, k = KINDS[kind('Hardware')];
-      return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
-        var out = [];
+        var out = [], had = {};
         (j.features || []).map(function (f) {
-          var p = f.properties, town = (p.place_formatted || '').split(',')[0];
-          return { name: p.name, at: f.geometry.coordinates, sub: [calm(p.address), town].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', '), door: (String(p.address || '').match(/^[A-Z]?[0-9]+/i) || [''])[0] + '|' + town, bare: bare.test(p.name) };
-        }).filter(function (p) { return k[3].test(p.name) && !k[4].test(p.name) && !NEVER.test(p.name) && flat(p.at) <= k[2]; })
-          .sort(function (a, b) { return a.bare - b.bare; }).forEach(function (p) {
-            var twin = out.some(function (q) { return (p.door.charAt(0) !== '|' && q.door === p.door) || (/^(true value|do it best)$/i.test(p.name) && Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69) < .12); });
+          var p = f.properties, d = door(p);
+          return { name: String(p.name).replace(/^ER - /, ''), rank: rank(p.name), cat: (p.poi_category || []).slice(0, 1), at: MOVED[d] || f.geometry.coordinates, door: d, sub: [calm(p.address), (p.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') };
+        }).filter(function (p) { return !NEVER.test(p.name + ' ' + p.cat) && !(k[3] && !k[3].test(p.name)) && !(k[4] && k[4].test(p.name)) && flat(p.at) <= k[2]; })
+          .sort(function (a, b) { return a.rank - b.rank || flat(a.at) - flat(b.at); }).forEach(function (p) {
+            var twin = out.some(function (q) {
+              return (k[0] !== 'Dining' && p.door && q.door === p.door) ||
+                (/^(true value|do it best)$/i.test(p.name) && Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69) < .12);
+            });
             if (!twin) out.push(p);
           });
-        return out.sort(function (a, b) { return flat(a.at) - flat(b.at); });
+        /* a chain shows once, at its nearest store; hardware brands are many separate stores, so they all stay */
+        return out.sort(function (a, b) { return flat(a.at) - flat(b.at); }).filter(function (p) { if (k[0] === 'Hardware') return true; var n = p.name.toLowerCase(); if (had[n]) return false; return had[n] = 1; });
       });
     }
+    function stores() { return places(KINDS[kind('Hardware')]); }
     function bigStores() {
       return Promise.all(BIG.map(function (q) {
         return get('search/searchbox/v1/forward?q=' + encodeURIComponent(q[0]) + '&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=5&country=us&types=poi&language=en').then(function (j) {
