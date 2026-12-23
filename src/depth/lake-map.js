@@ -68,7 +68,7 @@ function isgLakeMapDepth(get, chain) {
     lakes.forEach(function (d) { (d.road || []).forEach(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([r[2][i], r[2][i + 1]]);
       /* highways are on the page's map already, with their badges */
-      if (/(Hwy|Highway) /.test(r[0]) && refs.indexOf(r[0].split(' ').pop()) >= 0) return;
+      if (/(Hwy|Highway) /.test(r[0]) && !/\bOld\b/.test(r[0]) && refs.indexOf(r[0].split(' ').pop()) >= 0) return;
       if (!r[1] && !(r[3] >= 2)) return;
       /* one the page's map lacks gets the same sign as the rest, never its name written out */
       var hw = r[1] && r[0].match(/^(?:(County) |US )?Hwy ([A-Z0-9]{1,3})$/);
