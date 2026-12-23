@@ -138,6 +138,7 @@ function isgLakeHomes(svg, map, wtm) {
     var m = svg.getScreenCTM(), b = box.getBoundingClientRect();
     if (!m || !layer) return;
     me.at.forEach(function (s) {
+      if (!s.g) return;   /* placed but not drawn yet: the map moved while it was still being laid out */
       var x = s.h.p[0] * m.a + m.e - b.left, y = s.h.p[1] * m.d + m.f - b.top, dx = (s.r[0] + s.r[2]) / 2 - s.a[0], dy = (s.r[1] + s.r[3]) / 2 - s.a[1];
       var out = x < 0 || y < 0 || x > b.width || y > b.height;
       s.g.style.display = s.el.style.display = out ? 'none' : '';
