@@ -139,9 +139,9 @@
   X.text = function (k) { return X.OK[k] || location.search.indexOf('text=new') > -1 ? X.COPY[k] || [] : []; };
   var med = function (a) { a.sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
   X.all = function (c, sort) {
-    var out = [], go = function (p) {
+    var out = [], first = 0, go = function (p) {
       return fetch('/wp-admin/admin-ajax.php?action=lofty_idx_api&path=/search/realTimeListings&condition=' + encodeURIComponent(JSON.stringify(c)) + '&pageSize=100&page=' + p + '&currPage=' + p + '&listingSort=' + sort + '&listingType=all-listing&timezone=GMT-0500')
-        .then(function (r) { return r.json(); }).then(function (j) { var L = (j.data || {}).listings || []; out = out.concat(L); return L.length === 100 && p < 8 ? go(p + 1) : { n: j.data.counts, L: out }; });
+        .then(function (r) { return r.json(); }).then(function (j) { var L = (j.data || {}).listings || []; if (p === 1) { first = (j.data || {}).counts; } out = out.concat(L); return L.length === 100 && p < 8 ? go(p + 1) : { n: first, L: out }; });
     };
     return go(1);
   };
