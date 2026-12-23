@@ -27,3 +27,9 @@ html body .house-status.house-status:is(.sold, .Sold, .closed, .Closed):not(.det
 .marker-pop.isg-full .container-top { position: relative !important; }
 .marker-pop.isg-full .isg-mc { width: 100%; max-width: none; box-shadow: none; }
 .marker-pop.isg-full .isg-mc__go { color: #fff !important; }
+/* this site's own names for the same typefaces */
+.marker-pop .isg-mc { font-family: font-Roboto-400, Roboto, Arial, sans-serif; }
+.marker-pop .isg-mc__street { font-family: font-Manrope-800, Manrope, Arial, sans-serif; }
+.marker-pop .isg-mc__fact b { font-family: font-Manrope-700, Manrope, Arial, sans-serif; }
+.marker-pop .isg-mc__go { font-family: font-Roboto-500, Roboto, Arial, sans-serif; }
+.marker-pop.isg-full .house-price { font-family: font-Manrope-800, Manrope, Arial, sans-serif !important; }

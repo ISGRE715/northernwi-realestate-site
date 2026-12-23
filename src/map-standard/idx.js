@@ -48,6 +48,19 @@
     pop.appendChild(box);
     pop.classList.add("isg-full");
   }
+  // Lofty always opens the card above its bubble, where the edge of the map can cut it off.
+  function place(pop) {
+    var map = pop.closest(".map-box");
+    if (!map) return;
+    pop.style.cssText = "";
+    var m = map.getBoundingClientRect(), r = pop.getBoundingClientRect(), pin = pop.parentNode.getBoundingClientRect();
+    if (r.top < m.top + 6 && m.bottom - pin.bottom > pin.top - m.top) {
+      pop.style.setProperty("top", pin.height + 10 + "px", "important");
+      pop.style.setProperty("bottom", "auto", "important");
+    }
+    var over = r.left < m.left + 6 ? m.left + 6 - r.left : r.right > m.right - 6 ? m.right - 6 - r.right : 0;
+    if (over) pop.style.setProperty("margin-left", Math.round(over) + "px", "important");
+  }
   function look() {
     queued = 0;
     var root = document.documentElement, sold = /^\/sold-listing\/?$/.test(location.pathname);
@@ -60,6 +73,7 @@
       var held = list.every(function (h) { return HELD.test(h.listingStatus || "") && !SOLD.test(h.listingStatus || ""); });
       if (shape && shape.classList.contains("isg-held") !== held) shape.classList.toggle("isg-held", held);
       if (pop && pop.classList.contains("single") && list.length === 1) card(pop, list[0]);
+      if (pop) place(pop);
     });
   }
   var queued = 0;
