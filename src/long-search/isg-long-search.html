@@ -1,0 +1,31 @@
+<script id="isg-long-search">
+/* ISG long searches (2026-12-22). Lofty's search answers with nothing once the request address passes about 1,000
+   characters: the ten counties in both spellings plus a few filters showed "0 Properties Available". A long search is
+   sent as a form post instead, which has no such limit.
+   Goes in the Head box right BEFORE isg-status-switch, so it sees the address after the status and county blocks have
+   changed it. No backslashes. Rollback: delete this block. */
+(function(){
+  if(window.__isgLongSearch)return;window.__isgLongSearch=1;
+  var MAX=900,FORM='application/x-www-form-urlencoded; charset=UTF-8';
+  function cut(m,u){
+    if(m&&String(m).toUpperCase()!=='GET')return null;
+    u=String(u);var i=u.indexOf('?');if(i<0||u.length<MAX||u.indexOf('action=lofty_idx_api')<0)return null;
+    return {u:u.slice(0,i)+'?action=lofty_idx_api',b:u.slice(i+1).split('#')[0]};
+  }
+  var X=XMLHttpRequest.prototype,open=X.open,send=X.send;
+  X.open=function(m,url){
+    var a=[].slice.call(arguments),c=cut(m,url);this.__isgLong=c?c.b:null;
+    if(c){a[0]='POST';a[1]=c.u;}
+    return open.apply(this,a);
+  };
+  X.send=function(b){
+    if(this.__isgLong){this.setRequestHeader('Content-Type',FORM);return send.call(this,this.__isgLong);}
+    return send.call(this,b);
+  };
+  if(window.fetch){var f=window.fetch;window.fetch=function(i,n){
+    var c=typeof i==='string'?cut(n&&n.method,i):null;if(!c)return f.call(this,i,n);
+    var h=new Headers((n&&n.headers)||{});h.set('Content-Type',FORM);
+    return f.call(this,c.u,Object.assign({},n,{method:'POST',headers:h,body:c.b}));
+  };}
+})();
+</script>
