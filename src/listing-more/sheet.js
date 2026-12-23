@@ -88,7 +88,7 @@
       var a = F.filter(function (f) { return q[0].test(f.k); })[0], b = F.filter(function (f) { return q[1].test(f.k); })[0]; if (a && b && a.v === b.v) used[a.k] = 1;
     });
     /* left out unless there is room at the end, and never when the sheet already says the same thing */
-    var spare = F.filter(function (f) { return !used[f.k] && /^(area|purchase type|listing terms)$/i.test(f.k); });
+    var spare = F.filter(function (f) { return !used[f.k] && /^listing terms$/i.test(f.k); });
     F.forEach(function (f) { if (/^(bedrooms|square footage|state|area|source|property sub-type|purchase type|listing terms|sold price|sold date)$/i.test(f.k)) used[f.k] = 1; });
     var feat = /interior|exterior|rooms|others|community|water|utilit/i, G = F.filter(function (f) { return !used[f.k] && !feat.test(f.sec); }), H = F.filter(function (f) { return !used[f.k] && feat.test(f.sec); });
     function cols(name, L) { if (!L.length) return null; var d = mk('div', 's-cols', bar(name)); L.forEach(function (f) { row(d, f.k, f.v); }); return d; }
