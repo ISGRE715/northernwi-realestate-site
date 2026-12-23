@@ -116,6 +116,24 @@ function isgNearest(points, most, W, H) {
   at.add = add;
   return at;
 }
+/* free distance around a box (centre, width, height), up to `most`, to lists of points sorted into 16 px squares, so only the few beside the box are read.
+   skip: the list left out, unless `but` says its point at that place counts all the same */
+function isgSpots(lists) {
+  var S = 16, bin = {};
+  lists.forEach(function (l, n) { for (var i = 0; i < l.length; i++) { var k = Math.floor(l[i][0] / S) + 4096 + 8192 * (Math.floor(l[i][1] / S) + 4096); (bin[k] || (bin[k] = [])).push([l[i][0], l[i][1], n, i]); } });
+  return function (x, y, w, h, most, skip, but) {
+    var a = Math.floor((x - w / 2 - most) / S) + 4096, b = Math.floor((x + w / 2 + most) / S) + 4096, c = Math.floor((y - h / 2 - most) / S) + 4096, d = Math.floor((y + h / 2 + most) / S) + 4096, m = most;
+    for (var j = c; j <= d; j++) for (var i = a; i <= b; i++) {
+      var q = bin[i + 8192 * j];
+      if (q) for (var n = 0; n < q.length; n++) {
+        if (q[n][2] === skip && !(but && but(q[n][3]))) continue;
+        var g = Math.hypot(Math.max(0, Math.abs(q[n][0] - x) - w / 2), Math.max(0, Math.abs(q[n][1] - y) - h / 2));
+        if (g < m) { m = g; if (!m) return 0; }
+      }
+    }
+    return m;
+  };
+}
 /* is a spot inside any of these outlines (px), on the same kind of table */
 function isgWithin(rings, W, H) {
   var P = 40, w = Math.ceil((W + 2 * P) / 2) + 1, h = Math.ceil((H + 2 * P) / 2) + 1, t = new Uint8Array(w * h);
