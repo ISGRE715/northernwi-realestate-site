@@ -1,7 +1,7 @@
 # "About {town}" text for area pages
 
 - `about.json`: page slug to the HTML for the empty text widget `widget_2pleepchq800` in the page's "About {town}" section. `copy.txt` is the same text in the form the copy scan reads.
-- Batch 1 (2026-12-22): Bayfield, Washburn, Superior, Iron River, Cable, Hayward, Spooner, Cornucopia, Port Wing. Scan clean, two cold reads. NOT live yet.
+- Batch 1 (2026-12-22): Bayfield, Washburn, Superior, Iron River, Cable, Hayward, Spooner, Cornucopia, Port Wing. Scan clean, two cold reads. Live since 2026-12-23, 12:01 to 12:26 AM CT (all nine matched signed out).
 - The widget was empty on all nine when read signed out on 2026-12-22, so the rollback is an empty widget.
 - The city of Ashland page already has text there of unknown author; it is left alone.
 
