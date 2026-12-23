@@ -72,7 +72,7 @@
     if (IDX) { addr = [].filter.call(head.querySelectorAll('.address .street, .address-container .street'), function (e) { return e.textContent.trim(); })[0]; street = addr ? txt(addr.parentNode, '.street') : ''; city = addr ? txt(addr.parentNode, '.city') : ''; }
     if (city && street.slice(-city.length) === city) street = street.slice(0, -city.length).trim();
     /* the city always starts the second line (Alex 2026-12-22) */
-    var at = mk('div', 's-addr', mid, street); if (city) mk('div', '', at, city.replace(/ ([0-9]{5})/, '\u00a0$1'));
+    var line = mk('div', 's-addr', mid, street); if (city) mk('div', '', line, city.replace(/ ([0-9]{5})/, '\u00a0$1'));
     var status = txt(head, IDX ? '.count-sold-date .sold-date, .house-status .status-text' : '.isg-ld-status'), listStatus = take(/^listing status$/i), upd = IDX ? [].map.call(head.querySelectorAll('.mls-provided-container'), function (x) { return x.textContent.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x.indexOf(' on market') > 0; })[0] || '' : txt(head, '.isg-updated');
     row(mid, 'Price', txt(head, IDX ? '.price-number, .first-price' : '.lofty-mls-price')); row(mid, 'Status', status || listStatus); row(mid, 'MLS #', take(/^mls (listing )?(id|#|number)$/i).replace(/^[A-Z]{3}(?=[0-9])/, ''));
     head.querySelectorAll('.isg-cnt').forEach(function (x) { row(mid, txt(x, 'small'), txt(x, 'b')); });
