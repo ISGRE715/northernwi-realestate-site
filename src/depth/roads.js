@@ -108,7 +108,9 @@ function isgNearest(points, most, W, H) {
     var x = (p[0] + P) / 2, y = (p[1] + P) / 2, a = Math.max(0, Math.ceil(x - r)), b = Math.min(w - 1, Math.floor(x + r)), c = Math.max(0, Math.ceil(y - r)), d = Math.min(h - 1, Math.floor(y + r));
     for (var j = c; j <= d; j++) for (var i = a, dy = (j - y) * (j - y), k = j * w + a; i <= b; i++, k++) { var m = 4 * ((i - x) * (i - x) + dy); if (m < t[k]) t[k] = m; }
   }
-  points.forEach(add);
+  /* a big lake has thousands of points on top of each other at this size: one within a couple of px of a painted one adds nothing */
+  if (points.length < 3000) points.forEach(add);
+  else points.forEach(function (p) { var i = Math.round((p[0] + P) / 2), j = Math.round((p[1] + P) / 2); if (i < 0 || j < 0 || i >= w || j >= h || t[j * w + i] > 2) add(p); });
   function at(x, y) {
     var i = Math.round((x + P) / 2), j = Math.round((y + P) / 2);
     return i < 0 || j < 0 || i >= w || j >= h ? most : Math.sqrt(t[j * w + i]);
@@ -121,14 +123,15 @@ function isgNearest(points, most, W, H) {
 function isgSpots(lists) {
   var S = 16, bin = {};
   lists.forEach(function (l, n) { for (var i = 0; i < l.length; i++) { var k = Math.floor(l[i][0] / S) + 4096 + 8192 * (Math.floor(l[i][1] / S) + 4096); (bin[k] || (bin[k] = [])).push([l[i][0], l[i][1], n, i]); } });
-  return function (x, y, w, h, most, skip, but) {
+  /* least: stops as soon as the distance is known to be no better than this */
+  return function (x, y, w, h, most, skip, but, least) {
     var a = Math.floor((x - w / 2 - most) / S) + 4096, b = Math.floor((x + w / 2 + most) / S) + 4096, c = Math.floor((y - h / 2 - most) / S) + 4096, d = Math.floor((y + h / 2 + most) / S) + 4096, m = most;
     for (var j = c; j <= d; j++) for (var i = a; i <= b; i++) {
       var q = bin[i + 8192 * j];
       if (q) for (var n = 0; n < q.length; n++) {
         if (q[n][2] === skip && !(but && but(q[n][3]))) continue;
         var g = Math.hypot(Math.max(0, Math.abs(q[n][0] - x) - w / 2), Math.max(0, Math.abs(q[n][1] - y) - h / 2));
-        if (g < m) { m = g; if (!m) return 0; }
+        if (g < m) { m = g; if (!m || m <= least) return m; }
       }
     }
     return m;
