@@ -86,7 +86,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     }
     return near[0].d < 40 ? [near[0].o] : [];
   }
-  function state_of(x) { var s = String(x.listingStatus || ''); return /contract|contingen|pending/i.test(s) ? 'Under contract' : /coming/i.test(s) ? 'Coming soon' : 'For sale'; }
+  function state_of(x) { var s = String(x.listingStatus || ''); return /pending/i.test(s) ? 'Pending' : /contract|contingen/i.test(s) ? 'Contingent' : /coming/i.test(s) ? 'Coming soon' : 'For sale'; }
 
   host.classList.add('isg-cm');
   host.innerHTML = '';
@@ -182,7 +182,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var c = b.lots.map(function (o) { return at(heart(o.ring)); }), n = c.length, e = document.createElement('a');
       b.at = [c.reduce(function (t, q) { return t + q[0]; }, 0) / n, c.reduce(function (t, q) { return t + q[1]; }, 0) / n];
       if (b.at[0] < 20 || b.at[1] < 10 || b.at[0] > W - 20 || b.at[1] > H - 10) return;
-      e.className = 'isg-cm__pin isg-bub' + (state_of(b.x) === 'Under contract' ? ' is-held' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = short(b.x.price);
+      e.className = 'isg-cm__pin isg-bub' + (/Pending|Contingent/.test(state_of(b.x)) ? ' is-held' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = short(b.x.price);
       e.setAttribute('aria-label', state_of(b.x) + ', $' + comma(b.x.price) + ', ' + b.lots.map(function (o) { return o.name; }).join(' and ')); e.style.left = b.at[0].toFixed(1) + 'px'; e.style.top = b.at[1].toFixed(1) + 'px';
       if (mouse) { e.addEventListener('mouseenter', function () { peek(b); }); e.addEventListener('mouseleave', leave); }
       e.addEventListener('focus', function () { if (mouse) peek(b); }); e.addEventListener('blur', function (v) { if (mouse && !pop.contains(v.relatedTarget)) peek(null); });
