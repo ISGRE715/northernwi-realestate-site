@@ -57,6 +57,8 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 .isg-glc .isg-glc__tv { margin-top: 0; }
 .isg-glc .isg-glc__td { color: #686672; }
 .isg-glc .isg-glc__go { margin: 14px 16px 16px; padding: 0; height: 42px; font: 500 14px/42px var(--isg-f-bub); letter-spacing: .02em; text-transform: none; }
+.isg-glc.isg-glc.isg-glc * { letter-spacing: 0 !important; }
+.isg-glc.isg-glc .isg-glc__go { text-transform: capitalize !important; }
 
 /* calm hover: what arrives fades in, what leaves fades out (northernwi.js) */
 .isg-fading, .isg-fading * { pointer-events: none !important; }
