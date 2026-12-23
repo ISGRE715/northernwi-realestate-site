@@ -173,11 +173,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           /* the next try keeps the prices away from every road this one could not name */
           asks[i + 1] = shy.concat((svg.getAttribute('data-bare') || '').split(', ').filter(function (n) { return n && shy.indexOf(n) < 0; }));
           if (left[n]) {
-            if (!cover) {
-              cover = still; cover.setAttribute('aria-hidden', 'true'); cover.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;background:#eee';
-              [].forEach.call(cover.querySelectorAll('[id]'), function (e) { var old = 'url(#' + e.id + ')'; e.id += '-still'; [].forEach.call(cover.querySelectorAll('[mask],[clip-path],[fill]'), function (u) { ['mask', 'clip-path', 'fill'].forEach(function (k) { if (u.getAttribute(k) === old) u.setAttribute(k, 'url(#' + e.id + ')'); }); }); });
-              svg.parentNode.insertBefore(cover, svg.nextSibling);
-            }
+            lid();
             return setTimeout(function () { step(i + 1); }, 0);
           }
         } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; if (win !== last) { shy = keep[win]; lay(b, t[0], t[1]); } }
@@ -187,11 +183,32 @@ function isgLakeMapDepth(get, chain, wtm) {
         homes.draw();
         busy = false;
         var go = next1; next1 = null;
+        if (cover) { lift(cover); cover = null; }
         if (go) go();
-        if (cover) { cover.remove(); cover = null; }
       }
+      /* the picture the visitor has been looking at stays on top while the names are worked out */
+      function lid() {
+        if (cover) return;
+        cover = still; cover.setAttribute('aria-hidden', 'true'); cover.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;background:#eee';
+        [].forEach.call(cover.querySelectorAll('[id]'), function (e) { var old = 'url(#' + e.id + ')'; e.id += '-still'; [].forEach.call(cover.querySelectorAll('[mask],[clip-path],[fill]'), function (u) { ['mask', 'clip-path', 'fill'].forEach(function (k) { if (u.getAttribute(k) === old) u.setAttribute(k, 'url(#' + e.id + ')'); }); }); });
+        svg.parentNode.insertBefore(cover, svg.nextSibling);
+      }
+      if (seen()) lid();
       step(0);
     };
+    function seen() { return !document.hidden && !document.documentElement.classList.contains('isg-area-hold') && !svg.closest('.isg-hmw'); }
+    /* the finished map takes over without a jump: the picture on top glides to the new view as it fades, so the lake is one lake all the way
+       (Alex dislikes a map that shifts after it shows). Only the picture moves; the map under it is being measured and stands still */
+    function lift(old) {
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen() || calm || !old.animate) { old.remove(); return; }
+      var a = (old.getAttribute('viewBox') || '').split(' ').map(Number), v = (svg.getAttribute('viewBox') || '').split(' ').map(Number), b = svg.getBoundingClientRect(), k = a[2] / v[2], to = 'none';
+      if (k > .5 && k < 2 && Math.abs(a[2] / a[3] / (v[2] / v[3]) - 1) < .03) to = 'translate(' + ((a[0] - v[0]) / v[2] * b.width).toFixed(2) + 'px,' + ((a[1] - v[1]) / v[3] * b.height).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+      old.style.transformOrigin = '0 0';
+      var run = old.animate([{ transform: to === 'none' ? 'none' : 'translate(0px,0px) scale(1)', opacity: 1 }, { transform: to, opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' });
+      run.onfinish = run.oncancel = function () { old.remove(); };
+      [].forEach.call(svg.parentNode.querySelectorAll('.isg-whm'), function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' }); });
+    }
     function lay(b, out, type) {
       home = view(b, out);
       map.w = home[2]; map.h = home[3];
@@ -424,7 +441,10 @@ function isgLakeMapDepth(get, chain, wtm) {
       });
     }
     function place() { set(number); }
-    function number() {
+    /* on a computer the map comes up once, finished */
+    var up = false;
+    function number() { write(); if (!up) { up = true; isgLakeShow(); } }
+    function write() {
       var b = svg.getBoundingClientRect(), ctm = svg.getScreenCTM();
       if (b.width < 100 || !ctm) return;
       var k = ctm.a, size = b.width < 600 ? 10 : 12, STEP = 3, taken = [];
@@ -518,12 +538,13 @@ function isgLakeMapDepth(get, chain, wtm) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
         [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
       }
-      function go() { draw(svg, rec.map, d, whole, homes); isgLakeShow(); }
+      function go() { draw(svg, rec.map, d, whole, homes); setTimeout(isgLakeShow, 1500); }
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
       if (document.documentElement.classList.contains('isg-area-hold') || document.hidden) go(); else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); });
     });
   }
   wait(400);
+  isgSteadyCounty();
 }
 
 /* On computers the site keeps everything in the map's place hidden until the listings map has its homes and has stood still, up to 12 seconds.
@@ -536,6 +557,27 @@ function isgLakeShow() {
   box.classList.remove('isg-hmw');
   /* the site's own timer adds the class once, when it first finds the map */
   setTimeout(function () { box.classList.remove('isg-hmw'); }, 200);
+}
+
+/* Phones: two of the site's scripts take turns on the county line over the lake's name, one writing it on one line and one letting it wrap, and the whole page
+   moved up and down with it while loading. The header block sizes the line to fit beside the logo square, so one line is held. */
+function isgSteadyCounty() {
+  (function look(n) {
+    var line = document.querySelector('#isg-sec-hero .isg-kicker');
+    if (!line) { if (n) setTimeout(function () { look(n - 1); }, 50); return; }
+    var told = 0;
+    function hold() {
+      if (window.innerWidth > 767 || !document.documentElement.classList.contains('isg-aph')) return;
+      if (line.style.getPropertyValue('white-space') !== 'nowrap' || !line.style.getPropertyPriority('white-space')) line.style.setProperty('white-space', 'nowrap', 'important');
+      /* sized while it still wrapped, the line can be too long for one: the header lays itself out again at once, not seconds later in front of the visitor */
+      if (told === window.innerWidth || !window.ISG_APH || !window.ISG_APH.lay) return;
+      told = window.innerWidth; window.ISG_APH.lay();
+      var r = document.createRange(); r.selectNodeContents(line);
+      if (r.getBoundingClientRect().right > document.documentElement.clientWidth) told = 0;
+    }
+    window.addEventListener('resize', hold);
+    hold(); new MutationObserver(hold).observe(line, { attributes: true, attributeFilter: ['style'] });
+  })(400);
 }
 
 /* A lake on a chain that has its own page links up to it, right under the lake's name.
