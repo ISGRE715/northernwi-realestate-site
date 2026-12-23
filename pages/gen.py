@@ -17,3 +17,7 @@ def page(name,sections):
     assert '\\' not in js+twig and '\u2014' not in twig
     json.dump({'twig':twig,'javascript':js},open(P+'payload-%s.json'%name,'w')); open(P+'%s.html'%name,'w').write(twig)
     print(name,len(twig))
+TEAM=[('Alexander Dempsey','/alexander-dempsey/','alexander-dempsey','715-681-2879'),('David Shaffer','/dave-shaffer/','dave-shaffer','715-203-1828'),('Giselle Smith','/giselle-smith/','giselle-smith','715-200-4392')]
+def team(kick,h2,lead):
+    c=''.join('<a class="pg-card" href="%s"><img src="https://assets.agentfire3.com/uploads/sites/2744/2026/12/%s-headshot.jpg" alt="%s" loading="lazy"><div class="pg-cbd"><b>%s</b><span>REALTOR®</span><span class="pg-tel">%s</span><span class="pg-go">View profile</span></div></a>'%(u,f,n,n,t) for n,u,f,t in TEAM)
+    return '<section class="pg-team"><div class="pg-wrap"><span class="pg-kick">%s</span><h2>%s</h2>%s<div class="pg-cards">%s</div></div></section>'%(kick,h2,'<p class="pg-lead">%s</p>'%lead if lead else '',c)
