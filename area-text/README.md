@@ -28,3 +28,16 @@
 - Winter: winterwi.com; howsyourriver.com Lake Winter landing.
 - La Pointe: townoflapointewi.gov about; madferry.com winter crossings; dnr.wisconsin.gov Big Bay.
 - Drummond: drummondwi.com community park and recreation; fs.usda.gov Drummond trail and Two Lakes.
+
+## Batch 3 (2026-12-23): Rice Lake, Cumberland, Chetek, Ladysmith, Shell Lake, Grantsburg, Siren, Webster, Barnes, Herbster
+`about-batch3.json`, `copy-batch3.txt`. Scan clean with batches 1 and 2, one cold read and its fixes applied. NOT saved to the site yet; page ids not looked up; confirm each widget is empty first.
+- Rice Lake: ricelakechamber.org attractions; DNR boat landing 1206; practicelink.com hospital; dnr.wisconsin.gov Tuscobia. (A "Rice Lake" parks PDF from bolton-menk is the Minnesota city, never use it.)
+- Cumberland: Wikipedia; DNR waterDetail 15718; cityofcumberland.net; travelwisconsin.com; thedyrt.com Eagle Point.
+- Chetek: chetek.squarespace.com lakes and parks.
+- Ladysmith: ruskcountywi.com Riverview Trail and ATV; howsyourriver.com Memorial Park; DNR Flambeau Mine brochure.
+- Shell Lake: shelllake.org; washburncounty.org.
+- Grantsburg: villageofgrantsburg.gov attractions; dnr.wisconsin.gov Crex; crexmeadows.org plan.
+- Siren: islands.com; dnr.wisconsin.gov Crooked Lake, Gandy Dancer, Clam Lake Wildlife Area.
+- Webster: dnr.wisconsin.gov Yellow Lake and Yellow Lake fishery area; websterwisconsin.com.
+- Barnes: townofbarneswi.gov lakes and parks.
+- Herbster: cloverwi.gov; Wikipedia; herbsterwisconsin.com; dnr.wisconsin.gov Bark Bay Slough.
