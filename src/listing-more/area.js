@@ -389,12 +389,16 @@
     function nudge() {
       var id = 'isg-near-nudge'; try { if (sessionStorage.getItem(id)) return; } catch (e) { }
       if (!stack.matches || calmly() === 'auto' || !side.animate || !window.IntersectionObserver) return;
-      var gone = 0, wait = 0, io = new IntersectionObserver(function (L) {
-        clearTimeout(wait); if (gone || !L[L.length - 1].isIntersecting) return;
-        wait = setTimeout(function () { if (gone || side.scrollLeft > 2) return; stop(); try { sessionStorage.setItem(id, '1'); } catch (e) { } pages.forEach(function (q) { if (q) q.el.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .45 }, { transform: 'none' }], { duration: 1000, easing: 'ease-in-out' }); }); }, 700);
-      }, { threshold: .8 });
-      function stop() { gone = 1; clearTimeout(wait); io.disconnect(); }
-      side.addEventListener('touchstart', stop, { passive: true, once: true }); io.observe(side);
+      var gone = 0, wait = 0, seen = false, held = false;
+      function arm() { clearTimeout(wait); if (!gone && seen && !held) wait = setTimeout(go, 700); }
+      function go() {
+        gone = 1; io.disconnect(); if (side.scrollLeft > 2) return; try { sessionStorage.setItem(id, '1'); } catch (e) { }
+        pages.forEach(function (q) { if (q) q.el.animate([{ transform: 'none' }, { transform: 'translateX(-56px)', offset: .45 }, { transform: 'none' }], { duration: 1000, easing: 'ease-in-out' }); });
+      }
+      var io = new IntersectionObserver(function (L) { seen = L[L.length - 1].isIntersecting; arm(); }, { threshold: .8 });
+      side.addEventListener('touchstart', function () { held = true; arm(); }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(function (t) { side.addEventListener(t, function (e) { held = e.touches.length > 0; arm(); }, { passive: true }); });
+      io.observe(side);
     }
     /* the page the thumb came to rest on is the one the map shows */
     var rest = 0;
