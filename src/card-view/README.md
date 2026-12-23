@@ -1,6 +1,8 @@
 # Listing card tap button
 
 Head box blocks `isg-card-view-css` and `isg-card-view`, just before `isg-type-css`.
-On touch screens the bundle's first tap on a listing card lifts it (`is-tap`) and the second opens the listing.
-These blocks shade the photo and show View Listing while the card is lifted, and make a tap outside put it back.
+A finger tap on a listing card (`.cbw-slider-listing`) lifts it, shades the photo and shows View Listing.
+The next tap opens the listing; a tap outside puts the card back. A mouse click is unchanged.
+Runs on every page, from the finger that touched the screen (`pointerType`), never from `(hover: none)`:
+some Android phones report that they can hover, and the bundle's own two taps run only on area guide pages.
 Rollback: delete both blocks.

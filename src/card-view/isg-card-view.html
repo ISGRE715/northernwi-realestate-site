@@ -1,60 +1,59 @@
 <style id="isg-card-view-css">
-/* Touch screens: a listing card's first tap shades the photo and shows a View Listing button (Alex 2026-12-23).
+/* A finger tap on a listing card lifts it, shades the photo and shows a View Listing button; the next tap opens it (Alex 2026-12-23).
+   Keyed to the finger, never to (hover:none): some Android phones say they can hover.
    Button copies the site's phone secondary button (white, 1px black, Roboto 500 14px capitals). */
-@media (hover:none){
 .cbw-slider-listing .isg-cv{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-top:60px;background:rgba(12,15,36,.55);opacity:0;pointer-events:none;transition:opacity .2s ease;}
 .cbw-slider-listing.is-tap .isg-cv{opacity:1;}
 .cbw-slider-listing.is-tap .cbw-slider-listing__price{z-index:4;}
 .cbw-slider-listing .isg-cv__btn{display:flex;align-items:center;justify-content:center;height:44px;padding:0 20px;box-sizing:border-box;background:#fff;color:#000;border:1px solid #000;font:500 14px/1 Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
-/* A phone can leave a card "hovered" after it is dismissed; it goes back down with the button. */
-.isg-cardtap .cbw-slider-listing:hover:not(.is-tap):not(#isg-x) .cbw-slider-listing__cover,.isg-cardtap .cbw-slider-listing:hover:not(.is-tap):not(#isg-x) .cbw-slider-listing__details{top:0;}
+.isg-cardtap .cbw-slider-listing.is-tap:not(#isg-x) .cbw-slider-listing__cover,.isg-cardtap .cbw-slider-listing.is-tap:not(#isg-x) .cbw-slider-listing__details{top:-60px;}
+.isg-cardtap .cbw-slider-listing.is-tap:not(#isg-x) .cbw-slider-listing__specs{top:calc(100% - 60px) !important;}
+/* A phone can leave a card "hovered" after it is put back; it goes down with the button. */
+.isg-cardtap .cbw-slider-listing:not(.is-tap):not(#isg-x) .cbw-slider-listing__cover,.isg-cardtap .cbw-slider-listing:not(.is-tap):not(#isg-x) .cbw-slider-listing__details{top:0;}
 .isg-cardtap .cbw-slider-listing:hover:not(.is-tap):not(#isg-x) .cbw-slider-listing__specs{top:calc(100% + 2px) !important;}
 /* Lake map cards already show their specs and never slide up. */
 .isg-gmb__card .cbw-slider-listing .isg-cv,.isg-gmb__card.cbw-slider-listing .isg-cv{padding-top:0;}
-}
-@media (hover:none) and (prefers-reduced-motion:reduce){.cbw-slider-listing .isg-cv{transition:none;}}
+@media (prefers-reduced-motion:reduce){.cbw-slider-listing .isg-cv{transition:none;}}
 </style>
 <script id="isg-card-view">
 (function(){
-  if(!window.matchMedia||!window.matchMedia('(hover: none)').matches){return;}
-  var CARD='.cbw-slider-listing';
-  var open=function(){return document.querySelector(CARD+'.is-tap');};
-  /* The bundle owns the two taps (first adds is-tap, second follows the link). This adds the button to the open card. */
-  var dress=function(){
-    var card=open(),cover=card&&card.querySelector('.cbw-slider-listing__cover');
-    if(card){document.documentElement.classList.add('isg-cardtap');}
-    if(!cover||cover.querySelector('.isg-cv')){return;}
-    var v=document.createElement('span'),b=document.createElement('span');
-    v.className='isg-cv';b.className='isg-cv__btn';b.textContent='View Listing';
-    v.appendChild(b);cover.appendChild(v);
-    v.getBoundingClientRect();
+  if(!window.PointerEvent){return;}
+  var CARD='.cbw-slider-listing',cur=null,finger=false,x=0,y=0;
+  var cardOf=function(t){return t&&t.closest?t.closest(CARD):null;};
+  var drop=function(){
+    if(!cur){return;}
+    var c=cur;cur=null;
+    c.classList.remove('is-tap');
+    c.dispatchEvent(new Event('mouseleave'));
   };
-  /* The bundle remembers the last card touched and opens it at once on its next tap. After a dismissal
-     that memory is moved to a throwaway card, so the same card shows its button again first. */
-  var forget=function(){
-    var t=document.createElement('a');
-    t.className='cbw-slider-listing';t.style.display='none';
-    document.body.appendChild(t);
-    t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));
-    t.remove();
+  var lift=function(card){
+    drop();cur=card;
+    var cover=card.querySelector('.cbw-slider-listing__cover');
+    if(cover&&!cover.querySelector('.isg-cv')){
+      var v=document.createElement('span'),b=document.createElement('span');
+      v.className='isg-cv';b.className='isg-cv__btn';b.textContent='View Listing';
+      v.appendChild(b);cover.appendChild(v);
+      v.getBoundingClientRect();
+    }
+    card.classList.add('is-tap');
+    card.dispatchEvent(new Event('mouseenter'));
   };
-  var was=null;
-  document.addEventListener('click',function(){
-    setTimeout(function(){
-      var now=open();
-      if(was&&!now){forget();}
-      was=now;dress();
-    },0);
+  window.addEventListener('pointerdown',function(e){
+    finger=e.pointerType!=='mouse';x=e.clientX;y=e.clientY;
+    if(finger){document.documentElement.classList.add('isg-cardtap');}
+  },{capture:true,passive:true});
+  /* A tap outside puts the card back. A scroll ends in pointercancel, so it leaves the card up. */
+  window.addEventListener('pointerup',function(e){
+    if(cur&&finger&&!cur.contains(e.target)&&Math.abs(e.clientX-x)+Math.abs(e.clientY-y)<=12){drop();}
+  },{capture:true,passive:true});
+  window.addEventListener('keydown',function(){finger=false;},true);
+  /* On window, so the first tap is held before the page's own click code or the link sees it. */
+  window.addEventListener('click',function(e){
+    var card=finger?cardOf(e.target):null;
+    if(!card||card===cur){return;}
+    e.preventDefault();e.stopImmediatePropagation();
+    lift(card);
   },true);
-  /* iPhones send no click for a tap on plain page background, so a tap there is passed on as one. */
-  var x=0,y=0,one=false;
-  document.addEventListener('touchstart',function(e){
-    one=e.touches.length===1;x=e.touches[0].clientX;y=e.touches[0].clientY;
-  },{capture:true,passive:true});
-  document.addEventListener('touchend',function(e){
-    var card=open(),p=e.changedTouches[0];
-    if(!card||!one||card.contains(e.target)||Math.abs(p.clientX-x)+Math.abs(p.clientY-y)>12){return;}
-    setTimeout(function(){if(open()===card){document.documentElement.click();}},400);
-  },{capture:true,passive:true});
+  window.addEventListener('pageshow',function(e){if(e.persisted){drop();}});
 })();
 </script>
