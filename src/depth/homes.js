@@ -125,13 +125,29 @@ function isgLakeArea(svg, map, wtm) {
   var x = big.map(function (p) { return p[0]; }), y = big.map(function (p) { return p[1]; }), c = isgMiddle(big, Math.min.apply(0, x), Math.min.apply(0, y), Math.max.apply(0, x), Math.max.apply(0, y));
   var at = unwtm(map.pj[0] + c[0] / map.pj[2], map.pj[1] - c[1] / map.pj[2]);
   var name = (document.querySelector('h1.cb-title') || {}).textContent || map.mb[0][0];
-  function mark(i) { [].forEach.call(on, function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); }
-  var area = isgAreaMap(hm, { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] }, function () { mark(0); on[0].focus({ preventScroll: true }); });
+  function mark(i) { [].forEach.call(on, function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); slide(); }
+  /* one line under the two words, which moves from one to the other */
+  function slide() { var b = tabs.querySelector('.is-on') || on[0]; if (!b.offsetWidth) return; tabs.style.setProperty('--x', b.offsetLeft + 'px'); tabs.style.setProperty('--w', b.offsetWidth + 'px'); tabs.classList.add('is-slide'); }
+  slide(); if (window.ResizeObserver) new ResizeObserver(slide).observe(tabs);
+  /* the lake map is never cut away: it lies over the area map until that one has drawn, then fades, and fades back in before the area map goes
+     (Alex 2026-12-23: "the title buttons move and shift and wash over each other ... make it a little bit more polished") */
+  var turn = 0, since = 0, ripe = null;
+  function veil() { var t = ++turn; since = Date.now(); ripe = null; hm.classList.remove('is-thin'); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, 1400); }
+  function thin(t) { if (t === turn) hm.classList.add('is-thin'); }
+  function drawn() { if (ripe === turn || !hm.classList.contains('is-veil')) return; var t = ripe = turn; setTimeout(function () { thin(t); }, Math.max(0, 480 - (Date.now() - since))); }
+  function bare() { turn++; hm.classList.remove('is-veil', 'is-thin'); tabs.classList.remove('is-over'); }
+  var area = isgAreaMap(hm, { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1], tabs: tabs, drawn: drawn, gone: bare, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } },
+    function () { turn++; hm.classList.remove('is-thin'); mark(0); on[0].focus({ preventScroll: true }); });
   on[1].addEventListener('click', function (e) {
     /* on a computer it opens across the row and the lake map stays where it is; on a phone the page swaps the two itself */
-    if (matchMedia('(min-width: 992px)').matches) { e.stopImmediatePropagation(); area.open(); mark(1); } else setTimeout(function () { hold(true); area.open(); }, 60);
+    if (matchMedia('(min-width: 992px)').matches) { e.stopImmediatePropagation(); if (on[1].classList.contains('is-on')) return; veil(); area.open(); mark(1); }
+    else if (!hm.classList.contains('isg-cmarea')) { veil(); setTimeout(function () { hold(true); area.open(); slide(); }, 60); }
   }, true);
-  on[0].addEventListener('click', function () { hm.classList.remove('isg-cmarea'); hold(false); });
+  on[0].addEventListener('click', function () {
+    area.close(); if (!hm.classList.contains('isg-cmarea')) return;
+    var t = ++turn; hm.classList.add('is-veil', 'is-thin', 'is-back'); hm.offsetWidth; hm.classList.remove('is-thin'); setTimeout(slide, 0);
+    setTimeout(function () { hm.classList.remove('is-back'); if (t !== turn) return; hm.classList.remove('isg-cmarea'); hold(false); bare(); }, 260);
+  });
   /* the lake pages' own phone fit writes heights on the box and its map, which no style sheet can beat: while the area map is open
      they give way to the area map's one screen, and they come back with the lake map */
   var held = null, inner = hm.querySelector('.isg-maplist-map');
