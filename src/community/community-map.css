@@ -84,32 +84,40 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
 .isg-cm.is-low .isg-cm__k{font-size:12px;letter-spacing:.02em;white-space:nowrap}
 .isg-cm.is-low .isg-cm__v{font-size:15px;margin-top:0}
 .isg-cm.is-low .isg-cm__row{padding:7px 12px}
-/* a plat drawn as the clickable map on every lake page (b() in the water module, src/depth/lake-map.js) with the lots in the lake's
-   place: grey land, white roads, grey buildings, the lots navy like the page's own lake, a neighbor grey like another lake, and what is
-   recorded on a lot in the white dashed pens of the depth lines */
+/* a plat drawn as the clickable map on every lake page (b() in the water module, src/depth/lake-map.js): grey land, white roads, grey
+   buildings, the same lettering. Lots are light and navy stays with the water (Alex 2026-12-23); height lines run over land and lots
+   alike, each hundred feet written in its own line as a lake's depths are */
 .isg-cm.is-sheet{background:#eee}
-.is-sheet .isg-cm__face{fill:#0C0F24;fill-opacity:1;transition:fill .15s ease,fill-opacity .15s ease}
+.is-sheet .isg-cm__face{fill:#fff;fill-opacity:1;transition:fill .15s ease}
 .is-sheet .isg-cm__lot.is-live .isg-cm__face{fill:#506caa}
-.is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#2b4c9b}
-.is-sheet.is-open .isg-cm__lot:not(.is-on) .isg-cm__face{fill:#0C0F24;fill-opacity:.28}
-.is-sheet .isg-cm__edge{stroke:#eee;stroke-width:1.4}
+.is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#d3dbeb}
+.is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face{fill:#3f5a96}
+.is-sheet.is-open .isg-cm__lot:not(.is-on) .isg-cm__face{fill:#e2e2e6}
+.is-sheet .isg-cm__edge{stroke:#a3a3aa;stroke-width:1.1}
+.is-sheet.is-open .isg-cm__lines:not(.is-on) .isg-cm__edge{stroke:#fff;stroke-width:1.4}
+.is-sheet .isg-cm__out.is-pick{stroke:#33343f;stroke-width:1.5}
+.is-sheet .isg-cm__high path{fill:none;stroke:#c6c6cd;stroke-width:1;stroke-linejoin:round;pointer-events:none}
+.is-sheet .isg-cm__high .is-hundred{stroke:#a3a3aa;stroke-width:1.4}
 .is-sheet .isg-cm__road path{stroke:#fff}
-.is-sheet .isg-cm__near,.is-sheet .isg-cm__out,.is-sheet .isg-cm__build,.is-sheet .isg-cm__keep,.is-sheet .isg-cm__ease{display:none!important}
+.is-sheet .isg-cm__near,.is-sheet .isg-cm__out:not(.is-pick),.is-sheet .isg-cm__build,.is-sheet .isg-cm__keep,.is-sheet .isg-cm__ease{display:none!important}
 .is-sheet .isg-cm__bld path{fill:#8e8e96}
-.is-sheet .isg-cm__zone path,.is-sheet .isg-cm__wave path{fill:none;stroke:#fff;stroke-width:1.2;pointer-events:none}
+.is-sheet .isg-cm__zone path,.is-sheet .isg-cm__wave path{fill:none;stroke:#33343f;stroke-width:1.2;pointer-events:none}
 .is-sheet .isg-cm__zone .is-rim{stroke-dasharray:9 3}
 .is-sheet .isg-cm__zone .is-ease{stroke-dasharray:8 2.5 1.5 2.5}
 .is-sheet .isg-cm__wave path{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round}
 .is-sheet:not(.is-open) .isg-cm__zone,.is-sheet .isg-cm__wave path:not(.is-on),.is-sheet:not(.is-open) .isg-cm__pipe{display:none}
-.is-sheet .isg-cm__tags text{stroke:none;fill:#686672}
-.is-sheet .isg-cm__tags .isg-cm__lotn{font:500 12px Roboto,Arial,sans-serif;fill:#fff}
-.is-sheet .isg-cm__tags .isg-cm__lotn.is-live{font-weight:700}
-.is-sheet .isg-cm__tags .isg-cm__z{fill:#fff}
-.is-sheet .isg-cm__tags .isg-cm__d{fill:#0C0F24}
-.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#fff}
+.is-sheet .isg-cm__tags text{stroke:#eee;stroke-width:3px;fill:#686672}
+.is-sheet .isg-cm__tags .isg-cm__lotn{font:500 12px Roboto,Arial,sans-serif;fill:#33343f;stroke:#fff}
+.is-sheet .isg-cm__tags .isg-cm__lotn.is-live{font-weight:700;fill:#fff;stroke:#506caa}
+.is-sheet .isg-cm__tags .is-over .isg-cm__lotn{stroke:#d3dbeb}
+.is-sheet .isg-cm__tags .is-over .isg-cm__lotn.is-live{stroke:#3f5a96}
+.is-sheet .isg-cm__tags .isg-cm__z,.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#33343f;stroke:#fff}
+.is-sheet .isg-cm__tags .isg-cm__d{fill:#33343f;stroke:#e2e2e6}
+.is-sheet .isg-cm__tags .isg-cm__h{font-size:11px;fill:#8e8e96}
+.is-sheet .isg-cm__tags .isg-cm__h.is-lot{stroke:#fff}
 /* a well: a ring with a dot, only while a lot is open */
 .isg-cm .is-well,.isg-cm .is-wellin,.isg-cm .is-wellhole{fill:none;stroke-linecap:round;pointer-events:none}
-.isg-cm path.is-well{stroke:#fff;stroke-width:13}.isg-cm path.is-wellin{stroke:#0C0F24;stroke-width:10}.isg-cm path.is-wellhole{stroke:#fff;stroke-width:4}
+.isg-cm path.is-well{stroke:#fff;stroke-width:13}.isg-cm path.is-wellin{stroke:#33343f;stroke-width:10}.isg-cm path.is-wellhole{stroke:#fff;stroke-width:4}
 .isg-cm__keys{display:flex;flex-wrap:wrap;gap:4px 22px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:20px}
 .isg-cm__line{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .isg-cm__line svg{flex:none;width:30px!important;height:14px!important}
