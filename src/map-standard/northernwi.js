@@ -156,7 +156,7 @@
   /* above the bubble, below it, or beside it: wherever all of the card fits on the map */
   function seat(m, pop) {
     var set = function (n, v) { pop.style.setProperty(n, v, 'important'); }, map = (m.closest('.site-map') || document.body).getBoundingClientRect(), r = m.getBoundingClientRect();
-    var top = Math.max(map.top, 0) + 8, bottom = Math.min(map.bottom, innerHeight) - 8, h = pop.offsetHeight, w = pop.offsetWidth, mid = r.left + r.width / 2, over = r.top - 10 - h >= top, under = r.bottom + 10 + h <= bottom;
+    var head = document.querySelector('.sp-header'), top = Math.max(map.top, head && getComputedStyle(head).position === 'fixed' ? head.getBoundingClientRect().bottom : 0) + 8, bottom = Math.min(map.bottom, innerHeight) - 8, h = pop.offsetHeight, w = pop.offsetWidth, mid = r.left + r.width / 2, over = r.top - 10 - h >= top, under = r.bottom + 10 + h <= bottom;
     var right = map.right - r.right >= w + 16, beside = !over && !under && (right || r.left - map.left >= w + 16);
     set('bottom', over || (!under && !beside) ? 'calc(100% + 10px)' : 'auto');
     set('top', beside ? Math.max(top, Math.min(bottom - h, r.top - h / 2)) - r.top + 'px' : over || !under ? 'auto' : 'calc(100% + 10px)');
