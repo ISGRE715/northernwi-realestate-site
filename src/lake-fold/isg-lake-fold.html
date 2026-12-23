@@ -24,8 +24,10 @@ html.isg-ldesk #isg-sec-hero .isg-stats{width:var(--lf-row);margin-top:var(--lf-
 html.isg-ldesk #isg-sec-hero .isg-statx{grid-template-columns:repeat(var(--lf-n),1fr)!important;}
 html.isg-ldesk #isg-sec-hero .isg-statx>div{padding:8px 0!important;border-bottom:0!important;}
 html.isg-ldesk #isg-sec-hero .isg-statx>div:not(:last-child){border-right:2.66667px solid #000!important;}
-html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat{width:auto!important;}
-html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat__k{white-space:nowrap;}
+/* one line under the words crosses the lines between the numbers, so the row is a grid like the logo (Alex 2026-12-23) */
+html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat{width:100%!important;text-align:center;}
+html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat__k{white-space:nowrap;margin-bottom:0!important;padding-bottom:12px;border-bottom:2.66667px solid #000;}
+html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat__v{padding-top:13px;}
 }
 .isg-lfmore{display:none;}
 html.isg-ldesk .isg-lfmore.on{display:inline-block;background:none;border:0;border-bottom:1.5px solid #000;padding:0 0 2px;margin:0;color:#000;font:500 13px/1.4 Roboto,sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
