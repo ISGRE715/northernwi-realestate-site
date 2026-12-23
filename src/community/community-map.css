@@ -53,7 +53,7 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
 .isg-cm__tags .isg-cm__n.is-live{fill:#fff;stroke:#283362}
 .isg-cm__tags .isg-cm__ac{transition:fill .12s}
 .isg-cm__tags .is-over{fill:#fff;stroke:#2f4b62}
-.isg-cm__tags .isg-cm__z{font-weight:500;stroke:#fff;stroke-width:4px}
+.isg-cm__tags .isg-cm__z{stroke:#fff}
 .isg-cm__tags .isg-cm__n.is-tag{fill:#fff;stroke:none}
 .isg-cm__tag{fill:#283362;stroke:none}
 .isg-cm__tags .isg-cm__n.is-part{stroke:#fff;stroke-width:5px}
