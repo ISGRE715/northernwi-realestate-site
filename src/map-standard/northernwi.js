@@ -146,7 +146,7 @@
     var el = pop.getElement(), m = map.getContainer().getBoundingClientRect(), list = el.querySelector('.isg-pc--list'), gap = 10;
     if (list) list.style.setProperty('max-height', Math.min(m.height - 2 * gap - 16, innerHeight * .6) + 'px', 'important');
     var r = el.getBoundingClientRect(), x = r.right > m.right - gap ? r.right - m.right + gap : r.left < m.left + gap ? r.left - m.left - gap : 0, y = r.bottom > m.bottom - gap ? r.bottom - m.bottom + gap : r.top < m.top + gap ? r.top - m.top - gap : 0;
-    if (x || y) map.panBy([x, y], { duration: 300 });
+    if (x || y) map.panBy([x, y], { duration: 0 });
   }
   function open(e) {
     [].forEach.call(document.querySelectorAll('.isg-mappop-wrap'), function (w) { w.remove(); });
