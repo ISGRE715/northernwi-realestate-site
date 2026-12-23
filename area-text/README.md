@@ -17,7 +17,7 @@
 - Port Wing: portwing.gov Harbor Park; dnr.wisconsin.gov Port Wing Boreal Forest; waterwayguide.com marina.
 
 ## Batch 2 (2026-12-22): Park Falls, Phillips, Hurley, Mercer, Lake Nebagamon, Solon Springs, Mellen, Winter, La Pointe, Drummond
-`about-batch2.json`, `copy-batch2.txt`. Scan clean with batch 1, one cold read and its fixes applied. NOT live yet. Check that each page's widget is empty before saving.
+`about-batch2.json`, `copy-batch2.txt`. Scan clean with batch 1, one cold read and its fixes applied. Park Falls, Phillips and Hurley live since 2026-12-23, about 12:30 AM CT (matched signed out). NOT live: Mercer (2207), Lake Nebagamon (2050), Solon Springs (2048), Mellen (2075), Winter (2223), La Pointe (2087), Drummond (2063). Olympus went offline, and Duo got a 403 on the REST read before the Mercer save (1:57 AM CT); no save was sent. Check that each page's widget is empty before saving.
 - Park Falls: cityofparkfalls.com parks, health care, economic development; winterwi.com Tuscobia Trail.
 - Phillips: DNR Phillips Chain management plan (PDF); cityofphillips.com features.
 - Hurley: hurleywi.com; travelwisconsin.com Iron County ATV Trails; Wikipedia Gile Flowage.
