@@ -35,6 +35,7 @@ for l in d['lots']:
         k,r=z
         if k=='B':   # hair-thin spikes left by the setback cut go
             g=Polygon(pts(r)).buffer(0).buffer(-.8,join_style=2).buffer(.8,join_style=2);g=max(getattr(g,'geoms',[g]),key=lambda w:w.area);z[1]=flat(g.simplify(.5).exterior.coords[:-1]);continue
+        if k=='R': continue   # the road's own strip: the road is already drawn
         q=Polygon(pts(r)).buffer(0).buffer(-1.8,join_style=2)
         for w in getattr(q,'geoms',[q]):
             if not w.is_empty and w.area>40: l['q'].append([k,flat(w.simplify(.3).exterior.coords[:-1])])

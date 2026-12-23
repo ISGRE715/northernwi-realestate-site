@@ -247,13 +247,15 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var turn = c ? Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]) * 180 / Math.PI : 0, tries = c ? [turn, turn + 90, 0] : [0];
       function put(r, lines, cls, ways) {
         for (var n = lines.length; n > 0; n--) {
-          var t = lines.slice(0, n), w = Math.max.apply(0, t.map(function (s) { return wide(s, '500 12px Roboto'); })) + 6, h = n * 15 + 2, m = heart(r);
-          for (var i = 0; i < ways.length; i++) {
+          var t = lines.slice(0, n), w = Math.max.apply(0, t.map(function (s) { return wide(s, '400 12px Roboto'); })) + 6, h = n * 15 + 2, c0 = heart(r);
+          for (var i = 0; i < ways.length; i++) for (var j = 0; j < 7; j++) {
             var rot = ways[i]; while (rot > 90) rot -= 180; while (rot <= -90) rot += 180;
-            var a = rot * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+            var a = rot * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), f = [0, 6, -6, 12, -12, 20, -20][j], m = [c0[0] + ux * f, c0[1] + uy * f];
             if (![[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]].every(function (q) { return inside([m[0] + ux * q[0] * w / 2 - uy * q[1] * h / 2, m[1] + uy * q[0] * w / 2 + ux * q[1] * h / 2], r); })) continue;
-            t.forEach(function (line, j) { var f = (j - (n - 1) / 2) * 15; text([m[0] - uy * f, m[1] + ux * f], line, cls, rot); });
-            used = used.concat(spans(m, w, h, rot)); return;
+            var took = []; t.forEach(function (line, k) { var e = (k - (n - 1) / 2) * 15; took = took.concat(spans([m[0] - uy * e, m[1] + ux * e], w - 6, 11, rot)); });
+            if (took.some(hits)) continue;
+            t.forEach(function (line, k) { var e = (k - (n - 1) / 2) * 15; text([m[0] - uy * e, m[1] + ux * e], line, cls, rot); });
+            used = used.concat(took); return;
           }
         }
       }
