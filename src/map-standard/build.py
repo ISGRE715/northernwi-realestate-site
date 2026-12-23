@@ -14,6 +14,8 @@ for f in ('lofty.css', 'northernwi.css', 'search.css', 'idx.css', 'northernwi.js
 for f in ('northernwi.css', 'search.css', 'lofty.css', 'idx.css'):
     if ':has(' in read(f): sys.exit(f + ': no :has(), it slows every page; mark the element from the script')
 js = read('northernwi.js').replace("'__SEARCH__'", repr(small(read('search.css')))).replace("'__CSS__'", repr(std + small(read('northernwi.css'))))
+twice = [n for n in set(re.findall(r'^  function (\w+)\(', js, re.M)) if len(re.findall(r'^  function %s\(' % n, js, re.M)) > 1]
+if twice: sys.exit('northernwi.js: function named twice, the last one silently wins: %s' % twice)
 name = 'isg-mapstd-%s.js' % hashlib.sha1(js.encode()).hexdigest()[:8]
 # older builds stay: a page may still name one
 (repo / 'js' / name).write_text(js); print('northernwi', name, len(js))

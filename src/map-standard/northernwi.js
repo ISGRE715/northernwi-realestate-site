@@ -151,10 +151,10 @@
       homes.forEach(function (a) { old.appendChild(soldCard(a)); });
       pop.appendChild(old); pop.setAttribute('data-isg-own', '');
     }
-    seat(m, pop);
+    standBy(m, pop);
   }
   /* above the bubble, below it, or beside it: wherever all of the card fits on the map */
-  function seat(m, pop) {
+  function standBy(m, pop) {
     var set = function (n, v) { pop.style.setProperty(n, v, 'important'); }, map = (m.closest('.site-map') || document.body).getBoundingClientRect(), r = m.getBoundingClientRect();
     var head = document.querySelector('.sp-header'), top = Math.max(map.top, head && getComputedStyle(head).position === 'fixed' ? head.getBoundingClientRect().bottom : 0) + 8, bottom = Math.min(map.bottom, innerHeight) - 8, h = pop.offsetHeight, w = pop.offsetWidth, mid = r.left + r.width / 2, over = r.top - 10 - h >= top, under = r.bottom + 10 + h <= bottom;
     var right = map.right - r.right >= w + 16, beside = !over && !under && (right || r.left - map.left >= w + 16);
@@ -188,7 +188,7 @@
       pause = setTimeout(function () { if (e.isConnected && e.matches(':hover')) { e.dispatchEvent(new MouseEvent('mouseenter')); seated(e); } }, 110);
     }, true);
     /* runs after the site's own placing, in the same breath, so the card is never seen in two spots */
-    var seated = function (e) { var own = fine() && !sold && e.querySelector('.marker-pop > .isg-lpop'); if (own && own.offsetHeight) seat(e, own.parentNode); };
+    var seated = function (e) { var own = fine() && !sold && e.querySelector('.marker-pop > .isg-lpop'); if (own && own.offsetHeight) standBy(e, own.parentNode); };
     document.addEventListener('mouseover', function (ev) { var e = ev.target.closest && ev.target.closest('.marker-house'); if (e) seated(e); });
     new MutationObserver(function (l) { l.forEach(function (m) { if (m.target.matches('.marker-pop')) { var e = m.target.closest('.marker-house'); if (e && !m.target.__seating) { m.target.__seating = 1; seated(e); setTimeout(function () { m.target.__seating = 0; }, 0); } } }); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'data-isg'] });
   }
