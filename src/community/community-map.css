@@ -130,10 +130,8 @@ body .isg-sec .isg-cmtabs button.is-on{background:none;color:#000;box-shadow:ins
 .isg-cmhost.isg-cm{margin:0;padding:0;position:absolute;inset:0;z-index:20}
 .isg-cmin > .isg-cmhost{top:28px}
 body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important}
-/* the site's section spacing measures what a section shows, and skips anything set absolute: the frame's own gray counts from the first moment,
-   and the drawing, which runs past the frame, never does. Without these two the next section slides up under the map */
+/* the site's section spacing skips anything hidden or set absolute, so the frame needs a gray of its own to count; without it the next section slides up under the map */
 .isg-cmin.isg-maplist-map{background:linear-gradient(#eee,#eee) 0 28px no-repeat!important;overflow:hidden}
-.isg-cm svg *{position:absolute}
 .isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{position:relative!important;top:28px}
 .isg-cmin.isg-maplist-map > .mapboxgl-control-container{position:absolute;inset:28px 0 0 0;pointer-events:none}
 .isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
