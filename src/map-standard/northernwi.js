@@ -110,6 +110,13 @@
     all.forEach(function (s) { s.e.classList.toggle('is-dot', s.dot); });
   }, wait); }
 
+  /* a zoom moves the bubbles without redrawing them, so they are seated again once it settles */
+  if (/^\/(listing|sold-listing)\/?$/.test(location.pathname)) {
+    search(0);
+    var calm = 0, settle = function (ev) { if (!(ev.target.closest && ev.target.closest('.site-map'))) return; search(300); clearTimeout(calm); calm = setTimeout(function () { search(0); }, 1200); };
+    ['wheel', 'click', 'touchend'].forEach(function (n) { document.addEventListener(n, settle, { capture: true, passive: true }); });
+  }
+
   /* a number opens up: the map moves in on its homes, or lists them when they share one spot */
   function many(ev) { var e = ev.target && ev.target.closest && ev.target.closest('.isg-maplist-pin.is-many'); return e && e.__in ? e : null; }
   ['mouseenter', 'mouseover'].forEach(function (n) { document.addEventListener(n, function (ev) { if (ev.target.nodeType === 1 && many(ev)) ev.stopImmediatePropagation(); }, { capture: true, passive: true }); });

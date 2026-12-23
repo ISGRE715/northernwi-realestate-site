@@ -78,6 +78,6 @@ html body .marker-house:hover .marker-shape.marker-shape.marker-shape { backgrou
 html body .marker-aggre.marker-aggre { border: 0 !important; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; box-shadow: none !important; }
 html body .marker-pop.marker-pop.marker-pop:has(> .isg-lpop) { padding: 0 !important; border: 0 !important; background: none !important; }
 html body .marker-pop .isg-lpop .isg-mc { box-shadow: 0 4px 16px rgba(12, 15, 36, .28); }
-html body .lofty-status-tag.lofty-status-tag { background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; }
+html body .lofty-status-tag.lofty-status-tag:is(.active, .comingsoon, [class*="coming" i]) { background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="conting" i], [class*="pending" i], [class*="contract" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
 html body .lofty-status-tag.lofty-status-tag:is([class*="sold" i], [class*="closed" i]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
