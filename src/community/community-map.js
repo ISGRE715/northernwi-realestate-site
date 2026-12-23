@@ -91,9 +91,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
   host.innerHTML = '';
   /* slick-slide: the site's section spacing measures every shape on the page, off the edge of the frame too, and skips these */
   var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
-  var land = null, film = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg);
+  var land = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg);
     /* the light picture shows first; the sharp one takes its place once it has loaded */
-    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; return createImageBitmap(sharp); }).then(function (b) { film = b; }).catch(function () {}); } }
+    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; film(sharp); }).catch(function () {}); } }
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   function pattern(name, size, turn, draw) { var p = el('pattern', { id: uid + name, width: size, height: size, patternUnits: 'userSpaceOnUse' }, defs); p.turn = turn; draw(p); return p; }
   var pats = [
@@ -169,40 +169,49 @@ function isgCommunityMap(host, data, feed, state_sales) {
     geo.setAttribute('transform', 'translate(' + (W / 2 - v.x * v.s) + ' ' + (H / 2 - v.y * v.s) + ') scale(' + v.s + ')');
     if (land) land.style.transform = 'translate3d(' + (W / 2 - v.x * v.s) + 'px,' + (H / 2 - v.y * v.s) + 'px,0) scale(' + v.s + ')';
   }
-  /* over the photo a flight runs on one canvas. Drawing 23 curved lots anew in every frame ran at 20 frames a second, so the lines are
-     drawn twice before takeoff, as they look at the start and at the end, and the flight only moves those two sheets and fades one into the other */
-  var air = null, pen = null, shapes = null, wideS = null, nearS = null;
+  function pose(from, to, t) {
+    var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, s = from.s * Math.pow(to.s / from.s, e), u = Math.abs(from.s / to.s - 1) < .02 ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s);
+    return { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u };
+  }
+  /* over the photo the browser itself flies three finished pictures: the photo, the lot lines as they look at the start and the lot lines
+     as they look at the end, the first fading into the second. Nothing is redrawn on the way; drawing every frame ran at 20 a second */
+  var air = null, shapes = null, runs = [];
   function sheet(v, grow) {
-    var d = air.dot, c = document.createElement('canvas'), g = c.getContext('2d'), k = v.s * d; c.width = Math.ceil(W * grow * d); c.height = Math.ceil(H * grow * d);
+    var d = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), g = c.getContext('2d'), k = v.s * d; c.width = Math.ceil(W * grow * d); c.height = Math.ceil(H * grow * d);
     g.setTransform(k, 0, 0, k, c.width / 2 - v.x * k, c.height / 2 - v.y * k); g.lineJoin = 'round'; g.strokeStyle = '#fff';
     lots.forEach(function (o, i) { g.fillStyle = o.live && state_of(o.live) === 'For sale' && open !== o ? '#283362' : 'rgba(255,255,255,' + (open === o ? .08 : .2) + ')'; g.globalAlpha = open && open !== o ? .8 : 1; g.fill(shapes[i]); });
     g.globalAlpha = 1; g.lineWidth = 1.5 / v.s; shapes.forEach(function (q) { g.stroke(q); });
     g.lineWidth = 3 / v.s; shapes.rim.forEach(function (q) { g.stroke(q); });
     if (open) { g.lineWidth = 4 / v.s; g.stroke(shapes[lots.indexOf(open)]); }
-    return { c: c, s: v.s, x: v.x - c.width / 2 / k, y: v.y - c.height / 2 / k, w: c.width / k, h: c.height / k };
+    return { c: c, k: 1 / k, x: v.x - c.width / 2 / k, y: v.y - c.height / 2 / k };
   }
-  function takeoff(from, to) {
-    if (!air) { air = document.createElement('canvas'); air.className = 'isg-cm__air'; host.insertBefore(air, svg); pen = air.getContext('2d', { alpha: false }); shapes = lots.map(function (o) { return new Path2D(path(o.l.r, 1)); }); shapes.rim = (data.out || []).map(function (p) { return new Path2D(p.map(function (q) { return path(q, 1); }).join('')); }); }
-    var d = Math.min(2, devicePixelRatio || 1); air.width = Math.round(W * d); air.height = Math.round(H * d); air.dot = d; pen.imageSmoothingQuality = 'medium';
-    var a = from.s < to.s ? from : to, b = a === from ? to : from; wideS = sheet(a, 1.05); nearS = sheet(b, 1.5);
+  function film(im) {
+    var c = document.createElement('canvas'), g = c.getContext('2d', { alpha: false }); c.width = im.naturalWidth; c.height = im.naturalHeight; g.drawImage(im, 0, 0);
+    if (!air) { air = div('isg-cm__air'); host.insertBefore(air, svg); shapes = lots.map(function (o) { return new Path2D(path(o.l.r, 1)); }); shapes.rim = (data.out || []).map(function (p) { return new Path2D(p.map(function (q) { return path(q, 1); }).join('')); }); }
+    if (air.film) air.film.c.remove(); air.film = { c: c, k: pic.cam.w / c.width, x: 0, y: 0 }; air.insertBefore(c, air.firstChild);
   }
-  function fly(v) {
-    var d = air.dot, k = v.s * d, r = nearS.s / wideS.s, f = r < 1.05 ? 1 : Math.max(0, Math.min(1, (Math.log(v.s / wideS.s) / Math.log(r) - .3) / .5));
-    pen.setTransform(k, 0, 0, k, (W / 2 - v.x * v.s) * d, (H / 2 - v.y * v.s) * d); pen.globalAlpha = 1; pen.drawImage(film || land, 0, 0, pic.cam.w, pic.cam.h);
-    [[wideS, 1 - f], [nearS, f]].forEach(function (q) { if (q[1] > 0) { pen.globalAlpha = q[1]; pen.drawImage(q[0].c, q[0].x, q[0].y, q[0].w, q[0].h); } });
+  function fly(from, to, ms, done) {
+    if (!air) film(land);
+    var a = from.s < to.s ? from : to, b = a === from ? to : from, r = b.s / a.s, wideS = sheet(a, 1.05), nearS = sheet(b, 1.5), n = 40, sets = [[], [], []], list = [air.film, wideS, nearS];
+    [].slice.call(air.children, 1).forEach(function (c) { c.remove(); }); air.appendChild(wideS.c); air.appendChild(nearS.c);
+    for (var i = 0; i <= n; i++) {
+      var v = pose(from, to, i / n), f = r < 1.05 ? 1 : Math.max(0, Math.min(1, (Math.log(v.s / a.s) / Math.log(r) - .3) / .5));
+      list.forEach(function (q, h) { sets[h].push({ transform: 'translate(' + ((q.x - v.x) * v.s + W / 2) + 'px,' + ((q.y - v.y) * v.s + H / 2) + 'px) scale(' + v.s * q.k + ')', opacity: h ? (h === 1 ? 1 - f : f) : 1 }); });
+    }
+    runs = list.map(function (q, h) { return q.c.animate(sets[h], { duration: ms, fill: 'both' }); }); runs[0].onfinish = done;
   }
   function glide(to) {
     cancelAnimationFrame(flight); var from = view, t0 = 0, ms = 1000;
-    if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) { view = to; host.classList.remove('is-fly'); return draw(); }
+    if (runs.length) { from = runs.now(); runs.forEach(function (r) { r.onfinish = null; r.cancel(); }); runs = []; }
+    function land_at() { runs = []; view = to; draw(); host.classList.remove('is-fly'); }
+    if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) return land_at();
     host.classList.add('is-fly'); lots.forEach(function (o) { o.g.classList.toggle('is-live', !!o.live && open !== o && state_of(o.live) === 'For sale'); });
-    var near = Math.abs(from.s / to.s - 1) < .02; if (pic) { takeoff(from, to); fly(from); }
+    if (pic && host.animate) { fly(from, to, ms, land_at); var lead = runs[0]; runs.now = function () { return pose(from, to, Math.min(1, (lead.currentTime || 0) / ms)); }; return; }
     pats.forEach(function (p) { p.setAttribute('patternTransform', 'scale(' + 1 / to.s + ') rotate(' + p.turn + ')'); });
     flight = requestAnimationFrame(function step(now) {
-      t0 = t0 || now; var t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      var s = from.s * Math.pow(to.s / from.s, e), u = near ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s);
-      view = { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u }; if (pic) fly(view); else place(view);
-      if (t < 1) { flight = requestAnimationFrame(step); return; }
-      view = to; draw(); host.classList.remove('is-fly');
+      t0 = t0 || now; var t = Math.min(1, (now - t0) / ms);
+      if (t < 1) { view = pose(from, to, t); place(view); flight = requestAnimationFrame(step); return; }
+      land_at();
     });
   }
   function pick(o) {
