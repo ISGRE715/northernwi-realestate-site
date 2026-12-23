@@ -3,8 +3,8 @@
    The full-size view keeps the original file. */
 (function () {
   "use strict";
-  /* Test switch: on only at an address with isg_fast=1 until Alex has seen the before and after. */
-  window.ISG_FAST = /[?&]isg_fast=1/.test(location.search);
+  /* On for every visitor (Alex 2026-12-23). An address with isg_fast=0 shows the old loading, to compare. */
+  window.ISG_FAST = !/[?&]isg_fast=0/.test(location.search);
   if (!window.ISG_FAST || window.__isgPhotos || !window.MutationObserver) { return; }
   window.__isgPhotos = 1;
 
