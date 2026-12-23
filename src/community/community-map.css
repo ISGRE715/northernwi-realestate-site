@@ -92,7 +92,8 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
 .is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face{fill:#283362;fill-opacity:1}
 .is-sheet .isg-cm__edge{stroke:#eeeeee;stroke-width:5;stroke-linejoin:round}
 .is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#eeeeee;stroke-width:6}
-.is-sheet .isg-cm__out.is-pick{display:none}
+.isg-cm__full{display:none}.is-sheet .isg-cm__full{display:inline;fill:#fff;stroke:#eeeeee;stroke-width:12;paint-order:stroke;pointer-events:none}
+.is-sheet .isg-cm__out.is-pick{fill:none;stroke:#fff;stroke-width:3.5}
 .is-sheet .isg-cm__high path{fill:none;stroke:#fff;stroke-width:1;stroke-linejoin:round;pointer-events:none}
 .is-sheet .isg-cm__high .is-hundred{stroke:#fff;stroke-width:1.75}
 .is-sheet .isg-cm__road path{stroke:#31303f}

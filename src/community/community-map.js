@@ -102,7 +102,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
   if (data.out && data.out.length > 6) gOut.classList.add('is-many');
   (data.out || []).forEach(function (p) { el('path', { d: p.map(function (q) { return path(q, 1); }).join(''), 'class': 'isg-cm__out' }, gOut); });
   (data.keep || []).forEach(function (r) { el('path', { d: path(r, 1), 'class': 'isg-cm__keep is-all' }, gLine); });
-  var pickd = el('path', { 'class': 'isg-cm__out is-pick' }, gOut);
+  /* the gaps are drawn half on each side of a true lot line; the open lot fills to its own lines, and its neighbors give up the gap */
+  var full = el('path', { 'class': 'isg-cm__full' }, gLine), pickd = el('path', { 'class': 'isg-cm__out is-pick' }, gOut);
+  if (draft) geo.insertBefore(gLine, gZone);
   (data.bld || []).forEach(function (b) { el('path', { d: path(b, 1) }, gBld); });
   lots.forEach(function (o) {
     o.hit = el('path', { d: path(o.l.r, 1), 'class': 'isg-cm__hit', tabindex: 0, role: 'button', 'aria-label': o.name + ', ' + acres(o.l.ac) }, gHit);
@@ -199,7 +201,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     })();
   }
   function pick(o) {
-    var near = open && o && !still && view; open = o; pickd.setAttribute('d', o ? path(o.l.f || o.l.r, 1) : ''); if (draft && o) shape.setAttribute('d', path(o.l.f || o.l.r, 1)); tip.classList.remove('is-on');
+    var near = open && o && !still && view; open = o; [pickd, full].forEach(function (e) { e.setAttribute('d', o ? path(o.l.f || o.l.r, 1) : ''); }); if (draft && o) shape.setAttribute('d', path(o.l.f || o.l.r, 1)); tip.classList.remove('is-on');
     host.classList.toggle('is-open', !!o);
     lots.forEach(function (q) { q.g.classList.toggle('is-on', q === o); q.lines.classList.toggle('is-on', q === o); if (q.wave) q.wave.classList.toggle('is-on', q === o); (q.pipe || []).forEach(function (e) { e.style.display = q === o ? '' : 'none'; }); q.hit.setAttribute('aria-pressed', q === o); });
     fill(o);
@@ -292,7 +294,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
         var turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (turn > 90) turn -= 180; if (turn < -90) turn += 180;
         var off = draft ? 14 : 11, p = [m[0] + nx * off, m[1] + ny * off];
         /* on the road's side the length stands inside the lot, clear of the road */
-        var paved = draft && (data.roads || []).some(function (r) { var q = pts(r[2]).map(at); return q.some(function (v, i) { return i && away(p, [q[i - 1], v]) < roadw(k) / 2 + 12; }); });
+        var paved = draft && (data.roads || []).some(function (r) { var q = pts(r[2]).map(at); return q.some(function (v, i) { return i && Math.min(away(p, [q[i - 1], v]), away(m, [q[i - 1], v])) < roadw(k) / 2 + 24; }); });
         if (paved) {
           var face = pts(o.l.f || o.l.r).map(at), th = turn * Math.PI / 180, deep = 14;
           function clear(v) { return [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(function (z) { return inside([v[0] + Math.cos(th) * z[0] * w / 2 - Math.sin(th) * z[1] * 12, v[1] + Math.sin(th) * z[0] * w / 2 + Math.cos(th) * z[1] * 12], face); }); }
