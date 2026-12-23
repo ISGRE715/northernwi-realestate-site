@@ -151,7 +151,10 @@
       homes.forEach(function (a) { old.appendChild(soldCard(a)); });
       pop.appendChild(old); pop.setAttribute('data-isg-own', '');
     }
-    /* above the bubble, below it, or beside it: wherever all of the card fits on the map */
+    seat(m, pop);
+  }
+  /* above the bubble, below it, or beside it: wherever all of the card fits on the map */
+  function seat(m, pop) {
     var set = function (n, v) { pop.style.setProperty(n, v, 'important'); }, map = (m.closest('.site-map') || document.body).getBoundingClientRect(), r = m.getBoundingClientRect();
     var top = Math.max(map.top, 0) + 8, bottom = Math.min(map.bottom, innerHeight) - 8, h = pop.offsetHeight, w = pop.offsetWidth, mid = r.left + r.width / 2, over = r.top - 10 - h >= top, under = r.bottom + 10 + h <= bottom;
     var right = map.right - r.right >= w + 16, beside = !over && !under && (right || r.left - map.left >= w + 16);
@@ -169,6 +172,26 @@
     [].forEach.call(document.querySelectorAll('[data-isg-up]'), function (u) { if (!m || !u.contains(m)) u.removeAttribute('data-isg-up'); });
     while (sold && e && (e = e.parentElement) && !e.matches('.map-box')) e.setAttribute('data-isg-up', '');
   }, { capture: true, passive: true });
+
+  /* THE FOR-SALE SEARCH. Lofty slid the map on every hover to make room above the bubble, and opened a card on every bubble the pointer crossed.
+     With a mouse the map holds still, the card finds its own place, and it waits for the pointer to rest. */
+  if (results) {
+    var pressed = 0, pause = 0, fine = function () { return window.matchMedia('(hover: hover)').matches; };
+    var hold = function () {
+      var P = window.H && window.H.Map && window.H.Map.prototype; if (!P || P.__isgHold) return; P.__isgHold = 1;
+      var go = P.setCenter; P.setCenter = function () { return fine() && Date.now() - pressed > 700 && document.querySelector('.marker-house:hover') ? this : go.apply(this, arguments); };
+    };
+    document.addEventListener('pointerdown', function () { pressed = Date.now(); }, { capture: true, passive: true });
+    document.addEventListener('mouseenter', function (ev) {
+      var e = ev.target; if (e.nodeType !== 1 || !ev.isTrusted || !fine() || !e.matches('.marker-house')) return;
+      hold(); ev.stopImmediatePropagation(); clearTimeout(pause);
+      pause = setTimeout(function () { if (e.isConnected && e.matches(':hover')) { e.dispatchEvent(new MouseEvent('mouseenter')); seated(e); } }, 110);
+    }, true);
+    /* runs after the site's own placing, in the same breath, so the card is never seen in two spots */
+    var seated = function (e) { var own = fine() && !sold && e.querySelector('.marker-pop > .isg-lpop'); if (own && own.offsetHeight) seat(e, own.parentNode); };
+    document.addEventListener('mouseover', function (ev) { var e = ev.target.closest && ev.target.closest('.marker-house'); if (e) seated(e); });
+    new MutationObserver(function (l) { l.forEach(function (m) { if (m.target.matches('.marker-pop')) { var e = m.target.closest('.marker-house'); if (e && !m.target.__seating) { m.target.__seating = 1; seated(e); setTimeout(function () { m.target.__seating = 0; }, 0); } } }); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'data-isg'] });
+  }
 
   /* a zoom moves the bubbles without redrawing them, so they are seated again once it settles */
   if (results) {
