@@ -99,6 +99,11 @@
   }
   var queued = 0;
   function soon() { if (!queued) queued = setTimeout(look, 60); }
-  new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  // a card is laid out and placed before it is first painted, so it never jumps; everything else can wait a moment
+  function changed(list) {
+    var pop = list.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches(".marker-pop") || n.querySelector(".marker-pop")); }); });
+    if (pop) { clearTimeout(queued); look(); } else soon();
+  }
+  new MutationObserver(changed).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   soon();
 })();
