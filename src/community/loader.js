@@ -3,6 +3,7 @@
 (function () {
   var LIVE = false, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek', '/wi/cornucopia/sawgrass': 'sawgrass' };
   var here = location.pathname.replace(/[/]+$/, ''), slug = PAGES[here];
+  cards();
   if (!slug) return;
   try {
     if (location.hash === '#cmap') localStorage.setItem('isg-cmap', '1');
@@ -53,6 +54,20 @@
     new MutationObserver(seat).observe(hm.parentNode, { childList: true });
     show(true);
     window.ISG_COMMUNITY = isgCommunityMap(host, d, listings(), sold); facts(d);
+  }
+  /* the server can keep an old copy of a town's page list that has no photo for a new community; its card then gets the photo here */
+  function cards() {
+    var PHOTO = { '/wi/cornucopia/sawgrass/': 'https://assets.agentfire3.com/uploads/sites/2744/2026/12/sawgrass-cornucopia-wi-aerial-view-768x384.fit.jpg' };
+    if (!Object.keys(PHOTO).some(function (k) { return k.indexOf(here + '/') === 0 && k !== here + '/'; })) return;
+    function put() {
+      [].forEach.call(document.querySelectorAll('.isg-place'), function (a) {
+        var src = PHOTO[a.pathname], box = a.querySelector('.isg-place__img--ring'); if (!src || !box) return;
+        box.className = 'isg-place__img'; box.innerHTML = ''; box.style.backgroundImage = 'url("' + src + '")';
+        a.classList.remove('isg-place--text'); a.classList.add('isg-place--photo');
+      });
+    }
+    var eye = new MutationObserver(put); eye.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(function () { eye.disconnect(); }, 20000); put();
   }
   /* a few facts about the community in the site's grid. No table of lots: the map is the list (Alex 2026-12-22) */
   function facts(d) {
