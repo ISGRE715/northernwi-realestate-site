@@ -11,3 +11,4 @@
 .isg-whc{position:absolute;z-index:120;pointer-events:none}
 .isg-whc.is-touch{pointer-events:auto}
 .isg-wmap.is-off .isg-whm{display:none}
+.cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff}
