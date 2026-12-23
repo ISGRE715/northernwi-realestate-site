@@ -1,6 +1,6 @@
 """Builds the shared map look for both sites from standard.css. Run it here after any change:
      python3 -I build.py [path to the idx repository]
-   Writes js/isg-mapstd-<hash>.js for northernwi.realestate, and map-standard.css and map-standard.js for idx.inter-state.realestate."""
+   Writes js/isg-mapstd-<hash>.js for northernwi.realestate, and the last block of site.css and site.js for idx.inter-state.realestate."""
 import hashlib, pathlib, re, sys
 here = pathlib.Path(__file__).resolve().parent; repo = here.parents[1]
 read = lambda n: (here / n).read_text()
@@ -15,7 +15,12 @@ js = read('northernwi.js').replace("'__CSS__'", repr(std + small(read('northernw
 name = 'isg-mapstd-%s.js' % hashlib.sha1(js.encode()).hexdigest()[:8]
 for old in (repo / 'js').glob('isg-mapstd-*.js'): old.unlink()
 (repo / 'js' / name).write_text(js); print('northernwi', name, len(js))
-if len(sys.argv) > 1 and (here / 'idx.css').exists():
+if len(sys.argv) > 1:
     out = pathlib.Path(sys.argv[1])
-    (out / 'map-standard.css').write_text('/* Built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */\n' + std + '\n' + small(read('idx.css')) + '\n')
-    (out / 'map-standard.js').write_text(read('idx.js')); print('idx written')
+    # the finished files are the last block of that site's own site.css and site.js, so the site still makes one request for each
+    for f, text in (('site.css', std + '\n' + small(read('idx.css'))), ('site.js', read('idx.js').strip())):
+        a, b = '/* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */', '/* MAP STANDARD END */'
+        was = (out / f).read_text(); cut = was.find(a)
+        if cut >= 0: was = was[:cut].rstrip() + was[was.index(b) + len(b):]
+        (out / f).write_text(was.rstrip() + '\n\n' + a + '\n' + text + '\n' + b + '\n')
+    print('idx written')

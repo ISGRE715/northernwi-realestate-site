@@ -8,7 +8,7 @@ One look for every listing bubble, and the card it opens, on both sites. To chan
 | `lofty.css` | Lofty's own search map bubbles, the same markup on both sites |
 | `northernwi.css`, `northernwi.js` | What only northernwi.realestate needs |
 | `idx.css`, `idx.js` | What only idx.inter-state.realestate needs |
-| `build.py` | Builds both sites' files, and stops if a site file carries its own status color or uses a name that is not in `standard.css` |
+| `build.py` | Builds the northernwi.realestate file, and the last block of `site.css` and `site.js` in the idx repository. It stops if a site file carries its own status color or uses a name that is not in `standard.css` |
 
 ## States
 
