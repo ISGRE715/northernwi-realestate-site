@@ -159,4 +159,3 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 .isg-cm__pins a.isg-cm__pin:after{content:"";position:absolute;inset:-9px}
 .isg-cm__pop{position:absolute;left:0;top:0;z-index:5;visibility:hidden}
 .isg-cm__pop.is-on{visibility:visible}
-@media (hover:hover){.isg-cm__pop,.isg-cm__pop *{pointer-events:none!important}}

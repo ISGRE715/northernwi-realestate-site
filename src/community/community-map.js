@@ -154,6 +154,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
     if (y === null) { y = Math.max(8, Math.min(H - h - 8, b.at[1] - h / 2)); x = b.at[0] + (b.at[0] < W / 2 ? 38 : -38 - w); }
     pop.style.transform = 'translate(' + Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px,' + Math.round(y) + 'px)';
   }
+  /* the card has its own View Listing button, so the pointer gets time to cross to it and the card stays while the pointer is on it */
+  function leave() { clearTimeout(bye); bye = setTimeout(function () { peek(null); }, 300); }
+  if (mouse) { pop.addEventListener('mouseenter', function () { clearTimeout(bye); }); pop.addEventListener('mouseleave', leave); }
+  pop.addEventListener('focusout', function (v) { if (mouse && !pop.contains(v.relatedTarget)) leave(); });
   function bubbles() {
     var by = []; peek(null); pins.innerHTML = ''; if (open) return;
     lots.forEach(function (o) { if (!o.live) return; var b = by.filter(function (q) { return q.x === o.live; })[0]; if (b) b.lots.push(o); else by.push({ x: o.live, lots: [o] }); });
@@ -163,8 +167,8 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (b.at[0] < 20 || b.at[1] < 10 || b.at[0] > W - 20 || b.at[1] > H - 10) return;
       e.className = 'isg-cm__pin isg-bub' + (state_of(b.x) === 'Under contract' ? ' is-held' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = short(b.x.price);
       e.setAttribute('aria-label', state_of(b.x) + ', $' + comma(b.x.price) + ', ' + b.lots.map(function (o) { return o.name; }).join(' and ')); e.style.left = b.at[0].toFixed(1) + 'px'; e.style.top = b.at[1].toFixed(1) + 'px';
-      if (mouse) { e.addEventListener('mouseenter', function () { peek(b); }); e.addEventListener('mouseleave', function () { bye = setTimeout(function () { peek(null); }, 120); }); }
-      e.addEventListener('focus', function () { if (mouse) peek(b); }); e.addEventListener('blur', function () { if (mouse) peek(null); });
+      if (mouse) { e.addEventListener('mouseenter', function () { peek(b); }); e.addEventListener('mouseleave', leave); }
+      e.addEventListener('focus', function () { if (mouse) peek(b); }); e.addEventListener('blur', function (v) { if (mouse && !pop.contains(v.relatedTarget)) peek(null); });
       e.addEventListener('click', function (v) { v.stopPropagation(); if (!mouse) { v.preventDefault(); peek(held === b ? null : b); } });
       pins.appendChild(e);
     });
