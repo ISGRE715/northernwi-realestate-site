@@ -19,7 +19,7 @@ async function render(p){const W=p.w||1400,H=p.h||700,S=p.ss||1.5,w=Math.round(W
  const cla=p.lat-Math.cos(b)*D*ky,clo=p.lng-Math.sin(b)*D*kx;
  const at=(d)=>[cla+Math.cos(b)*d*ky,clo+Math.sin(b)*d*kx];
  const mid=at(D*1.0),mf=at(F*.45);
- const [i1,i2,i3,e1,e2]=await Promise.all([mos('i',p.z||16,mid[0],mid[1],Math.max(1500,D*1.25)),mos('i',14,...at(D*2.4),D*3.2),mos('i',11,mf[0],mf[1],F*.75),mos('e',13,...at(D*1.6),D*2.6),mos('e',10,mf[0],mf[1],F*.75)]);
+ const [i1,i2,i3,e1,e2]=await Promise.all([mos('i',p.z||16,mid[0],mid[1],p.rad||Math.max(1500,D*1.25)),mos('i',p.z2||14,...at(D*2.4),D*3.2),mos('i',p.z3||11,mf[0],mf[1],F*.75),mos('e',13,...at(D*1.6),D*2.6),mos('e',10,mf[0],mf[1],F*.75)]);
  const L=[i1,i2,i3].map(m=>{const c=xy(cla,clo,m.z);return{m,x:c[0]-m.ox,y:c[1]-m.oy,k:1/m.res}}),E=[e1,e2].map(m=>{const c=xy(cla,clo,m.z);return{m,x:c[0]-m.ox,y:c[1]-m.oy,k:1/m.res}});
  const hgt=(dx,dy)=>{for(const e of E){const v=elv(e.m,e.x+dx*e.k,e.y-dy*e.k);if(v!==null)return v}return 183};
  const ground=hgt(Math.sin(b)*D,Math.cos(b)*D),cam=ground*ex+p.up;
@@ -32,7 +32,7 @@ async function render(p){const W=p.w||1400,H=p.h||700,S=p.ss||1.5,w=Math.round(W
    if(ys<yb){let ok=false;for(const l of L){if(col(l.m,l.x+dx*l.k,l.y-dy*l.k,cc)&&(cc[0]+cc[1]+cc[2]>3)){ok=true;break}}
     if(ok){const g=cc[0]*.3+cc[1]*.59+cc[2]*.11,hf=1-Math.exp(-Math.pow(d/(p.hz||26000),1.3));for(let c=0;c<3;c++){let v=g+(cc[c]-g)*sa;v=255*Math.pow(Math.max(0,Math.min(1,v*gn/255)),ga);cc[c]=v*(1-hf)+hz[c]*hf}
      for(let y=Math.max(0,ys);y<yb;y++){const i=(y*w+x)*4;o[i]=cc[0];o[i+1]=cc[1];o[i+2]=cc[2]}yb=Math.max(0,ys)}}
-   d+=Math.max(1.2,d*d/(f*(p.up))*.6)}}
+   d+=Math.max(p.st||1.2,d*d/(f*(p.up))*.6)}}
  const c1=new OffscreenCanvas(w,h);c1.getContext('2d').putImageData(out,0,0);const c2=new OffscreenCanvas(W,H),g2=c2.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(c1,0,0,W,H);
  const bl=await c2.convertToBlob({type:'image/jpeg',quality:.86});return{url:URL.createObjectURL(bl),blob:bl,miss:[i1,i2,i3,e1,e2].map(m=>m.miss),ground,hgt,cam:{lat:cla,lng:clo,b,cam,f:f/S,hor:hor/S,ex,w:W,h:H}}}
 async function flat(p){const m=await mos('i',p.z,p.lat,p.lng,p.rad*2.4);const c=xy(p.lat,p.lng,p.z),W=p.w||1400,H=p.h||700,s=p.rad*2/m.res;const t=new OffscreenCanvas(m.w,m.h);t.getContext('2d').putImageData(new ImageData(m.d,m.w,m.h),0,0);const o=new OffscreenCanvas(W,H),g=o.getContext('2d');g.imageSmoothingQuality='high';g.filter='brightness(1.18) saturate(1.1)';const hh=s*H/W;g.drawImage(t,c[0]-m.ox-s/2,c[1]-m.oy-hh/2,s,hh,0,0,W,H);const bl=await o.convertToBlob({type:'image/jpeg',quality:.86});return{url:URL.createObjectURL(bl),blob:bl,miss:m.miss}}

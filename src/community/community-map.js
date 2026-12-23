@@ -4,9 +4,35 @@
    Overview: every lot with its number, its building area and where no building may go; a lot for sale is filled navy with its price.
    A tap on a lot closes in on it: side lengths, each zone named, and a card with its facts, its listing and every past sale.
    Drawn like the lake maps on the lake pages: flat #eee ground, white roads, navy water, no shading and no height lines.
+   With data.photo the lots lie on an angled aerial of the real land instead: lay() moves every line into the picture with the
+   camera that made it, and the rest of the map works the same in the picture's own pixels.
    Zones differ by pattern and label, never by color alone. Names keep their size at every zoom. */
 function isgCommunityMap(host, data, feed, state_sales) {
   var NS = 'http://www.w3.org/2000/svg', FT = 0.3048, uid = 'cm' + Math.random().toString(36).slice(2, 7);
+  var pic = data.photo || null; if (pic) data = lay(data);
+  function lay(d) {
+    var c = pic.cam, g = pic.grid, sb = Math.sin(c.b), cb = Math.cos(c.b);
+    function high(x, y) {
+      var a = Math.max(0, Math.min(g.n - 1.001, (x - g.x) / g.step)), b = Math.max(0, Math.min(g.m - 1.001, (y - g.y) / g.step)), i = Math.floor(a), j = Math.floor(b), z = g.z, k = j * g.n + i; a -= i; b -= j;
+      return ((z[k] * (1 - a) + z[k + 1] * a) * (1 - b) + (z[k + g.n] * (1 - a) + z[k + g.n + 1] * a) * b) / 10;
+    }
+    function one(x, y) {
+      var dy = (d.at[0] - y / d.k[1] - c.lat) * 110574, dx = (d.at[1] + x / d.k[0] - c.lng) * c.kx, f = sb * dx + cb * dy;
+      return [c.w / 2 + c.f * (cb * dx - sb * dy) / f, c.hor + (c.cam - high(x, y) * c.ex + f * f / 14600000) / f * c.f];
+    }
+    /* a long straight line follows the ground, so it is cut into short pieces first */
+    function line(a, shut) {
+      for (var o = [], i = 0; i < a.length - (shut ? 0 : 2); i += 2) {
+        var x = a[i], y = a[i + 1], u = a[(i + 2) % a.length], v = a[(i + 3) % a.length], n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / 14));
+        for (var t = 0; t < n; t++) { var q = one(x + (u - x) * t / n, y + (v - y) * t / n); o.push(+q[0].toFixed(1), +q[1].toFixed(1)); }
+      }
+      if (!shut) { var e = one(a[a.length - 2], a[a.length - 1]); o.push(e[0], e[1]); } return o;
+    }
+    function dots(a) { for (var o = [], i = 0; i < a.length; i += 2) o = o.concat(one(a[i], a[i + 1])); return o; }
+    var ring = function (a) { return line(a, true); };
+    return Object.assign({}, d, { roads: [], con: [], water: null, waterName: '', bld: (d.bld || []).map(ring), out: (d.out || []).map(function (q) { return q.map(ring); }), box: [0, 0, c.w, c.h],
+      lots: d.lots.map(function (l) { return Object.assign({}, l, { geo: l.r, r: ring(l.r), c: l.c && dots(l.c), z: (l.z || []).map(function (z) { return [z[0], ring(z[1])]; }), nc: (l.nc || []).map(ring) }); }) });
+  }
   var W = 0, H = 0, view = null, full = null, open = null, lots = data.lots.map(function (l) { return { l: l, live: null, sold: [] }; });
   var css = getComputedStyle(document.documentElement), meas = document.createElement('canvas').getContext('2d');
   function el(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
@@ -37,7 +63,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   var twice = lots.filter(function (o) { return o.l.n && /^[0-9]+$/.test(o.l.s || ''); }).length === lots.length;
   lots.forEach(function (o) {
     var z = (o.l.z || []).filter(function (q) { return q[0] === 'B'; })[0];
-    o.ring = pts(o.l.r); o.box = box(o.l.r); o.mid = z ? heart(pts(z[1])) : roomy(o); o.name = o.l.n ? (o.l.t || (/&/.test(o.l.n) ? 'Lots' : 'Lot')) + ' ' + o.l.n : o.l.addr || 'Unnumbered lot';
+    o.ring = pts(o.l.r); o.geo = o.l.geo ? pts(o.l.geo) : o.ring; o.box = box(o.l.r); o.mid = z ? heart(pts(z[1])) : roomy(o); o.name = o.l.n ? (o.l.t || (/&/.test(o.l.n) ? 'Lots' : 'Lot')) + ' ' + o.l.n : o.l.addr || 'Unnumbered lot';
   });
 
   /* listings onto lots. The survey lots carry recorded acres, so size decides between neighbors; nothing here is kept by hand. */
@@ -46,7 +72,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var id = String(x.mlsListingId || '').replace(/[^0-9]/g, ''), known = lots.filter(function (o) { return (o.l.sales || []).some(function (s) { return s[2] === id; }) || (o.l.mls || []).indexOf(id) >= 0; });
     if (known.length) return known;
     if (!isFinite(p[0]) || !+x.latitude) return [];
-    var near = lots.map(function (o) { return { o: o, d: away(p, o.ring) }; }).filter(function (n) { return n.d < 130; }).sort(function (a, b) { return a.d - b.d; });
+    var near = lots.map(function (o) { return { o: o, d: away(p, o.geo) }; }).filter(function (n) { return n.d < 130; }).sort(function (a, b) { return a.d - b.d; });
     if (!near.length) return [];
     var num = String(x.streetAddress || '').match(/Lots?[ ]+([0-9]+)/i), house = String(x.streetAddress || '').match(/^([0-9]{4,6})[ ]/);
     if (house) { var h = near.filter(function (n) { return n.o.l.addr && n.o.l.addr.indexOf(house[1] + ' ') === 0; }); if (h.length) return [h[0].o]; }
@@ -65,6 +91,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   host.innerHTML = '';
   /* slick-slide: the site's section spacing measures every shape on the page, off the edge of the frame too, and skips these */
   var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
+  var land = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg); }
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   function pattern(name, size, turn, draw) { var p = el('pattern', { id: uid + name, width: size, height: size, patternUnits: 'userSpaceOnUse' }, defs); p.turn = turn; draw(p); return p; }
   var pats = [
@@ -117,31 +144,51 @@ function isgCommunityMap(host, data, feed, state_sales) {
   }
   function flag(o) {
     if (open) o = null;   // the map moves under a still mouse once a lot is open, and a neighbor's name would stand on it
+    lots.forEach(function (q) { q.g.classList.toggle('is-over', q === o); });
     tip.classList.toggle('is-on', !!o && open !== o);
     if (!o || open === o) return;
     tip.innerHTML = ''; var b = document.createElement('b'); b.textContent = o.name; tip.appendChild(b);
     var t = document.createElement('span'); t.textContent = [acres(o.l.ac), status(o)].filter(Boolean).join(' \u00b7 '); tip.appendChild(t);
-    var w = tip.offsetWidth, h = tip.offsetHeight, r = air && air.ring(o), p, q;
-    if (r) { var b2 = box([].concat.apply([], r)); p = [(b2[0] + b2[2]) / 2, b2[1]]; q = [0, b2[3]]; }
-    else { p = at([(o.box[0] + o.box[2]) / 2, o.box[1]]); q = at([0, o.box[3]]); }
+    var p = at([(o.box[0] + o.box[2]) / 2, o.box[1]]), w = tip.offsetWidth, h = tip.offsetHeight, q = at([0, o.box[3]]);
     var y = p[1] - h - 8; if (y < 6) y = Math.min(H - h - 6, q[1] + 8);
     tip.style.transform = 'translate(' + Math.round(Math.max(6, Math.min(W - w - 6, p[0] - w / 2))) + 'px,' + Math.round(y) + 'px)';
   }
   function at(p) { return [(p[0] - view.x) * view.s + W / 2, (p[1] - view.y) * view.s + H / 2]; }
 
   function fit(b, l, t, r, m) { var s = Math.min((W - l - r) / (b[2] - b[0]), (H - t - m) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2 - (l - r) / 2 / s, y: (b[1] + b[3]) / 2 - (t - m) / 2 / s }; }
-  function home() { var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p, p); }
-  var still = true, air = null;
+  function home() {
+    if (pic) { var c = Math.max(W / pic.cam.w, H / pic.cam.h); return hold({ s: c, x: pic.focus[0], y: pic.focus[1] }); }
+    var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p, p); }
+  /* the picture always fills the frame */
+  function hold(v) { if (!pic) return v; var x = W / 2 / v.s, y = H / 2 / v.s; v.x = Math.max(x, Math.min(pic.cam.w - x, v.x)); v.y = Math.max(y, Math.min(pic.cam.h - y, v.y)); return v; }
+  /* the view glides: one zoom about a fixed point, the names wait until it lands */
+  var still = true, flight = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function place(v) {
+    geo.setAttribute('transform', 'translate(' + (W / 2 - v.x * v.s) + ' ' + (H / 2 - v.y * v.s) + ') scale(' + v.s + ')');
+    if (land) land.style.transform = 'translate3d(' + (W / 2 - v.x * v.s) + 'px,' + (H / 2 - v.y * v.s) + 'px,0) scale(' + v.s + ')';
+  }
+  function glide(to) {
+    cancelAnimationFrame(flight); var from = view, t0 = 0, ms = 1000;
+    if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) { view = to; host.classList.remove('is-fly'); return draw(); }
+    host.classList.add('is-fly'); lots.forEach(function (o) { o.g.classList.toggle('is-live', !!o.live && open !== o && state_of(o.live) === 'For sale'); });
+    var near = Math.abs(from.s / to.s - 1) < .02;
+    pats.forEach(function (p) { p.setAttribute('patternTransform', 'scale(' + 1 / to.s + ') rotate(' + p.turn + ')'); });
+    flight = requestAnimationFrame(function step(now) {
+      t0 = t0 || now; var t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      var s = from.s * Math.pow(to.s / from.s, e), u = near ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s);
+      view = { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u }; place(view);
+      if (t < 1) { flight = requestAnimationFrame(step); return; }
+      view = to; draw(); host.classList.remove('is-fly');
+    });
+  }
   function pick(o) {
     open = o; pickd.setAttribute('d', o ? path(o.l.r, 1) : ''); tip.classList.remove('is-on');
     host.classList.toggle('is-open', !!o);
     lots.forEach(function (q) { q.g.classList.toggle('is-on', q === o); q.hit.setAttribute('aria-pressed', q === o); });
     fill(o);
-    if (data.cam && !flat) { if (air) air.fly(o); return; }
-    if (!o) { view = home(); return draw(); }
+    if (!o) return glide(home());
     var c = card.offsetHeight, m = Math.min(W, H) < 460 ? 26 : 44;
-    view = fit(o.box, m, m, m, c + m);
-    draw();
+    var to = fit(o.box, m, m, m, c + m); if (pic) to.s = Math.min(to.s, pic.max || 1.4), to.y = (o.box[1] + o.box[3]) / 2 + c / 2 / to.s; glide(hold(to));
   }
 
   /* the card: the lot's facts in the site's grid, then its listing or its last sales */
@@ -164,12 +211,11 @@ function isgCommunityMap(host, data, feed, state_sales) {
 
   /* names: whole straight lines, never bent, never over one another */
   function draw() {
-    if (data.cam && !flat) { if (air) air.paint(); return; }
     if (!view) return;
-    var k = view.s; geo.setAttribute('transform', 'translate(' + (W / 2 - view.x * k) + ' ' + (H / 2 - view.y * k) + ') scale(' + k + ')');
+    var k = view.s; place(view);
     pats.forEach(function (p) { p.setAttribute('patternTransform', 'scale(' + 1 / k + ') rotate(' + p.turn + ')'); });
     svg.style.setProperty('--road', Math.max(3, Math.min(open ? 12 : 6, 9 * k)) + 'px');
-    gBld.style.display = k * 12 < 6 ? 'none' : '';
+    gBld.style.display = pic || k * 12 < 6 ? 'none' : '';
     tags.innerHTML = ''; var used = [], rims = (data.out || []).map(function (q) { return pts(q[0]).map(at); });
     function hits(b) { return used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }); }
     function text(p, t, cls, turn) { var e = el('text', { x: p[0].toFixed(1), y: p[1].toFixed(1), 'class': cls, 'text-anchor': 'middle', dy: '.35em' }, tags); if (turn) e.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')'); e.textContent = t; return e; }
@@ -185,7 +231,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (p[0] < 8 || p[1] < 8 || p[0] > W - 8 || p[1] > H - 8) return;
       if (tight && a) return tags2.push(o);
       var room = Math.min((o.box[2] - o.box[0]), (o.box[3] - o.box[1])) * k; if (room < 15 && !a) return; if (tight && !a) return;
-      if (twice && open) return; if (twice && !a) return size_of(o); var t = a && !open ? short(a.price) : o.l.n, bs = (k * 12 < 6 ? [] : homes).filter(function (b) { return inside(b, o.ring); }).map(at);
+      if (pic && !a) return; if (twice && open) return; if (twice && !a) return size_of(o); var t = a && !open ? short(a.price) : o.l.n, bs = (k * 12 < 6 ? [] : homes).filter(function (b) { return inside(b, o.ring); }).map(at);
       /* a price sits on solid navy that hides the house, so only a lot number steps aside for one */
       if (bs.length && (!a || open)) { var dy = bs.some(function (q) { return Math.abs(q[0] - p[0]) < 16 && Math.abs(q[1] - p[1]) < 14; }); if (dy) { var side = [[0, 20], [0, -20], [22, 0], [-22, 0]].map(function (q) { return [p[0] + q[0], p[1] + q[1]]; }).filter(function (q) { return inside(q, o.ring.map(at)) && !bs.some(function (c) { return Math.hypot(c[0] - q[0], c[1] - q[1]) < 15; }); }); if (side.length) p = side[0]; } }
       /* a price that is wider than its lot turns to run along the lot */
@@ -199,7 +245,8 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var s = deg ? spans(p, w, 12, deg) : [[p[0] - w / 2, p[1] - 6, p[0] + w / 2, p[1] + 6]];
       if (s.some(hits) && !a) return; used = used.concat(s); text(p, t, 'isg-cm__n' + (a ? ' is-live' : ''), deg);
     });
-    if (!open) key();
+    if (!open && !pic) key();
+    if (pic) (pic.names || []).forEach(function (n) { var q = at([n[1], n[2]]); if (q[0] > 60 && q[0] < W - 60 && q[1] > 10 && q[1] < H - 10) text(q, n[0], 'isg-cm__w'); });
     tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
     (data.roads || []).forEach(function (r) { road(r); });
 
@@ -317,98 +364,13 @@ function isgCommunityMap(host, data, feed, state_sales) {
     W = r.width; H = r.height; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); host.classList.toggle('is-low', H < 420);
     still = true; pick(open); still = false;
   }
-  /* The aerial look (data.cam): the real land in 3D from Mapbox, the lots laid over it in white, for sale in navy with its price.
-     A tap flies into the lot and the X flies back out. Where the browser cannot draw it, the flat drawing takes its place. */
-  var flat = !data.cam;
-  function sky(map) {
-    var F = function (g, p) { return { type: 'Feature', geometry: g, properties: p || {} }; }, FC = function (f) { return { type: 'FeatureCollection', features: f }; };
-    function ll(p) { return [data.at[1] + p[0] / data.k[0], data.at[0] - p[1] / data.k[1]]; }
-    function area(a) { var r = pts(a).map(ll); return { type: 'Polygon', coordinates: [r.concat([r[0]])] }; }
-    function spot(p) { return { type: 'Point', coordinates: ll(p) }; }
-    var bold = ['DIN Pro Bold', 'Arial Unicode MS Bold'], mid = ['DIN Pro Medium', 'Arial Unicode MS Regular'], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, over = null;
-    function shape() {
-      return FC(lots.map(function (o, i) { var a = o.live, st = a && state_of(a); return F(area(o.l.r), { i: i, live: st === 'For sale' ? 1 : 0, hold: a && st !== 'For sale' ? 1 : 0, on: open === o ? 1 : 0 }); }));
-    }
-    function names() {
-      if (open) return FC([]);
-      return FC(lots.filter(function (o) { return o.live; }).map(function (o) { return F(spot(heart(o.ring)), { t: state_of(o.live) === 'For sale' ? short(o.live.price) : state_of(o.live) }); }));
-    }
-    /* what the survey says about the open lot: where a house may go, where none may, what may not be cut, and its side lengths */
-    function inner() {
-      if (!open) return FC([]); var l = open.l, f = [];
-      (l.z || []).forEach(function (z) {
-        var say = { B: 'Building area\n' + comma(l.ba) + ' sq ft', V: 'View corridor\nno buildings', N: 'Clear zone\nno buildings', E: 'Landscape easement' }[z[0]]; if (!say) return;
-        f.push(F(area(z[1]), { k: z[0] === 'B' ? 'build' : 'zone' })); f.push(F(spot(heart(pts(z[1]))), { k: 'say', t: say, o: z[0] === 'B' ? 0 : 1 }));
-      });
-      (l.nc || []).forEach(function (t) { f.push(F(area(t), { k: 'keep' })); });
-      if (l.c && l.d) { var c = pts(l.c), m = heart(c); [0, 1, 2, 3].forEach(function (i) { var a = c[i], b = c[(i + 1) % 4], q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = Math.hypot(q[0] - m[0], q[1] - m[1]) || 1; f.push(F(spot([q[0] + (q[0] - m[0]) / n * 7, q[1] + (q[1] - m[1]) / n * 7]), { k: 'side', t: l.d[i] + ' ft' })); }); }
-      return FC(f);
-    }
-    var none = FC([]);
-    map.addSource('cm-dem', { type: 'raster-dem', url: 'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize: 512, maxzoom: 14 });
-    map.setTerrain({ source: 'cm-dem', exaggeration: 1.4 });
-    map.setFog({ range: [3, 16], color: '#d9e4ec', 'high-color': '#8fb3cf', 'horizon-blend': .06, 'space-color': '#9cc0dc', 'star-intensity': 0 });
-    map.getStyle().layers.forEach(function (l) { if (l.type === 'raster') { map.setPaintProperty(l.id, 'raster-brightness-min', .06); map.setPaintProperty(l.id, 'raster-saturation', -.1); } });
-    [['cm-lots', shape()], ['cm-in', none], ['cm-names', none], ['cm-out', FC((data.out || []).map(function (o) { return F(area(o[0])); }))], ['cm-place', FC((data.cam.names || []).map(function (n) { return F({ type: 'Point', coordinates: [n[1], n[2]] }, { t: n[0] }); }))]].forEach(function (q) { map.addSource(q[0], { type: 'geojson', data: q[1] }); });
-    function add(id, type, src, filter, paint, layout) { var l = { id: id, type: type, source: src, paint: paint, layout: layout || {} }; if (filter) l.filter = filter; map.addLayer(l); }
-    var kind = function (k) { return ['==', ['get', 'k'], k]; }, halo = { 'text-color': '#fff', 'text-halo-color': 'rgba(12,15,36,.8)', 'text-halo-width': 1.4 };
-    add('cm-face', 'fill', 'cm-lots', null, { 'fill-color': '#fff', 'fill-opacity': ['case', ['==', ['get', 'on'], 1], .12, .22] });
-    add('cm-over', 'fill', 'cm-lots', ['==', ['get', 'i'], -1], { 'fill-color': '#fff', 'fill-opacity': .3 });
-    add('cm-live', 'fill', 'cm-lots', ['all', ['any', ['==', ['get', 'live'], 1], ['==', ['get', 'hold'], 1]], ['==', ['get', 'on'], 0]], { 'fill-color': '#283362', 'fill-opacity': .94 });
-    add('cm-build', 'fill', 'cm-in', kind('build'), { 'fill-color': '#fff', 'fill-opacity': .38 });
-    add('cm-keep', 'line', 'cm-in', ['any', kind('keep'), kind('build')], { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [3, 2] });
-    add('cm-line', 'line', 'cm-lots', null, { 'line-color': '#fff', 'line-width': 1.5 }, { 'line-join': 'round' });
-    add('cm-edge', 'line', 'cm-out', null, { 'line-color': '#fff', 'line-width': 3.5 }, { 'line-join': 'round' });
-    add('cm-pick', 'line', 'cm-lots', ['==', ['get', 'on'], 1], { 'line-color': '#fff', 'line-width': 5 }, { 'line-join': 'round' });
-    add('cm-place', 'symbol', 'cm-place', null, { 'text-color': '#fff', 'text-halo-color': 'rgba(12,15,36,.55)', 'text-halo-width': 1 }, { 'text-field': ['get', 't'], 'text-font': mid, 'text-size': 14, 'text-letter-spacing': .05 });
-    add('cm-side', 'symbol', 'cm-in', kind('side'), halo, { 'text-field': ['get', 't'], 'text-font': mid, 'text-size': 13, 'text-padding': 1 });
-    add('cm-say', 'symbol', 'cm-in', kind('say'), halo, { 'text-field': ['get', 't'], 'text-font': bold, 'text-size': W < 480 ? 12 : 13, 'text-padding': 3, 'symbol-sort-key': ['get', 'o'] });
-    add('cm-price', 'symbol', 'cm-names', null, { 'text-color': '#fff', 'text-halo-color': '#283362', 'text-halo-width': 1.5 }, { 'text-field': ['get', 't'], 'text-font': bold, 'text-size': W < 480 ? 13 : 16, 'text-allow-overlap': true });
-    function camera(o) {
-      var c = data.cam, px = Math.min(W / 692, H / 660);
-      if (!o) return { center: c.center, zoom: c.zoom + Math.log(px) / Math.LN2 + (W < 480 ? .2 : 0), pitch: c.pitch, bearing: c.bearing, padding: { top: 0, right: 0, bottom: 0, left: 0 } };
-      var far = 0; o.ring.forEach(function (a) { o.ring.forEach(function (b) { far = Math.max(far, Math.hypot(a[0] - b[0], a[1] - b[1])); }); });
-      var deep = card.offsetHeight, room = Math.min(W * (W < 480 ? 1.12 : 1), (H - deep) * 1.45);
-      return { center: ll(heart(o.ring)), zoom: Math.log(78271.5 * Math.cos(data.at[0] * Math.PI / 180) * room * .74 / far) / Math.LN2, pitch: 52, bearing: c.bearing, padding: { top: 0, right: 0, bottom: deep, left: 0 } };
-    }
-    function hover(o) { if (o === over) return; over = o; map.getCanvas().style.cursor = o ? 'pointer' : ''; map.setFilter('cm-over', ['==', ['get', 'i'], o && !open ? lots.indexOf(o) : -1]); flag(o); }
-    function under(e) { var f = map.queryRenderedFeatures(e.point, { layers: ['cm-face'] })[0]; return f ? lots[f.properties.i] : null; }
-    map.on('click', function (e) { var o = under(e); hover(null); pick(o && o !== open ? o : null); });
-    if (matchMedia('(hover: hover)').matches) { map.on('mousemove', function (e) { if (!map.isMoving()) hover(under(e)); }); map.on('mouseout', function () { hover(null); }); }
-    map.on('movestart', function () { hover(null); });
-    return {
-      ring: function (o) { return o.ring.map(function (p) { var q = map.project(ll(p)); return [q.x, q.y]; }); },
-      paint: function () { map.getSource('cm-lots').setData(shape()); map.getSource('cm-names').setData(names()); map.getSource('cm-in').setData(inner()); },
-      fly: function (o) {
-        this.paint(); var to = camera(o); host.style.setProperty('--card', (o ? card.offsetHeight : 0) + 'px');
-        if (still) { map.resize(); return map.jumpTo(to); }
-        if (calm) return map.jumpTo(to);
-        to.duration = 1500; to.essential = true; to.easing = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }; map.easeTo(to);
-      }
-    };
-  }
-  function ground() { flat = true; air = null; host.classList.remove('is-air'); if (W) { still = true; pick(open); still = false; } }
-  function lift(n) {
-    var key = window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN) || (window.mapboxgl && mapboxgl.accessToken);
-    if (!window.mapboxgl || !key || !W) return n < 80 ? setTimeout(function () { lift(n + 1); }, 100) : ground();
-    try {
-      var land = div('isg-cm__air', null); host.insertBefore(land, svg); mapboxgl.accessToken = key;
-      var c = data.cam, map = new mapboxgl.Map({ container: land, style: 'mapbox://styles/mapbox/satellite-v9', projection: 'mercator', center: c.center, zoom: c.zoom, pitch: c.pitch, bearing: c.bearing, minZoom: 12, maxZoom: 18, maxPitch: 75, scrollZoom: false, dragPan: !matchMedia('(pointer: coarse)').matches, doubleClickZoom: false, attributionControl: false });
-      map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
-      var up = false, wait = setTimeout(function () { if (!up) { map.remove(); land.remove(); ground(); } }, 15000);
-      map.on('load', function () { up = true; clearTimeout(wait); air = sky(map); still = true; pick(open); still = false; map.once('idle', show); setTimeout(show, 4000); });
-      var show = function () { land.classList.add('is-in'); };
-      host._map = map;
-    } catch (e) { ground(); }
-  }
-  if (data.cam) { host.classList.add('is-air'); lift(0); }
   if (window.ResizeObserver) new ResizeObserver(size).observe(host); window.addEventListener('resize', size); size();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   /* two fingers zoom, the names keep their size; one finger scrolls the page, or moves the map once it is zoomed in */
   var touch = {}, start = null;
   function mids() { var a = Object.keys(touch).map(function (i) { return touch[i]; }), r = svg.getBoundingClientRect(); return { n: a.length, x: a.reduce(function (s, p) { return s + p.x; }, 0) / a.length - r.left, y: a.reduce(function (s, p) { return s + p.y; }, 0) / a.length - r.top, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; }
-  svg.addEventListener('pointerdown', function (e) { touch[e.pointerId] = { x: e.clientX, y: e.clientY }; var m = mids(); if (m.n === 1) moved = false; start = { m: m, v: view }; });
+  svg.addEventListener('pointerdown', function (e) { cancelAnimationFrame(flight); host.classList.remove('is-fly'); touch[e.pointerId] = { x: e.clientX, y: e.clientY }; var m = mids(); if (m.n === 1) moved = false; start = { m: m, v: view }; });
   svg.addEventListener('pointermove', function (e) {
     if (!touch[e.pointerId] || !start) return; touch[e.pointerId] = { x: e.clientX, y: e.clientY };
     var m = mids(), h = home(), zoomed = view.s > h.s * 1.03;

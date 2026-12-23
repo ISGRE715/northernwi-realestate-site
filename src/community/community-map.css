@@ -8,13 +8,24 @@
 .isg-cm__road .isg-cm__out{stroke:#0C0F24;stroke-width:2.4;stroke-linejoin:miter}
 .isg-cm__road.is-many .isg-cm__out{stroke-width:1.6}
 .isg-cm .isg-cm__out.is-pick{fill:none;stroke:#0C0F24;stroke-width:3;pointer-events:none}
-.isg-cm.is-air .isg-cm__svg{display:none}
-.isg-cm__air{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-.isg-cm__air.is-in{opacity:1}
-.isg-cm__air .mapboxgl-ctrl-bottom-left,.isg-cm__air .mapboxgl-ctrl-bottom-right{bottom:var(--card,0px)}
-.isg-cm.is-air .isg-cm__card.is-on{animation:isg-cm-up .7s cubic-bezier(.3,.7,.2,1)}
+.isg-cm__land{position:absolute;left:0;top:0;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0;transform-origin:0 0;will-change:transform;user-select:none;pointer-events:none}
+.isg-cm__tags{transition:opacity .25s}
+.is-fly .isg-cm__tags{opacity:0;transition:none}
+.is-photo .isg-cm__face{fill:#fff;fill-opacity:.2}
+.is-photo .is-over .isg-cm__face{fill-opacity:.45}
+.is-photo .isg-cm__lot.is-on .isg-cm__face{fill-opacity:.08}
+.is-photo .isg-cm__edge{stroke:#fff;stroke-width:1.5}
+.is-photo .isg-cm__road .isg-cm__out{stroke:#fff;stroke-width:3}
+.is-photo.isg-cm .isg-cm__out.is-pick{stroke:#fff;stroke-width:4}
+.is-photo.is-open .isg-cm__lot:not(.is-on){opacity:.8}
+.is-photo .isg-cm__build{fill:#fff;fill-opacity:.42}
+.is-photo .isg-cm__keep{stroke:#fff;stroke-width:1.3}
+.is-photo pattern path{stroke:#fff}
+.is-photo .isg-cm__tags text,.is-photo .isg-cm__tags .isg-cm__z,.is-photo .isg-cm__tags .isg-cm__z.is-build,.is-photo .isg-cm__tags .isg-cm__n:not(.is-live){fill:#fff;stroke:#0C0F24;stroke-opacity:.72;stroke-width:3.5px;font-weight:600}
+.is-photo .isg-cm__tags .isg-cm__w{stroke-width:2.5px;stroke-opacity:.4;font-size:14px;font-weight:500}
+.isg-cm__card.is-on{animation:isg-cm-up .55s cubic-bezier(.3,.7,.2,1)}
 @keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.isg-cm.is-air .isg-cm__card.is-on{animation:none}}
+@media (prefers-reduced-motion:reduce){.isg-cm__card.is-on{animation:none}}
 .isg-cm__bar{fill:none;stroke:#0C0F24;stroke-width:1.5}
 .isg-cm__bar.is-wet{stroke:#fff}
 .isg-cm__face{fill:#fff}
