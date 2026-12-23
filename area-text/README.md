@@ -30,7 +30,7 @@
 - Drummond: drummondwi.com community park and recreation; fs.usda.gov Drummond trail and Two Lakes.
 
 ## Batch 3 (2026-12-23): Rice Lake, Cumberland, Chetek, Ladysmith, Shell Lake, Grantsburg, Siren, Webster, Barnes, Herbster
-`about-batch3.json`, `copy-batch3.txt`. Scan clean with batches 1 and 2, one cold read, then a separate fact check (2026-12-23); fixes from both applied. NOT saved to the site yet; page ids not looked up; confirm each widget is empty first.
+`about-batch3.json`, `copy-batch3.txt`. Scan clean with batches 1 and 2, one cold read, then a separate fact check (2026-12-23); fixes from both applied. State below; confirm each widget is empty first.
 - Rice Lake: ricelakechamber.org attractions; DNR boat landing 1206; practicelink.com hospital; dnr.wisconsin.gov Tuscobia. (A "Rice Lake" parks PDF from bolton-menk is the Minnesota city, never use it.)
 - Cumberland: Wikipedia; DNR waterDetail 15718; cityofcumberland.net; travelwisconsin.com; thedyrt.com Eagle Point.
 - Chetek: chetek.squarespace.com lakes and parks.
@@ -43,9 +43,10 @@
 - Herbster: cloverwi.gov; Wikipedia; herbsterwisconsin.com; dnr.wisconsin.gov Bark Bay Slough.
 - Fact check corrections: Barnes lock is between the Middle and Lower lakes and takes small boats only; Tuscobia bans ATVs between the Wild Rivers junction and Red Cedar Lake; Lenawee Road to the national forest is unsourced, left out; sources disagree on Prairie Lake (1,408 to 1,545 acres), no figure used; Cedar Mall's state not confirmed, left out.
 
-## Corrections to batches 1 and 2 (2026-12-23), NOT saved to the site yet
+## Corrections to batches 1 and 2 (2026-12-23), saved, state below
 An independent fact check of the 19 saved texts. `corrections-2026-12-23.json` holds old and new HTML for ten pages: Bayfield, Washburn, Superior, Cable, Port Wing, Park Falls, Phillips, Mercer, La Pointe, Drummond. Before each save, confirm the widget still equals `old`.
 - Superior: the line about the bridges to Duluth is cut (MnDOT: the Blatnik Bridge closes as early as March 2027, new one due 2031). Mercer: only four of eight flowage sites have concrete ramps. La Pointe: the windsled is passengers only and the ferry runs all winter in some years. Cable: 300 miles is trail plus gravel routes.
 - From batch 4 on, a separate fact check comes before the save, not after.
 Page ids (from the editor's page menu, 2026-12-23): Bayfield 2003, Washburn 2083, Superior 2059, Cable 2061, Port Wing 2071, Park Falls 2229, Phillips 2230, Mercer 2207, La Pointe/Madeline Island 2087, Drummond 2063, Cumberland 2248, Chetek 2245, Ladysmith 2239, Grantsburg 2219, Siren 2221, Webster 2220, Barnes 2177, Herbster 2073. Rice Lake is 2246 or a later lake page of the same name, Shell Lake 2217 or 2584: confirm /wi/{slug}/ first.
-- Corrections saved 2026-12-23 (all 200): Mercer 12:42, Superior 12:49 (Duo), Bayfield 12:53, Washburn 1:00, Cable 1:13, Port Wing 1:20 PM CT (Olympus). Left: Park Falls, Phillips, La Pointe, Drummond, then batch 3. Paused 1:24 PM CT, human check on Olympus.
+- Corrections: all ten saved 2026-12-23 (all 200). Mercer, Superior from Duo about 12:45 PM CT; Bayfield, Washburn, Cable, Port Wing from Olympus 12:53 to 1:20 PM; Park Falls, Phillips, La Pointe, Drummond from Olympus about 5:31 to 5:42 PM CT.
+- Batch 3 saved: Rice Lake (2246), Cumberland, Chetek, Ladysmith, by about 5:53 PM CT (widgets were empty). NOT saved: Shell Lake (2217 is the town page), Grantsburg, Siren, Webster, Barnes, Herbster. Human check on Olympus about 5:55 PM CT at a little over two minutes between loads, other threads on the site too.
