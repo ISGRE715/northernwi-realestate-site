@@ -1,23 +1,36 @@
-.isg-areabar{display:none;position:absolute;left:0;right:0;bottom:var(--list-h);height:44px;z-index:60;background:#fff;align-items:center;justify-content:space-between;gap:20px;padding:0 16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+/* phones: arrows, names, dots and cards, as on What's Nearby (Alex 2026-12-23: "Perfect. Good job") */
+.isg-areafoot{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:60;background:#fff;flex-direction:column}
+.isg-cmarea > .isg-areafoot{display:flex}
+.isg-areahead{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0 0}
+body .isg-sec .isg-areahead button.isg-areaarrow{position:relative;display:flex;flex:0 0 30px;width:30px;height:52px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#eee;color:#0C0F24;box-shadow:none;cursor:pointer}
+body .isg-sec .isg-areahead button.isg-areaarrow:after{content:"";position:absolute;inset:0 -9px}
+.isg-areaarrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9}
+.isg-areabar{position:relative;flex:1 1 0;display:flex;gap:0 28px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
+.isg-areabar:before,.isg-areabar:after{content:"";flex:0 0 50%}
 .isg-areabar::-webkit-scrollbar{display:none}
-body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;height:44px;margin:0;padding:0;border:0;background:none;color:#686672;font:400 13px/44px Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer}
-body .isg-sec .isg-areabar button.is-on{color:#000;box-shadow:inset 0 -3px 0 #000}
-.isg-cmarea > .isg-areabar{display:flex}
+body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;min-height:46px;margin:0;padding:0;border:0;background:none;color:#686672;font:500 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer}
+body .isg-sec .isg-areabar button.is-on{color:#000}
+.isg-areadots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;margin-top:-8px;padding:0 0 10px;pointer-events:none}
+.isg-areadots i{width:6px;height:6px;border-radius:50%;background:#b9b9c0}
+.isg-areadots i.is-on{background:#0C0F24}
 /* map, names and list are one screen; --area-h is set in fit(). The page's own phone fit writes a height on the box itself, so the least and the most are what hold it */
-.isg-cmarea{--list-h:calc(var(--area-h,560px)*.54);min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important}
+.isg-cmarea{--list-h:calc(var(--area-h,560px)*.6);overflow:visible!important;min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important}
 .isg-cmarea > .isg-maplist-map{height:100%!important}
-.isg-areapages{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:59;background:#eee;color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif}
+.isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 calc(var(--out,0px)*-1);color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif}
+.isg-areapages:before,.isg-areapages:after{content:"";flex:0 0 calc(var(--in) - var(--gap))}
 .isg-areapages::-webkit-scrollbar{display:none}
-.isg-cmarea > .isg-areapages{display:flex}
-.isg-areapage{position:relative;flex:0 0 100%;box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
-.isg-areapage .isg-amap__list{overflow:visible;padding:0 16px 14px}
-.isg-areapage .isg-amap__find{padding:14px 16px 0}
+.isg-areapage{position:relative;flex:0 0 calc(100% - var(--in) - var(--in));box-sizing:border-box;height:100%;background:#eee;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always}
+.isg-areapage h4.is-same{display:none}
+.isg-areapage h4.is-same+.isg-amap__row{margin-top:6px!important}
+@media (max-width:479px){.isg-areapages{--in:26px}}
+.isg-areapage .isg-amap__list{overflow:visible;padding:0 18px 14px}
+.isg-areapage .isg-amap__find{padding:16px 18px 0}
+/* two fingers zoom a phone's map, so it carries no buttons */
+.isg-cmarea .mapboxgl-ctrl-group{display:none!important}
 /* the site's Pinch to zoom prompt belongs to the map, not the list */
-.isg-cmarea .isg-pinch{top:calc((100% - var(--list-h) - 44px)/2)!important}
-/* clear of the side menu tab */
-@media (max-width:767px){.isg-areapage .isg-amap__list,.isg-areapage .isg-amap__find{padding-right:28px}}
+.isg-cmarea .isg-pinch{top:calc((100% - var(--list-h))/2)!important}
 .isg-cmarea .isg-maplegend{display:none!important}
-.isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 46px)}
+.isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 2px)}
 .isg-cmarea .isg-maplist-pin{display:none!important}
 .isg-amap{display:none;position:absolute;inset:0;z-index:80;background:#fff;color:#0C0F24;font-family:Roboto,Arial,sans-serif;grid-template:56px minmax(0,1fr)/380px minmax(0,1fr);transition:clip-path .42s cubic-bezier(.3,.7,.2,1)}
 .isg-amap.is-on{display:grid}
@@ -49,6 +62,8 @@ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padd
 .is-short .isg-amap__row b{white-space:nowrap}
 .is-short .isg-amap__row span+span{display:flex;align-items:baseline;gap:10px}
 .is-short .isg-amap__row span+span i{width:62px}
-body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areapages :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
+body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
 @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
 @media (prefers-reduced-motion:reduce){.isg-amap{transition:none}}
+/* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */
+@media (max-width:991px){html:has(.isg-cmarea) .isg-ham{top:68%!important}}

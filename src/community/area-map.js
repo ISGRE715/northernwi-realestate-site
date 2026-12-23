@@ -17,14 +17,17 @@ function isgAreaMap(hm, d, back) {
   /* label, Mapbox category, farthest miles, names to keep, names to drop */
   var KINDS = [['Drive Times'], ['Schools'],
     /* Mapbox files BP and Amoco gas stations that take Kroger fuel points as Kroger supermarkets */
-    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of|^kroger/i],
+    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of|^kroger|ice machine|salsa|farm stand|produce stand/i],
     ['Hardware', 'hardware_store', 45, /hardware|hank|true value|do it best|fleet|lumber|building center|home center|harbor freight|northern tool/i, /bissell|rug doctor|menards|home depot|lowe.?s|re-?builders/i],
     ['Dining', 'restaurant', 18, null, null],
-    ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial/i],
+    ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial|urgent care|:| md$|stroke|sleep|pathology|behavioral|trauma/i],
     ['Gas', 'gas_station', 25, null, null],
     ['Marinas', 'marina', 20, /marina/i, /park|association|storage/i],
     ['Golf', 'golf_course', 30, null, null]];
   function kind(name) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0] === name) return i; }
+  /* pins Mapbox drops far from the store's own address, by street number and town. Found 2026-12-23 by checking all 1,042 addresses these lists can show
+     in our area against Mapbox's own address lookup; only these three were off. How to run it again: src/listing-more/README. */
+  var MOVED = { '5159n|winter': [-91.0117, 45.8217], '11602|presque isle': [-89.7290, 46.2441], '11679|grantsburg': [-92.5835, 45.7714] };
   /* never shown, whatever list they turn up in (Alex 2026-12-22) */
   var NEVER = /smoke ?shop|tobacco|vape|vapor|cigar|liquor/i;
   /* the big home stores, however far, as long as the drive is under two hours (Alex 2026-12-22) */
@@ -41,8 +44,17 @@ function isgAreaMap(hm, d, back) {
     KINDS.forEach(function (k, i) { var b = mk('button', '', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { choose(i); }); keys.push([i, b]); });
   }
   /* phones and upright tablets: the map, one row of names under it, and the lists as pages the thumb swipes through, all in one screen
-     (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list") */
-  var bar = mk('div', 'isg-areabar', hm), side = mk('div', 'isg-areapages', hm), pages = []; choices(bar);
+     (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list"). The look is the one he approved on What's Nearby:
+     arrows, names, a dot a category, cards */
+  var foot = mk('div', 'isg-areafoot', hm), head = mk('div', 'isg-areahead', foot); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
+  var bar = mk('div', 'isg-areabar', head); arrow('Next category', 'M9 5l7 7-7 7', 1);
+  var dots = mk('div', 'isg-areadots', foot), side = mk('div', 'isg-areapages', foot), pages = []; dots.setAttribute('aria-hidden', 'true'); KINDS.forEach(function () { mk('i', '', dots); }); choices(bar);
+  function arrow(say, d, by) {
+    var b = mk('button', 'isg-areaarrow', head); b.type = 'button'; b.setAttribute('aria-label', say); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+    b.addEventListener('click', function () { choose((Math.max(0, now) + by + KINDS.length) % KINDS.length); });
+  }
+  /* one card a category, its neighbors showing at both edges */
+  function step() { return pages[1].el.offsetLeft - pages[0].el.offsetLeft; }
 
   function get(url, abs) {
     var id = 'isg-area:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
@@ -64,30 +76,30 @@ function isgAreaMap(hm, d, back) {
       return all.filter(function (p) { return p.route ? p.route.distance / 1609.344 < flat(p.at) * 3 + 6 : !some; }).sort(function (a, b) { return a.route && b.route ? a.route.duration - b.route.duration : flat(a.at) - flat(b.at); });
     });
   }
+  /* One store is one row, at its own address. Mapbox lists many stores two or three times: under their own name and under the co-op, fuel brand
+     or old name. Same street number in the same town is the same store, and its own name wins. Restaurants are left alone: two can share a building. */
+  function rank(n) { return /^(hardware hank|ace hardware)$/i.test(n) ? 1 : /^true value$/i.test(n) ? 2 : /^do it best/i.test(n) ? 3 : /^(bp|amoco|cenex|citgo.*|mobil|shell|sunoco|exxon|marathon|holiday station.*)$|gas station$|lp gas|^atm/i.test(n) ? 2 : /^flambeau/i.test(n) ? 3 : /^er -|memorial|sacred heart|maintenance|storage/i.test(n) ? 2 : /^(essentia|aspirus|tamarack|marshfield)/i.test(n) ? -1 : 0; }
+  function door(p) { var m = String(p.address || '').match(/^[A-Z]*[0-9]+[A-Z]?(?![A-Za-z])/i); return m ? m[0].toLowerCase() + '|' + (p.place_formatted || '').split(',')[0].toLowerCase() : ''; }
   function places(k) {
     return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
-      var had = {};
-      return (j.features || []).filter(function (f) { var n = f.properties.name, a = f.properties.address || n; if (NEVER.test(n + ' ' + (f.properties.poi_category || []).slice(0, 1)) || had[n] || had[a] || (k[3] && !k[3].test(n)) || (k[4] && k[4].test(n)) || flat(f.geometry.coordinates) > k[2]) return false; had[n] = had[a] = 1; return true; })
-        .map(function (f) { return { name: f.properties.name, at: f.geometry.coordinates, sub: [calm(f.properties.address), (f.properties.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; })
-        .sort(function (a, b) { return flat(a.at) - flat(b.at); });
-    });
-  }
-  /* a store listed twice, once by its own name and once by the co-op it buys from, is one store: keep its own name */
-  function stores() {
-    var bare = /^(true value|do it best|ace hardware|hardware hank)$/i, k = KINDS[kind('Hardware')];
-    return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
-      var out = [];
+      var out = [], had = {};
       (j.features || []).map(function (f) {
-        var p = f.properties, town = (p.place_formatted || '').split(',')[0];
-        return { name: p.name, at: f.geometry.coordinates, sub: [calm(p.address), town].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', '), door: (String(p.address || '').match(/^[A-Z]?[0-9]+/i) || [''])[0] + '|' + town, bare: bare.test(p.name) };
-      }).filter(function (p) { return k[3].test(p.name) && !k[4].test(p.name) && !NEVER.test(p.name) && flat(p.at) <= k[2]; })
-        .sort(function (a, b) { return a.bare - b.bare; }).forEach(function (p) {
-          var twin = out.some(function (q) { return (p.door.charAt(0) !== '|' && q.door === p.door) || (/^(true value|do it best)$/i.test(p.name) && Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69) < .12); });
+        var p = f.properties, d = door(p);
+        return { name: String(p.name).replace(/^ER - /, ''), rank: rank(p.name) + (d ? 0 : 4), cat: (p.poi_category || []).slice(0, 1), at: MOVED[d] || f.geometry.coordinates, door: d, sub: [calm(p.address), (p.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') };
+      }).filter(function (p) { return !NEVER.test(p.name + ' ' + p.cat) && !(k[3] && !k[3].test(p.name)) && !(k[4] && k[4].test(p.name)) && flat(p.at) <= k[2]; })
+        .sort(function (a, b) { return a.rank - b.rank || flat(a.at) - flat(b.at); }).forEach(function (p) {
+          var twin = out.some(function (q) {
+            var gap = Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69);
+            if (k[0] === 'Dining') return false;
+            return (p.door && q.door === p.door) || (!p.door && gap < .04) || (k[0] === 'Hospital' && gap < .3) || (/^(true value|do it best)$/i.test(p.name) && gap < .12);
+          });
           if (!twin) out.push(p);
         });
-      return out.sort(function (a, b) { return flat(a.at) - flat(b.at); });
+      /* a chain shows once, at its nearest store; hardware brands are many separate stores, so they all stay */
+      return out.sort(function (a, b) { return flat(a.at) - flat(b.at); }).filter(function (p) { if (k[0] === 'Hardware') return true; var n = p.name.toLowerCase().replace(/[^a-z0-9]/g, ''); if (had[n]) return false; return had[n] = 1; });
     });
   }
+  function stores() { return places(KINDS[kind('Hardware')]); }
   function bigStores() {
     return Promise.all(BIG.map(function (q) {
       return get('search/searchbox/v1/forward?q=' + encodeURIComponent(q[0]) + '&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=5&country=us&types=poi&language=en').then(function (j) {
@@ -102,7 +114,7 @@ function isgAreaMap(hm, d, back) {
   }
   function airports() {
     var by = AIR.slice(0, -1).sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }).slice(0, 2);
-    return by.concat(AIR.slice(-1)).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
+    return by.concat(AIR.slice(-1)).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '', away: 1 }; });
   }
   function grades(a) { var g = String(a.GRADE_RANGE || '').split('-').map(function (x) { return x === 'PK' || x === 'KG' ? x.replace('KG', 'K') : String(Number(x) || x); }); return g[0] ? 'Grades ' + g.filter(function (x, i) { return !i || x !== g[0]; }).join(' to ') : ''; }
   function schools() {
@@ -132,7 +144,7 @@ function isgAreaMap(hm, d, back) {
     if (!all.length) note(none, list);
     else {
       list.classList.toggle('is-short', i === 0); list.innerHTML = '';
-      groups.forEach(function (g) { if (!g[1].length) return; mk('h4', '', list, g[0]); g[1].forEach(function (p, n) { line(p, !n, list); }); });
+      groups.forEach(function (g) { if (!g[1].length) return; mk('h4', KINDS[i] && KINDS[i][0] === g[0] ? 'is-same' : '', list, g[0]); g[1].forEach(function (p, n) { line(p, !n, list); }); });
       mk('p', 'isg-amap__src', list, i === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.');
     }
     return all;
@@ -161,9 +173,16 @@ function isgAreaMap(hm, d, back) {
   /* ---- the swiped pages ---- */
   function turnTo(i, swiped) {
     mark(i); pages.forEach(function (P, j) { P.el.inert = i !== j; });
-    if (!swiped) { var x = i * side.clientWidth; side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > side.clientWidth * 1.5 ? 'auto' : 'smooth' }); }
-    var b = bar.children[i]; bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: calmMotion ? 'auto' : 'smooth' });
+    if (!swiped) { var x = i * step(); side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > step() * 1.5 ? 'auto' : 'smooth' }); }
+    if (!swiped) follow(i, calmMotion ? 'auto' : 'smooth');
     shown = pages[i].shown; paint(!shown.length); load(i);
+  }
+  /* the names move with the finger, and the dots say where it is */
+  function follow(v, how) {
+    var n = Math.floor(v), t = v - n, a = bar.children[n], b = bar.children[Math.min(n + 1, KINDS.length - 1)]; if (!a) return;
+    var mid = function (e) { return e.offsetLeft + e.offsetWidth / 2; }; bar.scrollTo({ left: mid(a) + (mid(b) - mid(a)) * t - bar.clientWidth / 2, behavior: how || 'auto' });
+    [].forEach.call(dots.children, function (e, j) { e.classList.toggle('is-on', j === Math.round(v)); });
+    if (!how) keys.forEach(function (q) { if (bar.contains(q[1])) q[1].classList.toggle('is-on', q[0] === Math.round(v)); });
   }
   function load(i, job) {
     var P = pages[i]; if (!P || (P.state && !job)) return; var t = P.turn = (P.turn || 0) + 1; P.state = 1; P.shown = []; note('Loading', P.list);
@@ -172,7 +191,8 @@ function isgAreaMap(hm, d, back) {
   KINDS.forEach(function (k, i) { var e = mk('div', 'isg-areapage', side); if (!i) finder(e, function (q) { load(0, q ? find(q) : gather(0)); }); pages.push({ el: e, list: mk('div', 'isg-amap__list', e), shown: [], state: 0 }); });
   /* the page the thumb came to rest on is the one the map shows; its neighbors are filled as soon as a finger lands */
   var rest = 0;
-  side.addEventListener('scroll', function () { clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / side.clientWidth); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
+  side.addEventListener('scroll', function () { if (!wide && side.clientWidth) follow(Math.max(0, Math.min(KINDS.length - 1, side.scrollLeft / step()))); clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / step()); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
+  side.addEventListener('click', function (e) { if (e.target === side) choose(Math.max(0, Math.min(KINDS.length - 1, now + (e.clientX > innerWidth / 2 ? 1 : -1)))); });
   side.addEventListener('touchstart', function () { load(now + 1); load(now - 1); }, { passive: true });
   /* what the site keeps fixed over the top and bottom of the screen: its header, and the Get in Touch bar */
   function covered(top) {
@@ -185,7 +205,9 @@ function isgAreaMap(hm, d, back) {
   function fit(go) {
     if (wide || !hm.classList.contains('isg-cmarea')) return; var row = hm.querySelector('.isg-wtabs'), top = covered(true) + (row && row.getBoundingClientRect().top >= hm.getBoundingClientRect().top ? 8 : 44);
     hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
-    if (now > 0) side.scrollLeft = now * side.clientWidth; if (map) map.resize();
+    var b = hm.getBoundingClientRect(), left = Math.round(b.left), right = Math.round(document.documentElement.clientWidth - b.right);
+    /* the cards run to both edges of the screen where the map fills its width */
+    foot.style.setProperty('--out', (Math.abs(left - right) < 6 && left > 0 && left < 60 ? left : 0) + 'px'); if (now > 0) side.scrollLeft = now * step(); follow(Math.max(0, now)); if (map) map.resize();
     if (go !== true) return;
     /* the page can still be settling and cut the first scroll short; one more try, unless a finger is already moving things */
     var from = window.pageYOffset, hand = 0; function to() { window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' }); }
@@ -222,13 +244,15 @@ function isgAreaMap(hm, d, back) {
   function frame(L) {
     seen = L; if (!wide && map.getMaxBounds()) { map.setMaxBounds(null); map.setMinZoom(3); }
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: bar.offsetHeight + side.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: foot.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
   }
   function paint(still) {
     if (!map) return;
-    set('isg-area-way', shown.filter(function (p) { return p.route && (now === 0 || p.far); }).map(way));
+    set('isg-area-way', shown.filter(function (p) { return wide && p.route && (now === 0 || p.far); }).map(way));
     set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
-    if (!still && shown.length) frame(shown);
+    /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
+    var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
+    if (!still && shown.length) frame(near.length ? near : shown);
   }
   function pin() {
     var c = document.createElement('canvas'), k = 3 * 1.25, g; c.width = Math.round(28 * k); c.height = Math.round(38 * k); g = c.getContext('2d');

@@ -76,21 +76,26 @@
     }
     return [].filter.call(document.querySelectorAll('.lofty-info-title'), function (e) { return /^key details$/i.test(e.textContent.trim()); })[0];
   }
-  /* Lake Superior is kept as one map per stretch of shore, under ten-digit town codes, and neighboring stretches overlap: a home gets the one for the town it is in,
-     else the one it stands nearest the middle of */
+  /* Lake Superior is kept as many overlapping maps under ten-digit town codes, each cut so the homes it is for see their whole town or four miles of shore
+     each way, whichever is more: a home gets the map cut for the shore nearest it, its own town's first */
   function stretch(keys, ix, P) {
     var sup = keys.filter(function (k) { return k.length > 7; }), rest = keys.filter(function (k) { return k.length === 7; });
     if (!sup.length) return Promise.resolve(rest);
-    return get('superior.json').then(function (towns) {
-      function rank(k) {
-        var b = ix[k], h = false;
-        ((towns || {})[k] || []).forEach(function (r) {
+    return get('superior.json').then(function (S) {
+      if (!S) return rest.concat(sup.slice(0, 1));
+      function within(code) {
+        var h = false;
+        (S.town[code] || []).forEach(function (r) {
           for (var i = 0, j = r.length - 2; i < r.length; j = i, i += 2)
             if ((r[i + 1] > P[1]) !== (r[j + 1] > P[1]) && P[0] < (r[j] - r[i]) * (P[1] - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) h = !h;
         });
-        return (h ? 1e6 : 0) + Math.min(P[0] - b[0], b[0] + b[2] - P[0], b[1] - P[1], P[1] - b[1] + b[3]);
+        return h;
       }
-      return rest.concat(sup.sort(function (a, b) { return rank(b) - rank(a); }).slice(0, 1));
+      function far(k) {
+        var n = 1e9; (S.spots[k] || []).forEach(function (v, i, a) { if (i % 2 === 0) n = Math.min(n, Math.hypot(v - P[0], a[i + 1] - P[1])); });
+        return n + (within(k.slice(0, 10)) ? 0 : 5e3);
+      }
+      return rest.concat(sup.map(function (k) { return [far(k), k]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 1).map(function (x) { return x[1]; }));
     });
   }
   /* the lake the listing names, from the lake link under the breadcrumb; the page draws that link itself, so it is given a moment */
