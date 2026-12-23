@@ -74,8 +74,16 @@
     '.isg-near__row b.isg-near__min{font-weight:700;text-decoration:none!important}' +
     '.isg-near__src{margin:10px 0 0!important;font:400 12px/1.45 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:#686672!important}' +
     '.isg-near :focus-visible{outline:2px solid #0C0F24;outline-offset:2px}' +
-    '@media (max-width:991px){.isg-near__body,.isg-near__body.is-free{display:block;height:auto;min-height:0}.isg-near__map{height:min(80vw,400px)}.isg-near__side{display:block}.isg-near__list{padding:4px 16px 14px;overflow:visible;min-height:330px}.isg-near__find{padding:16px 16px 4px}.isg-near__opts{left:16px;right:16px}}' +
-    '@media (max-width:767px){.isg-near__bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;margin-bottom:12px}.isg-near__bar.is-nine{grid-template-columns:repeat(3,auto)}.isg-near__list,.isg-near__find{padding-right:28px}.isg-near__opts{right:28px}.isg-near__bar button.isg-near__k{font-size:13px;letter-spacing:.02em;min-height:44px;text-align:left}.isg-near__bar button.isg-near__k.is-on{box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}' +
+    '.isg-near__page{display:none;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0}.isg-near__page.is-now{display:flex}.isg-near__page .isg-near__list{flex:1 1 auto;min-height:0}' +
+    /* phones and upright tablets (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or
+       it gets a scroll on the list"): one row of names, then the map and the list share one screen (--near-h, set in fit()), and the list is a row of
+       pages the thumb swipes through. A page longer than its room scrolls inside; at its end the site scrolls on */
+    '@media (max-width:991px){.isg-near__bar,.isg-near__bar.is-nine{display:flex;flex-wrap:nowrap;gap:0 22px;margin:0 0 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--l,0px),#000 calc(100% - var(--r,44px)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--l,0px),#000 calc(100% - var(--r,44px)),transparent 100%)}.isg-near__bar::-webkit-scrollbar,.isg-near__side::-webkit-scrollbar{display:none}' +
+    '.isg-near__bar button.isg-near__k{min-height:44px;white-space:nowrap}.isg-near__bar button.isg-near__k.is-on{box-shadow:inset 0 -3px 0 #000}' +
+    '.isg-near__body,.isg-near__body.is-free,.isg-near__body.is-homes{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42fr) minmax(0,58fr);height:var(--near-h,640px);min-height:0}.isg-near__map{order:-1}' +
+    '.isg-near__side{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.isg-near__page,.isg-near__page.is-now{display:block;position:relative;flex:0 0 100%;box-sizing:border-box;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}' +
+    '.isg-near__page .isg-near__list{padding:2px 16px 14px;overflow:visible}.isg-near__find{padding:14px 16px 2px}.isg-near__opts{left:16px;right:16px;max-height:230px}}' +
+    '@media (max-width:767px){.isg-near__page .isg-near__list,.isg-near__find{padding-right:28px}.isg-near__opts{right:28px}}' +
     '.isg-near-off{display:none!important}';
   /* site.css hides this section on phones, where Lofty's own map was no use */
   if (IDX) CSS = CSS.replace(/font:(400|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace(/font:(500) ([^;}]*?)Roboto,/g, 'font:400 $2font-Roboto-500,Roboto,') +
@@ -113,17 +121,19 @@
   function build(host, home) {
     var token = mapToken(); if (!token || !mapStyle()) return;
     var city = IDX ? [].filter.call(document.querySelectorAll('.detail-info-header .city, .md-sold-detail h1.address .city'), function (e) { return e.textContent.trim(); })[0] : document.querySelector('.isg-ld-head .lofty-city-address'), st = city ? ((city.textContent.split(',')[1] || '').trim().split(' ')[0] || 'WI') : 'WI', zip = city ? (city.textContent.match(/[0-9]{5}/) || [''])[0] : '';
-    var cos = Math.cos(home[1] * Math.PI / 180), map = null, ready = false, now = -1, turn = 0, started = 0, shown = [];
+    var cos = Math.cos(home[1] * Math.PI / 180), map = null, ready = false, now = -1, started = 0, shown = [];
     if (!document.getElementById('isg-near-css')) { var css = mk('style', '', document.head, CSS); css.id = 'isg-near-css'; }
     if (!IDX) [].forEach.call(host.children, function (c) { if (!c.classList.contains('lofty-detail-title')) c.classList.add('isg-near-off'); });
     var title = host.querySelector('.lofty-detail-title'); if (title) title.textContent = 'What’s Nearby';
     var box = mk('div', 'isg-near', host); if (IDX) hold1(host, box);
-    var bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), side = mk('div', 'isg-near__side', null), find = mk('div', 'isg-near__find', side), list = mk('div', 'isg-near__list', side), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
+    var bar = mk('div', 'isg-near__bar', box), body = mk('div', 'isg-near__body', box), side = mk('div', 'isg-near__side', null), hold = mk('div', 'isg-near__map', null), src = mk('p', 'isg-near__src', box);
     if (matchMedia('(max-width:991px)').matches) { body.appendChild(hold); body.appendChild(side); } else { body.appendChild(side); body.appendChild(hold); }
-    if (st === 'WI') bar.classList.add('is-nine');
-    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby'); list.setAttribute('aria-live', 'polite');
+    /* one page of the list for each name; schools are Wisconsin's own, so elsewhere there is no such page */
+    var pages = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var e = mk('div', 'isg-near__page' + (i ? '' : ' is-now'), side), f = i ? null : mk('div', 'isg-near__find', e); return { el: e, find: f, list: mk('div', 'isg-near__list', e), shown: [], note: '', state: 0 }; });
+    var order = KINDS.map(function (k, i) { return i; }).filter(function (i) { return pages[i]; }), find = pages[0].find, list = pages[0].list, stack = matchMedia('(max-width:991px)');
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What’s nearby');
     var el = mk('div', '', hold);
-    var keys = KINDS.map(function (k, i) { if (i === 1 && st !== 'WI') return null; var b = mk('button', 'isg-near__k', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
+    var keys = KINDS.map(function (k, i) { if (!pages[i]) return null; var b = mk('button', 'isg-near__k', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { start(); choose(i); }); return b; });
 
     function get(url, abs) {
       var id = 'isg-near:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
@@ -260,7 +270,7 @@
     function keep() { try { sessionStorage.setItem(MINE, JSON.stringify(mine.map(function (p) { return { name: p.name, sub: p.sub, at: p.at }; }))); } catch (e) { } }
     function route(p) { return drive(p.at).then(function (r) { p.route = r; return p; }); }
     function first(fresh) {
-      list.innerHTML = '';
+      var was = list; list = pages[0].list; list.innerHTML = '';
       if (mine.length) {
         mk('h4', '', list, 'Your places');
         mine.forEach(function (p, i) {
@@ -271,9 +281,10 @@
         });
       }
       base.forEach(function (g) { if (g[1].length) group(g[0], g[1]); });
-      source(0); /* Mapbox drives across to the island in six minutes, so the ferry is said in words */
-      shown = mine.concat.apply(mine, base.map(function (g) { return g[1].filter(function (p) { return !p.quiet; }); })); paint(!fresh);
-      if (fresh) { list.scrollTop = 0; pick(fresh); }
+      pages[0].note = source(0); /* Mapbox drives across to the island in six minutes, so the ferry is said in words */
+      pages[0].shown = mine.concat.apply(mine, base.map(function (g) { return g[1].filter(function (p) { return !p.quiet; }); })); list = was;
+      if (now) return; shown = pages[0].shown; src.textContent = pages[0].note; paint(!fresh);
+      if (fresh) { list.scrollTop = pages[0].el.scrollTop = 0; pick(fresh); }
     }
     var ask, opts, hits = [], at = -1, typed = 0, wait = 0;
     (function () {
@@ -338,39 +349,70 @@
       p.row = b; b.addEventListener('click', function () { pick(p); }); return b;
     }
     function group(name, L, note) { mk('h4', '', list, name); if (note) mk('p', '', list, note); L.forEach(function (p, i) { row(p, !i); }); }
-    function source(school) { src.textContent = (school ? 'School districts and schools: Wisconsin Department of Public Instruction. Confirm the assigned school with the district. ' : 'Places and drive times: Mapbox. ') + (zip === '54850' || (!now && mine.some(function (p) { return /54850|la pointe/i.test(p.name + p.sub); })) ? 'Allow extra time for the Madeline Island ferry.' : ''); }
+    function source(i) { return (i === 1 ? 'School districts and schools: Wisconsin Department of Public Instruction. Confirm the assigned school with the district. ' : 'Places and drive times: Mapbox. ') + (zip === '54850' || (!i && mine.some(function (p) { return /54850|la pointe/i.test(p.name + p.sub); })) ? 'Allow extra time for the Madeline Island ferry.' : ''); }
 
-    function choose(i) {
-      var t = ++turn, k = KINDS[i]; now = i; find.hidden = i !== 0; shut(); base = null;
+    function choose(i, swiped) {
+      var k = KINDS[i], P = pages[i]; now = i; list = P.list; shown = P.shown; shut();
       keys.forEach(function (b, j) { if (b) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j ? 'true' : 'false'); } });
-      body.classList.toggle('is-free', i === 0); body.classList.toggle('is-homes', k[0] === 'Similar Properties'); list.innerHTML = ''; mk('p', '', list, 'Loading').style.marginTop = '16px'; list.scrollTop = 0; source(i === 1);
-      function done(fill, all) { if (t !== turn) return; list.innerHTML = ''; fill(); shown = all; paint(true); }
-      function none(s) { done(function () { mk('p', '', list, s).style.marginTop = '16px'; }, []); }
+      pages.forEach(function (q, j) { if (!q) return; q.el.classList.toggle('is-now', i === j); q.el.inert = i !== j; q.list.setAttribute('aria-live', i === j ? 'polite' : 'off'); });
+      body.classList.toggle('is-free', i === 0); body.classList.toggle('is-homes', k[0] === 'Similar Properties'); P.note = P.note || source(i); src.textContent = P.note;
+      if (stack.matches) { if (!swiped) slide(i); bar.scrollTo({ left: keys[i].offsetLeft - bar.offsetLeft - (bar.clientWidth - keys[i].offsetWidth) / 2, behavior: calmly() }); }
+      if (P.state === 2) paint(true); else load(i);
+    }
+    function calmly() { return matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
+    function slide(i) { var x = order.indexOf(i) * side.clientWidth; side.scrollTo({ left: x, behavior: Math.abs(x - side.scrollLeft) > side.clientWidth * 1.5 ? 'auto' : calmly() }); }
+    /* the page the thumb came to rest on is the one the map shows */
+    var rest = 0;
+    side.addEventListener('scroll', function () { clearTimeout(rest); rest = setTimeout(function () { if (!stack.matches || !started) return; var i = order[Math.round(side.scrollLeft / side.clientWidth)]; if (i != null && i !== now) choose(i, true); }, 90); }, { passive: true });
+    /* the pages on either side are filled as soon as a finger lands, so a swipe never opens on an empty one */
+    side.addEventListener('touchstart', function () { if (!started) return; var n = order.indexOf(now); [order[n + 1], order[n - 1]].forEach(function (i) { if (i != null) load(i); }); }, { passive: true });
+    function edges() { bar.style.setProperty('--l', bar.scrollLeft > 4 ? '28px' : '0px'); bar.style.setProperty('--r', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4 ? '44px' : '0px'); }
+    bar.addEventListener('scroll', edges, { passive: true });
+    /* what the site keeps fixed over the top and bottom of a phone screen: its header, and the Get in Touch bar */
+    function covered(top) {
+      var most = 0; [40, innerWidth / 2].forEach(function (x) {
+        document.elementsFromPoint(x, top ? 3 : innerHeight - 3).forEach(function (e) {
+          for (; e && e !== document.body && !box.contains(e); e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) { [e].concat([].slice.call(e.querySelectorAll('img,a,div'), 0, 60)).forEach(function (c) { var q = c.getBoundingClientRect(), h = top ? q.bottom : innerHeight - q.top; if (q.width && q.height && h < innerHeight * .3) most = Math.max(most, h); }); }
+        });
+      }); return Math.round(most);
+    }
+    function fit() {
+      if (!stack.matches) return; edges();
+      box.style.setProperty('--near-h', 'clamp(400px,calc(100svh - ' + (covered(true) + covered(false) + bar.offsetHeight + 20) + 'px),860px)');
+      if (now > 0) side.scrollLeft = order.indexOf(now) * side.clientWidth; if (map) map.resize();
+    }
+    var turned = 0, wide = innerWidth; window.addEventListener('resize', function () { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(turned); turned = setTimeout(fit, 200); });
+
+    function load(i) {
+      var P = pages[i], k = KINDS[i]; if (P.state) return; P.state = 1;
+      function draw(fill) { var was = list; list = P.list; list.innerHTML = ''; fill(); list = was; }
+      draw(function () { mk('p', '', list, 'Loading').style.marginTop = '16px'; });
+      function done(fill, all) { draw(fill); P.state = 2; P.shown = all; if (now === i) { shown = all; src.textContent = P.note; paint(true); } }
+      function none(s, again) { done(function () { mk('p', '', list, s).style.marginTop = '16px'; }, []); if (again) P.state = 0; }
       if (i === 0) {
         /* only what no other tab shows: hospital and groceries have their own (Alex 2026-12-23: "eliminate hte redundant items") */
         Promise.all([timed(towns()),
           Promise.all(airports().map(route)).then(function (L) { return L.filter(function (p) { return p.route; }).sort(function (a, b) { return a.route.duration - b.route.duration; }); }), Promise.all(mine.map(route))]).then(function (q) {
-          if (t !== turn) return;
-          if (!q[0].some(function (p) { return p.route; }) && !mine.length) return none('Drive times could not be loaded.');
-          base = [['Towns', q[0]], ['Airports with airline flights', q[1]]]; first();
+          if (!q[0].some(function (p) { return p.route; }) && !mine.length) return none('Drive times could not be loaded.', 1);
+          base = [['Towns', q[0]], ['Airports with airline flights', q[1]]]; P.state = 2; first();
         });
       } else if (i === 1) {
         schools().then(function (s) {
           if (!s.ds.length) { var d = keyOf('school district'); return none(d ? 'School district: ' + d : 'No school district found for this address.'); }
           return timed(s.list).then(function (L) { done(function () { group(s.ds.map(function (d) { return d.DISTRICT; }).join(' and ') + ' School District', L); }, L); });
-        }).catch(function () { var d = keyOf('school district'); none(d ? 'School district: ' + d : 'Schools could not be loaded.'); });
+        }).catch(function () { var d = keyOf('school district'); none(d ? 'School district: ' + d : 'Schools could not be loaded.', 1); });
       } else if (k[0] === 'Similar Properties') {
         similar().then(function (L) {
           if (!L.length) return none('No similar properties for sale nearby right now.');
-          done(function () { L.forEach(function (p, j) { homeCard(p, !j); }); src.textContent = 'Closest matches by type, price and size. Distances are in a straight line.'; }, L);
-        }).catch(function () { none('This list could not be loaded.'); });
+          done(function () { L.forEach(function (p, j) { homeCard(p, !j); }); P.note = 'Closest matches by type, price and size. Distances are in a straight line.'; }, L);
+        }).catch(function () { none('This list could not be loaded.', 1); });
       } else if (k[0] === 'Hardware') {
         Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) {
           if (!q[0].length && !q[1].length) return none('None within a two hour drive.');
           done(function () { if (q[0].length) group('Hardware', q[0]); if (q[1].length) group('Large home stores', q[1]); }, q[0].concat(q[1]));
         });
       } else {
-        places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { if (!L.length) return none('None within ' + k[2] + ' miles.'); done(function () { group(k[0], L); }, L); }).catch(function () { none('This list could not be loaded.'); });
+        places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { if (!L.length) return none('None within ' + k[2] + ' miles.'); done(function () { group(k[0], L); }, L); }).catch(function () { none('This list could not be loaded.', 1); });
       }
     }
 
@@ -417,7 +459,7 @@
         map.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: Object.assign(own ? { 'icon-image': 'isg-near-pin', 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'text-optional': true } : {}, { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': own ? ['left', 'right', 'top'] : ['left', 'right', 'top', 'bottom'], 'text-radial-offset': own ? 1.4 : 1, 'text-justify': 'auto', 'text-max-width': el.clientWidth < 600 ? 8 : 11 }), paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       });
       ['isg-near-pts', 'isg-near-names'].forEach(function (id) {
-        map.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (p) { pick(p); if (p.row && list.scrollHeight > list.clientHeight + 2) list.scrollTop = Math.max(0, p.row.offsetTop - list.offsetTop - 60); } });
+        map.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (p) { pick(p); var w = stack.matches ? pages[now].el : list; if (p.row && w.scrollHeight > w.clientHeight + 2) w.scrollTop += p.row.getBoundingClientRect().top - w.getBoundingClientRect().top - 60; } });
         map.on('mouseenter', id, function () { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, function () { map.getCanvas().style.cursor = ''; });
       });
     }
@@ -429,7 +471,7 @@
       var t = setInterval(function () { n++; if (window.mapboxgl && mapboxgl.Map && mapboxgl !== was) { window.__isgGL = mapboxgl; if (was) window.mapboxgl = was; clearInterval(t); cb(); } else if (n > 100) clearInterval(t); }, 150);
     }
     function start() {
-      if (started) return; started = 1; if (now < 0) choose(0);
+      if (started) return; started = 1; fit(); if (now < 0) choose(0);
       gl(function () {
         var G = window.__isgGL; G.accessToken = token;
         try { map = new G.Map({ container: el, style: mapStyle(), center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
