@@ -263,7 +263,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
 
     /* where most lots are too small for a number, none shows one and each part of the plat carries its name instead */
     var tight = !open && lots.filter(function (o) { return o.l.n; }).length && lots.filter(function (o) { return o.l.n && Math.min(o.box[2] - o.box[0], o.box[3] - o.box[1]) * k >= 19; }).length < lots.length * .6;
-    var tags2 = []; if (draft) bubbles();
+    var tags2 = []; if (draft) { bubbles(); [].forEach.call(pins.children, function (e) { var x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = wide(e.textContent, '700 13px Roboto') / 2 + 9; used.push([x - w, y - 13, x + w, y + 13]); }); } // names keep clear of the bubbles
     lots.forEach(function (o) {
       if (open === o) return;
       var p = at(o.mid), a = o.live, st = a && state_of(a);
