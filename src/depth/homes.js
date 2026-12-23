@@ -129,9 +129,26 @@ function isgLakeArea(svg, map, wtm) {
   var area = isgAreaMap(hm, { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] }, function () { mark(0); on[0].focus({ preventScroll: true }); });
   on[1].addEventListener('click', function (e) {
     /* on a computer it opens across the row and the lake map stays where it is; on a phone the page swaps the two itself */
-    if (matchMedia('(min-width: 992px)').matches) { e.stopImmediatePropagation(); area.open(); mark(1); } else setTimeout(area.open, 60);
+    if (matchMedia('(min-width: 992px)').matches) { e.stopImmediatePropagation(); area.open(); mark(1); } else setTimeout(function () { hold(true); area.open(); }, 60);
   }, true);
-  on[0].addEventListener('click', function () { hm.classList.remove('isg-cmarea'); });
+  on[0].addEventListener('click', function () { hm.classList.remove('isg-cmarea'); hold(false); });
+  /* the lake pages' own phone fit writes heights on the box and its map, which no style sheet can beat: while the area map is open
+     they give way to the area map's one screen, and they come back with the lake map */
+  var held = null, inner = hm.querySelector('.isg-maplist-map');
+  function hold(open) {
+    var s = hm.style, m = inner && inner.style;
+    if (open) {
+      if (!held) {
+        held = [s.getPropertyValue('min-height'), s.getPropertyPriority('min-height'), m && m.getPropertyValue('height'), m && m.getPropertyPriority('height')];
+        hold.eye = new MutationObserver(function () { if (hm.classList.contains('isg-cmarea') && !matchMedia('(min-width: 992px)').matches) hold(true); });
+        hold.eye.observe(hm, { attributes: true, attributeFilter: ['style'] }); if (inner) hold.eye.observe(inner, { attributes: true, attributeFilter: ['style'] });
+      }
+      if (s.getPropertyValue('min-height').indexOf('--area-h') < 0) s.setProperty('min-height', 'var(--area-h,560px)', 'important');
+      if (m && m.getPropertyValue('height') !== '100%') m.setProperty('height', '100%', 'important');
+    } else if (held) {
+      hold.eye.disconnect(); s.setProperty('min-height', held[0], held[1]); if (m) m.setProperty('height', held[2], held[3]); held = null;
+    }
+  }
 }
 function isgRings(d) {
   return d.split('M').slice(1).map(function (t) {
