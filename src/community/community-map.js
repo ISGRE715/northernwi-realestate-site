@@ -78,10 +78,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   var geo = el('g', {}, svg);
   function layer(cls) { return el('g', { 'class': cls }, geo); }
-  var draft = data.hatch, gCon = layer('isg-cm__con'), gHigh = layer('isg-cm__high'), gLot = layer(''), gZone = layer('isg-cm__zone'), gWave = layer('isg-cm__wave'), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gPipe = layer('isg-cm__pipe'), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
+  var draft = data.hatch, gCon = layer('isg-cm__con'), gLot = layer(''), gHigh = layer('isg-cm__high'), gSale = layer(''), gZone = layer('isg-cm__zone'), gWave = layer('isg-cm__wave'), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gPipe = layer('isg-cm__pipe'), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
   (data.water || []).forEach(function (w) { el('path', { d: path(w, 1), 'class': 'isg-cm__water' }, gCon); });
   var homes = (data.bld || []).map(function (b) { return heart(pts(b)); });
-  (data.roads || []).forEach(function (r) { el('path', { d: path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, gRoad); });
+  (data.roads || []).forEach(function (r) { el('path', { d: draft && r[2].length > 4 ? curve(r[2]) : path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, gRoad); });
   (data.near || []).forEach(function (r) { el('path', { d: path(r) }, gNear); });
   lots.forEach(function (o) {
     o.g = el('g', { 'class': 'isg-cm__lot' }, gLot); o.lines = el('g', { 'class': 'isg-cm__lines' }, gLine);
@@ -237,6 +237,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     lots.forEach(function (o) {
       if (open === o) return;
       var p = at(o.mid), a = o.live, st = a && state_of(a);
+      if (draft) (a && st === 'For sale' ? gSale : gLot).appendChild(o.g); // height lines stop at a lot for sale
       o.g.classList.toggle('is-live', !!a && st === 'For sale'); o.lines.classList.toggle('is-live', !!a && st === 'For sale'); o.g.classList.toggle('is-hold', !!a && st !== 'For sale');
       if (p[0] < 8 || p[1] < 8 || p[0] > W - 8 || p[1] > H - 8) return;
       if (tight && a) return tags2.push(o);
