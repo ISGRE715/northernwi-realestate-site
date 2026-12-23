@@ -70,7 +70,9 @@ function isgAreaMap(hm, d, back) {
   function time(s) { var m = s / 60; m = m < 30 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
   function miles(m) { m /= 1609.344; var t = m < 10 ? m.toFixed(1) : String(Math.round(m)); return t + (t === '1.0' ? ' mile' : ' miles'); }
   /* drive to each, quickest first; a place across water, near on the map and far by road, is dropped */
+  /* Madeline Island is a ferry ride away, which no drive time shows (Mapbox gives La Pointe 14 minutes from Bayfield), so it stays off a mainland list */
   function timed(places) {
+    places = places.filter(function (p) { return !/(^|, )La Pointe$/i.test(p.sub || ''); });
     return Promise.all(places.map(function (p) { return drive(p.at).then(function (r) { p.route = r; return p; }); })).then(function (all) {
       var some = all.some(function (p) { return p.route; });
       return all.filter(function (p) { return p.route ? p.route.distance / 1609.344 < flat(p.at) * 3 + 6 : !some; }).sort(function (a, b) { return a.route && b.route ? a.route.duration - b.route.duration : flat(a.at) - flat(b.at); });
