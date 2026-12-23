@@ -1,0 +1,112 @@
+<style>
+#isg-about{--navy:#0c0f24;--grey:#eeeeee;--ink:#1f2130;--mute:#686672;color:var(--ink);font-family:Roboto,Helvetica,Arial,sans-serif;position:relative;width:100vw;max-width:none;left:50%;margin-left:-50vw;text-align:left}
+#isg-about *{box-sizing:border-box}
+#isg-about .ia-wrap{margin:0 var(--isg-r,24px) 0 var(--isg-l,24px)}
+#isg-about section{padding:64px 0}
+#isg-about .ia-kick{display:block;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+#isg-about h2{font-size:36px;line-height:1.15;margin:0 0 20px;color:var(--navy);font-weight:500}
+#isg-about p{font-size:17px;line-height:1.65;margin:0 0 16px;color:var(--ink)}
+#isg-about .ia-lead{font-size:18px;color:var(--mute);margin-bottom:28px}
+#isg-about .ia-intro .ia-wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+#isg-about .ia-pts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#isg-about .ia-pt{background:var(--grey);padding:22px 22px 20px}
+#isg-about .ia-num{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--navy);color:#fff;font-size:15px;font-weight:500;margin-bottom:14px}
+#isg-about .ia-pt h3{font-size:19px;line-height:1.3;margin:0 0 8px;color:var(--navy);font-weight:500}
+#isg-about .ia-pt p{font-size:15px;line-height:1.55;margin:0;color:#5a5f70}
+#isg-about .ia-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+#isg-about .ia-btn{display:inline-block;padding:15px 28px;font-weight:500;font-size:15px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;text-align:center;background:var(--navy);color:#fff;border:2px solid var(--navy)}
+#isg-about .ia-btn.sec{background:#fff;color:#000;border-color:#000}
+#isg-about .ia-team{background:#f6f6f7}
+#isg-about .ia-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+#isg-about .ia-card{display:flex;flex-direction:column;background:#fff;color:var(--ink);text-decoration:none}
+#isg-about .ia-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 30%;background:var(--grey)}
+#isg-about .ia-cbd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
+#isg-about .ia-cbd b{font-size:22px;font-weight:500;color:var(--navy)}
+#isg-about .ia-cbd span{font-size:15px;color:var(--mute)}
+#isg-about .ia-cbd .ia-tel{color:var(--ink);font-size:16px;margin-top:6px}
+#isg-about .ia-cbd .ia-go{margin-top:14px;padding:12px 16px;border:2px solid #000;color:#000;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+#isg-about .ia-rvg{column-count:3;column-gap:12px;margin-top:8px}
+#isg-about .ia-rv{margin:0 0 12px;background:var(--grey);padding:16px 18px 14px;display:flex;flex-direction:column;gap:10px;break-inside:avoid;-webkit-column-break-inside:avoid;color:var(--navy)}
+#isg-about .ia-rv blockquote{margin:0;padding:0;border:0;font-size:15px;line-height:1.5;color:#5a5f70;font-style:normal;quotes:none}
+#isg-about .ia-rv blockquote:before,#isg-about .ia-rv blockquote:after{content:none}
+#isg-about .ia-rvtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#isg-about .ia-st{display:inline-flex;gap:1px;color:#f2a900}
+#isg-about .ia-st svg{width:17px;height:17px;fill:currentColor}
+#isg-about .ia-rvtop img{display:block;height:16px;width:auto}
+#isg-about .ia-rv figcaption{font-size:14px;font-weight:500}
+#isg-about .ia-more{display:table;margin:28px auto 0}
+#isg-about .ia-areas{background:#f6f6f7}
+#isg-about .ia-ag{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+#isg-about .ia-ag a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;padding:18px 20px;color:var(--navy);text-decoration:none;font-size:17px;font-weight:500}
+#isg-about .ia-ag a:after{content:"›";font-size:22px;line-height:1;color:var(--mute)}
+#isg-about .ia-ag a.all{background:var(--navy);color:#fff}
+#isg-about .ia-ag a.all:after{color:#fff}
+#isg-about .ia-cta{background:var(--navy);color:#fff;text-align:center}
+#isg-about .ia-cta p{color:#fff;font-size:22px;line-height:1.4;margin:0 auto 24px;max-width:760px}
+#isg-about .ia-cta .ia-btns{justify-content:center}
+#isg-about .ia-cta .ia-btn{background:#fff;color:var(--navy);border-color:#fff}
+#isg-about .ia-cta .ia-btn.sec{background:transparent;color:#fff;border-color:#fff}
+#isg-about .ia-cta small{display:block;margin-top:20px;font-size:13px;opacity:.65}
+@media (max-width:991px){ #isg-about .ia-intro .ia-wrap{grid-template-columns:1fr;gap:32px} #isg-about .ia-cards{grid-template-columns:repeat(3,1fr);gap:12px} #isg-about .ia-rvg{column-count:2} #isg-about .ia-ag{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:767px){ #isg-about section{padding:40px 0} #isg-about h2{font-size:28px} #isg-about .ia-cards{grid-template-columns:1fr;gap:16px} #isg-about .ia-card{flex-direction:row} #isg-about .ia-card img{width:40%;aspect-ratio:auto;min-height:100%} #isg-about .ia-cbd{padding:14px 16px} #isg-about .ia-cbd b{font-size:19px} #isg-about .ia-ag{grid-template-columns:1fr 1fr} #isg-about .ia-ag a{font-size:15px;padding:14px 14px} #isg-about .ia-cta p{font-size:19px} #isg-about .ia-btns .ia-btn{flex:1 1 100%} }
+@media (max-width:599px){ #isg-about .ia-rvg{column-count:1} #isg-about .ia-pts{grid-template-columns:1fr} }
+</style>
+<div id="isg-about">
+<section class="ia-intro"><div class="ia-wrap">
+<div>
+<span class="ia-kick">About us</span>
+<h2>Inter-State Group, eXp Realty</h2>
+<p>Waterfront, wooded acreage and seasonal homes each sell on their own terms here. Shoreland rules, road access, wells and septic, and seasonal demand all bear on what a property is worth. We price and advise from MLS sales in each town and on each lake, and from what we see on the ground. We work with first-time buyers, second-home owners and investors alike.</p>
+<div class="ia-btns"><a class="ia-btn" href="/contact/">Start a conversation</a></div>
+</div>
+<div>
+<span class="ia-kick">What we bring to a sale</span>
+<div class="ia-pts">
+<div class="ia-pt"><span class="ia-num">01</span><h3>Local expertise that goes deeper</h3><p>Waterfront rules, land use and seasonal demand differ from lake to lake and town to town, and so do prices.</p></div>
+<div class="ia-pt"><span class="ia-num">02</span><h3>Data-driven decisions</h3><p>Our pricing comes from recent sales, and we show you the numbers behind it.</p></div>
+<div class="ia-pt"><span class="ia-num">03</span><h3>Access to complex inventory</h3><p>Waterfront and acreage are hard to search for on the big portals, so we search by the water body and the parcel itself.</p></div>
+<div class="ia-pt"><span class="ia-num">04</span><h3>Clear, direct communication</h3><p>We tell you plainly where a deal stands and what comes next.</p></div>
+</div>
+</div>
+</div></section>
+<section class="ia-team"><div class="ia-wrap">
+<span class="ia-kick">Meet the team</span>
+<h2>The people behind the process</h2>
+<p class="ia-lead">Our team lives and works in northern Wisconsin, with an office on Main Street in Ashland.</p>
+<div class="ia-cards">
+<a class="ia-card" href="/alexander-dempsey/"><img src="https://assets.agentfire3.com/uploads/sites/2744/2026/12/alexander-dempsey-headshot.jpg" alt="Alexander Dempsey" loading="lazy"><div class="ia-cbd"><b>Alexander Dempsey</b><span>REALTOR®</span><span class="ia-tel">715-681-2879</span><span class="ia-go">View profile</span></div></a>
+<a class="ia-card" href="/dave-shaffer/"><img src="https://assets.agentfire3.com/uploads/sites/2744/2026/12/dave-shaffer-headshot.jpg" alt="David Shaffer" loading="lazy"><div class="ia-cbd"><b>David Shaffer</b><span>REALTOR®</span><span class="ia-tel">715-203-1828</span><span class="ia-go">View profile</span></div></a>
+<a class="ia-card" href="/giselle-smith/"><img src="https://assets.agentfire3.com/uploads/sites/2744/2026/12/giselle-smith-headshot.jpg" alt="Giselle Smith" loading="lazy"><div class="ia-cbd"><b>Giselle Smith</b><span>REALTOR®</span><span class="ia-tel">715-200-4392</span><span class="ia-go">View profile</span></div></a>
+</div>
+</div></section>
+<section class="ia-reviews"><div class="ia-wrap">
+<span class="ia-kick">Reviews</span>
+<h2>What our clients say</h2>
+<div class="ia-rvg">__REVIEWS__</div>
+<a class="ia-btn sec ia-more" href="/testimonials/">More reviews</a>
+</div></section>
+<section class="ia-areas"><div class="ia-wrap">
+<span class="ia-kick">Areas we serve</span>
+<h2>Area guides</h2>
+<p class="ia-lead">Area guides for the towns, counties and lakes we serve, from the Lake Superior shore to the inland lake country.</p>
+<div class="ia-ag">
+<a href="/wi/ashland-county/">Ashland County</a>
+<a href="/wi/bayfield-county/">Bayfield County</a>
+<a href="/wi/douglas-county/">Douglas County</a>
+<a href="/wi/iron-county/">Iron County</a>
+<a href="/wi/sawyer-county/">Sawyer County</a>
+<a href="/wi/washburn-county/">Washburn County</a>
+<a href="/wi/price-county/">Price County</a>
+<a href="/wi/burnett-county/">Burnett County</a>
+<a href="/wi/rusk-county/">Rusk County</a>
+<a href="/wi/barron-county/">Barron County</a>
+<a href="/wi/lake-superior/">Lake Superior</a>
+<a class="all" href="/wi/">All areas</a>
+</div>
+</div></section>
+<section class="ia-cta"><div class="ia-wrap">
+<p>Listings, sales and area guides for northern Wisconsin, in one place.</p>
+<div class="ia-btns"><a class="ia-btn" href="/listing/">Search properties</a><a class="ia-btn sec" href="/evaluation/">Get local market insights</a><a class="ia-btn sec" href="/contact/">Let's connect</a></div>
+<small>Listings from the local MLS</small>
+</div></section>
+</div>
