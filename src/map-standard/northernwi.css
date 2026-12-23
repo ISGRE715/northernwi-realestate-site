@@ -63,7 +63,7 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 .isg-gband .isg-wibox { transition: opacity .2s !important; }
 .isg-gband .isg-gzip { transition: fill-opacity .25s !important; }
 .isg-gband .isg-grt > *, .isg-gband .isg-gqr > * { animation: isg-calm .25s ease-out; }
-.isg-gband .isg-grt.isg-ghost > * { animation: none; }
+.isg-gband .isg-ghost > * { animation: none; }
 .isg-sec-hero > .isg-glc.isg-glc { transition: opacity .16s ease-out; }
 
 /* sold homes on the Buyers page map */

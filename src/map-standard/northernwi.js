@@ -172,6 +172,12 @@
   }
   /* a card taken off the page leaves a copy that fades */
   function gone(m) {
+    /* roads on the Lake Superior map: the old ones stay until the new ones are in, so a road both share never blinks */
+    if (!still && m.target.matches && m.target.matches('.isg-gqr:not(.isg-ghost),.isg-grt:not(.isg-ghost)') && m.target.parentNode) {
+      var was = m.target.cloneNode(false); was.classList.add('isg-ghost'); [].forEach.call(m.removedNodes, function (n) { if (!n.isConnected) was.appendChild(n); });
+      if (was.firstChild) { m.target.parentNode.insertBefore(was, m.target); was.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 220, fill: 'both' }).onfinish = function () { was.remove(); }; }
+      return;
+    }
     [].forEach.call(m.removedNodes, function (n) {
       if (n.nodeType !== 1 || still || n.classList.contains('isg-ghost') || !n.matches('.isg-whc,.isg-mappop-wrap') || !m.target.isConnected) return;
       if (n.isConnected) return;
@@ -195,11 +201,9 @@
     }, true);
     document.addEventListener('mouseleave', function (ev) { if (ev.target.nodeType === 1 && ev.target.matches('.isg-gband')) { clearTimeout(wait); now = want = null; } }, true);
     function swap(b, go) {
-      var box = b.querySelector('.isg-wibox:not(.isg-ghost)'), on = box && box.classList.contains('is-on'), old = on && !still ? box.cloneNode(true) : null, g = b.querySelector('.isg-grt'), was = g && !still ? g.cloneNode(true) : null;
+      var box = b.querySelector('.isg-wibox:not(.isg-ghost)'), on = box && box.classList.contains('is-on'), old = on && !still ? box.cloneNode(true) : null;
       go();
       if (old) { ghost(old, b); if (box.classList.contains('is-on')) fade(box, 0, 1, 200).onfinish = function () { this.cancel(); }; }
-      g = b.querySelector('.isg-grt:not(.isg-ghost)');
-      if (was && g && was.firstChild) ghost(was, g.parentNode, g);
     }
     /* the card goes where it leaves the town box alone, so opening one changes nothing else */
     new MutationObserver(function (l) {
