@@ -30,6 +30,22 @@
   function wrap() {
     var I = window.ISG; if (!I || !I.popCard || I.popCard.__std) return;
     var was = I.popCard; I.popCard = function () { var h = was.apply(this, arguments); try { return card(h); } catch (e) { return h; } }; I.popCard.__std = 1;
+    /* the site slid the whole map on every hover to make room for the card. With a mouse the card finds its own place and the map holds still. */
+    var pan = I.popFit; if (pan) I.popFit = function (map, pop) { if (window.matchMedia('(hover: hover)').matches) place(map, pop); else pan.apply(this, arguments); };
+  }
+  /* above its bubble, or below, or beside it: the first spot where all of it shows. Margins, because the map library owns the transform. */
+  function place(map, pop) {
+    var el = pop.getElement && pop.getElement(); if (!el || !el.isConnected) return;
+    el.style.margin = '0';
+    var m = map.getContainer().getBoundingClientRect(), head = document.querySelector('.sp-header'), under = head && getComputedStyle(head).position === 'fixed' ? head.getBoundingClientRect().bottom : 0;
+    var r = el.getBoundingClientRect(), at = map.project(pop.getLngLat()), x = m.left + at.x, y = m.top + at.y, w = r.width, h = r.height, gap = 10;
+    var L = m.left + gap, R = m.right - gap - w, T = Math.max(m.top, under) + gap, B = Math.min(m.bottom, innerHeight) - gap - h;
+    if (B < T) B = T;
+    function hold(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    var mid = hold(x - w / 2, L, R), half = hold(y - h / 2, T, B);
+    var spot = [[mid, y - h - 24], [mid, y + 12], [x + 34, half], [x - w - 34, half]].filter(function (s) { return s[0] >= L && s[0] <= R && s[1] >= T && s[1] <= B; })[0] || [mid, hold(y - h - 24, T, B)];
+    el.style.margin = Math.round(spot[1] - r.top) + 'px 0 0 ' + Math.round(spot[0] - r.left) + 'px';
+    if (!pop.__isgHeld) { pop.__isgHeld = 1; map.on('moveend', function () { if (pop.isOpen() && window.matchMedia('(hover: hover)').matches) place(map, pop); }); }
   }
 
   /* THE MAP LIBRARY: which map a bubble is on, and the Lake Superior phone map's colors */
@@ -41,6 +57,9 @@
       if (e && e.classList.contains('isg-maplist-pin')) { e.__map = map; if (!map.__isgStd) { map.__isgStd = 1; ['moveend', 'zoomend', 'resize'].forEach(function (n) { map.on(n, function () { later(map.getContainer(), 0); }); }); map.on('zoom', function () { later(map.getContainer(), 120); }); } }
       return add.apply(this, arguments);
     };
+    /* the library focuses the card's link as it opens, and the browser scrolls the map to show it */
+    var show = L.Popup && L.Popup.prototype.addTo;
+    if (show) L.Popup.prototype.addTo = function () { if (this.options && /isg-mappop-wrap/.test(this.options.className || '')) this.options.focusAfterOpen = false; return show.apply(this, arguments); };
     L.Map.prototype.addLayer = function (l) {
       var p = l && l.paint;
       if (p && l.id === 'isg-pc') { p['circle-color'] = ['case', ['>', ['get', 'x'], 0], color('-held'), color('')]; p['circle-stroke-width'] = 0; }
@@ -258,6 +277,7 @@
   function fit(pop, map) {
     var el = pop.getElement(), m = map.getContainer().getBoundingClientRect(), list = el.querySelector('.isg-pc--list'), gap = 10;
     if (list) list.style.setProperty('max-height', Math.min(m.height - 2 * gap - 16, innerHeight * .6) + 'px', 'important');
+    if (window.matchMedia('(hover: hover)').matches) return place(map, pop);
     var r = el.getBoundingClientRect(), x = r.right > m.right - gap ? r.right - m.right + gap : r.left < m.left + gap ? r.left - m.left - gap : 0, y = r.bottom > m.bottom - gap ? r.bottom - m.bottom + gap : r.top < m.top + gap ? r.top - m.top - gap : 0;
     if (x || y) map.panBy([x, y], { duration: 0 });
   }
