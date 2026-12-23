@@ -169,25 +169,33 @@ function isgCommunityMap(host, data, feed, state_sales) {
     geo.setAttribute('transform', 'translate(' + (W / 2 - v.x * v.s) + ' ' + (H / 2 - v.y * v.s) + ') scale(' + v.s + ')');
     if (land) land.style.transform = 'translate3d(' + (W / 2 - v.x * v.s) + 'px,' + (H / 2 - v.y * v.s) + 'px,0) scale(' + v.s + ')';
   }
-  /* over the photo a flight is drawn on one canvas, picture and lot lines together: moving the drawing itself ran at 20 frames a second */
-  var air = null, pen = null, shapes = null;
-  function takeoff() {
+  /* over the photo a flight runs on one canvas. Drawing 23 curved lots anew in every frame ran at 20 frames a second, so the lines are
+     drawn twice before takeoff, as they look at the start and at the end, and the flight only moves those two sheets and fades one into the other */
+  var air = null, pen = null, shapes = null, wideS = null, nearS = null;
+  function sheet(v, grow) {
+    var d = air.dot, c = document.createElement('canvas'), g = c.getContext('2d'), k = v.s * d; c.width = Math.ceil(W * grow * d); c.height = Math.ceil(H * grow * d);
+    g.setTransform(k, 0, 0, k, c.width / 2 - v.x * k, c.height / 2 - v.y * k); g.lineJoin = 'round'; g.strokeStyle = '#fff';
+    lots.forEach(function (o, i) { g.fillStyle = o.live && state_of(o.live) === 'For sale' && open !== o ? '#283362' : 'rgba(255,255,255,' + (open === o ? .08 : .2) + ')'; g.globalAlpha = open && open !== o ? .8 : 1; g.fill(shapes[i]); });
+    g.globalAlpha = 1; g.lineWidth = 1.5 / v.s; shapes.forEach(function (q) { g.stroke(q); });
+    g.lineWidth = 3 / v.s; shapes.rim.forEach(function (q) { g.stroke(q); });
+    if (open) { g.lineWidth = 4 / v.s; g.stroke(shapes[lots.indexOf(open)]); }
+    return { c: c, s: v.s, x: v.x - c.width / 2 / k, y: v.y - c.height / 2 / k, w: c.width / k, h: c.height / k };
+  }
+  function takeoff(from, to) {
     if (!air) { air = document.createElement('canvas'); air.className = 'isg-cm__air'; host.insertBefore(air, svg); pen = air.getContext('2d', { alpha: false }); shapes = lots.map(function (o) { return new Path2D(path(o.l.r, 1)); }); shapes.rim = (data.out || []).map(function (p) { return new Path2D(p.map(function (q) { return path(q, 1); }).join('')); }); }
     var d = Math.min(2, devicePixelRatio || 1); air.width = Math.round(W * d); air.height = Math.round(H * d); air.dot = d; pen.imageSmoothingQuality = 'medium';
+    var a = from.s < to.s ? from : to, b = a === from ? to : from; wideS = sheet(a, 1.05); nearS = sheet(b, 1.5);
   }
   function fly(v) {
-    var d = air.dot, k = v.s * d, im = film || land; pen.setTransform(k, 0, 0, k, (W / 2 - v.x * v.s) * d, (H / 2 - v.y * v.s) * d);
-    pen.drawImage(im, 0, 0, pic.cam.w, pic.cam.h); pen.lineJoin = 'round'; pen.strokeStyle = '#fff';
-    lots.forEach(function (o, i) { var sale = o.live && state_of(o.live) === 'For sale' && open !== o; pen.fillStyle = sale ? '#283362' : 'rgba(255,255,255,' + (open === o ? .08 : .2) + ')'; pen.globalAlpha = open && open !== o ? .8 : 1; pen.fill(shapes[i]); });
-    pen.globalAlpha = 1; pen.lineWidth = 1.5 / v.s; shapes.forEach(function (q) { pen.stroke(q); });
-    pen.lineWidth = 3 / v.s; shapes.rim.forEach(function (q) { pen.stroke(q); });
-    if (open) { pen.lineWidth = 4 / v.s; pen.stroke(shapes[lots.indexOf(open)]); }
+    var d = air.dot, k = v.s * d, r = nearS.s / wideS.s, f = r < 1.05 ? 1 : Math.max(0, Math.min(1, (Math.log(v.s / wideS.s) / Math.log(r) - .3) / .5));
+    pen.setTransform(k, 0, 0, k, (W / 2 - v.x * v.s) * d, (H / 2 - v.y * v.s) * d); pen.globalAlpha = 1; pen.drawImage(film || land, 0, 0, pic.cam.w, pic.cam.h);
+    [[wideS, 1 - f], [nearS, f]].forEach(function (q) { if (q[1] > 0) { pen.globalAlpha = q[1]; pen.drawImage(q[0].c, q[0].x, q[0].y, q[0].w, q[0].h); } });
   }
   function glide(to) {
     cancelAnimationFrame(flight); var from = view, t0 = 0, ms = 1000;
     if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) { view = to; host.classList.remove('is-fly'); return draw(); }
     host.classList.add('is-fly'); lots.forEach(function (o) { o.g.classList.toggle('is-live', !!o.live && open !== o && state_of(o.live) === 'For sale'); });
-    var near = Math.abs(from.s / to.s - 1) < .02; if (pic) { takeoff(); fly(from); }
+    var near = Math.abs(from.s / to.s - 1) < .02; if (pic) { takeoff(from, to); fly(from); }
     pats.forEach(function (p) { p.setAttribute('patternTransform', 'scale(' + 1 / to.s + ') rotate(' + p.turn + ')'); });
     flight = requestAnimationFrame(function step(now) {
       t0 = t0 || now; var t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
