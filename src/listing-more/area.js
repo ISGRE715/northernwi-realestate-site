@@ -28,10 +28,10 @@
   /* Mapbox files BP and Amoco gas stations that take Kroger fuel points as Kroger supermarkets; Kroger's own stores here are Pick 'n Save and Metro Market */
   /* label, Mapbox category, farthest miles, names to keep, names to drop: the Area Map's own table */
   var KINDS = [['Drive Times'], ['Schools'],
-    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of|^kroger/i],
+    ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of|^kroger|ice machine|salsa|farm stand|produce stand/i],
     ['Hardware', 'hardware_store', 45, /hardware|hank|true value|do it best|fleet|lumber|building center|home center|harbor freight|northern tool/i, /bissell|rug doctor|menards|home depot|lowe.?s|re-?builders/i],
     ['Dining', 'restaurant', 18, null, null],
-    ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial/i],
+    ['Hospital', 'hospital', 45, /hospital|medical center/i, /emergency|animal|veterinar|pet |bayfield county memorial|urgent care|:| md$|stroke|sleep|pathology|behavioral|trauma/i],
     ['Gas', 'gas_station', 25, null, null],
     ['Marinas', 'marina', 20, /marina/i, /park|association|storage/i],
     ['Golf', 'golf_course', 30, null, null], ['Similar Properties']];
@@ -180,24 +180,25 @@
     }
     /* One store is one row, at its own address. Mapbox lists many stores two or three times: under their own name and under the co-op, fuel brand
        or old name. Same street number in the same town is the same store, and its own name wins. Restaurants are left alone: two can share a building. */
-    function rank(n) { return /^(hardware hank|ace hardware)$/i.test(n) ? 1 : /^true value$/i.test(n) ? 2 : /^do it best/i.test(n) ? 3 : /^(bp|amoco|cenex|citgo.*|mobil|shell|sunoco|exxon|marathon|holiday station.*)$|gas station$|lp gas|^atm/i.test(n) ? 2 : /emergency|urgent care|walk-in|^er -|memorial|sacred heart|flambeau|maintenance|storage/i.test(n) ? 2 : 0; }
+    function rank(n) { return /^(hardware hank|ace hardware)$/i.test(n) ? 1 : /^true value$/i.test(n) ? 2 : /^do it best/i.test(n) ? 3 : /^(bp|amoco|cenex|citgo.*|mobil|shell|sunoco|exxon|marathon|holiday station.*)$|gas station$|lp gas|^atm/i.test(n) ? 2 : /^flambeau/i.test(n) ? 3 : /^er -|memorial|sacred heart|maintenance|storage/i.test(n) ? 2 : /^(essentia|aspirus|tamarack|marshfield)/i.test(n) ? -1 : 0; }
     function door(p) { var m = String(p.address || '').match(/^[A-Z]*[0-9]+[A-Z]?(?![A-Za-z])/i); return m ? m[0].toLowerCase() + '|' + (p.place_formatted || '').split(',')[0].toLowerCase() : ''; }
     function places(k) {
       return get('search/searchbox/v1/category/' + k[1] + '?proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=25&country=us&language=en').then(function (j) {
         var out = [], had = {};
         (j.features || []).map(function (f) {
           var p = f.properties, d = door(p);
-          return { name: String(p.name).replace(/^ER - /, ''), rank: rank(p.name), cat: (p.poi_category || []).slice(0, 1), at: MOVED[d] || f.geometry.coordinates, door: d, sub: [calm(p.address), (p.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') };
+          return { name: String(p.name).replace(/^ER - /, ''), rank: rank(p.name) + (d ? 0 : 4), cat: (p.poi_category || []).slice(0, 1), at: MOVED[d] || f.geometry.coordinates, door: d, sub: [calm(p.address), (p.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') };
         }).filter(function (p) { return !NEVER.test(p.name + ' ' + p.cat) && !(k[3] && !k[3].test(p.name)) && !(k[4] && k[4].test(p.name)) && flat(p.at) <= k[2]; })
           .sort(function (a, b) { return a.rank - b.rank || flat(a.at) - flat(b.at); }).forEach(function (p) {
             var twin = out.some(function (q) {
-              return (k[0] !== 'Dining' && p.door && q.door === p.door) ||
-                (/^(true value|do it best)$/i.test(p.name) && Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69) < .12);
+              var gap = Math.hypot((p.at[0] - q.at[0]) * 48, (p.at[1] - q.at[1]) * 69);
+              if (k[0] === 'Dining') return false;
+              return (p.door && q.door === p.door) || (!p.door && gap < .04) || (k[0] === 'Hospital' && gap < .3) || (/^(true value|do it best)$/i.test(p.name) && gap < .12);
             });
             if (!twin) out.push(p);
           });
         /* a chain shows once, at its nearest store; hardware brands are many separate stores, so they all stay */
-        return out.sort(function (a, b) { return flat(a.at) - flat(b.at); }).filter(function (p) { if (k[0] === 'Hardware') return true; var n = p.name.toLowerCase(); if (had[n]) return false; return had[n] = 1; });
+        return out.sort(function (a, b) { return flat(a.at) - flat(b.at); }).filter(function (p) { if (k[0] === 'Hardware') return true; var n = p.name.toLowerCase().replace(/[^a-z0-9]/g, ''); if (had[n]) return false; return had[n] = 1; });
       });
     }
     function stores() { return places(KINDS[kind('Hardware')]); }
