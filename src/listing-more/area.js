@@ -23,8 +23,8 @@
     ['Eau Claire', -91.4985, 44.8113, 1], ['Wausau', -89.6301, 44.9591, 1], ['Marshfield', -90.1718, 44.6688], ['Stevens Point', -89.5746, 44.5236, 1], ['Green Bay', -88.0133, 44.5133, 1], ['Minneapolis', -93.2650, 44.9778, 1]];
   /* airports with airline flights, checked 2026-12-22 (Alex: "how about airports too under travel time"). Points are the terminals.
      The two nearest show, then Minneapolis, which nearly everyone here flies from. */
-  var AIR = [['Duluth International (DLH)', -92.1804, 46.8387], ['Gogebic-Iron County, Ironwood (IWD)', -90.1314, 46.5275], ['Rhinelander-Oneida County (RHI)', -89.4675, 45.6312],
-    ['Chippewa Valley, Eau Claire (EAU)', -91.4842, 44.8658], ['Central Wisconsin, Mosinee (CWA)', -89.6658, 44.7778], ['Green Bay (GRB)', -88.1296, 44.4851], ['Minneapolis-St. Paul (MSP)', -93.2050, 44.8807]];
+  var AIR = [['Duluth International (DLH)', -92.1801, 46.8380], ['Gogebic-Iron County, Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander-Oneida County (RHI)', -89.4602, 45.6253],
+    ['Chippewa Valley, Eau Claire (EAU)', -91.4812, 44.8606], ['Central Wisconsin, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis-St. Paul (MSP)', -93.2107, 44.8831]];
   /* label, Mapbox category, farthest miles, names to keep, names to drop: the Area Map's own table */
   var KINDS = [['Drive Times'], ['Schools'],
     ['Groceries', 'supermarket', 32, null, /dollar|garden|tastes of/i],
@@ -45,7 +45,7 @@
     '.isg-near__bar{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 18px}' +
     '.isg-near__bar button.isg-near__k{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer}' +
     '.isg-near__bar button.isg-near__k:hover{color:#000;background:none}.isg-near__bar button.isg-near__k.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000}' +
-    '.isg-near__body{display:grid;grid-template-columns:380px minmax(0,1fr);height:500px}' +
+    '.isg-near__body{display:grid;grid-template-columns:380px minmax(0,1fr);height:560px}' +
     '.isg-near__list{background:#eee;overflow-y:auto;padding:6px 22px 14px;box-sizing:border-box}' +
     '.isg-near__map{position:relative;background:#e4e4e8;min-width:0}.isg-near__map .mapboxgl-map{position:absolute;inset:0}' +
     '.isg-near__side{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#eee}.isg-near__side .isg-near__list{flex:1 1 auto;min-height:0}' +
@@ -381,10 +381,11 @@
     function dots(L) {
       set('isg-near-pts', L.map(function (p, i) { return pt(p.at, { i: i, name: p.price ? p.price : p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
     }
-    /* the lake maps' own pin (pin() in isg-depth), a quarter larger; its point stands on the home */
+    /* the lake maps' own pin (pin() in isg-depth), a quarter larger and in this map's blue, since #283362 is lost on the navy
+       water (Alex, same evening: "The blues are still too dark"); its point stands on the home */
     function pin() {
       var c = document.createElement('canvas'), k = 3 * 1.25, g; c.width = Math.round(28 * k); c.height = Math.round(38 * k); g = c.getContext('2d');
-      g.setTransform(k, 0, 0, k, 14 * k, 38 * k); g.fillStyle = '#283362'; g.fill(new Path2D('M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z'));
+      g.setTransform(k, 0, 0, k, 14 * k, 38 * k); g.fillStyle = '#506caa'; g.fill(new Path2D('M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z'));
       g.beginPath(); g.arc(0, -24.3, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); return g.getImageData(0, 0, c.width, c.height);
     }
     function layers() {
