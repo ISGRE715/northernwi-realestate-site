@@ -19,9 +19,9 @@ function tone(a,b,cell){const q=2**(a.z-b.z),st=Math.max(1,Math.round(q)),n=Math
  for(let y=0;y+st<=a.h;y+=st)for(let x=0;x+st<=a.w;x+=st){const bx=Math.floor((a.ox+x)/q)-b.ox,by=Math.floor((a.oy+y)/q)-b.oy;if(bx<0||by<0||bx>=b.w||by>=b.h)continue;
   const j=(by*b.w+bx)*4;if(!b.d[j+3])continue;let u=[0,0,0],k=0;for(let yy=0;yy<st;yy+=2)for(let xx=0;xx<st;xx+=2){const i=((y+yy)*a.w+x+xx)*4;if(!a.d[i+3])continue;k++;for(let c=0;c<3;c++)u[c]+=a.d[i+c]}if(!k)continue;
   const g=Math.round(y/n)*gw+Math.round(x/n);N[g]++;for(let c=0;c<3;c++){const v=u[c]/k,t=b.d[j+c];A[g*6+c]+=v;A[g*6+3+c]+=v*v;B[g*6+c]+=t;B[g*6+3+c]+=t*t}}
- const G=new Float32Array(gw*gh*6);
+ const G=new Float32Array(gw*gh*6),P=[];
  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)for(let c=0;c<3;c++){let k=0,a1=0,a2=0,b1=0,b2=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=gw||Y>=gh)continue;const g=Y*gw+X;k+=N[g];a1+=A[g*6+c];a2+=A[g*6+3+c];b1+=B[g*6+c];b2+=B[g*6+3+c]}
-  const g=(y*gw+x)*6;if(!k){G[g+c]=1;continue}a1/=k;b1/=k;const s=Math.min(1.6,Math.max(.7,Math.sqrt(Math.max(1,b2/k-b1*b1)/Math.max(1,a2/k-a1*a1))));G[g+c]=s;G[g+3+c]=b1-a1*s}
+  const g=(y*gw+x)*6;if(!k){G[g+c]=1;continue}a1/=k;b1/=k;const va=Math.max(1,a2/k-a1*a1),vb=Math.max(1,b2/k-b1*b1);G[g+c]=Math.min(1.5,Math.max(.75,Math.sqrt(vb/va)));P[c]=[a1,b1];if(c==2){const s=(G[g]+G[g+1]+G[g+2])/3;for(let e=0;e<3;e++){G[g+e]=s;G[g+3+e]=P[e][1]-P[e][0]*s}}}
  const d=new Uint8ClampedArray(a.d.length);
  for(let y=0;y<a.h;y++){const fy=y/n,iy=Math.min(gh-2,Math.floor(fy)),v=fy-iy;for(let x=0;x<a.w;x++){const i=(y*a.w+x)*4;if(!a.d[i+3])continue;const fx=x/n,ix=Math.min(gw-2,Math.floor(fx)),u=fx-ix,g=(iy*gw+ix)*6,h=g+gw*6,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v;
   for(let c=0;c<3;c++)d[i+c]=a.d[i+c]*(G[g+c]*w0+G[g+6+c]*w1+G[h+c]*w2+G[h+6+c]*w3)+G[g+3+c]*w0+G[g+9+c]*w1+G[h+3+c]*w2+G[h+9+c]*w3;d[i+3]=255}}
