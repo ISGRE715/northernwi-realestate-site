@@ -128,10 +128,10 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
     if(best){
       var pk=best.k>=0?ps[best.k]:null,nx=pk?pk.nextElementSibling:ps[0];
       var nextTop=nx?nx.getBoundingClientRect().top+sy:null;
-      if(!nx){var nw=P.x.nextElementSibling;nextTop=nw?nw.getBoundingClientRect().top+sy:null;}
+      if(!nx){nextTop=P.x.getBoundingClientRect().bottom+sy;}
       if(nextTop!==null&&nextTop<H+2){
         spacer=document.createElement('div');spacer.className='isg-lfsp';spacer.setAttribute('aria-hidden','true');
-        spacer.style.height=Math.ceil(H+2-nextTop)+'px';
+        spacer.style.height=Math.min(60,Math.ceil(H+2-nextTop))+'px';
         if(nx){nx.parentNode.insertBefore(spacer,nx);}else{P.x.parentNode.insertBefore(spacer,P.x.nextSibling);}
       }
       if(!cueEl){
