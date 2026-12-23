@@ -56,7 +56,7 @@
     /* the aerial comes in whole, then the map opens on it; without it the flat drawing stands in */
     var feed = listings(), go = function () { window.ISG_COMMUNITY = isgCommunityMap(host, d, feed, sold); }; facts(d);
     if (!d.photo) go();
-    else { host.classList.add('isg-cm'); var im = new Image(); im.src = d.photo.src; im.decode().then(function () { d.photo.img = im; go(); }).catch(function () { delete d.photo; go(); }); }
+    else { host.classList.add('isg-cm'); var im = new Image(); im.src = d.photo.small || d.photo.src; im.decode().then(function () { d.photo.img = im; go(); }).catch(function () { delete d.photo; go(); }); }
   }
   /* the server can keep an old copy of a town's page list that has no photo for a new community; its card then gets the photo here */
   function cards() {

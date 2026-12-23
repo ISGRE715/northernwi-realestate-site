@@ -91,7 +91,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
   host.innerHTML = '';
   /* slick-slide: the site's section spacing measures every shape on the page, off the edge of the frame too, and skips these */
   var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
-  var land = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg); }
+  var land = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg);
+    /* the light picture shows first; the sharp one takes its place once it has loaded */
+    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; }).catch(function () {}); } }
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   function pattern(name, size, turn, draw) { var p = el('pattern', { id: uid + name, width: size, height: size, patternUnits: 'userSpaceOnUse' }, defs); p.turn = turn; draw(p); return p; }
   var pats = [
@@ -247,7 +249,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     });
     if (!open && !pic) key();
     if (pic) (pic.names || []).forEach(function (n) { var q = at([n[1], n[2]]); if (q[0] > 60 && q[0] < W - 60 && q[1] > 10 && q[1] < H - 10) text(q, n[0], 'isg-cm__w'); });
-    tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
+    tags2.forEach(price); if (open) zones(open); else if (tight && !pic) sections(); if (data.waterName) lake();
     (data.roads || []).forEach(function (r) { road(r); });
 
     function zones(o) {
