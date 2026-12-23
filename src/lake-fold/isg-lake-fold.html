@@ -17,7 +17,8 @@ html.isg-lfold:not(.isg-afpast) .rev_cta_container{display:none !important;}
 html.isg-ldesk #isg-sec-hero .isg-heromap{min-height:var(--lf-map)!important;max-height:var(--lf-map)!important;}
 html.isg-ldesk #isg-sec-hero .widget_15l60fd5esio p{font-size:var(--lf-fs)!important;line-height:var(--lf-lh)!important;margin-bottom:var(--lf-pg)!important;}
 html.isg-ldesk #isg-sec-hero .widget_15l60fd5esio{padding-top:var(--lf-pt)!important;padding-bottom:var(--lf-pb)!important;}
-html.isg-ldesk #isg-sec-hero .isg-kicker{white-space:nowrap!important;}
+html.isg-ldesk #isg-sec-hero .isg-kicker *{white-space:nowrap!important;}
+html.isg-ldesk #isg-sec-hero .isg-kicker{white-space:nowrap!important;font-size:var(--lf-kf)!important;letter-spacing:.125em!important;}
 html.isg-ldesk #isg-sec-hero .isg-lfoff{display:none!important;}
 html.isg-ldesk #isg-sec-hero .isg-stats{width:var(--lf-row);margin-top:var(--lf-gap,26px)!important;}
 html.isg-ldesk #isg-sec-hero .isg-statx{grid-template-columns:repeat(var(--lf-n),1fr)!important;}
@@ -123,9 +124,9 @@ html.isg-ldesk .isg-lfmore.on{display:inline-block;background:none;border:0;bord
      on a short screen the words and map fit it alone and the numbers follow. */
   var TYPE=[[18,1.8,18,8,12],[17.5,1.8,18,8,12],[17,1.8,17,8,12],[16.5,1.8,16,6,12],[16,1.8,16,4,12],[16,1.7,15,2,10],[16,1.6,14,0,8],[15.5,1.6,12,0,6],[15,1.55,11,0,4]],deskH=0,deskEye=null,open=false,more=null;
   /* the line above the lake name stays on one line, sized to the column */
-  function oneLine(k){
-    var w=(k.closest('.cbl__widget')||k.parentNode).clientWidth,f=parseFloat(getComputedStyle(k).fontSize);
-    while(f>14&&k.scrollWidth>w){f-=1;k.style.fontSize=f+'px';k.style.letterSpacing=(f*0.125).toFixed(1)+'px';}
+  function oneLine(k,set){
+    var w=(k.closest('.cbl__widget')||k.parentNode).clientWidth,h1=q('#isg-sec-hero h1'),f=Math.min(42,h1?Math.round(parseFloat(getComputedStyle(h1).fontSize)*0.7):42);
+    for(set('--lf-kf',f+'px');f>14&&k.scrollWidth>w;)set('--lf-kf',--f+'px');
   }
   function desk(){
     var hero=q('#isg-sec-hero'),hm=hero&&hero.querySelector('.isg-heromap'),x=hero&&hero.querySelector('.widget_15l60fd5esio'),btn=hero&&hero.querySelector('.isg-cta2');
@@ -135,7 +136,7 @@ html.isg-ldesk .isg-lfmore.on{display:inline-block;background:none;border:0;bord
     var c=col.getBoundingClientRect(),m=hm.getBoundingClientRect(),top=c.top+window.scrollY,H=window.innerHeight;
     set('--lf-row',Math.round((m.right-c.left)*10)/10+'px');
     if(st)set('--lf-n',String(st.querySelectorAll('.isg-statx>div').length||6));
-    var kick=hero.querySelector('.isg-kicker');if(kick)oneLine(kick);
+    var kick=hero.querySelector('.isg-kicker');if(kick)oneLine(kick,set);
     var stH=st&&st.offsetHeight?st.offsetHeight+26:0;
     function type(t){set('--lf-fs',t[0]+'px');set('--lf-lh',String(t[1]));set('--lf-pg',t[2]+'px');set('--lf-pt',t[3]+'px');set('--lf-pb',t[4]+'px');return btn.getBoundingClientRect().bottom-col.getBoundingClientRect().top;}
     var ps=[].slice.call(x.querySelectorAll('.cbl__text > *'));
