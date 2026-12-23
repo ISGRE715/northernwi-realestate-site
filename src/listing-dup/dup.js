@@ -154,7 +154,7 @@
     if (!state) return;
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-detail-wrapper, .lofty-key-detail');
     if (first && first.firstElementChild && !document.querySelector('.isg-dup')) panel(first);
-    [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status-container' : '.isg-ld-status'), function (h) {
+    [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
       if (!IDX) h = h.parentNode; if (!h.querySelector('.isg-dup-tag')) tag(h);
     });
     list.forEach(function (r) {

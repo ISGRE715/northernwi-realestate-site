@@ -1,6 +1,10 @@
 /* ISG duplicate listing notice. Flat selectors, no backslashes. */
-.isg-dup-tag{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;margin:0 0 12px 10px;padding:0 6px 0 10px;height:22px;vertical-align:top;background:#fff;box-shadow:var(--isg-sh-1,none);font:500 12px/22px Roboto,font-Roboto-400,sans-serif;color:#0c0f24;white-space:nowrap}
+.isg-dup-tag{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;margin:0 0 0 10px;padding:0 6px 0 10px;height:22px;vertical-align:top;background:#fff;box-shadow:var(--isg-sh-1,none);font:500 12px/22px Roboto,font-Roboto-400,sans-serif;color:#0c0f24;white-space:nowrap}
 .isg-dup-tag a{color:#0c0f24;border:0;text-decoration:none}
+/* Inter-State: hangs off the status tag, so the header keeps its height on every layout */
+.detail-info-header .house-status{position:relative;overflow:visible}
+.house-status>.isg-dup-tag{position:absolute;left:100%;top:0;text-transform:none;letter-spacing:0}
+@media (max-width:379px){.isg-dup-tag a span{display:none}}
 .isg-dup-tag a:hover{text-decoration:underline;text-underline-offset:3px}
 .isg-dup-i{box-sizing:border-box;flex:none;width:17px;height:17px;padding:0;margin:0;border:1.5px solid #0c0f24;border-radius:50%;background:transparent;color:#0c0f24;font:700 11px/14px Roboto,font-Roboto-400,sans-serif;text-align:center;cursor:pointer;position:relative}
 .isg-dup-i::after{content:"";position:absolute;inset:-12px}
