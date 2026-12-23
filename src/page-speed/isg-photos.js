@@ -24,7 +24,8 @@
   }
   window.ISG_PHOTO = sized;
 
-  var vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0) || 412;
+  /* This runs before the page's viewport tag, when a phone still reports about 980 wide, so the screen's own width caps it. */
+  var vw = Math.min(window.innerWidth || 412, (window.screen && screen.width) || 412);
   /* One photo fills a phone. On wider screens the largest listing photo is about two thirds of the page. */
   var IMG = width(vw < 992 ? vw : Math.min(vw * 0.62, 1000));
   var CARD = width(vw < 576 ? vw : 400);
@@ -39,6 +40,7 @@
       window.__isgAspWait--;
       if (probe.naturalHeight > 0) { el.__isgAsp = probe.naturalWidth / probe.naturalHeight; }
     };
+    probe.fetchPriority = "high";
     probe.src = sized(src, 60);
   }
 
@@ -74,12 +76,35 @@
     });
   }, { rootMargin: "900px 500px" }) : null;
 
+  /* Area pages are built while hidden and are short at first, so everything on them looks near the screen.
+     Distances count only once the page has shown and its for-sale section is built, or the visitor scrolls. */
+  var laid = !/^[/]wi[/]/.test(location.pathname), queue = [], began = Date.now(), timer = 0;
+  function ready() {
+    if (laid) { return; }
+    laid = true;
+    clearInterval(timer);
+    window.removeEventListener("scroll", ready);
+    queue.splice(0).forEach(function (f) { f(); });
+  }
+  function whenLaid(f) { if (laid) { f(); } else { queue.push(f); } }
+  window.ISG_LAID = whenLaid;
+  if (!laid) {
+    window.addEventListener("scroll", ready, { passive: true });
+    timer = setInterval(function () {
+      var sale = document.getElementById("isg-sec-forsale");
+      var shown = document.documentElement.classList.contains("isg-ready") && document.readyState !== "loading";
+      if ((shown && !(sale && sale.dataset.isgTyped === "pending") && Date.now() - began > 1500) || Date.now() - began > 12000) {
+        setTimeout(ready, 300);
+      }
+    }, 150);
+  }
+
   function cover(el) {
     var bg = el.style.backgroundImage;
     if (!bg || bg.indexOf(HOST) < 0) { return; }
     var url = bg.replace(/^url[(]["']?/, "").replace(/["']?[)]$/, ""), small = sized(url, CARD);
     if (small !== url) { el.style.backgroundImage = 'url("' + small + '")'; }
-    if (near && !el.__isgLz) { el.__isgLz = 1; el.classList.add("isg-lz"); near.observe(el); }
+    if (near && !el.__isgLz) { el.__isgLz = 1; el.classList.add("isg-lz"); whenLaid(function () { near.observe(el); }); }
   }
   function scan(n) {
     if (n.nodeType !== 1) { return; }
