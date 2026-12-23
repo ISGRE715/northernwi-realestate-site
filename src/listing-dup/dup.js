@@ -66,7 +66,7 @@
       p = p.trim(); how.forEach(function (m) { m[1].forEach(function (x) { p = p.replace(x[0], x[1]).trim(); }); });
       p = p.replace(/[$]/g, '').replace(/[^a-z0-9. ]+/g, ' ').trim().split(' ').map(function (w) { return w === 'true' || w === 'y' ? 'yes' : w === 'false' || w === 'n' ? 'no' : NUM[w] != null ? String(NUM[w]) : /^[0-9]*[.]?[0-9]+$/.test(w) ? String(Number(w)) : w.replace(/[.]/g, ''); })
         .filter(function (w) { return w && !FILL.test(w); }).join(' ').replace(/windows/g, 'window');
-      if (p) set[p] = 1;
+      if (p && p !== 'other' && p !== 'see remarks') set[p] = 1;
     });
     return Object.keys(set).sort().join('|');
   }
@@ -138,6 +138,12 @@
     });
     first.insertBefore(box, first.firstElementChild.nextSibling);
   }
+  /* in a list, only the entries this listing does not have are bold */
+  function said(r, v, par) {
+    var parts = v.split(/, */), mine = '|' + canon(r.k, r.v) + '|';
+    if (parts.length < 2 || /[0-9],[0-9]/.test(v)) { mk('b', '', par, v); return; }
+    parts.forEach(function (p, i) { var c = canon(r.k, p); mk(c && mine.indexOf('|' + c + '|') < 0 ? 'b' : 'span', '', par, p); if (i < parts.length - 1) par.appendChild(document.createTextNode(', ')); });
+  }
   /* the other listing's value sits straight under this one's, whatever the column widths */
   function line(row) {
     var v = row.querySelector(ROW.v), n = row.querySelectorAll('.isg-dup-v'); if (!n.length || !v) return;
@@ -155,7 +161,7 @@
       state.others.forEach(function (o, i) {
         var v = state.cmp[i].diff[r.k.toLowerCase()]; if (v == null || r.el.querySelector('.isg-dup-v[data-n="' + i + '"]')) return;
         r.el.classList.add('isg-dup-row');
-        var e = mk('span', 'isg-dup-v', r.el); e.setAttribute('data-n', i); mk('small', '', e, 'MLS ' + o.no); mk('span', '', e, v);
+        var e = mk('span', 'isg-dup-v', r.el); e.setAttribute('data-n', i); mk('small', '', e, 'MLS ' + o.no); said(r, v, mk('span', '', e));
       });
       line(r.el);
     });
