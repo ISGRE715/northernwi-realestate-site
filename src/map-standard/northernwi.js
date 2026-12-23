@@ -168,5 +168,7 @@
   /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */
   if (/^\/wi\/?$/.test(location.pathname)) return;
   new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  /* town maps draw the moment the map library arrives, before the timer below can look: this runs ahead of the page's own load handler */
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { wrap(); lib(window.mapboxgl); lib(window.__isgGL); } }, true);
   var n = 0, t = setInterval(function () { wrap(); lib(window.mapboxgl); lib(window.__isgGL); if (++n > 600 || (window.ISG && ISG.popCard && ISG.popCard.__std && window.__isgGL && window.__isgGL.__isgStd)) clearInterval(t); }, 50);
 })();
