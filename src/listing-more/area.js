@@ -219,6 +219,8 @@
       });
     }
     var alike = null;
+    /* this home entered in a second MLS has another number but the same address */
+    function slug(u) { return ((String(u || '').match(/detail[/][0-9]+[/]([^/?#]+)/) || [])[1] || String(u)).toLowerCase().replace(/[^a-z0-9]/g, ''); }
     function similar() {
       if (alike) return alike;
       var me = (location.pathname.match(/detail[/]([0-9]+)/) || [])[1], kind = sort(), land = kind.word === 'Land', a = subject();
@@ -227,7 +229,7 @@
         return forSale(kind.type, rs[0]).then(function (L) {
           var had = {}, mine = L.filter(function (x) { return String(x.id) === me; })[0]; if (mine) { mine = shape(mine); if (!mine.acres) mine.acres = a.acres; a = mine; }
           var out = L.filter(function (x) {
-            /* one home entered in two MLSs is one home */ var k = String(x.streetAddress + '|' + x.city).toLowerCase().replace(/[^a-z0-9|]/g, ''); if (String(x.id) === me || had[k] || !/^(active|coming|back|price|reactivated|offer show)/i.test(x.listingStatus || 'Active') || /under contract/i.test(x.listingStatus || '') || String(x.detailUrl).indexOf('/listing-detail/') !== 0 || !Number(x.longitude)) return false;
+            /* one home entered in two MLSs is one home */ var k = String(x.streetAddress + '|' + x.city).toLowerCase().replace(/[^a-z0-9|]/g, ''); if (String(x.id) === me || slug(x.detailUrl) === slug(location.pathname) || (flat([Number(x.longitude), Number(x.latitude)]) < .03 && num(x.price) === a.price) || had[k] || !/^(active|coming|back|price|reactivated|offer show)/i.test(x.listingStatus || 'Active') || /under contract/i.test(x.listingStatus || '') || String(x.detailUrl).indexOf('/listing-detail/') !== 0 || !Number(x.longitude)) return false;
             var q = num(x.price) / a.price, b = shape(x); had[k] = 1; if (!(q > .55 && q < 1.8)) return false;
             /* a 40 acre parcel is not a 10 acre lot, whatever it costs */
             return land ? apart(a.acres, b.acres, 9) < Math.log(3) : apart(a.sqft, b.sqft, 9) < Math.log(2.2);
@@ -471,7 +473,7 @@
       var t = setInterval(function () { n++; if (window.mapboxgl && mapboxgl.Map && mapboxgl !== was) { window.__isgGL = mapboxgl; if (was) window.mapboxgl = was; clearInterval(t); cb(); } else if (n > 100) clearInterval(t); }, 150);
     }
     function start() {
-      if (started) return; started = 1; fit(); if (now < 0) choose(0);
+      if (started) return; started = 1; fit(); setTimeout(fit, 1200); if (now < 0) choose(0);
       gl(function () {
         var G = window.__isgGL; G.accessToken = token;
         try { map = new G.Map({ container: el, style: mapStyle(), center: home, zoom: 10, projection: 'mercator', cooperativeGestures: true, attributionControl: true, pitchWithRotate: false, dragRotate: false }); } catch (e) { return; }
