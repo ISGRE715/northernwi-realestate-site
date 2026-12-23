@@ -71,10 +71,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   var geo = el('g', {}, svg);
   function layer(cls) { return el('g', { 'class': cls }, geo); }
-  var gCon = layer('isg-cm__con'), gLot = layer(''), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
+  var draft = data.hatch, gCon = layer('isg-cm__con'), gZone = layer('isg-cm__zone'), gLot = layer(''), gWave = layer('isg-cm__wave'), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gPipe = layer('isg-cm__pipe'), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
   (data.water || []).forEach(function (w) { el('path', { d: path(w, 1), 'class': 'isg-cm__water' }, gCon); });
   var homes = (data.bld || []).map(function (b) { return heart(pts(b)); });
-  (data.roads || []).forEach(function (r) { el('path', { d: path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, gRoad); });
+  (draft ? data.center.map(function (q) { return ['', '', q]; }) : data.roads || []).forEach(function (r) { el('path', { d: path(r[2]), 'class': /highway|hwy/i.test(r[0]) ? 'is-hwy' : '' }, gRoad); });
   (data.near || []).forEach(function (r) { el('path', { d: path(r) }, gNear); });
   lots.forEach(function (o) {
     o.g = el('g', { 'class': 'isg-cm__lot' }, gLot); o.lines = el('g', { 'class': 'isg-cm__lines' }, gLine);
@@ -83,6 +83,21 @@ function isgCommunityMap(host, data, feed, state_sales) {
     (o.l.z || []).forEach(function (z) { if (z[0] === 'B') el('path', { d: path(z[1], 1), 'class': 'isg-cm__build' }, o.lines); });
     (o.l.q || []).forEach(function (z) { el('path', { d: path(z[1], 1), 'class': z[0] === 'E' ? 'isg-cm__ease' : 'isg-cm__keep' }, o.lines); });
   });
+  /* the survey sheets' own drafting: a hatched no-build zone, a dotted easement, a wavy no-cutting line, a pipe at each corner */
+  if (draft) {
+    host.classList.add('is-sheet');
+    el('path', { d: data.hatch.map(function (q) { return path(q); }).join(''), 'class': 'is-hatch' }, gZone);
+    el('path', { d: data.zone.concat(data.ease).map(function (q) { return path(q, 1); }).join(''), 'class': 'is-rim' }, gZone);
+    [0, 1].forEach(function (more) { el('path', { d: pts(data.dots).filter(function (q, i) { return (i % 4 > 0) == more; }).map(function (q) { return 'M' + q[0] + ' ' + q[1] + 'h0'; }).join(''), 'class': 'is-dots' + (more ? ' is-more' : '') }, gZone); });
+    lots.forEach(function (o) { o.wave = el('path', { d: (o.l.w || []).map(wavy).join('') }, gWave); });
+    (data.edge || []).forEach(function (q) { el('path', { d: path(q), 'class': 'is-side' }, gRoad); });
+    ['is-ring', 'is-core'].forEach(function (c) { el('path', { d: pts(data.pipe).map(function (q) { return 'M' + q[0] + ' ' + q[1] + 'h0'; }).join(''), 'class': c }, gPipe); });
+  }
+  function wavy(q) {
+    var x = q[2] - q[0], y = q[3] - q[1], len = Math.hypot(x, y), n = Math.max(2, Math.round(len / 4.4)), ux = x / n, uy = y / n, a = 1.5, o = 'M' + q[0] + ' ' + q[1];
+    for (var i = 0; i < n; i++) o += 'q' + [ux / 2 - y / len * a * (i % 2 ? 1 : -1), uy / 2 + x / len * a * (i % 2 ? 1 : -1), ux, uy].map(function (v) { return v.toFixed(2); }).join(' ');
+    return o;
+  }
   if (data.out && data.out.length > 6) gOut.classList.add('is-many');
   (data.out || []).forEach(function (p) { el('path', { d: p.map(function (q) { return path(q, 1); }).join(''), 'class': 'isg-cm__out' }, gOut); });
   (data.keep || []).forEach(function (r) { el('path', { d: path(r, 1), 'class': 'isg-cm__keep is-all' }, gLine); });
@@ -107,9 +122,17 @@ function isgCommunityMap(host, data, feed, state_sales) {
     function set() { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); host.classList.toggle(cls, on); draw(); }
     b.addEventListener('click', function (e) { e.stopPropagation(); on = !on; set(); }); sw.appendChild(b); set();
   }
-  if (lots.some(function (o) { return o.l.ba; })) button('Building Areas', 'has-build', host.clientWidth >= 560, 'isg-cm__build');
-  if (data.keep) button('No-Build Zones', 'has-keep', false, 'isg-cm__keep');
-  if (sw.children.length) button('Lot Sizes', 'has-size', true); else sw.remove(), sw = null;
+  if (draft) {
+    legend('No-build zone', 'has-hatch', '<rect x=".5" y=".5" width="29" height="13"/><path d="M5 13L8 1M11 13L14 1M17 13L20 1M23 13L26 1"/>');
+    legend('No cutting, 25 ft', 'has-wave', '<path d="M0 7q2.5-7 5 0t5 0t5 0t5 0t5 0t5 0"/>');
+    if (data.dots.length) legend('Landscape easement', 'has-dots', '<rect x=".5" y=".5" width="29" height="13"/><path class="is-dots" d="M5 4h0M10 9h0M14 4h0M19 10h0M22 5h0M26 9h0M6 10h0"/>');
+  }
+  function legend(name, cls, art) {
+    button(name, cls, true); var b = sw.lastChild; b.firstChild.remove(); b.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 30 14" width="30" height="14">' + art + '</svg>');
+  }
+  if (draft) ; else if (lots.some(function (o) { return o.l.ba; })) button('Building Areas', 'has-build', host.clientWidth >= 560, 'isg-cm__build');
+  if (data.keep && !draft) button('No-Build Zones', 'has-keep', false, 'isg-cm__keep');
+  if (draft) ; else if (sw.children.length) button('Lot Sizes', 'has-size', true); else sw.remove(), sw = null;
 
   function status(o) {
     var a = o.live; if (a) return state_of(a) + ' $' + comma(a.price);
@@ -117,7 +140,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   }
   function flag(o) {
     if (open) o = null;   // the map moves under a still mouse once a lot is open, and a neighbor's name would stand on it
-    lots.forEach(function (q) { q.g.classList.toggle('is-over', q === o); q.lines.classList.toggle('is-over', q === o); if (q.tag) q.tag.classList.toggle('is-over', q === o); });
+    lots.forEach(function (q) { q.g.classList.toggle('is-over', q === o); q.lines.classList.toggle('is-over', q === o); if (q.tag) q.tag.classList.toggle('is-over', q === o); if (q.halo) q.halo.style.display = q === o ? 'none' : ''; if (q.wave) q.wave.classList.toggle('is-over', q === o); });
     tip.classList.toggle('is-on', !!o && open !== o);
     if (!o || open === o) return;
     tip.innerHTML = ''; var b = document.createElement('b'); b.textContent = o.name; tip.appendChild(b);
@@ -196,9 +219,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
   function draw() {
     if (!view) return;
     var k = view.s; place(view);
-    svg.style.setProperty('--road', roadw(k) + 'px');
+    svg.style.setProperty('--road', roadw(k) + 'px'); host.classList.toggle('is-far', k < .65);
     gBld.style.display = k * 12 < 6 ? 'none' : '';
-    tags.innerHTML = ''; lots.forEach(function (o) { o.tag = null; }); var used = sw && !open ? [[W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : [], built = host.classList.contains('has-build'), rims = (data.out || []).map(function (q) { return pts(q[0]).map(at); });
+    tags.innerHTML = ''; lots.forEach(function (o) { o.tag = o.halo = null; }); var used = sw && !open ? [draft ? [sw.offsetLeft - 6, sw.offsetTop - 6, W, sw.offsetTop + sw.offsetHeight + 6] : [W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : [], built = host.classList.contains('has-build'), rims = (data.out || []).map(function (q) { return pts(q[0]).map(at); });
     function hits(b) { return used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }); }
     function text(p, t, cls, turn) { var e = el('text', { x: p[0].toFixed(1), y: p[1].toFixed(1), 'class': cls, 'text-anchor': 'middle', dy: '.35em' }, tags); if (turn) e.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')'); e.textContent = t; return e; }
     function spans(p, w, h, turn) { var a = turn * Math.PI / 180, n = Math.max(1, Math.round(w / h)), o = []; for (var i = 0; i < n; i++) { var f = (i + .5) / n * w - w / 2, x = p[0] + f * Math.cos(a), y = p[1] + f * Math.sin(a); o.push([x - h / 2, y - h / 2, x + h / 2, y + h / 2]); } return o; }
@@ -206,6 +229,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     /* where most lots are too small for a number, none shows one and each part of the plat carries its name instead */
     var tight = !open && lots.filter(function (o) { return o.l.n; }).length && lots.filter(function (o) { return o.l.n && Math.min(o.box[2] - o.box[0], o.box[3] - o.box[1]) * k >= 19; }).length < lots.length * .6;
     var tags2 = [];
+    var halo = draft && el('g', { 'class': 'isg-cm__halo' }, tags);
     lots.forEach(function (o) {
       if (open === o) return;
       var p = at(o.mid), a = o.live, st = a && state_of(a);
@@ -213,7 +237,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (p[0] < 8 || p[1] < 8 || p[0] > W - 8 || p[1] > H - 8) return;
       if (tight && a) return tags2.push(o);
       var room = Math.min((o.box[2] - o.box[0]), (o.box[3] - o.box[1])) * k; if (room < 15 && !a) return; if (tight && !a) return;
-      if (twice && open) return; if (twice && !a) return size_of(o); var t = a && !open ? short(a.price) : o.l.n, bs = (k * 12 < 6 ? [] : homes).filter(function (b) { return inside(b, o.ring); }).map(at);
+      if (draft) { if (!open) label(o); return; } if (twice && open) return; if (twice && !a) return size_of(o); var t = a && !open ? short(a.price) : o.l.n, bs = (k * 12 < 6 ? [] : homes).filter(function (b) { return inside(b, o.ring); }).map(at);
       /* a price sits on solid navy that hides the house, so only a lot number steps aside for one */
       if (bs.length && (!a || open)) { var dy = bs.some(function (q) { return Math.abs(q[0] - p[0]) < 16 && Math.abs(q[1] - p[1]) < 14; }); if (dy) { var side = [[0, 20], [0, -20], [22, 0], [-22, 0]].map(function (q) { return [p[0] + q[0], p[1] + q[1]]; }).filter(function (q) { return inside(q, o.ring.map(at)) && !bs.some(function (c) { return Math.hypot(c[0] - q[0], c[1] - q[1]) < 15; }); }); if (side.length) p = side[0]; } }
       /* a price that is wider than its lot turns to run along the lot */
@@ -227,7 +251,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var s = deg ? spans(p, w, 12, deg) : [[p[0] - w / 2, p[1] - 6, p[0] + w / 2, p[1] + 6]];
       if (s.some(hits) && !a) return; used = used.concat(s); text(p, t, 'isg-cm__n' + (a ? ' is-live' : ''), deg);
     });
-    if (!open) key();
+    if (!open) { if (draft) { rimwise(); plate(); } else key(); }
     tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
     (data.roads || []).forEach(function (r) { road(r); });
 
@@ -235,7 +259,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       o.g.classList.remove('is-live', 'is-hold'); o.lines.classList.remove('is-live');
       var l = o.l, c = l.c ? pts(l.c).map(at) : null;
       if (c && l.d) [[0, 1, l.d[0]], [1, 2, l.d[1]], [2, 3, l.d[2]], [3, 0, l.d[3]]].forEach(function (e) {
-        var a = c[e[0]], b = c[e[1]], t = e[2] + ' ft', w = wide(t, '400 12px Roboto') + 8, len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < w + 4) return;
+        var a = c[e[0]], b = c[e[1]], t = e[2] + (draft ? '\u2032' : ' ft'), w = wide(t, '400 12px Roboto') + 8, len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < w + 4) return;
         var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2], nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
         if ((m[0] - q[0]) * nx + (m[1] - q[1]) * ny < 0) { nx = -nx; ny = -ny; }
         var turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (turn > 90) turn -= 180; if (turn < -90) turn += 180;
@@ -260,10 +284,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
         }
       }
       (l.z || []).forEach(function (z) {
-        var say = { B: ['Building area', comma(l.ba) + ' sq ft'], V: ['View corridor', 'no buildings'], N: ['Clear zone', 'no buildings'], E: ['Landscape easement'] }[z[0]];
+        var say = { B: ['Building area', comma(l.ba) + ' sq ft'], V: ['View corridor', 'no buildings'], N: ['Clear zone', 'no buildings'], E: ['Landscape easement'] }[z[0]]; if (draft && say) say = say.map(function (t) { return t.toUpperCase(); });
         if (say) put(pts(z[1]).map(at), say, 'isg-cm__z' + (z[0] === 'B' ? ' is-build' : ''), z[0] === 'E' ? [turn + 90, turn] : tries);
       });
-      (l.nc || []).forEach(function (t) { put(pts(t).map(at), ['25 ft, no cutting'], 'isg-cm__z', [turn]); });
+      (l.nc || []).forEach(function (t) { put(pts(t).map(at), [draft ? 'NO CUTTING, 25 FT' : '25 ft, no cutting'], 'isg-cm__z', [turn]); });
     }
     function free(p, w, h) { var b = [p[0] - w / 2, p[1] - h / 2, p[0] + w / 2, p[1] + h / 2]; return b[0] > 3 && b[1] > 3 && b[2] < W - 3 && b[3] < H - (open ? card.offsetHeight : 0) - 3 && !hits(b) ? b : null; }
     /* on the tight overview a price sits level in its own tag, touching its lot */
@@ -293,6 +317,45 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var by = y + h - 6; el('path', { d: 'M' + x + ' ' + (by - 5) + 'v5h' + bar.toFixed(1) + 'v-5', 'class': 'isg-cm__bar' + (wet ? ' is-wet' : '') }, tags);
       text([x + bar + 8, by - 3], comma(ft) + ' ft', on).setAttribute('text-anchor', 'start');
       used.push([x - 6, y - 6, x + w + 6, y + h + 6]);
+    }
+    function reach(ring, m, r) { for (var t = 0; t < 400 && inside([m[0] + t * Math.cos(r), m[1] + t * Math.sin(r)], ring); t += 2); return t; }
+    /* each lot's name and acres, set along the lot inside its building area, as the surveys letter them */
+    function label(o) {
+      var a = o.live && state_of(o.live) === 'For sale' ? o.live : null; o.wave.style.display = a ? 'none' : ''; var z = (o.l.z || []).filter(function (q) { return q[0] === 'B'; })[0], lot = o.ring.map(at), c = pts(o.l.c).map(at);
+      var ring = a || !z ? lot : pts(z[1]).map(at), deg = Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]) * 180 / Math.PI, m = heart(ring), thick = Math.hypot(c[3][0] - c[0][0], c[3][1] - c[0][1]);
+      if (deg > 90) deg -= 180; if (deg <= -90) deg += 180; var r = deg * Math.PI / 180, nx = -Math.sin(r), ny = Math.cos(r);
+      var two = W >= 560, ac = o.l.ac.toFixed(two ? 2 : 1) + ' AC', say = two ? [o.name.toUpperCase(), a ? short(a.price) : ac] : [a ? short(a.price) : ac], big = two && thick > 60;
+      var house = homes.filter(function (h) { return inside(h, o.ring); }).map(at), gap = big ? 9 : 6.2;
+      var g = el('g', {}, tags); o.tag = g;
+      var tw = wide(say[say.length - 1], '400 12px Roboto'), room = a || !z ? 1e3 : reach(ring, m, r) * 2, in0 = Math.max(0, tw / 2 + 5 - room / 2) * ((c[1][0] - c[0][0]) * Math.cos(r) + (c[1][1] - c[0][1]) * Math.sin(r) < 0 ? -1 : 1) * (o.l.z[0][0] === 'R' ? 0 : 1);
+      var f = [in0, 14, -14, 24, -24, 34, -34, 44].filter(function (f) { var q = [m[0] + f * Math.cos(r), m[1] + f * Math.sin(r)]; return k * 12 < 6 || !house.some(function (h) { return Math.hypot(h[0] - q[0], h[1] - q[1]) < 34; }); })[0] || 0;
+      say.forEach(function (t, i) { var e = two ? (i ? gap : -gap) : 0, q = [m[0] + f * Math.cos(r) + nx * e, m[1] + f * Math.sin(r) + ny * e], n = text(q, t, (i || !two ? 'isg-cm__acre' : 'isg-cm__lotn') + (big ? ' is-big' : '') + (a ? ' is-live' : ''), deg); if (!a) (o.halo = o.halo || el('g', {}, halo)).appendChild(n.cloneNode(true)); g.appendChild(n); used = used.concat(spans(q, wide(t, '500 12px Roboto'), 12, deg)); });
+    }
+    function road_near(m, q) { var d = Math.hypot(m[0] - q[0], m[1] - q[1]), p = [m[0] + (m[0] - q[0]) / d * 11, m[1] + (m[1] - q[1]) / d * 11]; return data.edge.some(function (e) { return e.length > 2 && far(p, pts(e).map(at)) < 9; }); }
+    function far(p, r) { for (var m = 1e9, i = 1; i < r.length; i++) m = Math.min(m, away(p, [r[i - 1], r[i]])); return m; }
+    /* the length of every lot line on the outside of the plat */
+    function rimwise() {
+      lots.forEach(function (o) {
+        var c = pts(o.l.c).map(at), q = [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2];
+        [0, 1, 2, 3].forEach(function (i) {
+          if (k > 0 && road_near([(c[i][0] + c[(i + 1) % 4][0]) / 2, (c[i][1] + c[(i + 1) % 4][1]) / 2], q)) return;
+          var a = c[i], b = c[(i + 1) % 4], t = o.l.d[i] + '\u2032', len = Math.hypot(b[0] - a[0], b[1] - a[1]), w = wide(t, '400 12px Roboto'); if (len < w + 10) return;
+          var nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if ((m[0] - q[0]) * nx + (m[1] - q[1]) * ny < 0) { nx = -nx; ny = -ny; }
+          var p = [m[0] + nx * 10, m[1] + ny * 10]; if (lots.some(function (n) { return inside(p, n.ring.map(at)); })) return;
+          var turn = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (turn > 90) turn -= 180; if (turn <= -90) turn += 180;
+          var s = spans(p, w, 11, turn); if (s.some(hits)) return; used = used.concat(s); text(p, t, 'isg-cm__d', turn);
+        });
+      });
+    }
+    /* the sheet's plate: north arrow, where the land lies, a surveyor's scale */
+    function plate() {
+      var ft = [800, 400, 200].filter(function (f) { return f * FT * k <= (W < 560 ? 90 : 190); })[0] || 100, len = ft * FT * k, x = 16, y = H - (W < 560 ? 56 : 18), g = el('g', { 'class': 'isg-cm__plate' }, tags), h = 5;
+      [0, 1].forEach(function (row) { for (var i = 0; i < 4; i++) el('rect', { x: (x + len * i / 4).toFixed(1), y: y - 20 + row * h, width: (len / 4).toFixed(1), height: h, 'class': (i + row) % 2 ? '' : 'is-ink' }, g); });
+      (W < 560 ? [0, 1] : [0, .5, 1]).forEach(function (f) { var n = text([x + len * f, y - 1], comma(ft * f) + (f === 1 ? ' ft' : ''), 'isg-cm__key'); n.setAttribute('text-anchor', f ? 'middle' : 'start'); });
+      used.push([x, y - 24, x + len + 20, y + 8]);
+      if (W >= 560 && data.sheet) data.sheet.forEach(function (t, i) { var n = text([x, y - 52 + i * 17], t.toUpperCase(), 'isg-cm__loc'); n.setAttribute('text-anchor', 'start'); used.push([x, y - 60 + i * 17, x + 250, y - 44 + i * 17]); });
+      var nx = W - (W < 560 ? 22 : 38), s = W < 560 ? .72 : 1, ny = W < 560 ? 12 : H - 104; el('path', { d: 'M0 0V62M-7 40L0 0L7 40L0 33z', transform: 'translate(' + nx + ' ' + ny + ') scale(' + s + ')', 'class': 'isg-cm__north' }, g); el('path', { d: 'M0 0L0 33L-7 40z', transform: 'translate(' + nx + ' ' + ny + ') scale(' + s + ')', 'class': 'isg-cm__north is-ink' }, g);
+      text([nx, ny + 62 * s + 10], 'N', 'isg-cm__lotn is-big'); used.push([nx - 14, ny, nx + 14, ny + 90 * s]);
     }
     /* acres, along the lot, beside its house */
     function size_of(o) {
@@ -329,7 +392,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     function brink(p, r) { for (var m = 1e9, i = 0, j = r.length - 1; i < r.length; j = i++) m = Math.min(m, away(p, [r[j], r[i]])); return m; }
     function road(r) {
       if (!r[0]) return;
-      var p = pts(r[2]).map(at), t = r[0].replace(/^South County/, 'County').replace(/^State Highway/, 'Highway').replace(/^County Highway/, 'County Hwy').replace(/ (Road|Lane|Trail|Drive|Avenue|Boulevard|Circle)$/, function (m, w) { return ' ' + { Road: 'Rd', Lane: 'Ln', Trail: 'Trl', Drive: 'Dr', Avenue: 'Ave', Boulevard: 'Blvd', Circle: 'Cir' }[w]; }), w = wide(t, '400 12px Roboto') + 6, best = null, seg = [0];
+      var p = pts(r[2]).map(at), t = r[0].replace(/^South County/, 'County').replace(/^State Highway/, 'Highway').replace(/^County Highway/, 'County Hwy').replace(/ (Road|Lane|Trail|Drive|Avenue|Boulevard|Circle)$/, function (m, w) { return ' ' + { Road: 'Rd', Lane: 'Ln', Trail: 'Trl', Drive: 'Dr', Avenue: 'Ave', Boulevard: 'Blvd', Circle: 'Cir' }[w]; }), w = wide(t, '400 12px Roboto') * (draft ? 1.22 : 1) + 6, best = null, seg = [0];
       for (var i = 1; i < p.length; i++) seg.push(seg[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
       var len = seg[seg.length - 1]; if (len < w) return;
       function on(d) { for (var i = 1; i < seg.length - 1 && seg[i] < d; i++); var f = (d - seg[i - 1]) / (seg[i] - seg[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f]; }
