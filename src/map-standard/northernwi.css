@@ -50,7 +50,7 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 
 /* the card: laid over the site's own card styles */
 html body .isg-pc.isg-mc { width: 280px; }
-html body .isg-mc .isg-chip { left: auto; right: 10px; top: 10px; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; }
+html body .isg-mc .isg-chip { left: 10px; right: auto; top: 10px; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; }
 html body .isg-mc .isg-chip.is-held { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
 html body .isg-mc .isg-chip.is-sold { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
 .isg-mc .isg-mc__go { color: #fff !important; }
@@ -64,4 +64,4 @@ html body .af-status-badge.af-status-badge:is([class*="conting"], [class*="pendi
 html body .af-status-badge.af-status-badge:is([class*="--sold"], [class*="--closed"]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
 
 /* the X on a card, on touch screens */
-.isg-mappop-wrap .mapboxgl-popup-close-button { right: 8px !important; top: 8px !important; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; color: #0c0f24 !important; font: 400 22px/32px Roboto, Arial, sans-serif !important; z-index: 2; }
+html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .mapboxgl-popup-close-button.mapboxgl-popup-close-button { pointer-events: auto !important; right: 8px !important; top: 8px !important; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; color: #0c0f24 !important; font: 400 22px/32px Roboto, Arial, sans-serif !important; z-index: 2; }

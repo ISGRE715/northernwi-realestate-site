@@ -110,6 +110,11 @@
     if (!down || Math.abs(t.clientX - down[0]) + Math.abs(t.clientY - down[1]) > 12) return;
     down = null; ev.preventDefault(); open(e);
   }, { capture: true, passive: false });
+  /* the X only closes: without this the same tap also lands on the listing link under it */
+  document.addEventListener('touchend', function (ev) {
+    var x = ev.target.closest && ev.target.closest('.isg-mappop-wrap .mapboxgl-popup-close-button'); if (!x) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); x.click();
+  }, { capture: true, passive: false });
   function open(e) {
     [].forEach.call(document.querySelectorAll('.isg-mappop-wrap'), function (w) { w.remove(); });
     var map = e.__map, x = e.__in.map(function (t) { return t.__ll[0]; }), y = e.__in.map(function (t) { return t.__ll[1]; }), a = [Math.min.apply(0, x), Math.min.apply(0, y)], b = [Math.max.apply(0, x), Math.max.apply(0, y)];
