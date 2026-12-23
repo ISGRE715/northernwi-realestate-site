@@ -361,6 +361,11 @@ function isgCommunityMap(host, data, feed, state_sales) {
     lots.forEach(function (o) { (o.l.sales || []).forEach(function (s) { (past[s[2]] = past[s[2]] || []).push(o); o.sold.push({ on: s[0], price: s[1], id: s[2] }); }); });
     (list || []).forEach(function (x) {
       var to = match(x), sold = /sold|closed/i.test(x.listingStatus || ''), id = String(x.mlsListingId || '').replace(/[^0-9]/g, '');
+      /* the deed says which lot sold; the listing's point on the map can sit on a neighbor */
+      if (sold && +x.soldPrice > 0) {
+        var deed = lots.filter(function (o) { return ((state || {})[o.l.pid] || []).some(function (q) { return Math.abs(new Date(String(x.soldDateStr).slice(0, 10)) - new Date(q[0])) <= 10 * 864e5 && Math.abs(q[1] - x.soldPrice) <= q[1] * .03; }); });
+        if (deed.length && !deed.some(function (o) { return to.indexOf(o) >= 0; })) to = deed;
+      }
       to.forEach(function (o) {
         if (!sold) { if (!o.live || state_of(x) === 'For sale') o.live = x; return; }
         var old = o.sold.filter(function (s) { return s.id === id; })[0], s = old || { id: id };
