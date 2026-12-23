@@ -167,7 +167,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       pins.appendChild(e);
     });
   }
-  function roadw(k) { if (draft) return open ? Math.min(9, 7 * k) : 4; return Math.max(3, Math.min(open ? 12 : 6, 9 * k)); }
+  function roadw(k) { if (draft) return open ? Math.min(7, 6 * k) : 3; return Math.max(3, Math.min(open ? 12 : 6, 9 * k)); }
   function at(p) { return [(p[0] - view.x) * view.s + W / 2, (p[1] - view.y) * view.s + H / 2]; }
 
   function fit(b, l, t, r, m) { var s = Math.min((W - l - r) / (b[2] - b[0]), (H - t - m) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2 - (l - r) / 2 / s, y: (b[1] + b[3]) / 2 - (t - m) / 2 / s }; }
