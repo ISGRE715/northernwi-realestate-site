@@ -33,3 +33,8 @@
 .isg-dup-pop strong{display:block;margin:0 0 8px;font:800 16px/22px font-Manrope-800,Manrope,sans-serif}
 .isg-dup-pop p{margin:0 0 10px;font:inherit}
 .isg-dup-pop p:last-child{margin:0}
+/* northernwi.realestate: a white, flat page, so the panels are gray. The tag sits in the status line without making it taller. */
+.isg-dup-nw .isg-ld-status{display:flex!important;align-items:center}
+.isg-dup-nw .isg-dup-tag{flex:none;margin:-4px 0 -4px 10px;box-shadow:none}
+.isg-dup-nw .isg-dup{flex:0 0 100%;width:100%;grid-column:1/-1;margin:4px 0 12px;background:#eee}
+.isg-dup-nw .isg-dup-row.isg-dup-row{background:#eee}

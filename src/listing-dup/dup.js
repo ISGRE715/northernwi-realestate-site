@@ -136,7 +136,11 @@
         b.addEventListener('click', function () { l.hidden = !l.hidden; S.open[i] = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); });
       }
     });
-    first.insertBefore(box, first.firstElementChild.nextSibling);
+    if (IDX) { first.insertBefore(box, first.firstElementChild.nextSibling); return; }
+    /* northernwi.realestate: above the first detail, at the full width of the details even when they sit in two columns */
+    var at = first.querySelector(ROW.row);
+    while (at.parentNode !== first && at.parentNode.offsetWidth < first.offsetWidth * 0.9) at = at.parentNode;
+    at.parentNode.insertBefore(box, at);
   }
   /* in a list, only the entries this listing does not have are bold */
   function said(r, v, par) {
@@ -153,11 +157,12 @@
   }
   function draw() {
     if (!state) return;
+    if (!IDX) document.documentElement.classList.add('isg-dup-nw');
     if (!isgDupStyle.isConnected) document.head.appendChild(isgDupStyle); /* Inter-State clears styles it did not add while the page starts up */
-    var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-detail-wrapper, .lofty-key-detail');
+    var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-key-detail');
     if (first && first.firstElementChild && !document.querySelector('.isg-dup')) panel(first);
     [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
-      if (!IDX) h = h.parentNode; if (!h.querySelector('.isg-dup-tag')) tag(h);
+      if (!h.querySelector('.isg-dup-tag')) tag(h);
     });
     if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); }
     list.forEach(function (r) {
