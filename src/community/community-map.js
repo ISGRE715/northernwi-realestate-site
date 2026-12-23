@@ -91,9 +91,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
   host.innerHTML = '';
   /* slick-slide: the site's section spacing measures every shape on the page, off the edge of the frame too, and skips these */
   var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
-  var land = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg);
+  var land = null, film = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg);
     /* the light picture shows first; the sharp one takes its place once it has loaded */
-    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; }).catch(function () {}); } }
+    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; film = sharp; }).catch(function () {}); } }
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   function pattern(name, size, turn, draw) { var p = el('pattern', { id: uid + name, width: size, height: size, patternUnits: 'userSpaceOnUse' }, defs); p.turn = turn; draw(p); return p; }
   var pats = [
@@ -169,16 +169,30 @@ function isgCommunityMap(host, data, feed, state_sales) {
     geo.setAttribute('transform', 'translate(' + (W / 2 - v.x * v.s) + ' ' + (H / 2 - v.y * v.s) + ') scale(' + v.s + ')');
     if (land) land.style.transform = 'translate3d(' + (W / 2 - v.x * v.s) + 'px,' + (H / 2 - v.y * v.s) + 'px,0) scale(' + v.s + ')';
   }
+  /* over the photo a flight is drawn on one canvas, picture and lot lines together: moving the drawing itself ran at 20 frames a second */
+  var air = null, pen = null, shapes = null;
+  function takeoff() {
+    if (!air) { air = document.createElement('canvas'); air.className = 'isg-cm__air'; host.insertBefore(air, svg); pen = air.getContext('2d', { alpha: false }); shapes = lots.map(function (o) { return new Path2D(path(o.l.r, 1)); }); shapes.rim = (data.out || []).map(function (p) { return new Path2D(p.map(function (q) { return path(q, 1); }).join('')); }); }
+    var d = Math.min(2, devicePixelRatio || 1); air.width = Math.round(W * d); air.height = Math.round(H * d); air.dot = d; pen.imageSmoothingQuality = 'medium';
+  }
+  function fly(v) {
+    var d = air.dot, k = v.s * d, im = film || land; pen.setTransform(k, 0, 0, k, (W / 2 - v.x * v.s) * d, (H / 2 - v.y * v.s) * d);
+    pen.drawImage(im, 0, 0, pic.cam.w, pic.cam.h); pen.lineJoin = 'round'; pen.strokeStyle = '#fff';
+    lots.forEach(function (o, i) { var sale = o.live && state_of(o.live) === 'For sale' && open !== o; pen.fillStyle = sale ? '#283362' : 'rgba(255,255,255,' + (open === o ? .08 : .2) + ')'; pen.globalAlpha = open && open !== o ? .8 : 1; pen.fill(shapes[i]); });
+    pen.globalAlpha = 1; pen.lineWidth = 1.5 / v.s; shapes.forEach(function (q) { pen.stroke(q); });
+    pen.lineWidth = 3 / v.s; shapes.rim.forEach(function (q) { pen.stroke(q); });
+    if (open) { pen.lineWidth = 4 / v.s; pen.stroke(shapes[lots.indexOf(open)]); }
+  }
   function glide(to) {
     cancelAnimationFrame(flight); var from = view, t0 = 0, ms = 1000;
     if (still || calm || !from || (Math.abs(from.s / to.s - 1) < .001 && Math.hypot(from.x - to.x, from.y - to.y) * to.s < 1)) { view = to; host.classList.remove('is-fly'); return draw(); }
     host.classList.add('is-fly'); lots.forEach(function (o) { o.g.classList.toggle('is-live', !!o.live && open !== o && state_of(o.live) === 'For sale'); });
-    var near = Math.abs(from.s / to.s - 1) < .02;
+    var near = Math.abs(from.s / to.s - 1) < .02; if (pic) { takeoff(); fly(from); }
     pats.forEach(function (p) { p.setAttribute('patternTransform', 'scale(' + 1 / to.s + ') rotate(' + p.turn + ')'); });
     flight = requestAnimationFrame(function step(now) {
       t0 = t0 || now; var t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       var s = from.s * Math.pow(to.s / from.s, e), u = near ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / to.s);
-      view = { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u }; place(view);
+      view = { s: s, x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u }; if (pic) fly(view); else place(view);
       if (t < 1) { flight = requestAnimationFrame(step); return; }
       view = to; draw(); host.classList.remove('is-fly');
     });
@@ -240,6 +254,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       var w = wide(t, '800 13px Manrope') + 2, deg = 0, ring = o.ring.map(at);
       function fits(c) { return [-1, 1].every(function (q) { return [-6, 6].every(function (h) { return inside([c[0] + q * (w / 2 + 5), c[1] + h], ring); }); }); }
       if (a && !open && fits(at(heart(o.ring)))) p = at(heart(o.ring));
+      if (pic && a && !open && !fits(p)) return tags2.push(o);
       if (a && !open && !fits(p)) {
         var far = 0; ring.forEach(function (q, i) { var n = ring[(i + 1) % ring.length], d = Math.hypot(n[0] - q[0], n[1] - q[1]); if (d > far) { far = d; deg = Math.atan2(n[1] - q[1], n[0] - q[0]) * 180 / Math.PI; } });
         if (deg > 90) deg -= 180; if (deg < -90) deg += 180; p = at(heart(o.ring));

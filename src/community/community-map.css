@@ -11,6 +11,9 @@
 .isg-cm__land{position:absolute;left:0;top:0;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0;transform-origin:0 0;will-change:transform;user-select:none;pointer-events:none}
 .isg-cm__tags{transition:opacity .25s}
 .is-fly .isg-cm__tags{opacity:0;transition:none}
+.isg-cm__air{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;visibility:hidden;pointer-events:none}
+.is-fly .isg-cm__air{visibility:visible}
+.is-photo.is-fly .isg-cm__svg>g{visibility:hidden}
 .is-photo .isg-cm__face{fill:#fff;fill-opacity:.2}
 .is-photo .is-over .isg-cm__face{fill-opacity:.45}
 .is-photo .isg-cm__lot.is-on .isg-cm__face{fill-opacity:.08}
