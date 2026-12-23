@@ -141,7 +141,7 @@
   /* in a list, only the entries this listing does not have are bold */
   function said(r, v, par) {
     var parts = v.split(/, */), mine = '|' + canon(r.k, r.v) + '|';
-    if (parts.length < 2 || /[0-9],[0-9]/.test(v)) { mk('b', '', par, v); return; }
+    if ((parts.length < 2 && r.v.indexOf(',') < 0) || /[0-9],[0-9]/.test(v)) { mk('b', '', par, v); return; }
     parts.forEach(function (p, i) { var c = canon(r.k, p); mk(c && mine.indexOf('|' + c + '|') < 0 ? 'b' : 'span', '', par, p); if (i < parts.length - 1) par.appendChild(document.createTextNode(', ')); });
   }
   /* the other listing's value sits straight under this one's: the row keeps the column widths it had before it was marked */
