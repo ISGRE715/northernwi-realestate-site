@@ -93,7 +93,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
   var land = null, film = null; if (pic) { host.classList.add('is-photo'); land = pic.img || new Image(); if (!land.src) land.src = pic.src; land.className = 'isg-cm__land'; land.alt = 'Aerial view of ' + data.name; host.insertBefore(land, svg);
     /* the light picture shows first; the sharp one takes its place once it has loaded */
-    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; film = sharp; }).catch(function () {}); } }
+    if (pic.small) { var sharp = new Image(); sharp.src = pic.src; sharp.decode().then(function () { land.src = pic.src; return createImageBitmap(sharp); }).then(function (b) { film = b; }).catch(function () {}); } }
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
   function pattern(name, size, turn, draw) { var p = el('pattern', { id: uid + name, width: size, height: size, patternUnits: 'userSpaceOnUse' }, defs); p.turn = turn; draw(p); return p; }
   var pats = [
