@@ -1,0 +1,146 @@
+/* ISG: "This may be a duplicate listing" on listing pages of both sites (Alex 2026-12-23). When the same property is for sale
+   under a second MLS number, the page says so beside the status, marks each detail that differs with what the other listing says, and
+   links to the other listing. MLS values are never touched: everything here is added beside them and names its source.
+   If anything fails to load, the page stays as it was. */
+(function () {
+  if (!/^[/]listing-detail[/]/.test(location.pathname) || window.isgDup) return;
+  window.isgDup = 1;
+  var IDX = /^idx[.]/.test(location.hostname), ID = (location.pathname.match(/listing-detail[/]([0-9]+)/) || [])[1], state = null, t0 = Date.now();
+  if (!ID) return;
+
+  function mk(tag, cls, par, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (par) par.appendChild(e); return e; }
+  function tidy(s) { return String(s == null ? '' : s).split(String.fromCharCode(160)).join(' ').split(String.fromCharCode(10)).join(' ').replace(/ +/g, ' ').trim(); }
+  function get(u) { return fetch(u, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r; }); }
+
+  /* ---- reading the two sites ---- */
+  var ROW = IDX ? { row: '.key-info .info-content', k: '.info-title', v: '.info-data' } : { row: '.lofty-listing-detail-page .lofty-detail-key-detail-item', k: '.lofty-key', v: '.lofty-value' };
+  function rows(root) {
+    return [].map.call(root.querySelectorAll(ROW.row), function (r) {
+      var k = r.querySelector(ROW.k), v = r.querySelector(ROW.v);
+      return { el: r, k: tidy(k && k.textContent).replace(/:$/, ''), v: tidy(v && v.textContent) };
+    }).filter(function (x) { return x.k && x.v && !SKIP.test(x.k); });
+  }
+  function search(cond) {
+    var q = 'pageSize=50&page=1&condition=' + encodeURIComponent(JSON.stringify(cond));
+    return get(IDX ? '/api-site/search/realTimeListings?listingSource=all%20listings&' + q : '/wp-admin/admin-ajax.php?action=lofty_idx_api&path=/search/realTimeListings&currPage=1&listingSort=RELEVANCE&listingType=all-listing&' + q)
+      .then(function (r) { return r.json(); }).then(function (j) { var d = j.data || j; return d.listings || []; });
+  }
+  function own() {
+    if (!IDX) return get('/wp-admin/admin-ajax.php?action=lofty_idx&path=/listing/detail&isSold=false&listingId=' + ID).then(function (r) { return r.json(); }).then(function (j) { return j.data && j.data.info; });
+    return new Promise(function (ok, no) {
+      (function look() {
+        var got = null;
+        try { window.$pinia.state._rawValue.page.moduleData.forEach(function (m) { var d = m && m.data && m.data.listingDetail; if (d && d.info && String(d.info.id) === ID) got = d.info; }); } catch (e) { got = null; }
+        if (got) ok(got); else if (Date.now() - t0 > 20000) no(); else setTimeout(look, 150);
+      })();
+    });
+  }
+  function other(l) {
+    var path = tidy(l.detailUrl).replace(/^https?:[/][/][^/]+/, '') || '/listing-detail/' + l.id + '/';
+    return get(path + (IDX ? '?isPopup=0' : '')).then(function (r) { return r.text(); }).then(function (h) {
+      return { l: l, url: path, no: tidy(l.mlsListingId), rows: rows(new DOMParser().parseFromString(h, 'text/html')) };
+    });
+  }
+
+  /* ---- comparing ---- */
+  var SKIP = /^(mls.*(id|number|#)|price per.*|property sub-type|days on.*|.*updated.*|source.*)$/i;
+  var NUM = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, FILL = /^(well|system|residence|home|property|type|street|road|feet|ft|sqft|acres?|the|and|a|of)$/;
+  function canon(v) {
+    return tidy(v).toLowerCase().split(/[,;/]/).map(function (p) {
+      p = p.replace(/[$]/g, '').replace(/([0-9]),(?=[0-9]{3})/g, '$1').replace(/[^a-z0-9. ]+/g, ' ').trim();
+      return p.split(' ').map(function (w) { return w === 'true' || w === 'y' ? 'yes' : w === 'false' || w === 'n' ? 'no' : NUM[w] != null ? String(NUM[w]) : /^[0-9]*[.]?[0-9]+$/.test(w) ? String(Number(w)) : w.replace(/[.]/g, ''); })
+        .filter(function (w) { return w && !FILL.test(w); }).join(' ');
+    }).filter(Boolean).sort().join('|');
+  }
+  function same(k, a, b) {
+    /* thousands separators are commas too, so a plain number is compared whole */
+    var num = /^[$]?[0-9][0-9,]*([.][0-9]+)?( *(sq ?ft|acres?|ac))?$/i, n = function (s) { return Number(s.replace(/[^0-9.]/g, '')); };
+    if (num.test(a) && num.test(b)) return n(a) === n(b) || (/lot|acre|area|footage/i.test(k) && Math.abs(n(a) - n(b)) <= 0.005 * Math.max(n(a), n(b)));
+    return canon(a) === canon(b);
+  }
+  function compare(mine, him, me) {
+    var map = {}, seen = {}, d = { diff: {}, n: 0, only: [], price: '' };
+    him.rows.forEach(function (r) { var k = r.k.toLowerCase(); if (!map[k]) map[k] = r; });
+    mine.forEach(function (r) {
+      var k = r.k.toLowerCase(), o = map[k]; if (seen[k]) return; seen[k] = 1;
+      if (o && !same(r.k, r.v, o.v)) { d.diff[k] = o.v; d.n++; }
+    });
+    him.rows.forEach(function (r) { var k = r.k.toLowerCase(); if (!seen[k]) { seen[k] = 1; d.only.push(r); } });
+    var p = Number(him.l.price), q = Number(me.price); if (p && q && p !== q) { d.price = '$' + p.toLocaleString('en-US'); d.n++; }
+    return d;
+  }
+
+  /* ---- showing ---- */
+  function info(par) {
+    var b = mk('button', 'isg-dup-i', par, 'i'); b.type = 'button'; b.setAttribute('aria-label', 'About duplicate listings'); b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pop(b); });
+    return b;
+  }
+  function shut() { var p = document.querySelector('.isg-dup-pop'); if (!p) return; p.remove(); [].forEach.call(document.querySelectorAll('.isg-dup-i'), function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+  function pop(b) {
+    var open = b.getAttribute('aria-expanded') === 'true'; shut(); if (open) return;
+    b.setAttribute('aria-expanded', 'true');
+    var p = mk('div', 'isg-dup-pop', document.body); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'About duplicate listings');
+    mk('strong', '', p, 'We check for duplicate listings');
+    mk('p', '', p, 'The same property is sometimes entered in the MLS more than once, and the entries do not always agree. MLS data can also be incomplete.');
+    mk('p', '', p, 'Inter-State Group finds likely duplicates, compares them detail by detail and shows you every difference, so you have the most complete information available. If a detail here matters to you, ask us and we will look into it.');
+    var r = b.getBoundingClientRect(), w = Math.min(340, document.documentElement.clientWidth - 32), x = Math.max(16, Math.min(r.left - 24, document.documentElement.clientWidth - w - 16));
+    p.style.width = w + 'px'; p.style.left = x + window.scrollX + 'px'; p.style.top = r.bottom + window.scrollY + 10 + 'px';
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.isg-dup-pop')) shut(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+
+  function count(n) { return n ? n + (n === 1 ? ' detail differs' : ' details differ') : 'No details differ'; }
+  function tag(host) {
+    var t = mk('span', 'isg-dup-tag'), a = mk('a', '', t, 'May be a duplicate'); a.href = '#isg-dup';
+    a.addEventListener('click', function (e) { e.preventDefault(); var p = document.querySelector('.isg-dup'); if (p) window.scrollTo({ top: p.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' }); });
+    info(t); host.appendChild(t);
+  }
+  function panel(first) {
+    var S = state, box = mk('div', 'isg-dup'); box.id = 'isg-dup';
+    var h = mk('div', 'isg-dup-h', box); mk('strong', '', h, 'This may be a duplicate listing'); info(h);
+    S.others.forEach(function (o, i) {
+      var c = S.cmp[i], who = tidy(o.l.agentOrganizationName), p = mk('p', '', box);
+      p.textContent = 'The same property appears to be listed as MLS ' + o.no + (who ? ', by ' + who : '') + '. ' + count(c.n) + ' between the two listings' + (c.n ? ', marked below with what the other one says.' : '.');
+      if (c.price) { var pr = mk('p', 'isg-dup-price', box); mk('span', '', pr, 'MLS ' + o.no + ' price'); mk('b', '', pr, c.price); }
+      var act = mk('div', 'isg-dup-a', box), a = mk('a', '', act, 'View MLS ' + o.no); a.href = o.url + (/isPopup=0/.test(location.search) ? '?isPopup=0' : '');
+      if (c.only.length) {
+        var b = mk('button', '', act, c.only.length + (c.only.length === 1 ? ' detail' : ' details') + ' only on MLS ' + o.no), l = mk('div', 'isg-dup-only', box); b.type = 'button'; l.hidden = !S.open[i]; b.setAttribute('aria-expanded', String(!l.hidden));
+        c.only.forEach(function (r) { var q = mk('div', '', l); mk('span', '', q, r.k); mk('span', '', q, r.v); });
+        b.addEventListener('click', function () { l.hidden = !l.hidden; S.open[i] = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); });
+      }
+    });
+    first.insertBefore(box, first.firstElementChild.nextSibling);
+  }
+  function draw() {
+    if (!state) return;
+    var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-detail-wrapper, .lofty-key-detail');
+    if (first && first.firstElementChild && !document.querySelector('.isg-dup')) panel(first);
+    [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status-container' : '.isg-ld-status'), function (h) {
+      if (!IDX) h = h.parentNode; if (!h.querySelector('.isg-dup-tag')) tag(h);
+    });
+    list.forEach(function (r) {
+      state.others.forEach(function (o, i) {
+        var v = state.cmp[i].diff[r.k.toLowerCase()]; if (v == null || r.el.querySelector('.isg-dup-v[data-n="' + i + '"]')) return;
+        r.el.classList.add('isg-dup-row');
+        var e = mk('span', 'isg-dup-v', r.el); e.setAttribute('data-n', i); mk('small', '', e, 'MLS ' + o.no); mk('span', '', e, v);
+      });
+    });
+  }
+
+  own().then(function (me) {
+    if (!me || !me.zipCode || !Number(me.price)) return;
+    var p = Number(me.price);
+    return search({ location: { zipCode: [String(me.zipCode).slice(0, 5)] }, price: Math.floor(p * 0.84) + ',' + Math.ceil(p * 1.19) }).then(function (list) {
+      var twins = isgTwins(me, list).slice(0, 2); if (!twins.length) return;
+      return Promise.all(twins.map(other)).then(function (o) {
+        o = o.filter(function (x) { return x.rows.length; }); if (!o.length) return;
+        (function ready() {
+          var mine = rows(document); if (!mine.length) { if (Date.now() - t0 < 30000) setTimeout(ready, 200); return; }
+          state = { others: o, open: {}, cmp: o.map(function (x) { return compare(mine, x, me); }) };
+          draw(); setInterval(draw, 1000); /* the site redraws parts of this page */
+        })();
+      });
+    });
+  }).catch(function () {});
+})();
