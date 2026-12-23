@@ -42,3 +42,8 @@
 - Barnes: townofbarneswi.gov lakes and parks.
 - Herbster: cloverwi.gov; Wikipedia; herbsterwisconsin.com; dnr.wisconsin.gov Bark Bay Slough.
 - Fact check corrections: Barnes lock is between the Middle and Lower lakes and takes small boats only; Tuscobia bans ATVs between the Wild Rivers junction and Red Cedar Lake; Lenawee Road to the national forest is unsourced, left out; sources disagree on Prairie Lake (1,408 to 1,545 acres), no figure used; Cedar Mall's state not confirmed, left out.
+
+## Corrections to batches 1 and 2 (2026-12-23), NOT saved to the site yet
+An independent fact check of the 19 saved texts. `corrections-2026-12-23.json` holds old and new HTML for ten pages: Bayfield, Washburn, Superior, Cable, Port Wing, Park Falls, Phillips, Mercer, La Pointe, Drummond. Before each save, confirm the widget still equals `old`.
+- Superior: the line about the bridges to Duluth is cut (MnDOT: the Blatnik Bridge closes as early as March 2027, new one due 2031). Mercer: only four of eight flowage sites have concrete ramps. La Pointe: the windsled is passengers only and the ferry runs all winter in some years. Cable: 300 miles is trail plus gravel routes.
+- From batch 4 on, a separate fact check comes before the save, not after.
