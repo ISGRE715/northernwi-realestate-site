@@ -99,7 +99,7 @@
     if (now !== small) { put(el, small); }
   }
 
-  function show(el) { near.unobserve(el); el.classList.remove("isg-lz"); }
+  function show(el) { near.unobserve(el); el.setAttribute("data-isg-seen", ""); el.classList.remove("isg-lz"); }
   var near = window.IntersectionObserver ? new IntersectionObserver(function (rows) {
     rows.forEach(function (r) {
       if (!r.isIntersecting) { return; }
@@ -141,7 +141,8 @@
     if (!bg || bg.indexOf(HOST) < 0) { return; }
     var url = bg.replace(/^url[(]["']?/, "").replace(/["']?[)]$/, ""), small = sized(url, CARD);
     if (small !== url) { el.style.backgroundImage = 'url("' + small + '")'; }
-    if (near && !el.__isgLz) { el.__isgLz = 1; el.classList.add("isg-lz"); whenLaid(function () { if (el.classList.contains("isg-lz")) { near.observe(el); } }); }
+    if (!near) { el.setAttribute("data-isg-seen", ""); }
+    else if (!el.__isgLz) { el.__isgLz = 1; el.classList.add("isg-lz"); whenLaid(function () { if (el.classList.contains("isg-lz")) { near.observe(el); } }); }
   }
   function scan(n) {
     if (n.nodeType !== 1) { return; }
@@ -153,11 +154,15 @@
   }
 
   var css = document.createElement("style");
-  css.textContent = ".isg-lz{background-image:none !important}";
+  /* Listing cards start without their photo in the style sheet itself. Our card builder measures cards the moment
+     it adds them, and that alone made the browser fetch every photo before the class below was on. */
+  css.textContent = ['.cbw-slider-listing__cover[style*="', '.isg-cover-strip > span[style*="'].map(function (q) {
+    return q + HOST + '"]:not([data-isg-seen])';
+  }).join(",") + ",.isg-lz{background-image:none !important}";
   (document.head || document.documentElement).appendChild(css);
 
   window.addEventListener("beforeprint", function () {
-    [].forEach.call(document.querySelectorAll(".isg-lz"), function (e) { e.classList.remove("isg-lz"); });
+    [].forEach.call(document.querySelectorAll(".isg-lz"), function (e) { e.setAttribute("data-isg-seen", ""); e.classList.remove("isg-lz"); });
   });
 
   new MutationObserver(function (list) {
