@@ -52,8 +52,8 @@
   setTimeout(show, 2500);
   function where() {
     var hit = null;
-    if (ISG) {   /* the listing's structured data; a sold page has only its map frame */
-      [].forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (e) {
+    if (ISG) {   /* the listing's structured data; a sold page's is a rough point up to a mile off, so there only its map frame counts */
+      if (!/^[/]sold-listing/.test(location.pathname)) [].forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (e) {
         var m = !hit && e.textContent.match(/"latitude"[: "]*(-?[0-9.]+)"?[, ]*"longitude"[: "]*(-?[0-9.]+)/);
         if (m) { where.at = [+m[1], +m[2]]; hit = wtm(+m[1], +m[2]); }
       });
@@ -117,7 +117,7 @@
   var tries = 0;
   function start() {
     var P = where();
-    if (ISG && (!P || !spot())) { if (++tries < 40) setTimeout(start, 250); return; }   /* Lofty draws the page after it loads */
+    if (ISG && (!P || !spot())) { if (++tries < 80) setTimeout(start, 250); return; }   /* Lofty draws the page after it loads */
     if (!P || document.querySelector('.isg-dm')) return show();
     function near(keys, reach) {
       return Promise.all(keys.map(function (k) { return get(k + '.json'); })).then(function (all) {
