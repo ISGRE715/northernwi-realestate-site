@@ -42,6 +42,7 @@
 /* several homes at one spot: how many */
 .isg-bub.is-many { min-width: var(--isg-bub-many); height: var(--isg-bub-many); padding: 0 5px; border-radius: calc(var(--isg-bub-many) / 2); line-height: var(--isg-bub-many); }
 .isg-bub:hover, .isg-bub.is-on { background: var(--isg-bub-on); color: #fff; }
+.isg-bub.isg-bub:hover, .isg-bub.isg-bub:focus { text-decoration: none !important; }
 
 /* the status word on a card's photo follows its bubble */
 .isg-chip { display: inline-block; padding: 6px 8px 5px; background: var(--isg-bub); color: var(--isg-chip-ink); font: 500 10px/1 var(--isg-f-bub); letter-spacing: 1.4px; text-transform: uppercase; }
