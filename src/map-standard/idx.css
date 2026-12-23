@@ -20,7 +20,7 @@ html body .marker-pop .house-status.house-status:is(.sold, .Sold, .closed, .Clos
 .marker-pop.isg-full { overflow: hidden; background: #fff; box-shadow: 0 4px 16px rgba(12, 15, 36, .28) !important; border: 0 !important; border-radius: 0 !important; }
 .marker-pop.isg-full .house-detail { position: static !important; min-height: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }
 .marker-pop.isg-full .house-detail > :not(.house-price, .sold-container), .marker-pop.isg-full .sold-container > :not(.house-sold-price) { display: none !important; }
-.marker-pop.isg-full .sold-container { position: static !important; }
+.marker-pop.isg-full .sold-container { position: static !important; margin: 0 !important; }
 .marker-pop.isg-full article, .marker-pop.isg-full .map-house { position: relative !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 .marker-pop.isg-full :is(.house-price, .house-sold-price) { position: absolute !important; z-index: 2; left: 14px; bottom: 9px; margin: 0 !important; padding: 0 !important; color: #fff !important; font: 800 21px/1.1 Manrope, Arial, sans-serif !important; text-shadow: none; pointer-events: none; }
 .marker-pop.isg-full .house-price .isg-drop { background: none !important; color: #fff !important; padding: 0 !important; margin-left: 8px !important; }
