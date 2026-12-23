@@ -16,7 +16,7 @@
 .isg-cm:not(.has-build) .isg-cm__lines:not(.is-on) .isg-cm__build,.isg-cm:not(.has-keep) .isg-cm__keep.is-all,.isg-cm.is-open .isg-cm__keep.is-all,.isg-cm__lines:not(.is-on) .isg-cm__keep,.isg-cm__lines:not(.is-on) .isg-cm__ease{display:none}
 .isg-cm:not(.has-size) .isg-cm__ac{display:none}
 .isg-cm__tags{transition:opacity .25s}
-.is-fly .isg-cm__tags{opacity:0;transition:none}
+.is-fly .isg-cm__tags,.is-fly .isg-cm__pins{opacity:0;transition:none}
 .isg-cm__air{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .isg-cm .isg-cm__sheet{position:absolute;left:-50%;top:-50%;width:200%!important;height:200%!important;max-width:none!important;transform-origin:50% 50%;will-change:transform,opacity}
 .isg-cm__sheet *{vector-effect:non-scaling-stroke}
@@ -153,3 +153,12 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 .isg-cmfacts.is-rows .isg-cmfact{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-left:0;border-top:1.5px solid #dcdce0}
 .isg-cmfacts.is-rows .isg-cmfact:first-child{border-top:0}
 }
+/* the listing maps' price bubble and hover card */
+.isg-cm__pins{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+.isg-cm__pins a.isg-cm__pin{position:absolute;transform:translate(-50%,-50%);background:#22c55e;color:#04342c;font:500 11px/20px Roboto,sans-serif;letter-spacing:.02em;padding:3px 9px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap;text-decoration:none;cursor:pointer}
+.isg-cm__pins a.isg-cm__pin.is-hold{background:#ef9f27;color:#412402}
+.isg-cm__pins a.isg-cm__pin:hover,.isg-cm__pins a.isg-cm__pin:focus-visible{background:#0c0f24;color:#fff}
+.isg-cm__pins a.isg-cm__pin:after{content:"";position:absolute;inset:-9px}
+.isg-cm__pop{position:absolute;left:0;top:0;z-index:5;visibility:hidden}
+.isg-cm__pop.is-on{visibility:visible}
+@media (hover:hover){.isg-cm__pop,.isg-cm__pop *{pointer-events:none!important}}
