@@ -119,6 +119,6 @@ html.isg-ldc .isg-ld-head > .isg-crumbs{margin-bottom:14px !important}
     if (s && !seen) seen = now; if (s !== last) { last = s; since = now; }
     if ((s && now - since >= 200 && !H.classList.contains('isg-ldh')) || (!s && now - t0 > 2600 && document.readyState === 'complete')) show();
     if (now - (seen || t0) < (seen ? 8000 : 30000)) setTimeout(loop, held || !seen || now - seen < 1500 ? 40 : 400); })();
-  var tm = 0; window.addEventListener('resize', function(){ if (touch && window.innerWidth === W) return; clearTimeout(tm); tm = setTimeout(fit, 80); });
+  var tm = []; window.addEventListener('resize', function(){ if (touch && window.innerWidth === W) return; [80, 700, 2000].forEach(function (d, i) { clearTimeout(tm[i]); tm[i] = setTimeout(fit, d); }); });
 })();
 </script>
