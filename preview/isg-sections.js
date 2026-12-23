@@ -63,6 +63,7 @@
     '.isgx__cty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}',
     '.isgx__cty a,.isgx__cty span.o{display:block;padding:26px 28px;transition:background .12s;border:0 solid #000;border-right-width:2.4px;color:#000 !important;text-decoration:none !important}',
     '.isgx__cty a:hover{background:#eee}.isgx__cty b{display:block;font-family:Manrope,sans-serif;font-weight:600;font-size:22px;line-height:1.25;letter-spacing:.5px;margin:0 0 8px}.isgx__cty a:hover b{color:#2f4b62}.isgx__cty .o{color:#686672 !important}',
+    '.isgx-hero .isg-kicker a{color:inherit !important;text-decoration:none}.isgx-hero .isg-kicker a:hover,.isgx-hero .isg-kicker a:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}',
     '.isgx-hero .isg-kicker{white-space:nowrap}@media(min-width:992px){.isgx__tx{display:flex;flex-direction:column;justify-content:space-between}.isgx__tx .isgx__st{margin-top:28px}.isgx-hero .isgx__ti h1.cb-title{margin-bottom:12px !important}.isgx__hero{min-height:calc(100vh - var(--isg-hdr,140px) - 24px)}.isgx__map{min-height:0}}@media(min-width:992px){.isgx-hero.is-bare .isgx__hero{min-height:480px}}@media(min-width:1400px){.isgx__lead p{font-size:18px;line-height:1.85}}@media(min-width:992px) and (max-width:1279px){.isgx-hero .isg-kicker{font-size:24px !important;letter-spacing:3px !important}}',
     /* site grid standard (as .isg-wifeat__grid on /wi/): lines only between cells, 2.4px, never an outer border */
     '@media(min-width:992px){.isgx__cty>*:nth-child(5n){border-right-width:0}.isgx-cty .isgx__cty>*:nth-child(-n+5){border-bottom-width:2.4px}}',
@@ -157,7 +158,7 @@
   };
   X.type = function (k, host) {
     X.css(); var t = T[k], c = cond(t.c), lc = t.t.toLowerCase();
-    var hero = X.sec('isgx-hero', '<div class="isgx__hero"><div class="isgx__tx"><div class="isgx__ti"><p class="cb-title h2 isg-kicker">Northern Wisconsin</p><h1 class="cb-title h1">' + t.t + '</h1></div><div class="isgx__lead">' +
+    var hero = X.sec('isgx-hero', '<div class="isgx__hero"><div class="isgx__tx"><div class="isgx__ti"><p class="cb-title h2 isg-kicker"><a href="/wi/">Northern Wisconsin</a></p><h1 class="cb-title h1">' + t.t + '</h1></div><div class="isgx__lead">' +
       X.text(k).map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div><div class="isg-cta2"><a class="btn btn-spark btn-spark--square" href="' + url(c) + '">Browse Listings</a><a class="btn btn-spark btn-spark--square isg-ghost" href="/evaluation/">Sell with us</a></div>' +
       '<div class="isgx__st"><div><span>For sale</span><b data-s="n">&nbsp;</b></div><div><span>New in 30 days</span><b data-s="w">&nbsp;</b></div><div><span>Median price</span><b data-s="m">&nbsp;</b></div></div></div>' +
       '<div class="isgx__map"><div class="isg-heromap"><div class="isg-maplist-map"></div></div></div></div>');
