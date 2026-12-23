@@ -44,6 +44,9 @@ html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; poi
 .isg-gmb__dot[style*="12, 15, 36"] { background: var(--isg-bub-sold) !important; }
 .isg-glc .isg-glc__go { margin: 0; padding: 0; height: 44px; font: 500 13px/44px var(--isg-f-bub); letter-spacing: .1em; }
 
+/* a town's summary box steps aside while a listing's card is open over it */
+.isg-sec-hero:has(> .isg-glc.is-on) .isg-gband .isg-wibox.isg-wibox { opacity: 0; }
+
 /* sold homes on the Buyers page map */
 .isgb-pin.isgb-pin { width: 10px; height: 10px; background: var(--isg-bub-sold); }
 .isgb-pin.isgb-pin:hover { background: var(--isg-bub-on); }
