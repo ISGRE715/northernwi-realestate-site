@@ -8,6 +8,13 @@
 .isg-cm__road .isg-cm__out{stroke:#0C0F24;stroke-width:2.4;stroke-linejoin:miter}
 .isg-cm__road.is-many .isg-cm__out{stroke-width:1.6}
 .isg-cm .isg-cm__out.is-pick{fill:none;stroke:#0C0F24;stroke-width:3;pointer-events:none}
+.isg-cm.is-air .isg-cm__svg{display:none}
+.isg-cm__air{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.isg-cm__air.is-in{opacity:1}
+.isg-cm__air .mapboxgl-ctrl-bottom-left,.isg-cm__air .mapboxgl-ctrl-bottom-right{bottom:var(--card,0px)}
+.isg-cm.is-air .isg-cm__card.is-on{animation:isg-cm-up .7s cubic-bezier(.3,.7,.2,1)}
+@keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.isg-cm.is-air .isg-cm__card.is-on{animation:none}}
 .isg-cm__bar{fill:none;stroke:#0C0F24;stroke-width:1.5}
 .isg-cm__bar.is-wet{stroke:#fff}
 .isg-cm__face{fill:#fff}
