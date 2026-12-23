@@ -86,11 +86,11 @@ body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap
    alike, each hundred feet written in its own line as a lake's depths are */
 .isg-cm.is-sheet{background:#eeeeee}
 .is-sheet .isg-cm__face{fill:#d6d6d6;fill-opacity:1;transition:fill .3s,fill-opacity .3s}
-.is-sheet .isg-cm__lot.is-live .isg-cm__face{fill:#eecb94;fill:color-mix(in srgb,var(--isg-bub,#ef9f27) 45%,#eeeeee)}
-.is-sheet .isg-cm__lot.is-hold .isg-cm__face{fill:#959aaf;fill:color-mix(in srgb,var(--isg-bub-held,#283362) 45%,#eeeeee)}
+/* a lot with a listing is one soft blue whatever its status; the bubble alone says active or contingent (Alex 2026-12-23: no shades of the amber on the lot) */
+.is-sheet .isg-cm__lot.is-live .isg-cm__face,.is-sheet .isg-cm__lot.is-hold .isg-cm__face{fill:#94a6cd}
 .is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#c4c4c8}
 .is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1}
-.is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face{fill:var(--isg-bub,#ef9f27)}
+.is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face,.is-sheet .isg-cm__lot.is-hold.is-over .isg-cm__face{fill:#506caa}
 .is-sheet .isg-cm__edge{stroke:#eeeeee;stroke-width:5;stroke-linejoin:round}
 .is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#eeeeee;stroke-width:6}
 .isg-cm__full{display:none}.is-sheet .isg-cm__full{display:inline;fill:#fff;stroke:#eeeeee;stroke-width:12;paint-order:stroke;pointer-events:none}
