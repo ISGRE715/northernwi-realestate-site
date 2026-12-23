@@ -34,14 +34,15 @@ function isgAreaMap(hm, d, back) {
   var c = [(d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2], home = [d.at[1] + c[0] / d.k[0], d.at[0] - c[1] / d.k[1]], cos = Math.cos(home[1] * Math.PI / 180);
   var token = window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN) || (window.mapboxgl && mapboxgl.accessToken);
   var row = hm.closest('.cbl__row') || hm.parentNode, calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var maps = {}, map = null, el = null, wide = false, now = -1, turn = 0, shown = [], keys = [], ui = null;
+  var maps = {}, map = null, el = null, wide = false, now = -1, mode = '', turn = 0, shown = [], keys = [], ui = null;
   function mk(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function choices(bar) {
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'What is around ' + d.name);
     KINDS.forEach(function (k, i) { var b = mk('button', '', bar, k[0]); b.type = 'button'; b.addEventListener('click', function () { choose(i); }); keys.push([i, b]); });
   }
-  /* phone: a strip of choices and one line about the place that was tapped */
-  var bar = mk('div', 'isg-areabar', hm), card = mk('div', 'isg-areacard', hm); choices(bar);
+  /* phones and upright tablets: the map, one row of names under it, and the lists as pages the thumb swipes through, all in one screen
+     (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list") */
+  var bar = mk('div', 'isg-areabar', hm), side = mk('div', 'isg-areapages', hm), pages = []; choices(bar);
 
   function get(url, abs) {
     var id = 'isg-area:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
@@ -118,47 +119,91 @@ function isgAreaMap(hm, d, back) {
 
 
   /* ---- the list ---- */
-  function line(p, first) {
-    var b = mk('button', 'isg-amap__row' + (first ? ' is-first' : ''), ui.list), l = mk('span', '', b), r = mk('span', '', b); b.type = 'button';
+  function line(p, first, list) {
+    var b = mk('button', 'isg-amap__row' + (first ? ' is-first' : ''), list), l = mk('span', '', b), r = mk('span', '', b); b.type = 'button';
     mk('b', '', l, p.name); if (p.sub) mk('i', '', l, p.sub);
     if (p.route) { mk('b', 'isg-amap__min', r, time(p.route.duration)); mk('i', '', r, miles(p.route.distance)); }
     p.row = b; b.addEventListener('click', function () { pick(p); });
   }
-  function note(s) { say(wide ? '' : s); if (ui) { ui.list.innerHTML = ''; mk('p', '', ui.list, s); } }
-  function say(name, sub, more) {
-    card.innerHTML = ''; card.classList.toggle('is-on', !!name); if (!name) return;
-    mk('b', '', card, name); if (sub) mk('span', '', card, sub); if (more) mk('i', '', card, more);
-  }
+  function note(s, list) { list.innerHTML = ''; mk('p', '', list, s); }
   /* groups: [heading, places] */
-  function fill(t, groups, none) {
-    if (t !== turn) return; groups = groups.filter(function (g) { return g[1].length; });
-    shown = [].concat.apply([], groups.map(function (g) { return g[1]; }));
-    if (!shown.length) note(none);
-    else { say(); if (ui) { ui.list.classList.toggle('is-short', now === 0); ui.list.innerHTML = ''; groups.forEach(function (g) { mk('h4', '', ui.list, g[0]); g[1].forEach(function (p, i) { line(p, !i); }); }); mk('p', 'isg-amap__src', ui.list, now === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.'); } }
-    paint();
+  function draw(list, i, groups, none) {
+    var all = [].concat.apply([], groups.map(function (g) { return g[1]; }));
+    if (!all.length) note(none, list);
+    else {
+      list.classList.toggle('is-short', i === 0); list.innerHTML = '';
+      groups.forEach(function (g) { if (!g[1].length) return; mk('h4', '', list, g[0]); g[1].forEach(function (p, n) { line(p, !n, list); }); });
+      mk('p', 'isg-amap__src', list, i === 1 ? 'Wisconsin Department of Public Instruction. Confirm the assigned school with the district.' : 'Places and drive times: Mapbox.');
+    }
+    return all;
   }
-  function begin(i) {
-    now = i; keys.forEach(function (q) { q[1].classList.toggle('is-on', q[0] === i); q[1].setAttribute('aria-pressed', q[0] === i); });
-    shown = []; paint(true); note('Loading'); if (ui) ui.list.scrollTop = 0; return ++turn;
-  }
-  function choose(i) {
-    if (ui) ui.find.value = ''; var t = begin(i), k = KINDS[i];
+  function mark(i) { now = i; keys.forEach(function (q) { q[1].classList.toggle('is-on', q[0] === i); q[1].setAttribute('aria-pressed', q[0] === i); }); }
+  /* what a tab holds: its groups, and what to say when there are none */
+  function gather(i) {
+    var k = KINDS[i];
     /* only what no other tab shows, short enough never to scroll (Alex 2026-12-23) */
     if (i === 0) return Promise.all([timed(towns()), timed(airports())]).then(function (q) {
-      fill(t, q[0].some(function (p) { return p.route; }) ? [['Towns', q[0]], ['Airports with airline flights', q[1]]] : [], 'Drive times could not be loaded.');
+      return [q[0].some(function (p) { return p.route; }) ? [['Towns', q[0]], ['Airports with airline flights', q[1]]] : [], 'Drive times could not be loaded.'];
     });
-    if (i === 1) return schools().then(function (s) { return timed(s.list).then(function (L) { fill(t, [[s.ds.map(function (x) { return x.DISTRICT; }).join(' and ') + ' School District', L]], 'No schools found.'); }); }).catch(function () { fill(t, [], 'Schools could not be loaded.'); });
-    if (k[0] === 'Hardware') return Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) { fill(t, [['Hardware', q[0]], ['Large home stores', q[1]]], 'None within a two hour drive.'); });
-    places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { fill(t, [[k[0], L]], 'None within ' + k[2] + ' miles.'); }).catch(function () { fill(t, [], 'This list could not be loaded.'); });
+    if (i === 1) return schools().then(function (s) { return timed(s.list).then(function (L) { return [[[s.ds.map(function (x) { return x.DISTRICT; }).join(' and ') + ' School District', L]], 'No schools found.']; }); }).catch(function () { return [[], 'Schools could not be loaded.']; });
+    if (k[0] === 'Hardware') return Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) { return [[['Hardware', q[0]], ['Large home stores', q[1]]], 'None within a two hour drive.']; });
+    return places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { return [[[k[0], L]], 'None within ' + k[2] + ' miles.']; }).catch(function () { return [[], 'This list could not be loaded.']; });
   }
+  function choose(i) {
+    if (!wide) return turnTo(i);
+    ui.find.value = ui.find.last = ''; panelList(i, gather(i));
+  }
+  function panelList(i, job) {
+    var t = ++turn; mark(i); shown = []; paint(true); note('Loading', ui.list); ui.list.scrollTop = 0;
+    job.then(function (q) { if (t !== turn) return; shown = draw(ui.list, i, q[0], q[1]); paint(); });
+  }
+
+  /* ---- the swiped pages ---- */
+  function turnTo(i, swiped) {
+    mark(i); pages.forEach(function (P, j) { P.el.inert = i !== j; });
+    if (!swiped) { var x = i * side.clientWidth; side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > side.clientWidth * 1.5 ? 'auto' : 'smooth' }); }
+    var b = bar.children[i]; bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: calmMotion ? 'auto' : 'smooth' });
+    shown = pages[i].shown; paint(!shown.length); load(i);
+  }
+  function load(i, job) {
+    var P = pages[i]; if (!P || (P.state && !job)) return; var t = P.turn = (P.turn || 0) + 1; P.state = 1; P.shown = []; note('Loading', P.list);
+    (job || gather(i)).then(function (q) { if (t !== P.turn) return; P.state = q[0].length ? 2 : 0; P.shown = draw(P.list, i, q[0], q[1]); if (!wide && now === i) { shown = P.shown; paint(); } });
+  }
+  KINDS.forEach(function (k, i) { var e = mk('div', 'isg-areapage', side); if (!i) finder(e, function (q) { load(0, q ? find(q) : gather(0)); }); pages.push({ el: e, list: mk('div', 'isg-amap__list', e), shown: [], state: 0 }); });
+  /* the page the thumb came to rest on is the one the map shows; its neighbors are filled as soon as a finger lands */
+  var rest = 0;
+  side.addEventListener('scroll', function () { clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / side.clientWidth); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
+  side.addEventListener('touchstart', function () { load(now + 1); load(now - 1); }, { passive: true });
+  /* what the site keeps fixed over the top and bottom of the screen: its header, and the Get in Touch bar */
+  function covered(top) {
+    var most = 0; [40, innerWidth / 2].forEach(function (x) {
+      document.elementsFromPoint(x, top ? 3 : innerHeight - 3).forEach(function (e) {
+        for (; e && e !== document.body && !hm.contains(e); e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) { [e].concat([].slice.call(e.querySelectorAll('img,a,div'), 0, 60)).forEach(function (c) { var q = c.getBoundingClientRect(), h = top ? q.bottom : innerHeight - q.top; if (q.width && q.height && h < innerHeight * .3) most = Math.max(most, h); }); }
+      });
+    }); return Math.round(most);
+  }
+  function fit(go) {
+    if (wide || !hm.classList.contains('isg-cmarea')) return; var top = covered(true) + 40;
+    hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
+    if (now > 0) side.scrollLeft = now * side.clientWidth; if (map) map.resize();
+    if (go === true) window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' });
+  }
+  var turned = 0, was = innerWidth; window.addEventListener('resize', function () { if (innerWidth === was) return; was = innerWidth; clearTimeout(turned); turned = setTimeout(fit, 200); });
+
   /* any place, store or address, nearest drive first */
-  function search(q) {
-    var t = begin(-2);
-    get('search/searchbox/v1/forward?q=' + encodeURIComponent(q) + '&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=8&country=us&types=poi,address,place&language=en').then(function (j) {
+  function find(q) {
+    return get('search/searchbox/v1/forward?q=' + encodeURIComponent(q) + '&proximity=' + home.map(function (v) { return v.toFixed(4); }).join(',') + '&limit=8&country=us&types=poi,address,place&language=en').then(function (j) {
       var had = {};
       return timed((j.features || []).filter(function (f) { var p = f.properties, id = p.name + '|' + (p.address || ''); if (had[id] || NEVER.test(p.name + ' ' + (p.poi_category || []).slice(0, 1)) || flat(f.geometry.coordinates) > 200) return false; had[id] = 1; return true; }).slice(0, 6)
         .map(function (f) { var p = f.properties; return { name: p.name, at: f.geometry.coordinates, sub: [p.address !== p.name && calm(p.address), (p.place_formatted || '').split(',')[0]].filter(function (s) { return s && !/[0-9]{5}/.test(s); }).join(', ') }; }));
-    }).then(function (L) { fill(t, [['Results', L]], 'Nothing found within 200 miles.'); }).catch(function () { fill(t, [], 'The search could not be loaded.'); });
+    }).then(function (L) { return [[['Results', L]], 'Nothing found within 200 miles.']; }).catch(function () { return [[], 'The search could not be loaded.']; });
+  }
+  /* the search field; run gets the words, or nothing once the field is emptied */
+  function finder(parent, run) {
+    var form = mk('form', 'isg-amap__find', parent), f = mk('input', '', form), wait = 0; f.type = 'search'; f.placeholder = 'Search places near here'; f.setAttribute('aria-label', 'Search places near ' + d.name); f.autocomplete = 'off'; f.last = '';
+    function go() { clearTimeout(wait); var q = f.value.trim(); if (q === f.last || (q && q.length < 3)) return; f.last = q; run(q); }
+    form.addEventListener('submit', function (e) { e.preventDefault(); go(); }); f.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(go, 700); });
+    return f;
   }
 
   /* ---- the map ---- */
@@ -167,12 +212,11 @@ function isgAreaMap(hm, d, back) {
   function set(id, f) { map.getSource(id).setData({ type: 'FeatureCollection', features: f }); }
   function pick(p) {
     shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); });
-    if (!wide) say(p.name, p.sub, p.route ? time(p.route.duration) + ' drive, ' + miles(p.route.distance) : '');
-    if (!map || !p.route) return; set('isg-area-way', [way(p)]); if (wide) frame([p]);
+    if (!map || !p.route) return; set('isg-area-way', [way(p)]); frame([p]);
   }
   function frame(L) {
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: bar.offsetHeight + side.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
   }
   function paint(still) {
     if (!map) return;
@@ -202,7 +246,7 @@ function isgAreaMap(hm, d, back) {
       m.addLayer({ id: q[0], type: 'symbol', source: q[1], layout: Object.assign(own ? { 'icon-image': 'isg-area-pin', 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'text-optional': true } : {}, { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': 13, 'text-variable-anchor': own ? ['left', 'right', 'top'] : ['left', 'right', 'top', 'bottom'], 'text-radial-offset': own ? 1.4 : 1, 'text-justify': 'auto', 'text-max-width': m.getContainer().clientWidth < 600 ? 8 : 11 }), paint: { 'text-color': '#0C0F24', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     });
     ['isg-area-pts', 'isg-area-names'].forEach(function (id) {
-      m.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (!p) return; pick(p); if (wide && p.row) ui.list.scrollTop = Math.max(0, p.row.offsetTop - 60); });
+      m.on('click', id, function (e) { var p = e.features[0] && shown[e.features[0].properties.i]; if (!p) return; pick(p); var w = wide ? ui.list : pages[now].el; if (p.row) w.scrollTop += p.row.getBoundingClientRect().top - w.getBoundingClientRect().top - 60; });
       m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; });
     });
   }
@@ -226,7 +270,8 @@ function isgAreaMap(hm, d, back) {
       try { if (!maps[id]) maps[id] = wide ? full() : own(); if (!maps[id]) throw 0; layers(maps[id]); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; }
       map = maps[id]; el = map.getContainer(); map.resize(); paint();
     })();
-    if (now < 0) choose(0);
+    /* each size keeps lists of its own, so a turned tablet fills the one it now shows */
+    if (now < 0 || mode !== id) choose(Math.max(now, 0)); mode = id;
   }
 
   /* ---- opening across the row, and closing ---- */
@@ -235,10 +280,8 @@ function isgAreaMap(hm, d, back) {
     var top = mk('div', 'isg-amap__top', ui.box); ui.x = mk('button', 'isg-amap__x', top); ui.x.type = 'button'; ui.x.setAttribute('aria-label', 'Close the area map');
     ui.x.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M1.5 1.5L16.5 16.5M16.5 1.5L1.5 16.5" stroke="currentColor" stroke-width="2"/></svg>'; ui.x.addEventListener('click', close);
     choices(mk('div', 'isg-amap__bar', top));
-    var side = mk('div', 'isg-amap__side', ui.box), form = mk('form', 'isg-amap__find', side), wait = 0; ui.find = mk('input', '', form); ui.find.type = 'search'; ui.find.placeholder = 'Search places near here'; ui.find.setAttribute('aria-label', 'Search places near ' + d.name); ui.find.autocomplete = 'off';
-    function go() { clearTimeout(wait); var q = ui.find.value.trim(); if (q.length > 2 && q !== ui.last) { ui.last = q; search(q); } else if (!q && now === -2) { ui.last = ''; choose(0); } }
-    form.addEventListener('submit', function (e) { e.preventDefault(); go(); }); ui.find.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(go, 700); });
-    ui.list = mk('div', 'isg-amap__list', side); ui.list.setAttribute('aria-live', 'polite'); ui.map = mk('div', '', mk('div', 'isg-amap__map', ui.box));
+    var pane = mk('div', 'isg-amap__side', ui.box); ui.find = finder(pane, function (q) { if (q) panelList(-2, find(q)); else if (now === -2) choose(0); });
+    ui.list = mk('div', 'isg-amap__list', pane); ui.list.setAttribute('aria-live', 'polite'); ui.map = mk('div', '', mk('div', 'isg-amap__map', ui.box));
     ui.box.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
   /* it grows out of the map's own place, and goes back into it */
@@ -256,6 +299,6 @@ function isgAreaMap(hm, d, back) {
   function flip() { if (wide && !big.matches) close(true); else if (big.matches && hm.classList.contains('isg-cmarea')) back(); }
   return {
     /* true when it opened over the row, so the lots stay where they are underneath */
-    open: function () { if (big.matches) { open(); return true; } wide = false; hm.classList.add('isg-cmarea'); ready(); return false; }
+    open: function () { if (big.matches) { open(); return true; } wide = false; hm.classList.add('isg-cmarea'); ready(); fit(true); return false; }
   };
 }
