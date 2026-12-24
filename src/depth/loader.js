@@ -143,6 +143,13 @@
       (ISG ? bar('.pc-fixed-banner,.mobile-fixed-banner', phone ? 86 : 111) + bar('.detail-bottom-menu', phone ? 65 : 0)
         : bar('.sp-header', phone ? 88 : 164) + bar('.lofty-mobile-fix-bottom', phone ? 70 : 0));
   }
+  /* the town in the page's title (14615 Cranberry River Rd, Herbster, WI 54844) */
+  function town() { var m = document.title.match(/, *([^,]+), *WI\b/); return m ? m[1].trim() : ''; }
+  /* the listing itself names the river, not only a road called after it */
+  function says(n) {
+    var t = (document.querySelector(ISG ? '#main, main, body' : 'main, body') || document.body).textContent;
+    return new RegExp('\\b' + n.replace(/^(St[.]|East|West|North|South)( Fork)? /, '').replace(/[.*+?^$(){}|]/g, '.') + '\\b(?! *(?:Rd|Road|Dr|Drive|Ln|Lane|Trl|Trail|St|Street|Ave|Avenue|Ct|Way|Cir|Pl)\\b)', 'i').test(t);
+  }
   var index = get('index.json');
   var tries = 0;
   function start() {
@@ -175,16 +182,26 @@
         return best;
       });
     }
-    index.then(function (ix) {
+    /* asked for at once, beside the lake files, so a river home's map is there when the page shows */
+    var river = isgRiver(get, P, NAMED, town()).catch(function () { return null; });
+    var lake = index.then(function (ix) {
       if (!ix) return null;
       return stretch(Object.keys(ix).filter(function (k) {
         var b = ix[k];
         return P[0] > b[0] - SECOND && P[0] < b[0] + b[2] + SECOND && P[1] < b[1] + SECOND && P[1] > b[1] - b[3] - SECOND;
       }), ix, P).then(function (keys) {
         return near(keys, ONSHORE).then(function (best) {
-          return best || named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; });
+          if (best) return best;
+          /* the listing's own words are waited for only when a lake is close enough for them to matter */
+          var close = Object.keys(ix).filter(function (k) { var b = ix[k]; return k.length === 7 && P[0] > b[0] - NAMED && P[0] < b[0] + b[2] + NAMED && P[1] < b[1] + NAMED && P[1] > b[1] - b[3] - NAMED; }).concat(keys.filter(function (k) { return k.length > 7; }));
+          return Promise.all(close.map(function (k) { return near([k], NAMED); })).then(function (h) { return h.some(Boolean) ? named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; }) : null; });
         });
       });
+    });
+    /* a home with an approved river map of its own does not wait for the lakes */
+    river.then(function (r) { return r && r.own ? null : lake; }).then(function (best) {
+      /* no lake: a home on a named river gets the stretch of river around it */
+      return best || river.then(function (r) { return r && (r.m <= ONSHORE || says(r.d.name)) ? r : null; });
     }).then(function (best) {
       var key = spot();
       if (!best || !key || document.querySelector('.isg-dm')) return;
