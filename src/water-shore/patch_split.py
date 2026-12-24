@@ -2,7 +2,7 @@
 """Lake Superior page map: a number (homes at one spot) splits into one dot per home when pointed at; each dot opens the normal card of its home.
 Alex 2026-12-24 5:14 PM CT: "two dots when hovered. make them splt or somrthing". Turned down the same day: a short list card, two cards side by side,
 one card with arrows, price tags, a full list. The number comes back once the pointer has left and the card is gone.
-Run after patch.py: python3 patch_split.py IN.js OUT_DIR (each string found once, or it stops)."""
+Run after patch.py and patch_fit.py: python3 patch_split.py IN.js OUT_DIR (each string found once, or it stops)."""
 import hashlib, pathlib, sys
 def once(s, old, new):
     assert s.count(old) == 1, (s.count(old), old[:70]); return s.replace(old, new)
@@ -28,10 +28,5 @@ s = once(s, '.isg-gpt:hover .isg-gpt__c,.isg-gpt.is-on .isg-gpt__c{fill:#ffffff}
   '@media (prefers-reduced-motion:reduce){.isg-gcl__m,.isg-gcl .isg-gpt--n{transition:none !important}}')
 # a tap on the number splits it too, never the old list
 s = once(s, 't.classList.add("is-on");ie(t.__gs,t);', 'if(t.__gs.length>1){t.parentNode.classList.add("is-open")}else{t.classList.add("is-on");ie(t.__gs,t)}')
-# How far down the map sits: it reads where the water ends under the text box. An inlet on the Minnesota shore 1 to 3 units long counted as the
-# Wisconsin shore, and at about half of all window widths a reading landed on one and pushed the whole map down by a third of the screen
-# (Alex 2026-12-24, 5:30 PM CT: "why is there so much goddamn space ... It was tighter earlier"). Now water must run on for more than 7 units first.
-s = once(s, 'var p=function(e){var t=false;for(var i=-11;i<270;i+=1){var r=f(e,i);if(r){t=true}else if(t){return i}}return null}',
-  'var p=function(e){var t=0;for(var i=-11;i<270;i+=1){if(f(e,i)){t++}else if(t>7){return i}else{t=0}}return null}')
 out = pathlib.Path(sys.argv[2]) / ('isg-water-%s.min.js' % hashlib.sha256(s.encode()).hexdigest()[:8])
 out.write_text(s, encoding='utf8'); print(out, len(s))
