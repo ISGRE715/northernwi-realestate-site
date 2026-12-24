@@ -28,19 +28,20 @@
      can open on this map, each once, and the lot counts */
   var tell; window.isgPlaceNumbers = new Promise(function (r) { tell = r; });
   function numbers(d, map) {
+    var from = new Date(); from.setFullYear(from.getFullYear() - 5); from = from.toISOString().slice(0, 10); // the last five years, moving on by itself
     var seen = {}, sales = [], money = function (v) { return '$' + (v >= 999500 ? (v / 1e6).toFixed(2).replace(/0$/, '') + 'M' : Math.round(v / 1e3) + 'K'); };
     map.lots.forEach(function (o, i) {
       (o.sold || []).forEach(function (s) {
         var key = s.id ? 'm' + s.id : s.on + '|' + s.price + (s.lots > 1 ? '' : '|' + i + '|' + (s.unit || ''));
-        if (seen[key] || !(s.price > 0) || !(s.on >= '2021')) return; seen[key] = 1; sales.push(s);
+        if (seen[key] || !(s.price > 0) || !(s.on >= from)) return; seen[key] = 1; sales.push(s);
       });
     });
     sales.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
     var out = [], n = sales.length, by = sales.map(function (s) { return s.price; }).sort(function (a, b) { return a - b; });
-    if (n > 2) out.push(['Sales since 2021', String(n)], ['Median sale', money(n % 2 ? by[(n - 1) / 2] : (by[n / 2 - 1] + by[n / 2]) / 2)]);
+    if (n > 2) out.push(['5-year sales', String(n)], ['Median sale', money(n % 2 ? by[(n - 1) / 2] : (by[n / 2 - 1] + by[n / 2]) / 2)]);
     if (n) out.push(['Last sale', money(sales[0].price)], ['Last sold', 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+sales[0].on.slice(5, 7) - 1] + ' ' + sales[0].on.slice(0, 4)]);
     var count = (d.facts || []).filter(function (f) { return /^[0-9,]+$/.test(f[1]); });
-    return { boxes: out.concat(count).slice(0, 6), note: (n ? 'Sales from state transfer records and the MLS since January 2021.' : '') + (count.length ? (n ? ' ' : '') + 'Property counts from county records.' : '') };
+    return { boxes: out.concat(count).slice(0, 6), note: (n ? 'Sales in the last 5 years, from state transfer records and the MLS.' : '') + (count.length ? (n ? ' ' : '') + 'Property counts from county records.' : '') };
   }
 
   function listings() {
