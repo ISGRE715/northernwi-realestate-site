@@ -61,3 +61,5 @@
 #isg-pg .pg-msg-box .cbl__widget--lead_form{width:100%;max-width:none;margin:0;opacity:1;animation:none;transform:none}
 #isg-pg .pg-msg-box input[type=text],#isg-pg .pg-msg-box input[type=email],#isg-pg .pg-msg-box input[type=tel],#isg-pg .pg-msg-box textarea{background:#fff}
 @media (max-width:767px){ #isg-pg .pg-msg{padding:36px 0} #isg-pg .pg-msg-box{padding:20px 18px} }
+#isg-pg .pg-msg-box button[type=submit],#isg-pg .pg-msg-box input[type=submit]{min-width:294px;height:64px}
+@media (max-width:767px){ #isg-pg .pg-msg-box button[type=submit],#isg-pg .pg-msg-box input[type=submit]{width:100%;min-width:0} }
