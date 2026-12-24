@@ -287,13 +287,13 @@ function isgLakeMapDepth(get, chain, wtm) {
       /* as close as every road and lake can still be named; each step back shows a little more land; on a small screen road names go a size down last */
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
       /* several lakes at once: the frame is theirs, and one layout is slow enough on a phone */
-      var two = many || svg.__isgBig;
-      /* the large map keeps the view it grew to */
-      two && (tries = [[1, 12], [1, 10.5]]);
+      many && (tries = [[1, 12], [1, 10.5]]);
+      /* the large map keeps the view it grew to, and has room for its names */
+      if (svg.__isgBig) tries = [[1, 12]];
       /* the order they are tried in: most likely winner first, measured on eight lakes at phone and computer size. A slow phone stops once it has spent half a second
          and keeps the best so far, since eight layouts held the finished map back about four seconds there (Alex 2026-12-23: "the load times on these lake maps are
          insanely long"). A map laid out before starts from what won last time and stops if it names as much */
-      var order = two ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
+      var order = svg.__isgBig ? [0] : many ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
       if (best) { order.splice(order.indexOf(best[0]), 1); order.unshift(best[0]); }
       var left = tries.map(function () { return 1e9; }), asks = [[]], wants = [best ? best[2] : []], keep = [], kept = [], me = ++turn, still = cover || svg.cloneNode(true);
       busy = true; after(done);

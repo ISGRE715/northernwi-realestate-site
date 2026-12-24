@@ -13,7 +13,8 @@ function isgLakeBig(svg, o) {
   var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
   var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
   var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
-  var open = false, moving = 0, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
+  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case */
+  var open = false, moving = 0, naming = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
   function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
   function nums() { return svg.getAttribute('viewBox').split(' ').map(Number); }
   function write(v) { cur = v; svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 100) / 100; }).join(' ')); }
@@ -90,10 +91,10 @@ function isgLakeBig(svg, o) {
   }
   function names(on) { box.classList.toggle('is-lbmove', !on); }
   function settle() {
-    var me = ++moving; goal = null; svg.__isgHold = false;
+    var me = ++moving; goal = null; svg.__isgHold = false; naming = true;
     o.relay(function () {
       if (me !== moving) return;
-      moving = 0; names(true);
+      moving = 0; naming = false; names(true);
       if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; }
     });
   }
@@ -112,12 +113,12 @@ function isgLakeBig(svg, o) {
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
   }
   function put() {
-    open = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
+    open = naming = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
-    if (!open || moving) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
-    svg.__isgHold = true; goal = null; names(false);
+    if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
+    svg.__isgHold = true; goal = null; naming = false; names(false);
     if (now || calm()) return put();
     var was = cur.slice(); write(full.slice()); sizes(1);
     glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
