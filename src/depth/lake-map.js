@@ -880,9 +880,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
       function held() { return document.documentElement.classList.contains('isg-area-hold'); }
       function soft() { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); }
-      /* computers: a lake with many named roads takes a second or more to lay out (Round Lake), which would keep the words waiting too: the page shows first, then the map */
-      var many = {}; (whole ? [whole] : d).forEach(function (x) { (x.road || []).forEach(function (r) { if (r[1] || r[3] >= 2) many[r[0]] = 1; }); });
-      if (document.hidden || held() && !(svg.closest('.isg-lkv') && Object.keys(many).length > 25)) go();
+      /* the words never wait for the map (Alex 2026-12-24): the page shows first, the loading icon keeps the map's space, then the names are worked out */
+      if (document.hidden) go();
       else (function out(n) { if (held() && n) setTimeout(function () { out(n - 1); }, 50); else soft(); })(80);
     });
   }
