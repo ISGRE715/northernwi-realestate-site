@@ -11,6 +11,8 @@ function isgAreaMap(hm, d, back) {
     ['Tomahawk', -89.7293, 45.4711], ['Merrill', -89.6835, 45.1805], ['Antigo', -89.1523, 45.1402], ['Crandon', -88.9029, 45.5719], ['Grantsburg', -92.6824, 45.7763],
     ['Siren', -92.3810, 45.7858], ['St. Croix Falls', -92.6402, 45.4099], ['Amery', -92.3621, 45.3069], ['Menomonie', -91.9193, 44.8755], ['Chippewa Falls', -91.3929, 44.9369],
     ['Eau Claire', -91.4985, 44.8113, 1], ['Wausau', -89.6301, 44.9591, 1], ['Marshfield', -90.1718, 44.6688], ['Stevens Point', -89.5746, 44.5236, 1], ['Green Bay', -88.0133, 44.5133, 1], ['Minneapolis', -93.2650, 44.9778, 1]];
+  /* smaller towns, only for a page whose own town is one of them: the page's own town always leads the list (Alex 2026-12-23: "why is cable not the first town on that drive time thing?") */
+  var SMALL = [["Almena",-92.0381,45.4148],["Barnes",-91.4891,46.3107],["Barronett",-91.9938,45.6363],["Birchwood",-91.5507,45.6577],["Brantwood",-90.1146,45.5539],["Bruce",-91.2793,45.4636],["Brule",-91.571,46.5584],["Butternut",-90.4976,46.0133],["Cable",-91.2937,46.2012],["Cameron",-91.7397,45.4037],["Catawba",-90.5335,45.537],["Clam Lake",-90.9037,46.1618],["Clayton",-92.1644,45.3276],["Clear Lake",-92.2679,45.2481],["Comstock",-92.0751,45.4776],["Conrath",-91.0357,45.3841],["Cornucopia",-91.108,46.8567],["Couderay",-91.2966,45.7974],["Dallas",-91.8145,45.2581],["Danbury",-92.3765,46.0096],["Drummond",-91.25,46.3437],["Exeland",-91.2413,45.6675],["Fifield",-90.4221,45.8798],["Foxboro",-92.2881,46.4986],["Frederic",-92.4626,45.6528],["Glen Flora",-90.8934,45.497],["Glidden",-90.5721,46.1346],["Gordon",-91.7994,46.2399],["Grand View",-91.1035,46.3679],["Hawkins",-90.7173,45.5119],["Hawthorne",-91.8608,46.503],["Herbster",-91.242,46.8422],["Hertel",-92.175,45.809],["Highbridge",-90.7343,46.3891],["Holcombe",-91.1189,45.2232],["Hurley",-90.2087,46.4454],["Iron Belt",-90.3192,46.4031],["Iron River",-91.4001,46.5794],["Kennan",-90.5869,45.5301],["La Pointe",-90.7867,46.779],["Lac du Flambeau",-89.8967,45.9624],["Lake Nebagamon",-91.7043,46.4977],["Maple",-91.7207,46.5896],["Marengo",-90.8082,46.422],["Mason",-91.0598,46.4362],["Mellen",-90.6605,46.3241],["Mercer",-90.0416,46.1614],["Minong",-91.8258,46.099],["Montreal",-90.2418,46.4331],["New Auburn",-91.5662,45.1987],["Ogema",-90.3003,45.4567],["Ojibwa",-91.1167,45.7981],["Poplar",-91.7824,46.5818],["Port Wing",-91.3805,46.7757],["Prairie Farm",-91.98,45.2363],["Prentice",-90.2951,45.5417],["Radisson",-91.2172,45.7674],["Ridgeland",-91.8981,45.198],["Sarona",-91.8065,45.7111],["Saxon",-90.4098,46.4941],["Sheldon",-90.9567,45.312],["Shell Lake",-91.9099,45.7264],["Solon Springs",-91.8293,46.3479],["South Range",-91.9835,46.6081],["Springbrook",-91.6889,45.9468],["Stone Lake",-91.552,45.8388],["Tony",-90.9972,45.4803],["Trego",-91.8332,45.9052],["Turtle Lake",-92.15,45.3906],["Upson",-90.407,46.3688],["Webster",-92.3626,45.8798],["Weyerhaeuser",-91.4152,45.4255],["Winter",-91.0129,45.8221]];
   /* airports with airline flights, the same table as What's Nearby on listing pages; the two nearest show, then Minneapolis */
   var AIR = [['Duluth (DLH)', -92.1801, 46.8380], ['Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander (RHI)', -89.4602, 45.6253],
     ['Eau Claire (EAU)', -91.4812, 44.8606], ['Wausau, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis (MSP)', -93.2107, 44.8831]];
@@ -75,7 +77,7 @@ function isgAreaMap(hm, d, back) {
     places = places.filter(function (p) { return !/(^|, )La Pointe$/i.test(p.sub || ''); });
     return Promise.all(places.map(function (p) { return drive(p.at).then(function (r) { p.route = r; return p; }); })).then(function (all) {
       var some = all.some(function (p) { return p.route; });
-      return all.filter(function (p) { return p.route ? p.route.distance / 1609.344 < flat(p.at) * 3 + 6 : !some; }).sort(function (a, b) { return a.route && b.route ? a.route.duration - b.route.duration : flat(a.at) - flat(b.at); });
+      return all.filter(function (p) { return p.route ? p.own || p.route.distance / 1609.344 < flat(p.at) * 3 + 6 : !some; }).sort(function (a, b) { return (b.own || 0) - (a.own || 0) || (a.route && b.route ? a.route.duration - b.route.duration : flat(a.at) - flat(b.at)); });
     });
   }
   /* One store is one row, at its own address. Mapbox lists many stores two or three times: under their own name and under the co-op, fuel brand
@@ -112,7 +114,8 @@ function isgAreaMap(hm, d, back) {
   }
   function towns() {
     var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), near = by.filter(function (t) { return !t[3]; }).slice(0, 3).filter(function (t, i) { return !i || flat([t[1], t[2]]) < 45; }), big = by.filter(function (t) { return t[3]; }).slice(0, 1);
-    return near.concat(big).filter(function (t) { return flat([t[1], t[2]]) < 160; }).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '' }; });
+    var own = d.town && TOWNS.concat(SMALL).filter(function (t) { return t[0].toLowerCase().replace(/[^a-z]+/g, '-') === d.town.toLowerCase().replace(/[^a-z]+/g, '-'); })[0];
+    return (own ? [own] : []).concat(near.concat(big).filter(function (t) { return t !== own && flat([t[1], t[2]]) < 160; })).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '', own: t === own ? 1 : 0 }; });
   }
   function airports() {
     var by = AIR.slice(0, -1).sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }).slice(0, 2);
@@ -322,19 +325,25 @@ function isgAreaMap(hm, d, back) {
   }
   /* it grows out of the map's own place, and goes back into it */
   function seat() { var a = row.getBoundingClientRect(), b = hm.getBoundingClientRect(), h = ui.box.offsetHeight; return 'inset(' + [b.top - a.top, a.right - b.right, a.top + h - b.bottom, b.left - a.left].map(function (v) { return Math.max(0, Math.round(v)) + 'px'; }).join(' ') + ')'; }
+  /* a row shorter than the panel grows with it, and the page below rides down and up instead of hopping; the panel keeps its full height meanwhile, so its map is sized once */
+  var rise = 0, held = 0, EASE = 'min-height .42s cubic-bezier(.3,.7,.2,1)';
+  function hold(yes) { ui.box.style.height = yes && rise ? row.clientHeight + 'px' : ''; ui.box.style.bottom = yes && rise ? 'auto' : ''; }
   function open() {
     if (!ui) panel(); wide = true; if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
     /* where the page has its own two map buttons, they stay where they are: the names share their line and the map starts where the page's map starts */
     if (d.tabs) { var t = Math.round(hm.getBoundingClientRect().top - row.getBoundingClientRect().top) + (d.inset || 0); ui.box.style.setProperty('--top', (t >= 28 && t <= 70 ? t : 56) + 'px'); ui.box.style.setProperty('--keep', d.tabs.offsetWidth + 28 + 'px'); }
     var kid = hm; while (kid.parentElement && kid.parentElement !== row) kid = kid.parentElement; if (row.clientHeight - kid.offsetHeight < 2) row.style.justifyContent = 'flex-start'; /* the row centers its content: without this a short opening hops down when the row grows */
-    row.style.minHeight = '600px'; ui.box.classList.add('is-on'); ui.box.style.transition = 'none'; ui.box.style.clipPath = seat(); ui.box.offsetWidth;
+    if (d.ground) ui.box.style.setProperty('--ground', d.ground);
+    row.style.transition = 'none'; row.style.minHeight = ''; var low = row.offsetHeight; row.style.minHeight = '600px'; rise = d.grow && !calmMotion ? Math.max(0, row.offsetHeight - low) : 0;
+    ui.box.classList.add('is-on'); hold(true); ui.box.style.transition = 'none'; ui.box.style.clipPath = seat(); ui.box.offsetWidth;
+    if (rise) { row.style.minHeight = 600 - rise + 'px'; row.offsetHeight; row.style.transition = EASE; row.style.minHeight = '600px'; clearTimeout(held); held = setTimeout(function () { if (wide) hold(false); }, 460); }
     ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); ready(); ui.x.focus({ preventScroll: true });
   }
   function close(now) {
     if (!wide) return; wide = false; map = null; var quick = calmMotion || now === true, wait = d.tabs && !quick ? 200 : 0; ui.box.classList.remove('is-open'); back();
     /* with the page's own buttons the page's map comes back first, then the panel draws in behind it */
-    function shrink() { if (!wide) ui.box.style.clipPath = seat(); } if (wait) setTimeout(shrink, wait); else shrink();
-    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.minHeight = row.style.justifyContent = ''; if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
+    function shrink() { if (wide) return; if (rise && !quick) { hold(true); ui.box.style.clipPath = seat(); row.style.transition = EASE; row.style.minHeight = 600 - rise + 'px'; } else ui.box.style.clipPath = seat(); } if (wait) setTimeout(shrink, wait); else shrink();
+    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.transition = row.style.minHeight = row.style.justifyContent = ''; hold(false); if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
   }
   var big = matchMedia('(min-width: 992px)'); (big.addEventListener ? big.addEventListener('change', flip) : big.addListener(flip));
   function flip() { if (wide && !big.matches) close(true); else if (big.matches && hm.classList.contains('isg-cmarea')) back(); }

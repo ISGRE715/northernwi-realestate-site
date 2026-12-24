@@ -68,7 +68,10 @@ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padd
 body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
 /* lake pages: Lake Map / Area Map never move, so the names sit on their line in their type, and fade in once the panel is open (Alex 2026-12-23) */
 .is-steady .isg-amap__top{align-items:flex-start;padding-right:var(--keep,200px)}
-.is-steady .isg-amap__map{background:#eee}
+.is-steady .isg-amap__map{background:var(--ground,#eee)}
+/* the panel opens in the page's own map ground, so that map never sits on it like a pasted box; the list's gray comes in with the area map */
+.is-steady .isg-amap__side{background:var(--ground,#eee);transition:background-color .34s}
+.is-area .is-steady .isg-amap__side{background:#eee}
 .is-steady .isg-amap__map > div{opacity:0;transition:opacity .34s}
 .is-area .is-steady .isg-amap__map > div{opacity:1}
 body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0}

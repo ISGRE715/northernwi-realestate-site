@@ -37,47 +37,27 @@
     /* a section, because the page stays hidden until its sections, headings and images hold still */
     var host = document.createElement('section'); host.className = 'isg-cmhost'; hm.appendChild(host);
     var tabs = document.createElement('div'); tabs.className = 'isg-wtabs isg-cmtabs is-slide'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Map view');
-    var bare = !hm.classList.contains('isg-heromap'), row = hm.closest('.cbl__row') || hm.parentNode, wide = matchMedia('(min-width: 992px)');
-    /* the switch is the lake pages' own (Alex 2026-12-23: "make the community map area map behave more like the lake map area map"): the two words never
-       move and their line glides; the lots stay whole over the area map until that one has drawn, then one fades into the other, and back
-       before it closes. The same steps as isgLakeArea in src/depth/homes.js: change both together */
-    var turn = 0, since = 0, ripe = null;
-    function swap(out) { hm.classList.toggle('is-thin', out); row.classList.toggle('is-area', out); }
-    function thin(t) { if (t === turn) swap(true); }
-    function veil() { var t = ++turn; since = Date.now(); ripe = null; swap(false); hm.classList.remove('is-back'); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, 1400); }
-    function drawn() { if (ripe === turn || !hm.classList.contains('is-veil')) return; var t = ripe = turn; setTimeout(function () { thin(t); }, Math.max(0, 480 - (Date.now() - since))); }
-    function done() { turn++; swap(false); hm.classList.remove('is-veil', 'is-back'); tabs.classList.remove('is-over'); }
+    var bare = !hm.classList.contains('isg-heromap'), row = hm.closest('.cbl__row') || hm.parentNode;
     /* the live map's pins and key sit above anything laid over them, so they are out of sight while the lots show */
     var on = ['Community Map', 'Area Map'].map(function (t, i) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
-      b.addEventListener('click', i ? around : lots); tabs.appendChild(b); return b;
+      tabs.appendChild(b); return b;
     });
-    function slide() { var b = tabs.querySelector('.is-on'); if (!b || !b.offsetWidth) return; tabs.style.setProperty('--x', b.offsetLeft + 'px'); tabs.style.setProperty('--w', b.offsetWidth + 'px'); }
-    function mark(i) { on.forEach(function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); slide(); }
-    var area = isgAreaMap(hm, Object.assign({}, d, { tabs: tabs, inset: bare ? 28 : 0, drawn: drawn, gone: done, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } }),
-      function () { if (hm.classList.contains('isg-cmarea')) return home(true); turn++; swap(false); mark(0); on[0].focus({ preventScroll: true }); });
-    function around() {
-      if (on[1].classList.contains('is-on')) return; veil(); mark(1);
-      if (wide.matches) area.open(); else { host.style.height = host.offsetHeight + 'px'; host.style.bottom = 'auto'; hm.classList.remove('isg-cmon'); area.open(); } // the box grows for the lists; the lots keep their size
-    }
-    function home(quick) {
-      host.style.height = host.style.bottom = ''; hm.classList.remove('isg-cmarea'); hm.classList.add('isg-cmon'); mark(0); done();
-      if (!quick && window.ISG_COMMUNITY) ISG_COMMUNITY.size();
-    }
-    function lots() {
-      if (on[0].classList.contains('is-on')) return;
-      if (!hm.classList.contains('isg-cmarea')) return area.close();
-      var t = ++turn; mark(0); hm.classList.add('is-back'); hm.classList.remove('is-thin'); setTimeout(function () { if (t === turn) home(); }, 340);
-    }
+    /* the switch itself is the lake pages' own, one file for both: map-switch.js */
+    var turn = isgMapSwitch({
+      hm: hm, row: row, tabs: tabs, on: on, ground: '#fff', grow: 1, area: Object.assign({}, d, { inset: bare ? 28 : 0, town: here.split('/')[2] }),
+      enter: function () { host.style.height = host.offsetHeight + 'px'; host.style.bottom = 'auto'; hm.classList.remove('isg-cmon'); }, // the box grows for the lists; the lots keep their size
+      leave: function () { host.style.height = host.style.bottom = ''; hm.classList.add('isg-cmon'); if (window.ISG_COMMUNITY) ISG_COMMUNITY.size(); }
+    }), slide = turn.slide;
     /* the page's phone fit moves the map between the text and the buttons; the names go with it */
     function seat() {
       var phone = bare || matchMedia('(max-width: 767px)').matches; hm.classList.toggle('isg-cmin', phone);
       if (phone ? tabs.parentNode !== hm : hm.nextSibling !== tabs) { if (phone) hm.appendChild(tabs); else hm.parentNode.insertBefore(tabs, hm.nextSibling); }
       slide();
     }
-    seat(); window.addEventListener('resize', seat); if (window.ResizeObserver) new ResizeObserver(slide).observe(tabs);
+    seat(); window.addEventListener('resize', seat);
     new MutationObserver(seat).observe(hm.parentNode, { childList: true });
-    hm.classList.add('isg-cmon'); mark(0);
+    hm.classList.add('isg-cmon'); turn.mark(0);
     /* the aerial comes in whole, then the map opens on it; without it the flat drawing stands in */
     var feed = listings(), go = function () { window.ISG_COMMUNITY = isgCommunityMap(host, d, feed, sold); }; facts(d);
     go();
