@@ -158,7 +158,7 @@
     if ((parts.length < 2 && r.v.indexOf(',') < 0) || /[0-9],[0-9]/.test(v)) { mk('b', '', par, v); return; }
     parts.forEach(function (p, i) { var c = canon(r.k, p); mk(c && mine.indexOf('|' + c + '|') < 0 ? 'b' : 'span', '', par, p); if (i < parts.length - 1) par.appendChild(document.createTextNode(', ')); });
   }
-  /* the other listing's value sits under this one's, in the same column: the row keeps the column widths it had before it was marked */
+  /* the other listing's value starts at this one's left edge, with its label in the space to the left: the row keeps the column widths it had before it was marked */
   var wide = 0;
   function line(row) {
     var v = row.querySelector(ROW.v); row.classList.remove('isg-dup-row');
