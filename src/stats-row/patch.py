@@ -25,12 +25,12 @@ r('if(d.length<2){return}var C=document.createElement("div");C.className="isg-st
 # phones: every value on one line and all at one size, the largest that fits the narrowest cell, so the cells match and the lines meet
 r('var B=function(){var t=[].slice.call(C.querySelectorAll(".isg-stat"));t.forEach(function(t){t.style.width="auto"});',
   'var W=0;var B=function(){W=C.clientWidth;var t=[].slice.call(C.querySelectorAll(".isg-stat"));t.forEach(function(t){t.style.width="auto"});'
-  'var Q=t.reduce(function(e,t){var c=t.parentNode,g=getComputedStyle(c),p=parseFloat(g.paddingLeft)+parseFloat(g.paddingRight);return Math.min(e,c.clientWidth-Math.max(p,10))},9999);'
+  'var Q=t.reduce(function(e,t){var c=t.parentNode,g=getComputedStyle(c),p=parseFloat(g.paddingLeft)+parseFloat(g.paddingRight);var h=getComputedStyle(t);p+=parseFloat(h.paddingLeft)+parseFloat(h.paddingRight);return c.clientWidth?Math.min(e,c.clientWidth-(p<10?10:p+4)):e},9999);'
   '[["isg-stat__v",14],["isg-stat__k",8]].forEach(function(o){var l=[].slice.call(C.querySelectorAll("."+o[0]));'
   'var x=function(){return l.reduce(function(e,t){var L=document.createRange();L.selectNodeContents(t);return Math.max(e,L.getBoundingClientRect().width)},0)};'
   'l.forEach(function(t){t.style.fontSize=t.style.letterSpacing=""});if(Q<20||x()<=Q){return}'
   'l.forEach(function(t){t.style.letterSpacing="0"});var w=x();if(w>Q){var z=Math.max(o[1],Math.floor(parseFloat(getComputedStyle(l[0]).fontSize)*Q/w*2)/2);l.forEach(function(t){t.style.fontSize=z+"px"})}});')
-r('window.addEventListener("resize",B);if(document.fonts&&', 'window.addEventListener("resize",B);if(window.ResizeObserver){new ResizeObserver(function(){if(C.clientWidth!==W){B()}}).observe(C)}if(document.fonts&&')
+r('window.addEventListener("resize",B);if(document.fonts&&', 'window.addEventListener("resize",B);if(window.ResizeObserver){new ResizeObserver(function(){if(C.clientWidth!==W){B()}}).observe(C)}new MutationObserver(B).observe(C,{attributes:true,attributeFilter:["class"]});if(document.fonts&&')
 r('.isg-stat__v{display:block;font-family:Manrope', '.isg-stats .isg-stat__v{white-space:nowrap;}.isg-stat__v{display:block;font-family:Manrope')
 r('k.textContent=' + note + ';', 'k.textContent=F;')
 r('if(document.fonts&&document.fonts.ready){document.fonts.ready.then(B)}f()})},500)}function N()',
