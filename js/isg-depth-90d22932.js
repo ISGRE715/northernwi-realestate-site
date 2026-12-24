@@ -2018,7 +2018,12 @@ function isgLakeMapDepth(get, chain, wtm) {
       }
       function go() { draw(svg, rec.map, d, whole, homes); setTimeout(isgLakeShow, 1500); }
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
-      if (document.documentElement.classList.contains('isg-area-hold') || document.hidden) go(); else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); });
+      function held() { return document.documentElement.classList.contains('isg-area-hold'); }
+      function soft() { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); }
+      /* computers: a lake with many named roads takes a second or more to lay out (Round Lake), which would keep the words waiting too: the page shows first, then the map */
+      var many = {}; (whole ? [whole] : d).forEach(function (x) { (x.road || []).forEach(function (r) { if (r[1] || r[3] >= 2) many[r[0]] = 1; }); });
+      if (document.hidden || held() && !(svg.closest('.isg-lkv') && Object.keys(many).length > 25)) go();
+      else (function out(n) { if (held() && n) setTimeout(function () { out(n - 1); }, 50); else soft(); })(80);
     });
   }
   wait(400);
