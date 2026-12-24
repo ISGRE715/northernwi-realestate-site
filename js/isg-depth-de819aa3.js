@@ -1339,7 +1339,7 @@ function isgDepthMap(host, data, home, address, room) {
   var later; addEventListener('resize', function () { clearTimeout(later); later = setTimeout(draw, 120); });
 }
 var CHAINS=[["Eau Claire Chain of Lakes","/wi/barnes/eau-claire-chain/",[2742700,2742100,2741600]],["Pike Chain of Lakes","/wi/iron-river/pike-chain/",[2903200,2903700,2902900,2903100,2903800,2903600,2902800]],["Butternut Lake & Schnur Lake","/wi/butternut/butternut-schnur-lakes/",[2283300,2284000]],["Phillips Chain of Lakes","/wi/phillips/phillips-chain/",[2239300,2240100,2239400,2240000]],["Pike Lake Chain","/wi/park-falls/pike-lake-chain/",[2267800,2268300,2268500,2268600]],["Chetek Chain of Lakes","/wi/chetek/chetek-chain/",[2094100,2094000,2094300,2094600,2089500,2089700]],["Big Chetac and Birch Lakes","/wi/birchwood/big-chetac-birch-lakes/",[2113300,2113000]],["Red Cedar Chain of Lakes","/wi/birchwood/red-cedar-chain/",[2109600,2109800,2112800]],["Lost Land and Teal Lakes","/wi/hayward/lost-land-teal-lakes/",[2418600,2417000]],["Round and Little Round Lakes","/wi/hayward/round-little-round-lakes/",[2395600,2395500]],["Island Chain of Lakes","/wi/weyerhaeuser/island-chain/",[2350200,2350500,2350400,2350600]]];
-var BIGCSS=".isg-lbig{position:absolute;left:0;right:0;top:0;z-index:80;background:#fff;box-shadow:0 0 0 7px #fff;color:#0C0F24} .isg-lbig span{position:absolute;left:32px;top:0;font:800 15px/1.2 Manrope,Arial,sans-serif;letter-spacing:0} body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:44px;height:var(--strip,30px);min-height:0;margin:0;padding:1px 0 0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:flex-start;justify-content:center;box-shadow:none;cursor:pointer} .isg-lbx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6} .isg-heromap.is-lbig{z-index:85} #isg-sec-hero .isg-wtabs.is-over{z-index:90} .isg-wmap.is-big{cursor:grab;touch-action:none!important;z-index:60} .isg-wmap.is-big>svg{touch-action:none!important} .isg-wmap.is-drag,.isg-wmap.is-drag *{cursor:grabbing!important;user-select:none} /* names, signs, numbers and prices step out while the map grows or shrinks, and come back once it stands */ .isg-wmap :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){transition:opacity .22s} .isg-wmap.is-lbmove :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){opacity:0!important;transition:opacity .08s} body .isg-sec .isg-wmap button.isg-lbgo{position:absolute;right:4px;top:4px;left:auto;bottom:auto;z-index:8;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:none;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;opacity:.62;transition:opacity .15s,transform .15s} body .isg-sec .isg-heromap .isg-wmap button.isg-lbgo:focus:not(:focus-visible),body .isg-sec .isg-lbzoom button:focus:not(:focus-visible),body .isg-sec .isg-lbig button:focus:not(:focus-visible){outline:0!important} body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.1)} body .isg-sec .isg-wmap button.isg-lbgo:focus-visible,body .isg-sec .isg-lbzoom button:focus-visible{outline-offset:-3px!important} .isg-lbgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter} .isg-lbzoom{position:absolute;right:6px;top:48px;z-index:8;display:none;flex-direction:column;background:#fff} body .isg-sec .isg-lbzoom button{width:36px;height:36px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} body .isg-sec .isg-lbzoom button:disabled{color:#b9b9c0;cursor:default} body .isg-sec .isg-lbzoom button.isg-lbback{display:none} body .isg-sec .is-in .isg-lbzoom button.isg-lbback{display:flex} .isg-lbzoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2} .isg-wmap.is-big .isg-wi__reset{display:none!important} @media (min-width:992px){body .isg-sec .isg-wmap button.isg-lbgo{display:flex}.isg-wmap.is-big .isg-lbzoom{display:flex}.isg-wmap:not(.is-big)>svg{cursor:zoom-in}}";
+var BIGCSS=".isg-lbig{position:absolute;left:0;right:0;top:0;z-index:80;background:#fff;box-shadow:0 0 0 7px #fff;color:#0C0F24} .isg-lbig span{position:absolute;left:32px;top:0;font:800 15px/1.2 Manrope,Arial,sans-serif;letter-spacing:0} body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:44px;height:var(--strip,30px);min-height:0;margin:0;padding:1px 0 0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:flex-start;justify-content:center;box-shadow:none;cursor:pointer} .isg-lbx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6} .isg-heromap.is-lbig{z-index:85} #isg-sec-hero .isg-wtabs.is-over{z-index:90} .isg-wmap.is-big{cursor:grab;touch-action:none!important;z-index:60} .isg-wmap.is-big>svg{touch-action:none!important} .isg-wmap.is-drag,.isg-wmap.is-drag *{cursor:grabbing!important;user-select:none} /* names, signs, numbers and prices step out while the map grows or shrinks, and come back once it stands */ .isg-wmap :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){transition:opacity .22s} .isg-wmap.is-lbmove :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){opacity:0!important;transition:opacity .08s} /* while only the road names are missing */ .isg-wmap.is-lbsoon :is(.isg-wrn,.isg-wtie,.isg-wdp,.isg-wdn){opacity:0!important} body .isg-sec .isg-wmap button.isg-lbgo{position:absolute;right:4px;top:4px;left:auto;bottom:auto;z-index:8;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:none;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;opacity:.62;transition:opacity .15s,transform .15s} body .isg-sec .isg-heromap .isg-wmap button.isg-lbgo:focus:not(:focus-visible),body .isg-sec .isg-lbzoom button:focus:not(:focus-visible),body .isg-sec .isg-lbig button:focus:not(:focus-visible){outline:0!important} body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.1)} body .isg-sec .isg-wmap button.isg-lbgo:focus-visible,body .isg-sec .isg-lbzoom button:focus-visible{outline-offset:-3px!important} .isg-lbgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter} .isg-lbzoom{position:absolute;right:6px;top:48px;z-index:8;display:none;flex-direction:column;background:#fff} body .isg-sec .isg-lbzoom button{width:36px;height:36px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} body .isg-sec .isg-lbzoom button:disabled{color:#b9b9c0;cursor:default} body .isg-sec .isg-lbzoom button.isg-lbback{display:none} body .isg-sec .is-in .isg-lbzoom button.isg-lbback{display:flex} .isg-lbzoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2} .isg-wmap.is-big .isg-wi__reset{display:none!important} @media (min-width:992px){body .isg-sec .isg-wmap button.isg-lbgo{display:flex}.isg-wmap.is-big .isg-lbzoom{display:flex}.isg-wmap:not(.is-big)>svg{cursor:zoom-in}}";
 /* Area guide lake pages (/wi/{lake}-{wbic}/): the page's own lake on the clickable map gets its depth lines, each with its depth in feet written on it.
    Lines are white on the navy lake, under every name, and take no taps, so hover, tap and pinch work as before.
    A lake file with roads also gets the area guide style of the listing map (Alex 2026-12-22): the view closes in on the lake, roads in white with their names, buildings by the shore, and every lake name inside its own lake or right beside it.
@@ -1594,7 +1594,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (window.isgLakeFit) window.isgLakeFit();
     })();
     var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
-    var turn = 0, busy = false, next1 = [], cover = null, best = null;
+    var early = null, late = null, turn = 0, busy = false, next1 = [], cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
     run.view = function (w, h) { return view({ width: w, height: h }, 1); };
     /* everyone who asked while the map was being laid out hears when it stands */
@@ -1617,6 +1617,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       homes.at = k.at; homes.draw();
     };
     /* the other size starts from no earlier result */
+    /* the large map: `a` runs once lakes, signs and prices stand, `b` just before the road names are written (they are worked out in between) */
+    run.steps = function (a, b) { early = a; late = b; };
     run.fresh = function () { best = null; shy = []; first = []; };
     return run;
     function run(done) {
@@ -1665,7 +1667,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         /* the phone page crops its map from this view each time it fits the first screen */
         svg.__isgFull = home.slice();
         homes.draw();
-        busy = false;
+        busy = false; early = late = null;
         var go = next1; next1 = [];
         if (cover) { lift(cover); cover = null; }
         go.forEach(function (f) { f(); });
@@ -1889,10 +1891,12 @@ function isgLakeMapDepth(get, chain, wtm) {
       var list = roads.map(function (r) { return { name: r.name, big: 0, lots: r.lots, p: r.p.map(px), pen: r.pen }; });
       /* highways carry a badge; here they only keep names and lines off them */
       badges.forEach(function (g) { g.line.forEach(function (l) { list.push({ name: '', big: 1, lots: 0, p: l.map(px) }); }); });
+      if (svg.__isgBig && early) { homes.draw(); early(); }
       yield;
       var got = yield* isgRoadSteps(list, { size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return fine(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
         banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
+      if (svg.__isgBig && late) late();
       list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; });
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
@@ -2083,7 +2087,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     /* the large map on computers (lake-big.js) */
     if (set.view) isgLakeBig(svg, {
       keep: function () { var k = set.keep(); if (k) k.seen = seen; return k; }, back: function (k) { set.back(k); seen = k.seen; }, fresh: set.fresh,
-      name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, relay: function (done) { set(function () { if (look() !== seen) { number(); seen = look(); } done(); }); } });
+      name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, relay: function (done, a, b) { set.steps(a, b); set(function () { if (look() !== seen) { number(); seen = look(); } done(); }); } });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }
@@ -2219,8 +2223,8 @@ function isgLakeBig(svg, o) {
   var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
   var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
   var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
-  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case */
-  var open = false, moving = 0, naming = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
+  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case, and moved once only the road names are missing (loose) */
+  var open = false, moving = 0, naming = false, loose = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
   function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
   function nums() { return svg.getAttribute('viewBox').split(' ').map(Number); }
   function write(v) { cur = v; svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 100) / 100; }).join(' ')); }
@@ -2258,7 +2262,7 @@ function isgLakeBig(svg, o) {
   }
   /* a wheel's steps run together into one glide */
   function glide() {
-    raf = 0; if (!open || moving || !goal) return;
+    raf = 0; if (!open || moving && !loose || !goal) return;
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
     if (near || calm()) goal = null; else raf = requestAnimationFrame(glide);
@@ -2297,11 +2301,18 @@ function isgLakeBig(svg, o) {
   }
   function names(on) { box.classList.toggle('is-lbmove', !on); }
   function settle() {
-    var me = ++moving; goal = null; svg.__isgHold = false; naming = true;
+    var me = ++moving; goal = null; svg.__isgHold = false; naming = true; loose = false;
+    var was = null;
     o.relay(function () {
       if (me !== moving) return;
-      moving = 0; naming = false; names(true);
-      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; }
+      moving = 0; naming = loose = false; names(true); box.classList.remove('is-lbsoon');
+      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; if (was) show(was); }
+    }, function () {
+      if (me !== moving || !open) return;
+      full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); loose = true; box.classList.add('is-lbsoon'); names(true);
+    }, function () {
+      if (me !== moving || !open) return;
+      was = cur.slice(); write(full.slice()); sizes(1);
     });
   }
   function grow() {
@@ -2319,12 +2330,12 @@ function isgLakeBig(svg, o) {
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
   }
   function put() {
-    open = naming = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
+    open = naming = loose = false; box.classList.remove('is-lbsoon'); svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
     if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
-    svg.__isgHold = true; goal = null; naming = false; names(false);
+    svg.__isgHold = true; goal = null; naming = loose = false; names(false);
     if (now || calm()) return put();
     var was = cur.slice(); write(full.slice()); sizes(1);
     glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
@@ -2347,7 +2358,7 @@ function isgLakeBig(svg, o) {
 
   box.addEventListener('wheel', function (e) {
     if (!open || e.ctrlKey && !e.deltaY) return;
-    e.preventDefault(); if (moving) return;
+    e.preventDefault(); if (moving && !loose) return;
     var b = svg.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
     zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0022)), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
   }, { passive: false });
@@ -2357,7 +2368,7 @@ function isgLakeBig(svg, o) {
   function grab() { var p = held(); was = p.length ? { v: (goal || cur).slice(), x: p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y: p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length, d: p[1] ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 : 0 } : null; }
   box.addEventListener('pointerdown', function (e) {
     if (!Object.keys(on).length) dragged = false;
-    if (!open || moving || e.button > 0 || e.target.closest('button')) return;
+    if (!open || moving && !loose || e.button > 0 || e.target.closest('button')) return;
     on[e.pointerId] = [e.clientX, e.clientY]; grab();
   });
   window.addEventListener('pointermove', function (e) {

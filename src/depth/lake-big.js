@@ -13,8 +13,8 @@ function isgLakeBig(svg, o) {
   var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
   var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
   var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
-  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case */
-  var open = false, moving = 0, naming = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
+  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case, and moved once only the road names are missing (loose) */
+  var open = false, moving = 0, naming = false, loose = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
   function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
   function nums() { return svg.getAttribute('viewBox').split(' ').map(Number); }
   function write(v) { cur = v; svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 100) / 100; }).join(' ')); }
@@ -52,7 +52,7 @@ function isgLakeBig(svg, o) {
   }
   /* a wheel's steps run together into one glide */
   function glide() {
-    raf = 0; if (!open || moving || !goal) return;
+    raf = 0; if (!open || moving && !loose || !goal) return;
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
     if (near || calm()) goal = null; else raf = requestAnimationFrame(glide);
@@ -91,11 +91,18 @@ function isgLakeBig(svg, o) {
   }
   function names(on) { box.classList.toggle('is-lbmove', !on); }
   function settle() {
-    var me = ++moving; goal = null; svg.__isgHold = false; naming = true;
+    var me = ++moving; goal = null; svg.__isgHold = false; naming = true; loose = false;
+    var was = null;
     o.relay(function () {
       if (me !== moving) return;
-      moving = 0; naming = false; names(true);
-      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; }
+      moving = 0; naming = loose = false; names(true); box.classList.remove('is-lbsoon');
+      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; if (was) show(was); }
+    }, function () {
+      if (me !== moving || !open) return;
+      full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); loose = true; box.classList.add('is-lbsoon'); names(true);
+    }, function () {
+      if (me !== moving || !open) return;
+      was = cur.slice(); write(full.slice()); sizes(1);
     });
   }
   function grow() {
@@ -113,12 +120,12 @@ function isgLakeBig(svg, o) {
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
   }
   function put() {
-    open = naming = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
+    open = naming = loose = false; box.classList.remove('is-lbsoon'); svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
     if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
-    svg.__isgHold = true; goal = null; naming = false; names(false);
+    svg.__isgHold = true; goal = null; naming = loose = false; names(false);
     if (now || calm()) return put();
     var was = cur.slice(); write(full.slice()); sizes(1);
     glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
@@ -141,7 +148,7 @@ function isgLakeBig(svg, o) {
 
   box.addEventListener('wheel', function (e) {
     if (!open || e.ctrlKey && !e.deltaY) return;
-    e.preventDefault(); if (moving) return;
+    e.preventDefault(); if (moving && !loose) return;
     var b = svg.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
     zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0022)), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
   }, { passive: false });
@@ -151,7 +158,7 @@ function isgLakeBig(svg, o) {
   function grab() { var p = held(); was = p.length ? { v: (goal || cur).slice(), x: p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y: p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length, d: p[1] ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 : 0 } : null; }
   box.addEventListener('pointerdown', function (e) {
     if (!Object.keys(on).length) dragged = false;
-    if (!open || moving || e.button > 0 || e.target.closest('button')) return;
+    if (!open || moving && !loose || e.button > 0 || e.target.closest('button')) return;
     on[e.pointerId] = [e.clientX, e.clientY]; grab();
   });
   window.addEventListener('pointermove', function (e) {

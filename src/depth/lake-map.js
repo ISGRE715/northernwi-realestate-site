@@ -252,7 +252,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (window.isgLakeFit) window.isgLakeFit();
     })();
     var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
-    var turn = 0, busy = false, next1 = [], cover = null, best = null;
+    var early = null, late = null, turn = 0, busy = false, next1 = [], cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
     run.view = function (w, h) { return view({ width: w, height: h }, 1); };
     /* everyone who asked while the map was being laid out hears when it stands */
@@ -275,6 +275,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       homes.at = k.at; homes.draw();
     };
     /* the other size starts from no earlier result */
+    /* the large map: `a` runs once lakes, signs and prices stand, `b` just before the road names are written (they are worked out in between) */
+    run.steps = function (a, b) { early = a; late = b; };
     run.fresh = function () { best = null; shy = []; first = []; };
     return run;
     function run(done) {
@@ -323,7 +325,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         /* the phone page crops its map from this view each time it fits the first screen */
         svg.__isgFull = home.slice();
         homes.draw();
-        busy = false;
+        busy = false; early = late = null;
         var go = next1; next1 = [];
         if (cover) { lift(cover); cover = null; }
         go.forEach(function (f) { f(); });
@@ -547,10 +549,12 @@ function isgLakeMapDepth(get, chain, wtm) {
       var list = roads.map(function (r) { return { name: r.name, big: 0, lots: r.lots, p: r.p.map(px), pen: r.pen }; });
       /* highways carry a badge; here they only keep names and lines off them */
       badges.forEach(function (g) { g.line.forEach(function (l) { list.push({ name: '', big: 1, lots: 0, p: l.map(px) }); }); });
+      if (svg.__isgBig && early) { homes.draw(); early(); }
       yield;
       var got = yield* isgRoadSteps(list, { size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return fine(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
         banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
+      if (svg.__isgBig && late) late();
       list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; });
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
@@ -741,7 +745,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     /* the large map on computers (lake-big.js) */
     if (set.view) isgLakeBig(svg, {
       keep: function () { var k = set.keep(); if (k) k.seen = seen; return k; }, back: function (k) { set.back(k); seen = k.seen; }, fresh: set.fresh,
-      name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, relay: function (done) { set(function () { if (look() !== seen) { number(); seen = look(); } done(); }); } });
+      name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, relay: function (done, a, b) { set.steps(a, b); set(function () { if (look() !== seen) { number(); seen = look(); } done(); }); } });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }
