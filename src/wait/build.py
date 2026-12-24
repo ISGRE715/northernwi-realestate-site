@@ -11,7 +11,8 @@ svg+=''.join(f'<path style="--d:{i//5+i%5};--r:{i//5};--p:isgWp{i}" d="{d}"/>' f
 # Motion 4, seconds: each group [starts coming in, is in, starts going out, is out]. The way out is the way in played backwards; every fade eases at both
 # ends and starts before the last one is done, and the logo rests a moment when full and when empty, so the loop has no hard turn (Alex 2026-12-24:
 # "cadence is a little weird, especially at the end of the loop. make it look really premium")
-T,GROUPS=4.4,{'isgWv':(0,.8,3.4,4.2),'isgWz':(.45,1.25,2.95,3.75),'isgWl':(.9,1.8,2.4,3.3)}
+# 4:27 PM: "the time it spends being totally gone is too short. and the time fully lettered feels slightly too long": empty 0.2 -> 0.6 s, full 0.6 -> 0.4 s
+T,GROUPS=4.6,{'isgWv':(0,.8,3.2,4),'isgWz':(.45,1.25,2.75,3.55),'isgWl':(.9,1.8,2.2,3.1)}
 def fade(n,t):
     a,b,c,d=[f'{x/T*100:.2f}'.rstrip('0').rstrip('.')+'%' for x in t]
     return f'@keyframes {n}{{0%,{a}{{opacity:0}}{b},{c}{{opacity:1}}{d},100%{{opacity:0}}}}'.replace('0%,0%','0%')
