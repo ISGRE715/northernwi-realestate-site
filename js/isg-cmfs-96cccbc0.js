@@ -188,14 +188,14 @@ function open(startKey,swap,view){
     if(o.t==='l'&&!lakes){getLakes().then(function(){if(F&&sel===k){fill(k)}})}
     if(!move){settle();ease(k);return}
     aim(k)}
-  /* a place picked from a menu fills the room above its card; one tapped on the map only moves if the card would cover it */
+  /* a place picked from a menu fills the room above its card; one tapped on the map moves only if the card would cover it, and only until it clears the card (Alex 2026-12-24: "Placement was fine before") */
   function aim(k){var b=k==='sup'?null:boxOf(k);if(!b){hideInset();glide(restV(),500);return}
     inset=Math.min(card.offsetHeight+10,V.h*.5);
     var t=I[k].t,pad=t==='z'?1.12:t==='l'?1.9:1.15,h=V.h-inset,w=Math.max(b[2]-b[0],MW/9),hh=Math.max(b[3]-b[1],MW/9),sc=clamp(Math.min(V.w/(w*pad),h/(hh*pad)),rest,rest*9);
     glide(lim({s:sc,x:(b[0]+b[2])/2-V.w/sc/2,y:(b[1]+b[3])/2-h/sc/2}),600)}
   function hideInset(){inset=0}
   function ease(k){var b=boxOf(k);if(!b||k==='sup'){return}var o={s:V.s,x:V.x,y:V.y},cy=((b[1]+b[3])/2-V.y)*V.s,cx=((b[0]+b[2])/2-V.x)*V.s;inset=Math.min(card.offsetHeight+10,V.h*.5);
-    if(cy>V.h-inset-8&&cx<card.offsetWidth+30){o.y+=(cy-(V.h-inset)/2)/V.s;glide(lim(o),400)}}
+    if(cy>V.h-inset-8&&cx<card.offsetWidth+30){o.y+=(cy+24-(V.h-inset))/V.s;glide(lim(o),400)}}
 
   /* the menus along the bottom */
   var tabs={};[['z','Zip Codes'],['l','Lakes'],['r','Rivers']].forEach(function(q){

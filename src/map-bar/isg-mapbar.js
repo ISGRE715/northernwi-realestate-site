@@ -14,13 +14,13 @@ function icon(k,label,p,f){var b=el('button','isg-mbar__i is-'+k,p);b.setAttribu
 W.isgMapBar=function(box,o){
   var bar=el('div','isg-mbar',box),me={el:bar},btn={},s=null,on=o.cur;box.insertBefore(bar,box.firstChild);
   var t=el('div','isg-mbar__t',bar,o.title);
-  /* the name stays on one line and is as big as that line allows, up to 34px on a phone (Alex 2026-12-24), never under 20 */
-  function size(){t.style.fontSize='20px';var g=D.createRange();g.selectNodeContents(t);var w=g.getBoundingClientRect().width,cap=W.innerHeight<=480?24:W.innerWidth<600?34:30;
-    if(w&&t.clientWidth){t.style.fontSize=Math.max(20,Math.min(cap,Math.floor(20*(t.clientWidth-6)/w)))+'px'}}
+  /* the name stays on one line and is as big as that line allows, up to 30px (Alex 2026-12-24) */
+  function size(){t.style.fontSize='20px';var g=D.createRange();g.selectNodeContents(t);var w=g.getBoundingClientRect().width,cap=W.innerHeight<=480?24:30;
+    if(w&&t.clientWidth){t.style.fontSize=Math.max(14,Math.min(cap,Math.floor(20*(t.clientWidth-6)/w)))+'px'}}
   function slide(still){if(!s||!bar.isConnected){return}var b=btn[on],w=b.offsetWidth-parseFloat(getComputedStyle(b).letterSpacing||0);if(!b.offsetWidth){return}
     s.classList.toggle('is-still',!!still);s.style.setProperty('--x',b.offsetLeft+'px');s.style.setProperty('--w',w+'px')}
   me.mark=function(k,still){on=k;Object.keys(btn).forEach(function(q){btn[q].classList.toggle('is-on',q===k);btn[q].setAttribute('aria-pressed',q===k?'true':'false')});slide(still)};
-  if(o.modes&&o.modes.length>1){s=D.createElement('div');s.className='isg-mbar__s';s.setAttribute('role','group');s.setAttribute('aria-label','Map');
+  if(o.modes&&o.modes.length>1){s=D.createElement('div');s.className='isg-mbar__s';s.setAttribute('role','group');s.setAttribute('aria-label','Map');bar.classList.add('is-two');
     o.modes.forEach(function(m){btn[m[0]]=el('button','isg-mbar__m',s,m[1]);btn[m[0]].addEventListener('click',function(e){e.stopPropagation();o.go(m[0])})})}
   var r=icon('reset','Show the whole map',bar,o.reset);icon('close','Close the map',bar,o.close);r.classList.add('is-off');
   if(s){bar.appendChild(s);order();me.mark(on,true)}size();
