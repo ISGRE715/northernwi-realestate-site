@@ -13,7 +13,7 @@ CFG={
  'telemark-village':dict(key='tm',name='Telemark Village',at=[46.1855,-91.2495],step=20,pad=9,
    plats={'284':'Ski Village North','309':'The Village Kame','340':'Telemark Hills'},part=['642'],condo={'642':'Telemark Condominiums','302':'Valhalla Townhouses'},extra=lambda A:'Telemark Hills' if A['PARCELID'].strip() in PHASE2 else None),
  'lakewoods':dict(key='lw',name='Lakewoods',at=[46.1978,-91.1250],step=10,pad=3,lake=1,view=[-735,-395,560,515],
-   plats={'321':'Lake Ridge Road'},condo={'622':'Lakewoods Village','619':'Forest Ridges','629':'Forest Ridges'}),
+   plats={'321':"Young's Assessor's Plat"},condo={'622':'Lakewoods Villages','619':'Lakewoods Forest Ridges','629':'Oak Ridge'}),
  'port-superior':dict(key='ps',name='Port Superior',at=[46.7900,-90.8500],step=20,pad=4,lake=1,view=[-640,-560,690,150],
    plats={'257':'Port Superior Shores'},condo={'634':'Port Superior Village','651':'Waterford on the Bay','662':'Brookside Hideaway'}),
 }
