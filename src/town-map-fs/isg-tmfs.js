@@ -143,7 +143,7 @@ function open(swap){
     mark.parentNode.replaceChild(mapEl,mark);F=null;
     map.setCooperativeGestures(was.co);blk.forEach(function(c){cc.classList.add(c)});
     map.resize();map.setMaxBounds(was.mb||null);map.setMinZoom(was.mz);map.jumpTo({center:was.c,zoom:was.z,padding:was.pd});
-    W.removeEventListener('popstate',shut);W.removeEventListener('resize',onSize);D.removeEventListener('keydown',onKey);box.remove();D.documentElement.classList.remove('isg-mapfs');fs();
+    W.removeEventListener('popstate',shut);W.removeEventListener('resize',onSize);D.removeEventListener('keydown',onKey);box.remove();D.documentElement.classList.toggle('isg-mapfs',!!D.querySelector('.cmf.is-on'));fs();
     if(Math.abs(W.pageYOffset-sy)>1){W.scrollTo(0,sy)}if(foc&&foc.focus&&foc!==D.body){foc.focus({preventScroll:true})}}
   function close(){if(!F){return}if(history.state&&history.state.isgMap){history.back();setTimeout(shut,250)}else{shut()}}
   bR.addEventListener('click',reset);bC.addEventListener('click',close);
