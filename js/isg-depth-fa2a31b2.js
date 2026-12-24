@@ -1,4 +1,4 @@
-(function(){var CSS=".isg-dm{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif} .isg-dm-frame{position:relative} .isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible} .isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%} .isg-dm-name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em} .isg-dm-legend{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111} .isg-dm-keys,.isg-dm-set{display:flex} .isg-dm-col{width:190px} .isg-dm-col .isg-dm-keys,.isg-dm-col .isg-dm-set{flex-direction:column;align-items:flex-start;gap:6px} .isg-dm-row{width:100%} .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px} .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111} .isg-dm-road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-dm-road--on{stroke:none} .isg-dm-by{font:400 12px Roboto,sans-serif;fill:#111} .isg-dm-isle{font:500 12.5px Roboto,sans-serif;fill:#111;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-dm-city{font:700 12.5px Roboto,sans-serif;fill:#111} .isg-dm-next a:hover .isg-dm-by,.isg-dm-next a:focus-visible .isg-dm-by{fill:#000;text-decoration:underline} .isg-dm-go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer} .isg-dm-go:hover,.isg-dm-go:focus-visible{background:#111;color:#fff} .isg-dm-info{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111} .isg-dm-head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px} /* the ISG grid: light lines between rows and columns that cross, never an outer border */ .isg-dm-fact{display:grid;grid-template-columns:104px 1fr} .isg-dm-fact>*{padding:7px 0} .isg-dm-fact>:last-child{padding-left:12px;border-left:1.5px solid #c4c4ca} .isg-dm-fact+.isg-dm-fact{border-top:1.5px solid #c4c4ca} .isg-dm-k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase} .isg-dm-to .isg-dm-k,.isg-dm-pct .isg-dm-k{color:#111;font-size:14px;letter-spacing:0;text-transform:none} .isg-dm-to{grid-template-columns:1fr 92px} .isg-dm-pct{grid-template-columns:52px 1fr} .isg-dm-k a,.isg-dm-head a{color:#111;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px} .isg-dm-k a:hover,.isg-dm-k a:focus-visible,.isg-dm-head a:hover,.isg-dm-head a:focus-visible{text-decoration-thickness:2px} .isg-dm-group+.isg-dm-group,.isg-dm-side .isg-dm-part+.isg-dm-part,.isg-dm-fold .isg-dm-part+.isg-dm-part{margin-top:18px} .isg-dm-split .isg-dm-part:nth-child(2){position:absolute} .isg-dm-foot{display:grid;grid-template-columns:1fr 1fr;column-gap:28px} .isg-dm-more{display:none} .isg-dm-fold{display:block} .isg-dm-fold .isg-dm-more{display:block;width:100%;margin-top:14px} .isg-dm-tight .isg-dm-fact>*{padding:4px 0} .isg-dm-tight .isg-dm-fact>:last-child{padding-left:12px} .isg-dm-side .isg-dm-more{width:100%} .isg-dm-low .isg-dm-title{display:flex;align-items:center;gap:14px} .isg-dm-low .isg-dm-title .isg-dm-go{margin:0;padding:4px 10px;white-space:nowrap} .isg-dm-low .isg-dm-col .isg-dm-keys,.isg-dm-low .isg-dm-col .isg-dm-set{gap:1px} .isg-dm-low .isg-dm-key{line-height:18px}",HOMECSS=".isg-whm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6} .isg-whm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .isg-whm path{stroke:#283362;stroke-width:1.5;fill:none} .isg-whm circle{fill:#283362} .isg-whm a.isg-whp{position:absolute;left:0;top:0;box-sizing:border-box;margin:0;padding:0;border-radius:0;background:#283362;color:#fff!important;font-family:Roboto,Arial,sans-serif;font-weight:500;letter-spacing:.2px;text-align:center;text-decoration:none!important;white-space:nowrap;pointer-events:auto;box-shadow:0 0 0 1.5px #fff;cursor:pointer} .isg-whm a.isg-whp.is-held{background:#fff;color:#283362!important;box-shadow:inset 0 0 0 1.5px #283362} .isg-whm a.isg-whp.is-dot{border-radius:50%} .isg-whm a.isg-whp::after{content:\"\";position:absolute;inset:-7px -3px} .isg-whm a.isg-whp:hover,.isg-whm a.isg-whp.is-on{background:#0C0F24;color:#fff!important;z-index:2} .isg-whm a.isg-whp:focus-visible{outline:2px solid #0C0F24;outline-offset:2px} .isg-whc{position:absolute;z-index:120} .isg-wmap.is-off .isg-whm{display:none} .cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff} /* the lake map and the area map trade places without either being cut away; the two words above them hold still */ .isg-wtabs.is-slide:after{content:\"\";position:absolute;left:0;bottom:0;width:var(--w);height:2px;background:#000;transform:translateX(var(--x));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)} #isg-sec-hero .isg-wtabs.is-slide button{transition:color .2s} #isg-sec-hero .isg-wtabs.is-slide button.is-on{box-shadow:none} #isg-sec-hero .isg-wtabs.is-over{z-index:90} .isg-heromap.is-veil .isg-wmap{display:block!important;pointer-events:none;transition:opacity .34s} .isg-heromap.is-veil.is-thin .isg-wmap{opacity:0} .isg-heromap.is-veil .isg-wmap .isg-whm{display:block} .isg-heromap.isg-cmarea.is-veil .isg-wmap{z-index:58!important} .isg-cmarea > .isg-areafoot{animation:isg-areain .32s .06s both} .isg-cmarea.is-back > .isg-areafoot{animation:none;opacity:0;transition:opacity .2s} @keyframes isg-areain{from{opacity:0}} @media (min-width:992px){.isg-heromap.is-veil{z-index:85;pointer-events:none;transition:opacity .34s}.isg-heromap.is-veil.is-thin{opacity:0}} @media (prefers-reduced-motion:reduce){.isg-wtabs:after,.isg-heromap,.isg-heromap .isg-wmap,.isg-areafoot{transition:none!important;animation:none!important}}",AREACSS="/* phones: arrows, names, dots and cards, as on What's Nearby (Alex 2026-12-23: \"Perfect. Good job\") */ .isg-areafoot{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:60;background:#fff;flex-direction:column} .isg-cmarea > .isg-areafoot{display:flex} .isg-areahead{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0 0} body .isg-sec .isg-areahead button.isg-areaarrow{position:relative;display:flex;flex:0 0 30px;width:30px;height:52px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#eee;color:#0C0F24;box-shadow:none;cursor:pointer} body .isg-sec .isg-areahead button.isg-areaarrow:after{content:\"\";position:absolute;inset:0 -9px} .isg-areaarrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9} .isg-areabar{position:relative;flex:1 1 0;display:flex;gap:0 28px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)} .isg-areabar:before,.isg-areabar:after{content:\"\";flex:0 0 50%} .isg-areabar::-webkit-scrollbar{display:none} body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;min-height:46px;margin:0;padding:0;border:0;background:none;color:#686672;font:500 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer} body .isg-sec .isg-areabar button.is-on{color:#000} .isg-areadots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;margin-top:-8px;padding:0 0 10px;pointer-events:none} .isg-areadots i{width:6px;height:6px;border-radius:50%;background:#b9b9c0} .isg-areadots i.is-on{background:#0C0F24} /* map, names and list are one screen; --area-h is set in fit(). The page's own phone fit writes a height on the box itself, so the least and the most are what hold it */ .isg-cmarea{--list-h:calc(var(--area-h,560px)*.6);overflow:visible!important;min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important} .isg-cmarea > .isg-maplist-map{height:100%!important} .isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 calc(var(--out,0px)*-1);color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif} .isg-areapages:before,.isg-areapages:after{content:\"\";flex:0 0 calc(var(--in) - var(--gap))} .isg-areapages::-webkit-scrollbar{display:none} .isg-areapage{position:relative;flex:0 0 calc(100% - var(--in) - var(--in));box-sizing:border-box;height:100%;background:#eee;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always} .isg-areapage h4.is-same{display:none} .isg-areapage h4.is-same+.isg-amap__row{margin-top:6px!important} @media (max-width:479px){.isg-areapages{--in:26px}} .isg-areapage .isg-amap__list{overflow:visible;padding:0 18px 14px} .isg-areapage .isg-amap__find{padding:16px 18px 0} /* two fingers zoom a phone's map, so it carries no buttons */ .isg-cmarea .mapboxgl-ctrl-group{display:none!important} /* the site's Pinch to zoom prompt belongs to the map, not the list */ .isg-cmarea .isg-pinch{top:calc((100% - var(--list-h))/2)!important} .isg-cmarea .isg-maplegend{display:none!important} .isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 2px)} .isg-cmarea .isg-maplist-pin{display:none!important} .isg-amap{display:none;position:absolute;inset:0;z-index:80;background:#fff;color:#0C0F24;font-family:Roboto,Arial,sans-serif;grid-template:var(--top,56px) minmax(0,1fr)/380px minmax(0,1fr);transition:clip-path .42s cubic-bezier(.3,.7,.2,1)} .isg-amap.is-on{display:grid} .isg-amap__top{grid-column:1/3;display:flex;align-items:center;gap:22px;min-width:0} body .isg-sec .isg-amap__top button.isg-amap__x{flex:0 0 auto;width:44px;height:44px;min-height:0;margin:0 0 0 -13px;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} .isg-amap__bar{display:flex;flex-wrap:nowrap;gap:clamp(14px,1.9vw,26px);min-width:0;overflow-x:auto;scrollbar-width:none} body .isg-sec .isg-amap__bar button{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer} body .isg-sec .isg-amap__bar button:hover{color:#000;background:none} body .isg-sec .isg-amap__bar button.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000} .isg-amap__side{background:#eee;display:flex;flex-direction:column;min-height:0} .isg-amap__find{margin:0;padding:16px 22px 6px} body .isg-sec .isg-amap__find input{width:100%;height:44px;margin:0;padding:0 12px;box-sizing:border-box;border:0;border-radius:0;background:#fff;color:#0C0F24;font:400 16px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;box-shadow:none;-webkit-appearance:none;appearance:none}body .isg-sec .isg-amap .isg-amap__find input:focus,body .isg-sec .isg-amap__find input:focus{outline:0!important;box-shadow:inset 0 -2px 0 #0C0F24} .isg-amap__list{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 22px 14px} .isg-amap__map{position:relative;min-width:0;background:#e4e4e8} .isg-amap__map .mapboxgl-map{position:absolute;inset:0} body .isg-sec .isg-amap__list h4{margin:18px 0 2px!important;padding:0;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24} .isg-amap__list p{margin:16px 0 6px;font:400 14px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left} .isg-amap__list p.isg-amap__src{margin:12px 0 0;font-size:12px;color:#686672} body .isg-sec .isg-amap__list button.isg-amap__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none} body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0} .isg-amap__row span{display:block;min-width:0} .isg-amap__row span+span{flex:0 0 auto;text-align:right} .isg-amap__row b{display:block;font:500 15px/1.3 Roboto,Arial,sans-serif} .isg-amap__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444} .isg-amap__row:hover b,.isg-amap__row.is-on b{text-decoration:underline;text-underline-offset:3px} .isg-amap__row b.isg-amap__min{font-weight:700;text-decoration:none!important} /* Drive Times never scrolls: one line a row (Alex 2026-12-23) */ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padding:6px 0} .is-short .isg-amap__row b{white-space:nowrap} .is-short .isg-amap__row span+span{display:flex;align-items:baseline;gap:10px} .is-short .isg-amap__row span+span i{width:62px} body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px} /* lake pages: Lake Map / Area Map never move, so the names sit on their line in their type, and fade in once the panel is open (Alex 2026-12-23) */ .is-steady .isg-amap__top{align-items:flex-start;padding-right:var(--keep,200px)} .is-steady .isg-amap__map{background:#eee} .is-steady .isg-amap__map > div{opacity:0;transition:opacity .34s} .is-area .is-steady .isg-amap__map > div{opacity:1} body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0} .is-steady .isg-amap__x svg{width:16px;height:16px} body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:flex;align-items:flex-start;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s} body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none} .is-steady .isg-amap__bar button:after{content:\"\";position:absolute;left:0;right:0;top:19px;height:2px;background:#000;transform:scaleX(0);transition:transform .22s} .is-steady .isg-amap__bar button.is-on:after{transform:none} .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s} .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s} @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}} @media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *{transition:none!important}} /* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */ @media (max-width:991px){html:has(.isg-cmarea) body .sp-header .af-header-menu-button.isg-ham{top:68%!important}}";
+(function(){var CSS=".isg-dm{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif} .isg-dm-frame{position:relative} .isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible} .isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%} .isg-dm-name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em} .isg-dm-legend{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111} .isg-dm-keys,.isg-dm-set{display:flex} .isg-dm-col{width:190px} .isg-dm-col .isg-dm-keys,.isg-dm-col .isg-dm-set{flex-direction:column;align-items:flex-start;gap:6px} .isg-dm-row{width:100%} .isg-dm-row .isg-dm-keys,.isg-dm-row .isg-dm-set{flex-flow:row wrap;gap:4px 14px} .isg-dm-key{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-dm-num{font:500 12px Roboto,sans-serif;fill:#111} .isg-dm-road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-dm-road--on{stroke:none} .isg-dm-by{font:400 12px Roboto,sans-serif;fill:#111} .isg-dm-isle{font:500 12.5px Roboto,sans-serif;fill:#111;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-dm-city{font:700 12.5px Roboto,sans-serif;fill:#111} .isg-dm-next a:hover .isg-dm-by,.isg-dm-next a:focus-visible .isg-dm-by{fill:#000;text-decoration:underline} .isg-dm-go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer} .isg-dm-go:hover,.isg-dm-go:focus-visible{background:#111;color:#fff} .isg-dm-info{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111} .isg-dm-head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px} /* the ISG grid: light lines between rows and columns that cross, never an outer border */ .isg-dm-fact{display:grid;grid-template-columns:104px 1fr} .isg-dm-fact>*{padding:7px 0} .isg-dm-fact>:last-child{padding-left:12px;border-left:1.5px solid #c4c4ca} .isg-dm-fact+.isg-dm-fact{border-top:1.5px solid #c4c4ca} .isg-dm-k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase} .isg-dm-to .isg-dm-k,.isg-dm-pct .isg-dm-k{color:#111;font-size:14px;letter-spacing:0;text-transform:none} .isg-dm-to{grid-template-columns:1fr 92px} .isg-dm-pct{grid-template-columns:52px 1fr} .isg-dm-k a,.isg-dm-head a{color:#111;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px} .isg-dm-k a:hover,.isg-dm-k a:focus-visible,.isg-dm-head a:hover,.isg-dm-head a:focus-visible{text-decoration-thickness:2px} .isg-dm-group+.isg-dm-group,.isg-dm-side .isg-dm-part+.isg-dm-part,.isg-dm-fold .isg-dm-part+.isg-dm-part{margin-top:18px} .isg-dm-split .isg-dm-part:nth-child(2){position:absolute} .isg-dm-foot{display:grid;grid-template-columns:1fr 1fr;column-gap:28px} .isg-dm-more{display:none} .isg-dm-fold{display:block} .isg-dm-fold .isg-dm-more{display:block;width:100%;margin-top:14px} .isg-dm-tight .isg-dm-fact>*{padding:4px 0} .isg-dm-tight .isg-dm-fact>:last-child{padding-left:12px} .isg-dm-side .isg-dm-more{width:100%} .isg-dm-low .isg-dm-title{display:flex;align-items:center;gap:14px} .isg-dm-low .isg-dm-title .isg-dm-go{margin:0;padding:4px 10px;white-space:nowrap} .isg-dm-low .isg-dm-col .isg-dm-keys,.isg-dm-low .isg-dm-col .isg-dm-set{gap:1px} .isg-dm-low .isg-dm-key{line-height:18px}",HOMECSS=".isg-whm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6} .isg-whm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .isg-whm path{stroke:#283362;stroke-width:1.5;fill:none} .isg-whm circle{fill:#283362} .isg-whm a.isg-whp{position:absolute;left:0;top:0;box-sizing:border-box;margin:0;padding:0;border-radius:0;background:#283362;color:#fff!important;font-family:Roboto,Arial,sans-serif;font-weight:500;letter-spacing:.2px;text-align:center;text-decoration:none!important;white-space:nowrap;pointer-events:auto;box-shadow:0 0 0 1.5px #fff;cursor:pointer} .isg-whm a.isg-whp.is-held{background:#fff;color:#283362!important;box-shadow:inset 0 0 0 1.5px #283362} .isg-whm a.isg-whp.is-dot{border-radius:50%} .isg-whm a.isg-whp::after{content:\"\";position:absolute;inset:-7px -3px} .isg-whm a.isg-whp:hover,.isg-whm a.isg-whp.is-on{background:#0C0F24;color:#fff!important;z-index:2} .isg-whm a.isg-whp:focus-visible{outline:2px solid #0C0F24;outline-offset:2px} .isg-whc{position:absolute;z-index:120} .isg-wmap.is-off .isg-whm{display:none} .cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff} /* the lake map and the area map trade places without either being cut away; the two words above them hold still */ .isg-wtabs.is-slide:after{content:\"\";position:absolute;left:0;bottom:0;width:var(--w);height:2px;background:#000;transform:translateX(var(--x));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)} #isg-sec-hero .isg-wtabs.is-slide button{transition:color .2s} #isg-sec-hero .isg-wtabs.is-slide button.is-on{box-shadow:none} #isg-sec-hero .isg-wtabs.is-over{z-index:90} .isg-heromap.is-veil .isg-wmap{display:block!important;pointer-events:none;transition:opacity .34s} .isg-heromap.is-veil.is-thin .isg-wmap{opacity:0} .isg-heromap.is-veil .isg-wmap .isg-whm{display:block} .isg-heromap.isg-cmarea.is-veil .isg-wmap{z-index:58!important} .isg-cmarea > .isg-areafoot{animation:isg-areain .32s .06s both} .isg-cmarea.is-back > .isg-areafoot{animation:none;opacity:0;transition:opacity .2s} @keyframes isg-areain{from{opacity:0}} @media (min-width:992px){.isg-heromap.is-veil{z-index:85;pointer-events:none;transition:opacity .34s}.isg-heromap.is-veil.is-thin{opacity:0}} @media (prefers-reduced-motion:reduce){.isg-wtabs:after,.isg-heromap,.isg-heromap .isg-wmap,.isg-areafoot{transition:none!important;animation:none!important}}",AREACSS="/* phones: arrows, names, dots and cards, as on What's Nearby (Alex 2026-12-23: \"Perfect. Good job\") */ .isg-areafoot{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:60;background:#fff;flex-direction:column} .isg-cmarea > .isg-areafoot{display:flex} .isg-areahead{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0 0} body .isg-sec .isg-areahead button.isg-areaarrow{position:relative;display:flex;flex:0 0 30px;width:30px;height:52px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#eee;color:#0C0F24;box-shadow:none;cursor:pointer} body .isg-sec .isg-areahead button.isg-areaarrow:after{content:\"\";position:absolute;inset:0 -9px} .isg-areaarrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9} .isg-areabar{position:relative;flex:1 1 0;display:flex;gap:0 28px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)} .isg-areabar:before,.isg-areabar:after{content:\"\";flex:0 0 50%} .isg-areabar::-webkit-scrollbar{display:none} body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;min-height:46px;margin:0;padding:0;border:0;background:none;color:#686672;font:500 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer} body .isg-sec .isg-areabar button.is-on{color:#000} .isg-areadots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;margin-top:-8px;padding:0 0 10px;pointer-events:none} .isg-areadots i{width:6px;height:6px;border-radius:50%;background:#b9b9c0} .isg-areadots i.is-on{background:#0C0F24} /* map, names and list are one screen; --area-h is set in fit(). The page's own phone fit writes a height on the box itself, so the least and the most are what hold it */ .isg-cmarea{--list-h:calc(var(--area-h,560px)*.6);overflow:visible!important;min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important} .isg-cmarea > .isg-maplist-map{height:100%!important} .isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 calc(var(--out,0px)*-1);color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif} .isg-areapages:before,.isg-areapages:after{content:\"\";flex:0 0 calc(var(--in) - var(--gap))} .isg-areapages::-webkit-scrollbar{display:none} .isg-areapage{position:relative;flex:0 0 calc(100% - var(--in) - var(--in));box-sizing:border-box;height:100%;background:#eee;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always} .isg-areapage h4.is-same{display:none} .isg-areapage h4.is-same+.isg-amap__row{margin-top:6px!important} @media (max-width:479px){.isg-areapages{--in:26px}} .isg-areapage .isg-amap__list{overflow:visible;padding:0 18px 14px} .isg-areapage .isg-amap__find{padding:16px 18px 0} /* two fingers zoom a phone's map, so it carries no buttons */ .isg-cmarea .mapboxgl-ctrl-group{display:none!important} /* the site's Pinch to zoom prompt belongs to the map, not the list */ .isg-cmarea .isg-pinch{top:calc((100% - var(--list-h))/2)!important} .isg-cmarea .isg-maplegend{display:none!important} .isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 2px)} .isg-cmarea .isg-maplist-pin{display:none!important} .isg-amap{display:none;position:absolute;inset:0;z-index:80;background:#fff;color:#0C0F24;font-family:Roboto,Arial,sans-serif;grid-template:var(--top,56px) minmax(0,1fr)/380px minmax(0,1fr);transition:clip-path .42s cubic-bezier(.3,.7,.2,1)} .isg-amap.is-on{display:grid} .isg-amap__top{grid-column:1/3;display:flex;align-items:center;gap:22px;min-width:0} body .isg-sec .isg-amap__top button.isg-amap__x{flex:0 0 auto;width:44px;height:44px;min-height:0;margin:0 0 0 -13px;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} .isg-amap__bar{display:flex;flex-wrap:nowrap;gap:clamp(14px,1.9vw,26px);min-width:0;overflow-x:auto;scrollbar-width:none} body .isg-sec .isg-amap__bar button{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer} body .isg-sec .isg-amap__bar button:hover{color:#000;background:none} body .isg-sec .isg-amap__bar button.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000} .isg-amap__side{background:#eee;display:flex;flex-direction:column;min-height:0} .isg-amap__find{margin:0;padding:16px 22px 6px} body .isg-sec .isg-amap__find input{width:100%;height:44px;margin:0;padding:0 12px;box-sizing:border-box;border:1.5px solid #0C0F24;border-radius:0;background:#fff;color:#0C0F24;font:400 16px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;box-shadow:none;-webkit-appearance:none;appearance:none} .isg-amap__list{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 22px 14px} .isg-amap__map{position:relative;min-width:0;background:#e4e4e8} .isg-amap__map .mapboxgl-map{position:absolute;inset:0} body .isg-sec .isg-amap__list h4{margin:18px 0 2px!important;padding:0;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24} .isg-amap__list p{margin:16px 0 6px;font:400 14px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left} .isg-amap__list p.isg-amap__src{margin:12px 0 0;font-size:12px;color:#686672} body .isg-sec .isg-amap__list button.isg-amap__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none} body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0} .isg-amap__row span{display:block;min-width:0} .isg-amap__row span+span{flex:0 0 auto;text-align:right} .isg-amap__row b{display:block;font:500 15px/1.3 Roboto,Arial,sans-serif} .isg-amap__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444} .isg-amap__row:hover b,.isg-amap__row.is-on b{text-decoration:underline;text-underline-offset:3px} .isg-amap__row b.isg-amap__min{font-weight:700;text-decoration:none!important} /* Drive Times never scrolls: one line a row (Alex 2026-12-23) */ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padding:6px 0} .is-short .isg-amap__row b{white-space:nowrap} .is-short .isg-amap__row span+span{display:flex;align-items:baseline;gap:10px} .is-short .isg-amap__row span+span i{width:62px} body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px} /* lake pages: Lake Map / Area Map never move, so the names sit on their line in their type, and fade in once the panel is open (Alex 2026-12-23) */ .is-steady .isg-amap__top{align-items:flex-start;padding-right:var(--keep,200px)} .is-steady .isg-amap__map{background:#eee} .is-steady .isg-amap__map > div{opacity:0;transition:opacity .34s} .is-area .is-steady .isg-amap__map > div{opacity:1} body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0} .is-steady .isg-amap__x svg{width:16px;height:16px} body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:flex;align-items:flex-start;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s} body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none} .is-steady .isg-amap__bar button:after{content:\"\";position:absolute;left:0;right:0;top:19px;height:2px;background:#000;transform:scaleX(0);transition:transform .22s} .is-steady .isg-amap__bar button.is-on:after{transform:none} .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s} .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s} @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}} @media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *{transition:none!important}} /* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */ @media (max-width:991px){html:has(.isg-cmarea) body .sp-header .af-header-menu-button.isg-ham{top:68%!important}}";
 /* Where road names go, shared by the listing map and the clickable lake map. list: [{name, big, lots, p:[[x, y] px]}] -> [{name, line:[[x, y]]}], the straight line the middle of the letters sits on
    o: size (font px), box, walls [[left, top, right, bottom]], shore points, reach (px from shore, or 0), max, from (the property), own (the name of the road its address is on), stretch (the part of it nearest the property), wet(x, y), over(x, y) and banks (points) for the next lake's water, spots (building points to keep off).
    A name runs beside its own road in one straight line, never bent letter by letter, once. With no open stretch it is left out; only the property's own road then gets a level name beside it.
@@ -22,20 +22,7 @@ function isgOwnRoad(road, address) {
   var loose = find(function (t) { return t.replace(/^ [nsew] /, ' '); });
   return loose.length === 1 ? loose[0] : '';
 }
-/* the work comes in steps, one road at a time, so a page that is already in use can take them between frames (isgSteps); isgRoadNames does it in one go */
-function isgRoadNames(list, o) { return isgSteps(isgRoadSteps(list, o)); }
-/* runs a stepped job: in one go and returns its result, or, with `then`, in slices of about 40 ms with the page free in between. `still` false drops the job */
-function isgSteps(job, then, still) {
-  var s;
-  if (!then) { do s = job.next(); while (!s.done); return s.value; }
-  (function on() {
-    if (still && !still()) return;
-    var t = performance.now();
-    do s = job.next(); while (!s.done && performance.now() - t < 40);
-    if (s.done) then(s.value); else setTimeout(on, 0);
-  })();
-}
-function* isgRoadSteps(list, o) {
+function isgRoadNames(list, o) {
   /* every road drawn must end up named. In turn: names over land; the ones left without room placed first; one shared name for two roads that meet and differ only by N, S, E or W (Pinecrest Rd); names out over the next lake's water */
   function plain(n) { return n.replace(/^[NSEW] /, ''); }
   function meet(a, b) {
@@ -46,34 +33,34 @@ function* isgRoadSteps(list, o) {
   /* a name that has to cross the next lake's shore is half as bad as one on a line */
   function cost(g) { return g.bare.length * 10 + g.reduce(function (n, t) { return n + (t.tie ? 1 : t.rough ? .5 : 0); }, 0); }
   function off(g) { return g.bare.concat(g.filter(function (t) { return t.tie || t.rough; }).map(function (t) { return t.name; })); }
-  function* go(sea) {
+  function go(sea) {
     for (var k = 0; k < 2 && (!best || cost(best) || k === 0); k++) {
-      var got = yield* isgRoadTry(list, o, first, sea);
+      var got = isgRoadTry(list, o, first, sea);
       if (!best || cost(got) < cost(best)) best = got; else if (k) break;
       first = off(got).concat(first).filter(function (n, i, a) { return a.indexOf(n) === i; });
     }
   }
-  yield* go(false);
-  for (var bad = off(best), at = 0; at < bad.length; at++) {
-    var n = bad[at];
-    if (n === o.own || plain(n) === n || off(best).indexOf(n) < 0) continue;
+  go(false);
+  off(best).forEach(function (n) {
+    if (n === o.own || plain(n) === n || off(best).indexOf(n) < 0) return;
     var twin = list.filter(function (r) { return r.name !== n && r.name !== o.own && plain(r.name) !== r.name && plain(r.name) === plain(n) && meet(n, r.name); })[0];
-    if (!twin) continue;
+    if (!twin) return;
     twin = twin.name;
     var was = [list, best, first, o.kept];
     o.kept = Object.assign({}, o.kept, { road: {} });
     list = list.map(function (r) { return r.name === n || r.name === twin ? Object.assign({}, r, { name: plain(n) }) : r; });
     first = [plain(n)].concat(first.filter(function (f) { return f !== n && f !== twin; }));
     best = null;
-    yield* go(false);
+    go(false);
     if (cost(best) >= cost(was[1])) { list = was[0]; best = was[1]; first = was[2]; o.kept = was[3]; }
-  }
-  if (best.bare.length && o.over) yield* go(1);
+  });
+  if (best.bare.length && o.over) go(1);
   /* then the thin line may pass over another road; last, it may meet its road close to where another one joins */
-  if (best.bare.length) yield* go(2);
-  if (best.bare.length) yield* go(3);
+  if (best.bare.length) go(2);
+  if (best.bare.length) go(3);
   /* and in the smaller type, the line a little longer */
-  if (best.bare.length) yield* go(4);
+  if (best.bare.length) go(4);
+  if (o.strict && best.bare.indexOf(o.own) >= 0) { o.strict = false; go(4); }
   return best;
 }
 /* the county data cuts one road into short pieces: pieces of the same name that meet end to end are one line again, the straightest pair first, so a name may run across the cuts */
@@ -133,22 +120,6 @@ function isgNearest(points, most, W, H) {
   at.add = add;
   return at;
 }
-/* the same table for several sets of points at once (up to `most`): at(x, y, no) is how far the nearest point outside set `no` is */
-function isgTwoNearest(sets, most, W, H) {
-  var P = 40, w = Math.ceil((W + 2 * P) / 2) + 1, h = Math.ceil((H + 2 * P) / 2) + 1, far = most * most, one = new Float32Array(w * h).fill(far), two = new Float32Array(w * h).fill(far), who = new Int16Array(w * h).fill(-1), r = Math.ceil(most / 2);
-  sets.forEach(function (runs, n) { runs.forEach(function (pts) { pts.forEach(function (p) {
-    if (!p) return;
-    var x = (p[0] + P) / 2, y = (p[1] + P) / 2, a = Math.max(0, Math.ceil(x - r)), b = Math.min(w - 1, Math.floor(x + r)), c = Math.max(0, Math.ceil(y - r)), d = Math.min(h - 1, Math.floor(y + r));
-    for (var j = c; j <= d; j++) for (var i = a, dy = (j - y) * (j - y), k = j * w + a; i <= b; i++, k++) {
-      var m = 4 * ((i - x) * (i - x) + dy);
-      if (m < one[k]) { if (who[k] !== n) { two[k] = one[k]; who[k] = n; } one[k] = m; } else if (m < two[k] && who[k] !== n) two[k] = m;
-    }
-  }); }); });
-  return function (x, y, no) {
-    var i = Math.round((x + P) / 2), j = Math.round((y + P) / 2), k = j * w + i;
-    return i < 0 || j < 0 || i >= w || j >= h ? most : Math.sqrt(who[k] === no ? two[k] : one[k]);
-  };
-}
 /* free distance around a box (centre, width, height), up to `most`, to lists of points sorted into 16 px squares, so only the few beside the box are read.
    skip: the list left out, unless `but` says its point at that place counts all the same */
 function isgSpots(lists) {
@@ -192,7 +163,7 @@ function isgCurve(pts) {
   }
   return A.map(function (v, i) { return v[4] / v[i]; });
 }
-function* isgRoadTry(list, o, first, sea) {
+function isgRoadTry(list, o, first, sea) {
   var FW = o.box[2], FH = o.box[3];
   if (!o.kept) o.kept = { shore: isgNearest(o.shore, o.reach ? o.reach + 62 : 48, FW, FH), bank: isgNearest(o.banks || [], 24, FW, FH), wet: o.wet, over: o.over, road: {} };
   var K = o.kept, named = isgNearest([], 24, FW, FH);   /* named: how far the names already placed are */
@@ -236,13 +207,8 @@ function* isgRoadTry(list, o, first, sea) {
   order.sort(function (a, b) { var i = first.indexOf(a.name), j = first.indexOf(b.name); return (b === own) - (a === own) || (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.len / a.name.length - b.len / b.name.length; });
   var all = [];
   Object.keys(by).map(function (k) { return by[k]; }).forEach(function (e) { e.runs.forEach(function (p) { p.forEach(function (q) { if (q) all.push(q); }); }); });
-  /* near another road: one table for all of them, holding for every spot its nearest road and the nearest one with another name (this took most of a large map's time road by road) */
-  function other(e, x, y, lim) {
-    var T = K.road[' two'] || (K.road[' two'] = isgTwoNearest(Object.keys(by).map(function (k) { return by[k].runs; }), 16, FW, FH));
-    return T(x, y, e.no) < lim;
-  }
-  Object.keys(by).forEach(function (k, i) { by[k].no = i; });
-  var roadAt = K.all || (K.all = isgNearest(all, 24, FW, FH));
+  function gapTo(n, x, y) { return (K.road[n] || (K.road[n] = isgNearest([].concat.apply([], by[n].runs).filter(Boolean), 40, FW, FH)))(x, y); }
+  var allNames = Object.keys(by), roadAt = K.all || (K.all = isgNearest(all, 24, FW, FH));
   /* is a spot clearly nearer to this road than to any other */
   function owns(e, x, y, w) {
     function gap(q) { return Math.hypot(Math.max(0, Math.abs(q[0] - x) - w / 2), q[1] - y); }
@@ -281,7 +247,7 @@ function* isgRoadTry(list, o, first, sea) {
           if (room < 0) return;
           /* never upside down, never over another road */
           for (var z = 1; z < line.length; z++) if (line[z][0] < line[z - 1][0] - 1.5) return;
-          if (line.some(function (q) { return on ? other(e, q[0], q[1], hh + 2) : roadAt(q[0], q[1]) < hh + 2; })) return;
+          if (line.some(function (q) { return on ? allNames.some(function (m) { return by[m] !== e && gapTo(m, q[0], q[1]) < hh + 2; }) : roadAt(q[0], q[1]) < hh + 2; })) return;
           var score = room - tight * 900 - Math.abs(uy) * 14 + (d < 0 ? 6 : 0) - 8 * (o.spots || []).filter(function (q) { return line.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < hh + 2; }); }).length;
           if (!best || score > best.score) best = { score: score, name: e.name, size: size, on: on, rows: [e.name], line: [line[0], line[line.length - 1]], path: longer(line), cells: line };
         });
@@ -291,8 +257,7 @@ function* isgRoadTry(list, o, first, sea) {
     });
     return best;
   }
-  for (var turn = 0; turn < order.length; turn++) { yield; place(order[turn]); }
-  function place(e) {
+  order.forEach(function (e) {
     if (out.length >= o.max || out.some(function (t) { return t.name === e.name; })) return;
     var best = null, words = e.name.split(' '), forms = [[e.name]];
     /* two lines, never a lone Dr, Rd or N on one of them */
@@ -322,12 +287,12 @@ function* isgRoadTry(list, o, first, sea) {
             /* how far the road bows to each side of that straight line */
             var bow = c.map(function (q) { return (q[1] - my) * ux - (q[0] - mx) * uy; }), lo = Math.min.apply(0, bow), hi = Math.max.apply(0, bow);
             if (hi - lo > (on ? 12 : 16)) continue;
-            (on || !loose ? [1] : e === own ? [1, 1.6, 2.2, 2.8, 3.4] : [1, 1.4]).forEach(function (far) { (on ? [(lo + hi) / 2] : [lo - off * far, hi + off * far]).forEach(function (d, below) {
+            (on || !loose || o.strict ? [1] : e === own ? [1, 1.6, 2.2, 2.8, 3.4] : [1, 1.4]).forEach(function (far) { (on ? [(lo + hi) / 2] : [lo - off * far, hi + off * far]).forEach(function (d, below) {
               var x = mx - uy * d, y = my + ux * d, cells = [];
               if (K.wet(x, y) || (!on && roadAt(x, y) < hh + 2)) return;
               rows.forEach(function (z, r) { var h = (r - split / 2) * 13; for (var t = 0; t <= steps; t++) { var k = (t / steps - .5) * w; cells.push([x + ux * k - uy * h, y + uy * k + ux * h]); } });
               var room = clear(cells, 34, loose, e === own, size);
-              if (room < 0 || cells.some(function (q) { return on ? other(e, q[0], q[1], size * .55 + 1) : roadAt(q[0], q[1]) < hh + 2; })) return;
+              if (room < 0 || cells.some(function (q) { return on ? allNames.some(function (m) { return by[m] !== e && gapTo(m, q[0], q[1]) < size * .55 + 1; }) : roadAt(q[0], q[1]) < hh + 2; })) return;
               /* level and above the line reads best; buildings under the letters read worst */
               var score = room - (hi - lo) * 2 - Math.abs(uy) * 14 + (below ? 0 : 6) - (far - 1) * 30 - split * 10 - 8 * (o.spots || []).filter(function (q) { return cells.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < hh + 2; }); }).length;
               if (!best || score > best.score) best = { score: score, name: e.name, size: size, on: on, rough: loose > 1, rows: rows, line: [[x - ux * w / 2, y - uy * w / 2], [x + ux * w / 2, y + uy * w / 2]], cells: cells };
@@ -352,7 +317,7 @@ function* isgRoadTry(list, o, first, sea) {
             var score = room - fee;
             if (o.banks && o.banks.some(function (q) { return Math.abs(q[0] - c[0]) < ww / 2 + 2 && Math.abs(q[1] - c[1]) < tall + 2; })) score -= 60;
             if (best && score <= best.score) return;
-            if (e !== own && !owns(e, c[0], c[1], ww)) return;
+            if ((e !== own || o.strict) && !owns(e, c[0], c[1], ww)) return;
             best = { score: score, name: e.name, rows: rows, line: [[c[0] - ww / 2, c[1]], [c[0] + ww / 2, c[1]]], cells: cells };
           });
         });
@@ -364,7 +329,7 @@ function* isgRoadTry(list, o, first, sea) {
       (sea > 3 ? [B, small] : [B]).forEach(function (type) { var hh = type * .55, gap = type === B ? 13 : 11.5;
       (sea ? [18, 24, 36, 50, 66, 84, 110, 140] : [18, 24, 36, 50, 66]).forEach(function (reach) { if (!best) forms.forEach(function (rows) {
         var ww = isgWide(rows, type) + 4, tall = hh + (rows.length - 1) * gap / 2;
-        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += 5) if (p[i] && (sea > 2 || !other(e, p[i][0], p[i][1], 12))) for (var a = 0; a < 16; a++) {
+        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += e === own && o.strict !== undefined ? 1 : 5) if (p[i] && (sea > 2 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, p[i][0], p[i][1]) < 12; }))) for (var a = 0; a < 16; a++) {
           var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8), q = p[i], end = [q[0] + dx * reach, q[1] + dy * reach], cells = [];
           /* the line meets the middle of the name's nearest side */
           var flat = Math.abs(dx) > .5, x = end[0] + (flat ? (dx > 0 ? 1 : -1) * (ww / 2 + 2) : 0), y = end[1] + (flat ? 0 : (dy > 0 ? 1 : -1) * (tall + 2));
@@ -374,7 +339,7 @@ function* isgRoadTry(list, o, first, sea) {
           if (room < 0 || cells.some(function (z) { return roadAt(z[0], z[1]) < hh + 3; })) continue;
           for (var t = 6, ok = true; ok && t < reach; t += 3) {
             var lx = q[0] + dx * t, ly = q[1] + dy * t;
-            ok = (afloat || !K.wet(lx, ly)) && (sea || !(o.over && K.over(lx, ly))) && (sea > 1 || !other(e, lx, ly, 5)) && !o.walls.some(function (r) { return lx > r[0] - 3 && lx < r[2] + 3 && ly > r[1] - 3 && ly < r[3] + 3; }) && named(lx, ly) >= hh + 3;
+            ok = (afloat || !K.wet(lx, ly)) && (sea || !(o.over && K.over(lx, ly))) && (sea > 1 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, lx, ly) < 5; })) && (e === own && o.strict && t < 20 || !o.walls.some(function (r) { return lx > r[0] - 3 && lx < r[2] + 3 && ly > r[1] - 3 && ly < r[3] + 3; })) && named(lx, ly) >= hh + 3;
           }
           if (!ok || (best && room <= best.score)) continue;
           for (t = 6; t < reach; t += 5) cells.push([q[0] + dx * t, q[1] + dy * t]);
@@ -384,7 +349,7 @@ function* isgRoadTry(list, o, first, sea) {
       }); }); afloat = false;
     }
     if (best) { out.push(best); best.cells.forEach(named.add); }
-  }
+  });
   /* roads too short to read here: no name found and only a scrap showing */
   out.bare = order.filter(function (e) { return !out.some(function (t) { return t.name === e.name; }); }).map(function (e) { return e.name; });
   out.scraps = Object.keys(by).filter(function (k) { return by[k].len < 120 && !out.some(function (t) { return t.name === k; }); });
@@ -392,7 +357,7 @@ function* isgRoadTry(list, o, first, sea) {
 }
 
 /* Where a highway's sign stands, on both map styles. It never covers water (Alex 2026-12-22: a sign "can't go over where it's covering up important" geography): first a dry spot on its own road, then the same with a smaller sign, then dry land beside the road with a thin line to it.
-   o: at (points on the road), w and h (the sign at full size), box (left, top, right, bottom it stays inside), taken (boxes to keep off), own and near (tests for this lake's water and any other's), score(x, y, w, h). Returns { x, y, w, h, s, tie } or null. */
+   o: beside (also just off the road, for Lake Superior), at (points on the road), w and h (the sign at full size), box (left, top, right, bottom it stays inside), taken (boxes to keep off), own and near (tests for this lake's water and any other's), score(x, y, w, h). Returns { x, y, w, h, s, tie } or null. */
 function isgSignSpot(o) {
   function free(x, y, w, h) {
     return x - w / 2 >= o.box[0] && x + w / 2 <= o.box[2] && y - h / 2 >= o.box[1] && y + h / 2 <= o.box[3]
@@ -409,15 +374,26 @@ function isgSignSpot(o) {
   function offer(x, y, tie) {
     var w = o.w * s, h = o.h * s, c;
     if (!free(x, y, w, h) || !dry(x, y, w + 4, h + 4)) return;
-    c = o.score(x, y, w, h) - (tie ? Math.hypot(x - tie[0], y - tie[1]) : 0);
+    c = o.score(x, y, w, h) - (tie ? Math.hypot(x - tie[0], y - tie[1]) + (o.beside ? 25 : 0) : 0);
     if (!best || c > best.score) best = { score: c, x: x, y: y, w: w, h: h, s: s, tie: tie && [tie, [x, y]] };
   }
-  for (i = 0; i < 3 && !best; i++) { s = [1, .85, .72][i]; o.at.forEach(function (p) { offer(p[0], p[1]); }); }
+  for (i = 0; i < 3 && !best; i++) {
+    s = [1, .85, .72][i];
+    o.at.forEach(function (p, k) {
+      offer(p[0], p[1]);
+      /* beside: a road close along the shore has no room for its sign on the line, so just beside it counts too, touching it or on a short line */
+      if (o.beside && k % 2 === 0) for (var a = 0; a < 8; a++) [8, 14, 20, 27, 34].forEach(function (far) {
+        var dx = Math.cos(a * Math.PI / 4), dy = Math.sin(a * Math.PI / 4), touch = Math.abs(dx * far) < o.w * s / 2 && Math.abs(dy * far) < o.h * s / 2;
+        for (var t = 3; t < far; t += 3) if (o.own(p[0] + dx * t, p[1] + dy * t) || o.near(p[0] + dx * t, p[1] + dy * t)) return;
+        offer(p[0] + dx * far, p[1] + dy * far, touch ? null : p);
+      });
+    });
+  }
   for (i = 0; i < 4 && !best; i++) {
     s = i % 2 ? .75 : 1;
     o.at.forEach(function (p, k) {
       if (k % 3 || p[0] < o.box[0] || p[0] > o.box[2] || p[1] < o.box[1] || p[1] > o.box[3]) return;
-      (i < 2 ? [26, 36, 48, 62] : [18, 80, 100, 125, 150]).forEach(function (far) { for (var a = 0; a < 16; a++) {
+      (o.beside ? [26, 36, 48, 62].slice(0, i < 2 ? 3 : 4) : i < 2 ? [26, 36, 48, 62] : [18, 80, 100, 125, 150]).forEach(function (far) { for (var a = 0; a < 16; a++) {
         var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8);
         for (var t = 3, ok = true; ok && t < far; t += 3) ok = !o.own(p[0] + dx * t, p[1] + dy * t) && !o.near(p[0] + dx * t, p[1] + dy * t);
         if (ok) offer(p[0] + dx * far, p[1] + dy * far, p);
@@ -450,8 +426,9 @@ function isgDepthMap(host, data, home, address, room) {
   var marks = LAND.map(function (p) { return [p, BADGE]; });
   if (home) marks.push([home, PIN]);
   /* the property's own road, and the stretch of it nearest the property: the map always has room for both */
-  var OWN = isgOwnRoad(data.road, address), stretch = [], ROADS = (data.road || []).filter(function (r) { return r[1] || r[3] > 1 || r[0] === OWN; });
+  var OWN = isgOwnRoad(data.road, address), stretch = [], ROADS = (data.road || []).filter(function (r) { return r[0] === OWN || !r[4] && (r[1] || r[3] > 1); });   /* r[4]: a highway that is neither a main road nor a way to the lake (superior-roads.py) */
   if (home && OWN) stretch = nearestStretch(data.road.filter(function (r) { return r[0] === OWN; }), home, 160, 700);
+  var HANG = [];
   var stay = marks.concat(stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
   /* when its name finds no room, the map is laid out again with room kept above, below or beside that stretch, one after the other */
   var WIDE = OWN.length * 6.6 + 22, ROOMS = stretch.length ? [null, [18, 46, 18, 18], [18, 26, 18, 40], [18, 26, WIDE, 18], [WIDE, 26, 18, 18]] : [null],
@@ -501,8 +478,33 @@ function isgDepthMap(host, data, home, address, room) {
   water.forEach(function (r) {
     r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   });
+  if (data.city) HANG = signRoom();
+  stay = HANG.concat(stay);
   stay.forEach(function (m) { var p = m[0]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   var LW = x1 - x0, LH = y1 - y0;
+  /* Lake Superior: land kept free for highway signs. One that only just enters the map hangs from the road it leaves; one that joins two towns stands midway between them, off the shore */
+  function signRoom() {
+    var out = [], runs = {}, towns = data.city.filter(function (c) { return c[0] > x0 && c[0] < x1 && c[1] > y0 - 500 && c[1] < y1 + 500; });
+    function wet(x, y) { return water.some(function (r) { return inside([x, y], r); }) && !islands.some(function (r) { return inside([x, y], r); }); }
+    ROADS.forEach(function (r) { if (/^(US )?Hwy /.test(r[0])) (runs[r[0]] = runs[r[0]] || []).push(r[2]); });
+    Object.keys(runs).forEach(function (k) {
+      var pts = [], p = runs[k][0], n = p.length, best = null;
+      if (runs[k].length === 1 && Math.hypot(p[0] - p[n - 2], p[1] - p[n - 1]) < 2500) { out.push([p[1] < p[n - 1] ? [p[0], p[1]] : [p[n - 2], p[n - 1]], [20, 0, 20, 46], k]); return; }
+      runs[k].forEach(function (p) { for (var i = 0; i < p.length; i += 2) pts.push([p[i], p[i + 1]]); });
+      towns.forEach(function (a, i) { towns.slice(i + 1).forEach(function (b) {
+        var d = Math.hypot(a[0] - b[0], a[1] - b[1]), far = home ? Math.hypot((a[0] + b[0]) / 2 - home[0], (a[1] + b[1]) / 2 - home[1]) : 0;
+        if (![a, b].every(function (t) { return pts.some(function (q) { return Math.hypot(q[0] - t[0], q[1] - t[1]) < 1500; }); })) return;
+        pts.forEach(function (q) {
+          var m = Math.hypot(a[0] - q[0], a[1] - q[1]), o = Math.hypot(b[0] - q[0], b[1] - q[1]), v = Math.abs(m - o) / d + far / 1e5;
+          if (m + o < d * 1.7 && (!best || v < best.v)) best = { v: v, q: q };
+        });
+      }); });
+      if (!best) return;
+      var q = best.q, west = wet(q[0] - 900, q[1]), east = wet(q[0] + 900, q[1]);
+      if (west !== east) out.push([q, west ? [0, 12, 56, 12] : [56, 12, 0, 12], k]);
+    });
+    return out;
+  }
 
   function el(tag, attrs, parent, text) {
     var e = document.createElementNS(NS, tag);
@@ -590,8 +592,8 @@ function isgDepthMap(host, data, home, address, room) {
   var hull;
   /* land kept clear past the lake's farthest points, px: left, top, right, bottom, so short roads close to the shore have room for their names */
   function keepRoom(pad, skirt) {
-    if (pad) stay = marks.concat(stretch.map(function (p, i) { return [p, i === stretch.length >> 1 ? pad : [18, 26, 18, 18]]; }));
-    else stay = marks.concat(stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
+    if (pad) stay = HANG.concat(marks, stretch.map(function (p, i) { return [p, i === stretch.length >> 1 ? pad : [18, 26, 18, 18]]; }));
+    else stay = HANG.concat(marks, stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
     hull = [].concat.apply([], water.map(function (r) { return dense(r, Math.max(LW, LH) / 160); }));
     if (skirt) {
       var q = [].concat.apply([], water), end = function (k, d) { return q.reduce(function (a, b) { return (b[k] - a[k]) * d > 0 ? b : a; }); };
@@ -1102,19 +1104,36 @@ function isgDepthMap(host, data, home, address, room) {
       var m = r.big && r.name.match(/^(?:(County) |US )?Hwy ([A-Z0-9]{1,3})$/);
       if (m) { r.hwy = r.name; r.sign = [m[2], !!m[1]]; }
     });
-    list.filter(function (r, i) { return r.sign && list.every(function (q, j) { return j >= i || q.hwy !== r.hwy; }); }).forEach(function (r) {
+    /* on Lake Superior the land just behind the home is kept for the name of its own road, so that name is never read as the next road's */
+    var yard = data.city && home && OWN && !/Hwy/.test(OWN) ? [[X(home) - 40, Y(home) - 40, X(home) + 40, Y(home) + 62]] : [];
+    /* the sign with the least road to stand on goes first */
+    function short(r) { return data.city && HANG.some(function (h) { return h[2] === r.hwy && h[1][3] > 40; }) ? 0 : 1; }
+    list.filter(function (r, i) { return r.sign && list.every(function (q, j) { return j >= i || q.hwy !== r.hwy; }); }).sort(function (a, b) { return short(a) - short(b); }).forEach(function (r) {
       var bw = r.sign[1] ? 26 : 34, at = [];
       var others = [].concat.apply([], list.filter(function (q) { return (q.hwy || q.name) !== r.hwy; }).map(function (q) { return dense(q.p, 6); }));
       list.filter(function (q) { return q.hwy === r.hwy; }).forEach(function (q) { drawn(q.pen).forEach(function (p) {
         if (p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < L.M && !walls.some(function (b) { return p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]; })) at.push(p);
       }); });
-      var best = held && held[r.hwy] !== undefined ? held[r.hwy] : isgSignSpot({ at: at, w: bw, h: 22, box: [12, 12, W - 12, L.M - 12], taken: walls.map(function (b) { return [b[0] - 24, b[1] - 6, b[2] + 24, b[3] + 6]; }), own: ownWet, near: nextWet,
+      /* on Lake Superior a highway's sign stands midway between two towns it joins, nearest the home first, so it reads as the road from one to the other */
+      var ends = (data.city || []).filter(function (c) {   /* the road passes within a mile of the town */
+        return ROADS.some(function (q) { for (var i = 0; q[0] === r.hwy && i < q[2].length; i += 2) if (Math.hypot(q[2][i] - c[0], q[2][i + 1] - c[1]) < 1500) return true; return false; });
+      }).map(function (c) { return [X([c[0], 0]), Y([0, c[1]])]; }).filter(function (c) { return c[0] > 0 && c[0] < W && c[1] > 0 && c[1] < L.M; });
+      function along(x, y) {
+        var top = 0;
+        ends.forEach(function (a, i) { ends.slice(i + 1).forEach(function (b) {
+          var d = Math.hypot(a[0] - b[0], a[1] - b[1]), p = Math.hypot(a[0] - x, a[1] - y), q = Math.hypot(b[0] - x, b[1] - y);
+          if (d < 60 || p + q > d * 1.7) return;
+          top = Math.max(top, 160 - 120 * Math.abs(p - q) / d - (home ? Math.min(60, Math.hypot((a[0] + b[0]) / 2 - X(home), (a[1] + b[1]) / 2 - Y(home)) * .15) : 0));
+        }); });
+        return top;
+      }
+      var best = held && held[r.hwy] !== undefined ? held[r.hwy] : isgSignSpot({ beside: !!data.city, at: at, w: bw, h: 22, box: [12, 12, W - 12, L.M - 12], taken: walls.map(function (b) { var m = data.city ? 6 : 24; return [b[0] - m, b[1] - 6, b[2] + m, b[3] + 6]; }).concat(yard), own: ownWet, near: nextWet,
         score: function (x, y, w, h) {
           function gap(pts, most) { return pts.reduce(function (n, z) { return Math.min(n, Math.hypot(Math.max(0, Math.abs(z[0] - x) - w / 2), Math.max(0, Math.abs(z[1] - y) - h / 2))); }, most); }
           /* in the open middle of its stretch, not where the map fades into the text beside it */
           var edge = Math.min(x, W - x, y, L.M - y);
           walls.forEach(function (b) { edge = Math.min(edge, Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]))); });
-          return Math.min(edge, 60) * 1.5 + gap(shore, 20) + gap(others, 16) * 2 + gap(rims, 10) * 2 - Math.abs(y - L.M / 2) * .04 - (home && r.hwy === OWN ? Math.hypot(x - X(home), y - Y(home)) * .3 : 0);
+          return along(x, y) + Math.min(edge, 60) * 1.5 + gap(shore, 20) + gap(others, 16) * 2 + gap(rims, 10) * 2 - Math.abs(y - L.M / 2) * .04 - (home && r.hwy === OWN ? Math.hypot(x - X(home), y - Y(home)) * .3 : 0);
         } });
       keep[r.hwy] = best;
       if (best) { signs.push([r, best]); walls.push([best.x - best.w / 2 - 5, best.y - best.h / 2 - 5, best.x + best.w / 2 + 5, best.y + best.h / 2 + 5]); }
@@ -1122,7 +1141,7 @@ function isgDepthMap(host, data, home, address, room) {
     });
     list.forEach(function (r) { if (r.sign) r.name = ''; });
     var names = held ? held[' names'] : isgRoadNames(list, {
-      size: 12, box: [2, 2, W - 2, L.M - 2], walls: walls, shore: shore, reach: 0, every: true, spots: (data.bld || []).map(function (b) { return [X([b[0], 0]), Y([0, b[1]])]; }), max: 99, from: home && [X(home), Y(home)], own: OWN, stretch: stretch.map(function (p) { return [X(p), Y(p)]; }),
+      size: 12, box: [2, 2, W - 2, L.M - 2], walls: walls, shore: shore, reach: 0, every: true, strict: data.city ? true : undefined, spots: (data.bld || []).map(function (b) { return [X([b[0], 0]), Y([0, b[1]])]; }), max: 99, from: home && [X(home), Y(home)], own: OWN, stretch: stretch.map(function (p) { return [X(p), Y(p)]; }),
       wet: inLake(X, Y, W, L.M),
       over: isgWithin(next.map(function (n) { return pixels(n.ring); }), W, L.M),
       banks: rims
@@ -1339,7 +1358,6 @@ function isgDepthMap(host, data, home, address, room) {
   var later; addEventListener('resize', function () { clearTimeout(later); later = setTimeout(draw, 120); });
 }
 var CHAINS=[["Eau Claire Chain of Lakes","/wi/barnes/eau-claire-chain/",[2742700,2742100,2741600]],["Pike Chain of Lakes","/wi/iron-river/pike-chain/",[2903200,2903700,2902900,2903100,2903800,2903600,2902800]],["Butternut Lake & Schnur Lake","/wi/butternut/butternut-schnur-lakes/",[2283300,2284000]],["Phillips Chain of Lakes","/wi/phillips/phillips-chain/",[2239300,2240100,2239400,2240000]],["Pike Lake Chain","/wi/park-falls/pike-lake-chain/",[2267800,2268300,2268500,2268600]],["Chetek Chain of Lakes","/wi/chetek/chetek-chain/",[2094100,2094000,2094300,2094600,2089500,2089700]],["Big Chetac and Birch Lakes","/wi/birchwood/big-chetac-birch-lakes/",[2113300,2113000]],["Red Cedar Chain of Lakes","/wi/birchwood/red-cedar-chain/",[2109600,2109800,2112800]],["Lost Land and Teal Lakes","/wi/hayward/lost-land-teal-lakes/",[2418600,2417000]],["Round and Little Round Lakes","/wi/hayward/round-little-round-lakes/",[2395600,2395500]],["Island Chain of Lakes","/wi/weyerhaeuser/island-chain/",[2350200,2350500,2350400,2350600]]];
-var BIGCSS=".isg-lbig{position:absolute;left:0;right:0;top:0;z-index:80;background:#fff;box-shadow:0 0 0 7px #fff;color:#0C0F24} .isg-lbig::after{content:'';position:absolute;left:-7px;right:-7px;top:100%;height:34px;background:linear-gradient(#fff 24%,rgba(255,255,255,0))} .isg-lbig span{position:absolute;left:32px;top:0;font:800 15px/1.2 Manrope,Arial,sans-serif;letter-spacing:0} body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:44px;height:var(--strip,30px);min-height:0;margin:0;padding:1px 0 0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:flex-start;justify-content:center;box-shadow:none;cursor:pointer} .isg-lbx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6} .isg-heromap.is-lbig{z-index:85} #isg-sec-hero .isg-wtabs.is-over{z-index:90} .isg-wmap.is-big{cursor:grab;touch-action:none!important;z-index:60} .isg-wmap.is-big>svg{touch-action:none!important} .isg-wmap.is-drag,.isg-wmap.is-drag *{cursor:grabbing!important;user-select:none} /* names, signs, numbers and prices step out while the map grows or shrinks, and come back once it stands */ .isg-wmap :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){transition:opacity .22s} .isg-wmap.is-lbmove :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){opacity:0!important;transition:opacity .08s} /* while only the road names are missing */ .isg-wmap.is-lbsoon :is(.isg-wrn,.isg-wtie,.isg-wdp,.isg-wdn){opacity:0!important} body .isg-sec .isg-wmap button.isg-lbgo{position:absolute;right:4px;top:4px;left:auto;bottom:auto;z-index:8;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:none;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;opacity:.62;transition:opacity .15s,transform .15s} body .isg-sec .isg-heromap .isg-wmap button.isg-lbgo:focus:not(:focus-visible),body .isg-sec .isg-lbzoom button:focus:not(:focus-visible),body .isg-sec .isg-lbig button:focus:not(:focus-visible){outline:0!important} body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.1)} body .isg-sec .isg-wmap button.isg-lbgo:focus-visible,body .isg-sec .isg-lbzoom button:focus-visible{outline-offset:-3px!important} body .isg-sec .isg-wmap.is-big button.isg-lbgo,body .isg-sec .isg-wmap.is-big button.isg-lbgo:hover{right:6px;top:6px;width:36px;height:42px;background:#fff;opacity:1;transform:none} .isg-lbgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter} .isg-lbzoom{position:absolute;right:6px;top:48px;z-index:8;display:none;flex-direction:column;background:#fff} body .isg-sec .isg-lbzoom button{width:36px;height:36px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} body .isg-sec .isg-lbzoom button:disabled{color:#b9b9c0;cursor:default} body .isg-sec .isg-lbzoom button.isg-lbback{display:none} body .isg-sec .is-in .isg-lbzoom button.isg-lbback{display:flex} .isg-lbzoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2} .isg-wmap.is-big .isg-wi__reset{display:none!important} @media (min-width:992px){body .isg-sec .isg-wmap button.isg-lbgo{display:flex}.isg-wmap.is-big .isg-lbzoom{display:flex}.isg-wmap:not(.is-big)>svg{cursor:zoom-in}}";
 /* Area guide lake pages (/wi/{lake}-{wbic}/): the page's own lake on the clickable map gets its depth lines, each with its depth in feet written on it.
    Lines are white on the navy lake, under every name, and take no taps, so hover, tap and pinch work as before.
    A lake file with roads also gets the area guide style of the listing map (Alex 2026-12-22): the view closes in on the lake, roads in white with their names, buildings by the shore, and every lake name inside its own lake or right beside it.
@@ -1478,11 +1496,6 @@ function isgLakeMapDepth(get, chain, wtm) {
     }
     return o;
   }
-  /* the height a phone's map needs, from the lake's outline alone */
-  function least(map, many) {
-    var q = [].concat.apply([], [].concat.apply([], map.mb.map(function (m) { return rings(m[3]); }))), span = function (k) { var v = q.map(function (p) { return p[k]; }); return Math.max.apply(0, v) - Math.min.apply(0, v); }, r = span(1) / span(0);
-    return function (w) { return Math.round(many ? Math.max(w * .72, Math.min(w * 1.2, w * r / 1.3)) : Math.max(w * .5, Math.min(Math.max(w * .74, 340), w * r / 1.75))); };
-  }
   /* The surroundings: view, roads, buildings and names. Returns the function that sets the view and places the names for the size on screen. */
   /* many: the page shows several lakes (a chain), so each of them is named on its own water */
   function around(svg, map, lakes, many, homes) {
@@ -1537,13 +1550,6 @@ function isgLakeMapDepth(get, chain, wtm) {
       el('text', { x: x, y: y + 12, 'font-size': 34, 'font-weight': 700, fill: '#0C0F24', 'text-anchor': 'middle' }, g).textContent = h.ref;
       g.__line = h.line;
     });
-    var sides = el('g', { 'pointer-events': 'none' }, svg);
-    [[0, 0], [1, map.w]].forEach(function (e) {
-      var gr = el('linearGradient', { id: 'isg-wside' + e[0], x1: e[0], x2: 1 - e[0], y1: 0, y2: 0 }, sides);
-      el('stop', { offset: 0, 'stop-color': '#eee' }, gr); el('stop', { offset: 1, 'stop-color': '#eee', 'stop-opacity': 0 }, gr);
-      el('rect', { x: e[0] ? e[1] - 180 : -1, y: -10, width: 181, height: map.h + 20, fill: 'url(#isg-wside' + e[0] + ')' }, sides);
-      el('rect', { x: e[0] ? e[1] - 1 : -4000, y: -4000, width: 4001, height: 12000, fill: '#eee' }, sides);
-    });
     var names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none' }, svg);
     [].forEach.call(svg.querySelectorAll('g.isg-wcn'), function (g) { g.remove(); });
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
@@ -1569,9 +1575,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       var h = Math.max(tall * (many ? 1.07 : low ? 1.12 : 1.2), (y1 - y0) * 1.1, wide * (many ? 1.12 : 1.26) * b.height / b.width), w = h * b.width / b.height;
       w *= out; h *= out;
       /* never past the edge of what the page's map holds */
-      var most = Math.min(1, svg.__isgBig ? 1 : map.W / w, map.HH / h); w *= most; h *= most;
-      /* the large map on a wide screen can show more ground than the map holds: it stands in the middle and its sides fade out */
-      function seat() { return [w > map.W ? (map.W - w) / 2 : Math.max(0, Math.min(map.W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(map.HH - h, (y0 + y1 - h) / 2)), w, h]; }
+      var most = Math.min(1, map.W / w, map.HH / h); w *= most; h *= most;
+      function seat() { return [Math.max(0, Math.min(map.W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(map.HH - h, (y0 + y1 - h) / 2)), w, h]; }
       var at = seat(), rim = 14 / b.width * w;
       /* a home for sale just past the edge is taken in, as long as the lake keeps most of its size */
       var past = homes.list.filter(function (o) { return o.p[0] < at[0] + rim || o.p[0] > at[0] + w - rim || o.p[1] < at[1] + rim || o.p[1] > at[1] + h - rim; });
@@ -1581,7 +1586,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           if (o.p[0] < at[0] - room || o.p[0] > at[0] + w + room || o.p[1] < at[1] - room || o.p[1] > at[1] + h + room) return;
           x0 = Math.min(x0, o.p[0] - rim * 2); x1 = Math.max(x1, o.p[0] + rim * 2); y0 = Math.min(y0, o.p[1] - rim * 2); y1 = Math.max(y1, o.p[1] + rim * 2);
         });
-        var H = Math.max(h, y1 - y0, (x1 - x0) * b.height / b.width), grow = Math.min(H / h, 1.3, svg.__isgBig ? 9 : map.W / w, map.HH / h);
+        var H = Math.max(h, y1 - y0, (x1 - x0) * b.height / b.width), grow = Math.min(H / h, 1.3, map.W / w, map.HH / h);
         if (H / h > 1.3) { x0 = X0; y0 = Y0; x1 = X1; y1 = Y1; } else { w *= grow; h *= grow; }
         at = seat();
       }
@@ -1590,87 +1595,52 @@ function isgLakeMapDepth(get, chain, wtm) {
     map.W = map.W || map.w; map.HH = map.HH || map.h;
     /* phones: a tall lake asks the first-screen fit for a taller map, so it is not drawn small in a low strip */
     (function () {
-      svg.__isgLeast = least(map, many);
+      var q = [].concat.apply([], own), span = function (k) { var v = q.map(function (p) { return p[k]; }); return Math.max.apply(0, v) - Math.min.apply(0, v); };
+      svg.__isgLeast = function (w) { return Math.round(many ? Math.max(w * .72, Math.min(w * 1.2, w * span(1) / span(0) / 1.3)) : Math.max(w * .5, Math.min(Math.max(w * .74, 340), w * span(1) / span(0) / 1.75))); };
       if (window.isgLakeFit) window.isgLakeFit();
     })();
     var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
-    var early = null, late = null, turn = 0, busy = false, next1 = [], cover = null, best = null;
+    var turn = 0, busy = false, next1 = null, cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
-    run.view = function (w, h) { return view({ width: w, height: h }, 1); };
-    /* everyone who asked while the map was being laid out hears when it stands */
-    function after(done) { if (done && next1.indexOf(done) < 0) next1.push(done); }
-    /* the small map and the large one each stay as they were laid out, names, signs, prices and all, so going back to one is not laid out again */
-    run.keep = function () {
-      return busy ? null : { was: [lastW, lastH, lastT, lastN, home.slice(), best, shy, first, map.w, map.h], at: homes.at, full: svg.__isgFull,
-        all: [].map.call(svg.querySelectorAll('*'), function (e) { return [e, [].map.call(e.attributes, function (a) { return [a.name, a.value]; }), [].slice.call(e.childNodes)]; }) };
-    };
-    run.back = function (k) {
-      turn++; busy = false; next1 = []; if (cover) { cover.remove(); cover = null; }
-      var w = k.was; lastW = w[0]; lastH = w[1]; lastT = w[2]; lastN = w[3]; home = w[4].slice(); best = w[5]; shy = w[6]; first = w[7]; map.w = w[8]; map.h = w[9]; svg.__isgFull = k.full;
-      k.all.forEach(function (q) {
-        var e = q[0], had = {};
-        q[1].forEach(function (a) { had[a[0]] = 1; if (e.getAttribute(a[0]) !== a[1]) e.setAttribute(a[0], a[1]); });
-        [].slice.call(e.attributes).forEach(function (a) { if (!had[a.name]) e.removeAttribute(a.name); });
-        if (e.childNodes.length !== q[2].length || q[2].some(function (c, i) { return e.childNodes[i] !== c; })) e.replaceChildren.apply(e, q[2]);
-      });
-      if (svg.__isgSetF) svg.__isgSetF(home);
-      homes.at = k.at; homes.draw();
-    };
-    /* the other size starts from no earlier result */
-    /* the large map: `a` runs once lakes, signs and prices stand, `b` just before the road names are written (they are worked out in between) */
-    run.steps = function (a, b) { early = a; late = b; };
-    run.fresh = function () { best = null; shy = []; first = []; };
-    return run;
-    function run(done) {
+    return function (done) {
       var b = svg.getBoundingClientRect();
       if (b.width < 100) return;
       /* the page adds its town names late, once its own data is in */
       var towns = svg.querySelectorAll('text.isg-wl--zn').length;
-      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && homes.list.length === lastN && home) { if (busy) after(done); else if (done) done(); return; }
+      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && homes.list.length === lastN && home) { if (busy) next1 = done || next1; else if (done) done(); return; }
       lastW = b.width; lastH = b.height; lastT = towns; lastN = homes.list.length;
       /* as close as every road and lake can still be named; each step back shows a little more land; on a small screen road names go a size down last */
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
       /* several lakes at once: the frame is theirs, and one layout is slow enough on a phone */
       many && (tries = [[1, 12], [1, 10.5]]);
-      /* the large map keeps the view it grew to, and has room for its names */
-      if (svg.__isgBig) tries = [[1, 12]];
       /* the order they are tried in: most likely winner first, measured on eight lakes at phone and computer size. A slow phone stops once it has spent half a second
          and keeps the best so far, since eight layouts held the finished map back about four seconds there (Alex 2026-12-23: "the load times on these lake maps are
          insanely long"). A map laid out before starts from what won last time and stops if it names as much */
-      var order = svg.__isgBig ? [0] : many ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
+      var order = many ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
       if (best) { order.splice(order.indexOf(best[0]), 1); order.unshift(best[0]); }
       var left = tries.map(function () { return 1e9; }), asks = [[]], wants = [best ? best[2] : []], keep = [], kept = [], me = ++turn, still = cover || svg.cloneNode(true);
-      busy = true; after(done);
-      /* while the large map is up the visitor is already using the page: the work goes in slices, so nothing stops */
-      function pass(t, then) { var job = lay(b, t[0], t[1]); if (svg.__isgBig) isgSteps(job, then, function () { return me === turn; }); else then(isgSteps(job)); }
+      busy = true; next1 = done || next1;
       function step(i) {
         if (me !== turn) return;
         var n = order[i], enough = i > 1 && performance.now() - began > 500 || i === 1 && best && left[last] <= best[1];
         if (i < tries.length && !enough) {
-          shy = asks[i]; first = wants[i];
-          pass(tries[n], function (short) {
-            left[n] = short; last = n; keep[n] = shy; kept[n] = first;
-            wants[i + 1] = first.concat((svg.getAttribute('data-lone') || '').split(', ').filter(function (n) { return n && first.indexOf(n) < 0; }));
-            /* the next try keeps the prices away from every road this one could not name */
-            asks[i + 1] = shy.concat((svg.getAttribute('data-bare') || '').split(', ').filter(function (n) { return n && shy.indexOf(n) < 0; }));
-            if (!short) return stand();
-            if (!svg.__isgBig) lid();
-            setTimeout(function () { step(i + 1); }, 0);
-          });
-        } else {
-          var win = left.indexOf(Math.min.apply(0, left)), t = tries[win];
-          if (win === last) stand(); else { shy = keep[win]; first = kept[win]; pass(t, stand); }
-        }
-      }
-      function stand() {
-        var n = left.indexOf(Math.min.apply(0, left)); best = [n, left[n], kept[n]];
+          shy = asks[i]; first = wants[i]; left[n] = lay(b, tries[n][0], tries[n][1]); last = n; keep[n] = shy; kept[n] = first;
+          wants[i + 1] = first.concat((svg.getAttribute('data-lone') || '').split(', ').filter(function (n) { return n && first.indexOf(n) < 0; }));
+          /* the next try keeps the prices away from every road this one could not name */
+          asks[i + 1] = shy.concat((svg.getAttribute('data-bare') || '').split(', ').filter(function (n) { return n && shy.indexOf(n) < 0; }));
+          if (left[n]) {
+            lid();
+            return setTimeout(function () { step(i + 1); }, 0);
+          }
+        } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; if (win !== last) { shy = keep[win]; first = kept[win]; lay(b, t[0], t[1]); } }
+        n = left.indexOf(Math.min.apply(0, left)); best = [n, left[n], kept[n]];
         /* the phone page crops its map from this view each time it fits the first screen */
         svg.__isgFull = home.slice();
         homes.draw();
-        busy = false; early = late = null;
-        var go = next1; next1 = [];
+        busy = false;
+        var go = next1; next1 = null;
         if (cover) { lift(cover); cover = null; }
-        go.forEach(function (f) { f(); });
+        if (go) go();
       }
       /* the picture the visitor has been looking at stays on top while the names are worked out */
       function lid() {
@@ -1679,10 +1649,10 @@ function isgLakeMapDepth(get, chain, wtm) {
         [].forEach.call(cover.querySelectorAll('[id]'), function (e) { var old = 'url(#' + e.id + ')'; e.id += '-still'; [].forEach.call(cover.querySelectorAll('[mask],[clip-path],[fill]'), function (u) { ['mask', 'clip-path', 'fill'].forEach(function (k) { if (u.getAttribute(k) === old) u.setAttribute(k, 'url(#' + e.id + ')'); }); }); });
         svg.parentNode.insertBefore(cover, svg.nextSibling);
       }
-      if (seen() && !svg.__isgBig) lid();
+      if (seen()) lid();
       step(0);
-    }
-    function seen() { return !document.hidden && !document.documentElement.classList.contains('isg-area-hold') && !svg.closest('.isg-hmw,.isg-lkv'); }
+    };
+    function seen() { return !document.hidden && !document.documentElement.classList.contains('isg-area-hold') && !svg.closest('.isg-hmw'); }
     /* the finished map takes over without a jump: the picture on top glides to the new view as it fades, so the lake is one lake all the way
        (Alex dislikes a map that shifts after it shows). Only the picture moves; the map under it is being measured and stands still */
     function lift(old) {
@@ -1695,17 +1665,14 @@ function isgLakeMapDepth(get, chain, wtm) {
       run.onfinish = run.oncancel = function () { old.remove(); };
       [].forEach.call(svg.parentNode.querySelectorAll('.isg-whm'), function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' }); });
     }
-    /* the map's own buttons (lake-big.js) keep their corners */
-    function corners(W, H) { return !window.matchMedia('(min-width: 992px)').matches ? [] : [[W - 46, 0, W, svg.__isgBig ? 162 : 46]]; }
-    function* lay(b, out, type) {
+    function lay(b, out, type) {
       home = view(b, out);
       map.w = home[2]; map.h = home[3];
-      sides.style.display = svg.__isgBig && home[2] > map.W ? '' : 'none';
       if (svg.__isgSetF) svg.__isgSetF(home); else svg.setAttribute('viewBox', home.map(function (q) { return Math.round(q * 10) / 10; }).join(' '));
       var k = b.width / home[2], W = b.width, H = b.height;
       function px(p) { return [(p[0] - home[0]) * k, (p[1] - home[1]) * k]; }
       function all(rs) { return rs.map(function (r) { return r.map(px); }); }
-      var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = corners(W, H), put1 = {};
+      var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = [], put1 = {};
       var mineWet = isgWithin(mine, W, H), nearWet = isgWithin([].concat.apply([], near.map(function (o) { return o.rings; })), W, H);
       function wet(x, y) { return mineWet(x, y) || nearWet(x, y); }
       names.textContent = '';
@@ -1771,7 +1738,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         return best;
       }
       /* homes for sale first: every name and sign keeps off their prices */
-      if (homes.list.length) homes.seat(px, W, H, { taken: corners(W, H), wet: nearWet, own: mineWet, shy: shy.length && isgSpots([[].concat.apply([], roads.filter(function (r) { return shy.indexOf(r.name) >= 0; }).map(function (r) { return fine(r.p.map(px), 5, true); }))]), paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
+      if (homes.list.length) homes.seat(px, W, H, { taken: [], wet: nearWet, own: mineWet, shy: shy.length && isgSpots([[].concat.apply([], roads.filter(function (r) { return shy.indexOf(r.name) >= 0; }).map(function (r) { return fine(r.p.map(px), 5, true); }))]), paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
         .forEach(function (s) { taken.push(s.r); if (!s.dot) for (var t = 0; t <= 1; t += .25) { var x = s.a[0] + (s.e[0] - s.a[0]) * t, y = s.a[1] + (s.e[1] - s.a[1]) * t; taken.push([x - 4, y - 4, x + 4, y + 4]); } });
       /* a county the last try had no room for goes in ahead of the roads; the rest take what the other names leave (see the end) */
       if (window.ISG && ISG.water && ISG.water.labels && lined) ISG.water.labels();
@@ -1833,7 +1800,6 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (many) { var bank = [].concat.apply([], mine).filter(function (p, i) { return i % 6 === 0; }); near.forEach(function (o) { o.far = Math.floor(Math.min.apply(0, [].concat.apply([], o.rings).filter(function (p, i) { return i % 4 === 0; }).map(function (p) { return bank.reduce(function (m, q) { return Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])); }, 1e9); })) / 60); }); }
       every.forEach(function (o) { o.pts = [].concat.apply([], o.rings.map(function (r) { return fine(r, 5); })); o.seen = o.pts.filter(function (p) { return p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H; }); });
       var shores = isgSpots(every.map(function (o) { return o.pts; }).concat(many ? [] : [[].concat.apply([], mine.map(function (r) { return fine(r, 5); }))]));
-      yield;
       every.filter(function (o) { return o.name && o.seen.length > 8; }).sort(function (a, b) { return (b.own ? 1 : 0) - (a.own ? 1 : 0) || (a.far || 0) - (b.far || 0) || b.seen.length - a.seen.length; }).forEach(function (o) {
           var forms = rowsOf(o.name), at = inside(o.rings, forms, 12, 3), me = every.indexOf(o), calm = dry(o.name), seen = isgSpots([o.seen]), c = mid(o.seen);
           if (!at && o.own) at = inside(o.rings, forms, 12, 1) || along(o.rings, forms, 12) || along(o.rings, forms, 10.5);
@@ -1891,12 +1857,9 @@ function isgLakeMapDepth(get, chain, wtm) {
       var list = roads.map(function (r) { return { name: r.name, big: 0, lots: r.lots, p: r.p.map(px), pen: r.pen }; });
       /* highways carry a badge; here they only keep names and lines off them */
       badges.forEach(function (g) { g.line.forEach(function (l) { list.push({ name: '', big: 1, lots: 0, p: l.map(px) }); }); });
-      if (svg.__isgBig && early) { homes.draw(); early(); }
-      yield;
-      var got = yield* isgRoadSteps(list, { size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return fine(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
+      var got = isgRoadNames(list, { size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return fine(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
         banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
-      if (svg.__isgBig && late) late();
       list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; });
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
@@ -1961,23 +1924,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     lakes.forEach(function (d) { d.lines.forEach(function (l) { if (all.indexOf(l[0]) < 0) all.push(l[0]); }); });
     all.sort(function (a, b) { return a - b; });
     var g = el('g', { 'class': 'isg-wdl', 'pointer-events': 'none' }), mask = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -4000, y: -4000, width: 12000, height: 12000 }, g);
-    /* Several lakes at once stand small on a computer's page, and their dashed lines and numbers ran together there (Alex 2026-12-24, on the Pike chain:
-       "the bathymetry just looks bad ... It's all too small"). There each lake is shaded instead, light at the shore and darker with every line, and the lines
-       and numbers come in on the large map */
-    var soft = !!chain && window.matchMedia('(min-width: 992px)').matches, tint = null;
-    if (soft) {
-      var cp = el('clipPath', { id: id + '-c' }, g);
-      map.mb.forEach(function (m) { el('path', { d: m[3], 'clip-rule': 'evenodd' }, cp); });
-      tint = el('g', { 'class': 'isg-wds', 'clip-path': 'url(#' + id + '-c)' }, g);
-      map.mb.forEach(function (m) { el('path', { d: m[3], fill: '#8fa6e8', 'fill-opacity': .42, 'fill-rule': 'evenodd' }, tint); });
-    }
-    var pens = el('g', { mask: 'url(#' + id + ')', 'class': 'isg-wdp' }, g), nums = el('g', {}, g);
+    var pens = el('g', { mask: 'url(#' + id + ')' }, g), nums = el('g', {}, g);
     lakes.forEach(function (d, lake) {
       d.shore.forEach(function (r) { walls.push({ lake: lake, ring: ring(d, r, pj) }); });
-      if (tint) all.forEach(function (v) {
-        var same = d.lines.filter(function (l) { return l[0] === v; });
-        if (same.length) el('path', { fill: '#0C0F24', 'fill-opacity': .36, 'fill-rule': 'evenodd', d: same.map(function (l) { return 'M' + ring(d, l[1], pj).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }).join('') }, tint);
-      });
       d.lines.forEach(function (l) {
         var r = ring(d, l[1], pj);
         lines.push({ lake: lake, depth: l[0], ring: r, pen: el('path', Object.assign({ d: 'M' + r.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z' }, pen(all.indexOf(l[0]))), pens) });
@@ -2023,8 +1972,6 @@ function isgLakeMapDepth(get, chain, wtm) {
         return o;
       }
       thin(k);
-      var lite = soft && !svg.__isgBig;
-      pens.style.display = lite ? 'none' : '';
       nums.textContent = ''; mask.textContent = '';
       el('rect', { x: -4000, y: -4000, width: 12000, height: 12000, fill: '#fff' }, mask);
       [].forEach.call(svg.querySelectorAll('text, g.isg-wb'), function (t) {
@@ -2038,7 +1985,6 @@ function isgLakeMapDepth(get, chain, wtm) {
       });
       [].forEach.call(box.querySelectorAll('.isg-whp'), function (t) { var r = t.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); });
       var pts = lines.map(function (l) { return px(l.ring); }), shore = walls.map(function (w) { return px(w.ring); }), hw = size * .62, hh = size * .5;
-      if (lite) return;
       /* free distance around a number's box */
       var round = lakes.map(function (d, lake) {
         return isgSpots(pts.map(function (p, n) { return !lines[n].off && lines[n].lake === lake ? p : []; }).concat([[].concat.apply([], shore.filter(function (w, n) { return walls[n].lake === lake; }))]));
@@ -2067,7 +2013,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         var X = (best.x - ctm.e) / k, Y = (best.y - ctm.f) / k, w = (hw + 1.5) / k, h = (hh + 1.5) / k;
         taken.push([best.x - hw - 6, best.y - hh - 6, best.x + hw + 6, best.y + hh + 6]);
         el('rect', { x: X - w, y: Y - h, width: 2 * w, height: 2 * h, fill: '#000' }, mask);
-        el('text', { x: X, y: Y + size * .36 / k, 'font-size': size / k, 'font-weight': 500, 'font-family': 'Roboto, sans-serif', fill: '#fff', 'text-anchor': 'middle', 'class': 'isg-wdn', 'data-w': svg.getAttribute('viewBox').split(' ')[2] }, nums).textContent = v;
+        el('text', { x: X, y: Y + size * .36 / k, 'font-size': size / k, 'font-weight': 500, 'font-family': 'Roboto, sans-serif', fill: '#fff', 'text-anchor': 'middle', 'class': 'isg-wdn' }, nums).textContent = v;
       });
     }
     /* what the layout depends on: the same picture as last time is left as it is, since placing every name again costs a slow computer up to a second */
@@ -2078,16 +2024,12 @@ function isgLakeMapDepth(get, chain, wtm) {
       return n.join();
     }
     var due = 0, seen = '';
-    function again() { if (svg.__isgHold || look() === seen) return; place(); seen = look(); }
+    function again() { if (look() === seen) return; place(); seen = look(); }
     function soon() { clearTimeout(due); due = setTimeout(again, 150); }
     place(); seen = look();
     /* the page finishes its names and crop a little later; a zoom or a new crop changes the view box */
     [600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(again, t); });
     homes.ready.then(function () { place(); seen = look(); });
-    /* the large map on computers (lake-big.js) */
-    if (set.view) isgLakeBig(svg, {
-      keep: function () { var k = set.keep(); if (k) k.seen = seen; return k; }, back: function (k) { set.back(k); seen = k.seen; }, fresh: set.fresh,
-      name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, relay: function (done, a, b) { set.steps(a, b); set(function () { if (look() !== seen) { number(); seen = look(); } done(); }); } });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }
@@ -2095,29 +2037,15 @@ function isgLakeMapDepth(get, chain, wtm) {
     var W = window.ISG && window.ISG.water, rec = W && W.rec, svg = document.querySelector('.isg-wmap__svg');
     if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 50); return; }
     if (svg.querySelector('.isg-wdl')) return;
-    isgLakeVeil();
     var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
     isgLakeArea(svg, rec.map, wtm);
     (chain ? get('chain-' + chain + '.json') : Promise.resolve(null)).then(function (c) { whole = c; return get('index.json'); }).then(function (ix) {
       return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return ix && ix[k] && a.indexOf(k) === i; })
         .map(function (k) { return get(k + '.json'); }));
-    }).then(function (d) {
-      /* phones: the map's height is settled now, before the wait for homes and town names, so a slow phone never shows the page and then grows the map (2026-12-24) */
-      var got = d.filter(Boolean);
-      if (got.length && (chain ? whole : got.some(function (x) { return x.road; }))) svg.__isgLeast = least(rec.map, !!chain);
-      svg.__isgSized = 1;
-      return soon.then(function () { return d; });
-    }).then(function (d) {
+    }).then(function (d) { return soon.then(function () { return d; }); }).then(function (d) {
       /* the page picks the place for its town names from the map as it stands: they go on before the depth map changes the view, or they land in odd places */
-      /* many lakes have no town name in view: once the page has been through its list there is nothing left to wait for (it cost 1.2 s, 2026-12-24) */
-      return new Promise(function (go) {
-        var asked = false, over = false;
-        (function named(n) {
-          if (W.__tw && !asked && window.ISG.mapData) { asked = true; window.ISG.mapData(function () { over = true; }); }
-          if (n < 1 || over || svg.querySelector('text.isg-wl--zn')) go(d); else setTimeout(function () { named(n - 1); }, 40);
-        })(30);
-      });
+      return new Promise(function (go) { (function named(n) { if (n < 1 || svg.querySelector('text.isg-wl--zn')) go(d); else setTimeout(function () { named(n - 1); }, 40); })(30); });
     }).then(function (d) {
       d = d.filter(Boolean);
       if (svg.querySelector('.isg-wdl')) return;
@@ -2127,12 +2055,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       }
       function go() { draw(svg, rec.map, d, whole, homes); setTimeout(isgLakeShow, 1500); }
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
-      function held() { return document.documentElement.classList.contains('isg-area-hold'); }
-      function soft() { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); }
-      /* computers: a lake with many named roads takes a second or more to lay out (Round Lake), which would keep the words waiting too: the page shows first, then the map */
-      var many = {}; (whole ? [whole] : d).forEach(function (x) { (x.road || []).forEach(function (r) { if (r[1] || r[3] >= 2) many[r[0]] = 1; }); });
-      if (document.hidden || held() && !(svg.closest('.isg-lkv') && Object.keys(many).length > 25)) go();
-      else (function out(n) { if (held() && n) setTimeout(function () { out(n - 1); }, 50); else soft(); })(80);
+      if (document.documentElement.classList.contains('isg-area-hold') || document.hidden) go(); else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); });
     });
   }
   wait(400);
@@ -2145,28 +2068,10 @@ function isgLakeMapDepth(get, chain, wtm) {
 function isgLakeShow() {
   var box = document.querySelector('.isg-sec-hero .isg-heromap'), lake = box && box.querySelector('.isg-wmap');
   if (!lake) return;
-  if ((box.classList.contains('isg-hmw') || box.classList.contains('isg-lkv')) && lake.animate) {
-    /* the street map underneath stays out of sight until the lake map covers it, or it shows through the fade */
-    box.classList.add('isg-lkf'); setTimeout(function () { box.classList.remove('isg-lkf'); }, 400);
-    lake.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
-  }
-  box.classList.remove('isg-hmw', 'isg-lkv');
+  if (box.classList.contains('isg-hmw') && lake.animate) lake.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
+  box.classList.remove('isg-hmw');
   /* the site's own timer adds the class once, when it first finds the map */
   setTimeout(function () { box.classList.remove('isg-hmw'); }, 200);
-}
-/* Computers: the site's own hold ends as soon as the street map underneath has its homes, which can be before the lake map is finished. The plain map then showed,
-   and changed to the finished one with a zoom and a fade (Alex 2026-12-24, Lake Millicent: "looks bad"). So the lake map has its own hold, ended only by isgLakeShow. */
-function isgLakeVeil() {
-  var box = document.querySelector('.isg-sec-hero .isg-heromap'), css = document.createElement('style');
-  css.id = 'isg-lakeveil-css';
-  css.textContent = '@media (min-width:992px){.isg-heromap.isg-lkv>*{opacity:0!important;transition:none!important}}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
-    /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
-    '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}';
-  document.head.appendChild(css);
-  if (!box || window.innerWidth < 992) return;
-  box.classList.add('isg-lkv');
-  /* if a lake file never arrives, the page's own map is better than none */
-  setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, 8000);
 }
 
 /* Phones: two of the site's scripts take turns on the county line over the lake's name, one writing it on one line and one letting it wrap, and the whole page
@@ -2207,189 +2112,6 @@ function isgChainLink(id) {
   }
   if (!c) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
-}
-/* The lake map grown over the top of the page (Alex 2026-12-24, on the Pike chain: "on desktop we should allow a full screen button just like a little icon ...
-   cause it to grow like the area map does to cover up the hero and everything ... allow somebody to scroll in on it").
-   Computers and wide tablets only (992px and up). It is the page's own map, moved to a larger frame and back, never a second one: scroll or the two buttons zoom,
-   a drag moves it, X, Esc or the same corner icon puts it back. `o`: name, view(w, h) the resting view for a frame, relay(done) lays the names out again */
-function isgLakeBig(svg, o) {
-  var box = svg.parentNode, hm = svg.closest('.isg-heromap'), row = hm && hm.closest('.cbl__row'), tabs = document.querySelector('.isg-wtabs'), wide = window.matchMedia('(min-width: 992px)');
-  if (!row || !tabs || box.querySelector('.isg-lbgo')) return;
-  var st = document.createElement('style'); st.id = 'isg-lbig-css'; st.textContent = BIGCSS; document.head.appendChild(st);
-  var GROW = '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>', SHRINK = '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>', EASE = 'cubic-bezier(.3,.7,.2,1)', LONG = 460;
-  function icon(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
-  function button(cls, label, d, parent) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = icon(d); parent.appendChild(b); return b; }
-  var go = button('isg-lbgo', 'Full screen', GROW, box), tools = document.createElement('div'); tools.className = 'isg-lbzoom'; box.appendChild(tools);
-  var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
-  var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
-  var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
-  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case, and moved once only the road names are missing (loose) */
-  var open = false, moving = 0, naming = false, loose = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
-  function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
-  function nums() { return svg.getAttribute('viewBox').split(' ').map(Number); }
-  function write(v) { cur = v; svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 100) / 100; }).join(' ')); }
-  function css(e, m) { Object.keys(m).forEach(function (k) { if (m[k] === null) e.style.removeProperty(k); else e.style.setProperty(k, m[k], 'important'); }); }
-
-  /* everything written on the map keeps its size on screen; z is how much of the resting view is showing */
-  function sizes(z) {
-    [].forEach.call(svg.querySelectorAll('g.isg-wb'), function (g) {
-      var x = g.getAttribute('data-x'), y = g.getAttribute('data-y'), t = g.getAttribute('transform') || '';
-      if (g.__lbz === undefined || t !== g.__lbz) g.__lbt = t;
-      g.__lbz = z < .995 ? 'translate(' + x + ' ' + y + ') scale(' + z + ') translate(' + -x + ' ' + -y + ') ' + g.__lbt : g.__lbt;
-      if (t !== g.__lbz) g.setAttribute('transform', g.__lbz);
-    });
-    [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
-      var q = p.__isgtie; if (!q) return;
-      p.setAttribute('d', 'M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * z, q.at[1] + (e[1] - q.at[1]) * z] : e; }).map(function (e) { return e[0].toFixed(1) + ' ' + e[1].toFixed(1); }).join('L'));
-    });
-    [].forEach.call(svg.querySelectorAll('text'), function (t) {
-      if (t.parentNode.getAttribute('class') === 'isg-wb') return;
-      /* a depth's number is written for the zoom it was placed at */
-      if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] + 'px'; return; }
-      if (!t.__isgb) { var c = getComputedStyle(t); t.__isgb = [parseFloat(c.fontSize) || 0, parseFloat(c.strokeWidth) || 0]; }
-      var b = t.__isgb;
-      if (z < .995) { if (b[0]) t.style.fontSize = b[0] * z + 'px'; if (b[1]) t.style.strokeWidth = b[1] * z + 'px'; }
-      else { t.style.fontSize = ''; t.style.strokeWidth = ''; t.__isgb = null; }
-    });
-  }
-  function clamp(v) {
-    var w = Math.max(full[2] / 8, Math.min(full[2], v[2])), h = w * full[3] / full[2];
-    return [Math.max(full[0], Math.min(full[0] + full[2] - w, v[0])), Math.max(full[1], Math.min(full[1] + full[3] - h, v[1])), w, h];
-  }
-  function show(v) {
-    write(v); var z = v[2] / full[2]; sizes(z);
-    box.classList.toggle('is-in', z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
-  }
-  /* a wheel's steps run together into one glide */
-  function glide() {
-    raf = 0; if (!open || moving && !loose || !goal) return;
-    var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
-    show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
-    if (near || calm()) goal = null; else raf = requestAnimationFrame(glide);
-  }
-  function to(v) { goal = clamp(v); if (!raf) raf = requestAnimationFrame(glide); }
-  /* by: how many times closer; fx, fy: the spot that stays put, as a share of the frame */
-  function zoom(by, fx, fy) {
-    var v = goal || cur, w = Math.max(full[2] / 8, Math.min(full[2], v[2] / by)), h = w * full[3] / full[2];
-    to([v[0] + (v[2] - w) * fx, v[1] + (v[3] - h) * fy, w, h]);
-  }
-
-  /* where the large map stands: across the whole top section, never leaving part of it showing, and as tall as the screen has room for */
-  function room() {
-    var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
-    if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
-    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0;
-    /* scrolled too far down, or too low on a short screen: the page comes along so the whole map is in view */
-    if (r.top < under || tall < 520) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
-    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, r.height - strip, Math.min(tall, r.width * .9))), strip: strip, shift: shift };
-  }
-  function seat(at) {
-    css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
-    css(panel, { height: at.strip + at.h + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
-  }
-  function unseat() { box.style.cssText = small.css; }
-  /* from one look of the map to another in one glide. The map is drawn once, for the large frame, and only moved */
-  function glideBox(from, end, then) {
-    var me = ++moving, B = { duration: LONG, easing: EASE, fill: 'both' };
-    function map(s) { var k = s.r.w / s.v[2], K = full.w / full[2]; return 'translate(' + (s.r.x + (full[0] - s.v[0]) * k).toFixed(2) + 'px,' + (s.r.y + (full[1] - s.v[1]) * k).toFixed(2) + 'px) scale(' + (k / K).toFixed(5) + ')'; }
-    function cut(s) { return 'inset(' + [s.r.y, full.w - s.r.x - s.r.w, full.h - s.r.y - s.r.h, s.r.x].map(function (n) { return n.toFixed(1) + 'px'; }).join(' ') + ')'; }
-    svg.style.transformOrigin = '0 0';
-    var runs = [svg.animate([{ transform: map(from) }, { transform: map(end) }], B), box.animate([{ clipPath: cut(from) }, { clipPath: cut(end) }], B),
-      panel.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: end.r.big ? 260 : LONG, easing: 'ease', fill: 'both' })], did = false;
-    function done() { if (did || me !== moving) return; did = true; runs.forEach(function (a) { a.cancel(); }); then(); }
-    runs[0].onfinish = done; setTimeout(done, LONG + 400);
-  }
-  function names(on) { box.classList.toggle('is-lbmove', !on); }
-  function settle() {
-    var me = ++moving; goal = null; svg.__isgHold = false; naming = true; loose = false;
-    var was = null;
-    o.relay(function () {
-      if (me !== moving) return;
-      moving = 0; naming = loose = false; names(true); box.classList.remove('is-lbsoon');
-      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; if (was) show(was); }
-    }, function () {
-      if (me !== moving || !open) return;
-      full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); loose = true; box.classList.add('is-lbsoon'); names(true);
-    }, function () {
-      if (me !== moving || !open) return;
-      was = cur.slice(); write(full.slice()); sizes(1);
-    });
-  }
-  function grow() {
-    if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
-    var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
-    small = { css: box.style.cssText, v: nums(), r: { x: b.left - m.left - at.x, y: b.top - m.top - at.y, w: b.width, h: b.height } };
-    small.k = o.keep();
-    open = true; svg.__isgHold = true; svg.__isgBig = true; names(false);
-    row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
-    full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && large.w === at.w && large.h === at.h) o.back(large.k); else o.fresh();
-    write(full.slice()); sizes(1);
-    go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
-    if (Math.abs(at.shift) > 2) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
-    if (calm()) { settle(); return; }
-    glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
-  }
-  function put() {
-    open = naming = loose = false; box.classList.remove('is-lbsoon'); svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
-    write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
-  }
-  function close(now) {
-    if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
-    svg.__isgHold = true; goal = null; naming = loose = false; names(false);
-    if (now || calm()) return put();
-    var was = cur.slice(); write(full.slice()); sizes(1);
-    glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
-  }
-  go.addEventListener('click', function () { if (open) close(); else grow(); });
-  shut.addEventListener('click', function () { close(); go.focus({ preventScroll: true }); });
-  plus.addEventListener('click', function () { zoom(1.7, .5, .5); }); minus.addEventListener('click', function () { zoom(1 / 1.7, .5, .5); }); back.addEventListener('click', function () { to(full.slice()); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
-  /* the two words above the map: Area Map puts this one away first, Lake Map closes it */
-  document.addEventListener('click', function (e) {
-    var t = open && e.target.closest && e.target.closest('.isg-wtabs button'); if (!t) return;
-    if (t === tabs.querySelector('button')) close(); else close(true);
-  }, true);
-  var late = 0;
-  window.addEventListener('resize', function () {
-    if (!open) return;
-    if (!wide.matches) return close(true);
-    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; var at = room(); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); sizes(1); settle(); }, 160);
-  });
-
-  box.addEventListener('wheel', function (e) {
-    if (!open || e.ctrlKey && !e.deltaY) return;
-    e.preventDefault(); if (moving && !loose) return;
-    var b = svg.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
-    zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0022)), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
-  }, { passive: false });
-  /* one finger or the mouse moves the map, two fingers zoom it; a press that moved is not a click on a lake or a price */
-  var on = {}, was = null, dragged = false;
-  function held() { return Object.keys(on).map(function (k) { return on[k]; }); }
-  function grab() { var p = held(); was = p.length ? { v: (goal || cur).slice(), x: p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y: p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length, d: p[1] ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 : 0 } : null; }
-  box.addEventListener('pointerdown', function (e) {
-    if (!Object.keys(on).length) dragged = false;
-    if (!open || moving && !loose || e.button > 0 || e.target.closest('button')) return;
-    on[e.pointerId] = [e.clientX, e.clientY]; grab();
-  });
-  window.addEventListener('pointermove', function (e) {
-    if (!on[e.pointerId] || !was || !open) return;
-    on[e.pointerId] = [e.clientX, e.clientY];
-    var p = held(), x = p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y = p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length;
-    if (!dragged && p.length < 2 && Math.hypot(x - was.x, y - was.y) < 5) return;
-    dragged = true; box.classList.add('is-drag');
-    var b = svg.getBoundingClientRect(), by = p[1] && was.d ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) / was.d : 1, w = Math.max(full[2] / 8, Math.min(full[2], was.v[2] / by)), h = w * full[3] / full[2];
-    goal = null; show(clamp([was.v[0] + was.v[2] * (was.x - b.left) / b.width - w * (x - b.left) / b.width, was.v[1] + was.v[3] * (was.y - b.top) / b.height - h * (y - b.top) / b.height, w, h]));
-  });
-  /* the page opens a lake as the mouse button comes up (isg-water), before any click: heard first here, so the end of a drag never reaches it */
-  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) { if (!on[e.pointerId]) return; delete on[e.pointerId]; box.classList.remove('is-drag'); grab(); if (dragged) e.stopPropagation(); }, true); });
-  box.addEventListener('dragstart', function (e) { if (open) e.preventDefault(); });
-  box.addEventListener('click', function (e) {
-    if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
-    /* open ground on the small map opens the large one; a lake or a price keeps its own link */
-    if (!open && wide.matches && !e.target.closest('a,button,[data-wb],.isg-wgo')) grow();
-  }, true);
-  /* the phones' own two-finger zoom stays out of the large map */
-  hm.addEventListener('touchstart', function (e) { if (open && box.contains(e.target)) e.stopPropagation(); }, { capture: true, passive: true });
 }
 /* Reads a street address into parts, so Road and RD, or County Road G and Cty Rd G, are one. Copied from src/listing-dup/match.js; change both together. */
 var isgAddr = (function () {

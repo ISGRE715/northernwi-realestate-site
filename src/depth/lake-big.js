@@ -22,6 +22,8 @@ function isgLakeBig(svg, o) {
 
   /* everything written on the map keeps its size on screen; z is how much of the resting view is showing */
   function sizes(z) {
+    /* names stand at the size of the view they were laid out for, which may be a zoomed one (o.near) */
+    var zr = open ? cur[2] / o.ref() : 1, own = svg.querySelector('g.isg-wnm');
     [].forEach.call(svg.querySelectorAll('g.isg-wb'), function (g) {
       var x = g.getAttribute('data-x'), y = g.getAttribute('data-y'), t = g.getAttribute('transform') || '';
       if (g.__lbz === undefined || t !== g.__lbz) g.__lbt = t;
@@ -30,16 +32,16 @@ function isgLakeBig(svg, o) {
     });
     [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
       var q = p.__isgtie; if (!q) return;
-      p.setAttribute('d', 'M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * z, q.at[1] + (e[1] - q.at[1]) * z] : e; }).map(function (e) { return e[0].toFixed(1) + ' ' + e[1].toFixed(1); }).join('L'));
+      p.setAttribute('d', 'M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * zr, q.at[1] + (e[1] - q.at[1]) * zr] : e; }).map(function (e) { return e[0].toFixed(1) + ' ' + e[1].toFixed(1); }).join('L'));
     });
     [].forEach.call(svg.querySelectorAll('text'), function (t) {
       if (t.parentNode.getAttribute('class') === 'isg-wb') return;
       /* a depth's number is written for the zoom it was placed at */
       if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] + 'px'; return; }
       if (!t.__isgb) { var c = getComputedStyle(t); t.__isgb = [parseFloat(c.fontSize) || 0, parseFloat(c.strokeWidth) || 0]; }
-      var b = t.__isgb;
-      if (z < .995) { if (b[0]) t.style.fontSize = b[0] * z + 'px'; if (b[1]) t.style.strokeWidth = b[1] * z + 'px'; }
-      else { t.style.fontSize = ''; t.style.strokeWidth = ''; t.__isgb = null; }
+      var b = t.__isgb, s = own && own.contains(t) ? zr : z;
+      if (Math.abs(s - 1) > .005) { if (b[0]) t.style.fontSize = b[0] * s + 'px'; if (b[1]) t.style.strokeWidth = b[1] * s + 'px'; }
+      else { t.style.fontSize = ''; t.style.strokeWidth = ''; if (s === z) t.__isgb = null; }
     });
   }
   function clamp(v) {
@@ -49,6 +51,16 @@ function isgLakeBig(svg, o) {
   function show(v) {
     write(v); var z = v[2] / full[2]; sizes(z);
     box.classList.toggle('is-in', z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
+    /* once the map comes to rest, everything on it is placed anew for what is showing */
+    o.drop(); clearTimeout(rest); if (!moving) { svg.__isgHold = true; rest = setTimeout(again, 150); }
+  }
+  var rest = 0, away = false;
+  function again() {
+    if (!open || moving) return;
+    if (raf || goal) { rest = setTimeout(again, 60); return; }
+    if (cur[2] < full[2] * .995) o.near(cur.slice(), function () { away = true; sizes(cur[2] / full[2]); });
+    else if (away && large) { away = false; o.home(large.k, function () { write(full.slice()); sizes(1); }); }
+    else svg.__isgHold = false;
   }
   /* a wheel's steps run together into one glide */
   function glide() {
@@ -68,14 +80,15 @@ function isgLakeBig(svg, o) {
   function room() {
     var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
     if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
-    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0;
+    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, least = Math.min(520, r.height - strip);
     /* scrolled too far down, or too low on a short screen: the page comes along so the whole map is in view */
-    if (r.top < under || tall < 520) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
-    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, r.height - strip, Math.min(tall, r.width * .9))), strip: strip, shift: shift };
+    if (r.top < under || tall < least) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
+    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift };
   }
   function seat(at) {
     css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
-    css(panel, { height: at.strip + at.h + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
+    /* the whole map fits the window; what is left of the top section under it is covered too */
+    css(panel, { height: Math.max(at.strip + at.h, at.all) + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
   }
   function unseat() { box.style.cssText = small.css; }
   /* from one look of the map to another in one glide. The map is drawn once, for the large frame, and only moved */
@@ -96,6 +109,7 @@ function isgLakeBig(svg, o) {
     o.relay(function () {
       if (me !== moving) return;
       moving = 0; naming = loose = false; names(true); box.classList.remove('is-lbsoon');
+      away = false;
       if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; if (was) show(was); }
     }, function () {
       if (me !== moving || !open) return;
@@ -124,6 +138,7 @@ function isgLakeBig(svg, o) {
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
+    clearTimeout(rest); o.drop(); away = false;
     if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
     svg.__isgHold = true; goal = null; naming = loose = false; names(false);
     if (now || calm()) return put();

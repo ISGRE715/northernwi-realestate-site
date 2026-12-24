@@ -53,7 +53,8 @@ function isgLakeHomes(svg, map, wtm) {
       s.can = [];
       for (var k = 0; k < 24; k++) {
         var dx = Math.cos(k * Math.PI / 12), dy = Math.sin(k * Math.PI / 12), reach = Math.min(w / 2 / Math.max(1e-6, Math.abs(dx)), tall / 2 / Math.max(1e-6, Math.abs(dy))), some = [];
-        for (var far = 9; far <= 84; far += 5) {
+        /* zoomed in there is room to stand right at the home, with no line (Alex 2026-12-24: "If we don't need the lines when zoomed in then let's not keep lines") */
+        for (var far = o.close ? 4 : 9; far <= 84; far += 5) {
           var x = s.a[0] + dx * (far + reach), y = s.a[1] + dy * (far + reach), r = [x - w / 2, y - tall / 2, x + w / 2, y + tall / 2], edge = [s.a[0] + dx * far, s.a[1] + dy * far];
           if (r[0] < 5 || r[2] > W - 5 || r[1] < 5 || r[3] > H - 5) continue;
           if (seen.some(function (t) { return t !== s && (hit(r, [t.a[0], t.a[1], t.a[0], t.a[1]], 5) || Math.hypot(t.a[0] - s.a[0], t.a[1] - s.a[1]) > 9 && near(s.a, edge, t.a) < 6); })) continue;
@@ -118,7 +119,7 @@ function isgLakeHomes(svg, map, wtm) {
     var ties = document.createElementNS(NS, 'svg'); layer.appendChild(ties);
     me.at.forEach(function (s) {
       var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp isg-bub' + (s.h.held ? ' is-held' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
-      if (!s.dot) g.innerHTML = '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/><circle r="3.5"/>';
+      if (!s.dot) g.innerHTML = (Math.hypot(s.e[0] - s.a[0], s.e[1] - s.a[1]) < 6 ? '' : '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/>') + '<circle r="3.5"/>';
       if (s.h.held) g.setAttribute('class', 'is-held');
       ties.appendChild(g);
       a.href = s.h.l.detailUrl || '/listing-detail/' + s.h.l.id + '/';
