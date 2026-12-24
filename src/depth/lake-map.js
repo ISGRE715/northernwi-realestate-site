@@ -873,6 +873,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     }).then(function (d) {
       d = d.filter(Boolean);
       if (svg.querySelector('.isg-wdl')) return;
+      isgCleanBase(svg, rec.map, whole ? [whole].concat(d) : d);
       if (!d.length || (chain && !whole)) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
         [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
