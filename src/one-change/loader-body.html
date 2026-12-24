@@ -1,0 +1,20 @@
+<script id="isg-run">
+(function(){
+  /* our files, in their old order; each one that used to wait for the page to be read still gets its turn when it arrives later */
+  var D=document,W=window,ran=D.readyState!=="loading";
+  D.addEventListener("DOMContentLoaded",function(){ran=true;});
+  [D,W].forEach(function(t){
+    var add=t.addEventListener;
+    t.addEventListener=function(n,f){
+      if(n==="DOMContentLoaded"&&ran&&typeof f==="function"){setTimeout(function(){f.call(t,new Event(n));},0);return;}
+      return add.apply(t,arguments);
+    };
+  });
+  W.ISG_FILES.then(function(o){
+    /*ORDER*/[]/*END*/.forEach(function(k){
+      if(!o[k])return;var s=D.createElement("script");s.async=false;s.id="isg-f-"+k;
+      s.src="https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@"+o[k];D.body.appendChild(s);
+    });
+  });
+})();
+</script>

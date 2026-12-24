@@ -1,0 +1,25 @@
+<script id="isg-ver">
+/* One change reaches every page (2026-12-23). Stored pages keep this list as it was when they were stored; the list at the fixed
+   address below is newer after any change. Only files in our own repo, named by commit, are accepted. */
+(function(){
+  var W=window,U="https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/main/live/files.json",
+      BAKED=/*BAKED*/{"build":0,"files":{}}/*END*/,best=BAKED,K="isg_files";
+  function good(v){
+    if(!v||typeof v.build!=="number"||!v.files)return false;
+    for(var k in v.files)if(!/^[0-9a-f]{40}[/]js[/]isg-[a-z0-9.-]+[.]js$/.test(v.files[k]))return false;
+    return true;
+  }
+  function take(v){if(good(v)&&v.build>best.build)best=v;}
+  try{take(JSON.parse(localStorage.getItem(K)||"null"));}catch(e){}
+  /* start the downloads now; a file that turns out to be newer is fetched when the list is in */
+  function merged(){var o={},k;for(k in BAKED.files)o[k]=BAKED.files[k];for(k in best.files)o[k]=best.files[k];return o;}
+  var m=merged();for(var k in m){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@"+m[k];document.head.appendChild(l);}
+  var got=fetch(U).then(function(r){return r.ok?r.json():null;}).then(function(v){
+    if(good(v)){take(v);try{localStorage.setItem(K,JSON.stringify(v));}catch(e){}}
+  }).catch(function(){});
+  /* never wait more than 0.7 s for the list: after that the newest list already here is used */
+  W.ISG_FILES=Promise.race([got,new Promise(function(r){setTimeout(r,700);})]).then(function(){
+    W.ISG_BUILD=best.build;return merged();
+  });
+})();
+</script>
