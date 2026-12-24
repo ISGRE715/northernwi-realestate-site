@@ -97,8 +97,8 @@ function isgLakeBig(svg, o) {
     if (out === gone) return;
     gone = out;
     if (!bar || calm()) return root.toggle('isg-lbalone', out);
-    if (!out) root.remove('isg-lbalone');
-    var run = bar.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: out ? 180 : 260, easing: 'ease', fill: 'forwards' });
+    if (!out) root.remove('isg-lbalone');   /* it comes back once the map is nearly home, never over it */
+    var run = bar.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: out ? 180 : 220, delay: out ? 0 : 240, easing: 'ease', fill: 'both' });
     run.onfinish = function () { if (out && gone) root.add('isg-lbalone'); run.cancel(); };
   }
   window.addEventListener('scroll', function () { if (solo) header(); }, { passive: true });
