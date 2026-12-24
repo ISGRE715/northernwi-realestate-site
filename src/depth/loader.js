@@ -149,12 +149,18 @@
     var P = where();
     if (ISG && (!P || !spot())) { if (++tries < 80) setTimeout(start, 250); return; }   /* Lofty draws the page after it loads */
     if (!P || document.querySelector('.isg-dm')) return show();
+    function inside(p, r) {
+      for (var i = 0, j = r.length - 1, on = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) on = !on;
+      return on;
+    }
     function near(keys, reach) {
       return Promise.all(keys.map(function (k) { return get(k + '.json'); })).then(function (all) {
         var hits = [];
         all.forEach(function (d) {
           if (!d) return;
           var h = [P[0] - d.at[0], d.at[1] - P[1]], m = Math.min.apply(0, d.shore.map(function (r) { return toShore(h, r); }));
+          /* every home on a named island is on its map, however far from the water */
+          if ((d.isle || []).some(function (n) { return inside(h, d.shore[n[1]]); })) m = 0;
           if (m <= Math.max(reach, SECOND)) hits.push({ m: m, d: d, h: h });
         });
         hits.sort(function (a, b) { return a.m - b.m; });
