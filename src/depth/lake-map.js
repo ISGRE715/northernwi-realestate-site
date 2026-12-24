@@ -98,7 +98,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     });
     var names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none' }, svg);
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
-    el('style', {}, svg).textContent = '.isg-wl[data-isgoff]{visibility:hidden!important}';
+    el('style', {}, svg).textContent = '.isg-wl[data-isgoff],.isg-wb[data-isgoff]{visibility:hidden!important}';
     [].forEach.call(svg.querySelectorAll('text.isg-wl--ow,text.isg-wl--mb'), function (t) { t.setAttribute('data-isgoff', ''); });
     var badges = [].map.call(svg.querySelectorAll('g.isg-wb'), function (g, i) { return { g: g, kids: [].map.call(g.children, function (c) { var z = {}; ['width', 'height', 'rx', 'font-size'].forEach(function (n) { if (c.getAttribute(n)) z[n] = +c.getAttribute(n); }); return [c, +c.getAttribute('x'), +c.getAttribute('y'), z]; }), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), line: g.__line || rings((map.rd.filter(function (r) { return String(r[1]).length < 4; })[i] || ['', '', ''])[2]) }; });
 
@@ -230,7 +230,14 @@ function isgLakeMapDepth(get, chain, wtm) {
         t.__isgb = [size / k, attrs['stroke-width'] ? +attrs['stroke-width'] : 0];
         return t;
       }
-      function tie(l) { el('path', { d: 'M' + l.map(function (p) { return (p[0] / k + home[0]).toFixed(1) + ' ' + (p[1] / k + home[1]).toFixed(1); }).join('L'), stroke: '#686672', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', fill: 'none', 'class': 'isg-wtie' }, names); }
+      /* `at` is the middle of the name the line leads to: the pinch zoom shrinks the name and keeps that end of the line on it */
+      function tie(l, at) {
+        var on = l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; });
+        var t = el('path', { d: 'M' + on.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), stroke: '#686672', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', fill: 'none', 'class': 'isg-wtie' }, names);
+        if (!at) return;
+        var far = [l[0], l[l.length - 1]].map(function (p) { return Math.hypot(p[0] - at[0], p[1] - at[1]); });
+        t.__isgtie = { l: on, end: far[0] < far[1] ? 0 : l.length - 1, at: [at[0] / k + home[0], at[1] / k + home[1]] };
+      }
       /* best spot fully inside a lake: the roomiest, one line before two */
       function inside(rs, forms, size, least) {
         var best = null, pts = [].concat.apply([], rs.map(function (r) { return fine(r, 4); })).filter(function (p) { return p[0] > -20 && p[0] < W + 20 && p[1] > -20 && p[1] < H + 20; });
@@ -282,7 +289,8 @@ function isgLakeMapDepth(get, chain, wtm) {
         var full = (g.kids[0][3].width || 64) * .42;
         var best = isgSignSpot({ at: at, w: full, h: 24, box: [6, 6, W - 6, H - 6], taken: taken.map(function (r) { return [r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]; }), own: mineWet, near: nearWet,
           score: function (x, y) { return Math.min(x, W - x, y, H - y, 60) - Math.abs(y - H / 2) * .05; } });
-        g.g.style.visibility = best ? '' : 'hidden';
+        /* an attribute, not a style: the page's own scripts clear a sign's style and would bring back one that has no room */
+        if (best) g.g.removeAttribute('data-isgoff'); else g.g.setAttribute('data-isgoff', '');
         if (!best) { if (at.length > 15) lost.push('Hwy ' + g.g.textContent); return; }
         var X = best.x / k + home[0], Y = best.y / k + home[1];
         g.kids.forEach(function (c) {
@@ -291,7 +299,11 @@ function isgLakeMapDepth(get, chain, wtm) {
         });
         g.g.setAttribute('data-x', X); g.g.setAttribute('data-y', Y);
         taken.push([best.x - best.w / 2 - 2, best.y - best.h / 2 - 2, best.x + best.w / 2 + 2, best.y + best.h / 2 + 2]);
-        if (best.tie) tie(best.tie);
+        /* the line to a sign standing off its road stops at the sign's edge, never across its letters */
+        if (best.tie) {
+          var dx = best.tie[0][0] - best.x, dy = best.tie[0][1] - best.y, cut = Math.min(1, Math.min((best.w / 2 + 1) / (Math.abs(dx) || .01), (best.h / 2 + 1) / (Math.abs(dy) || .01)));
+          tie([best.tie[0], [best.x + dx * cut, best.y + dy * cut]], [best.x, best.y]);
+        }
       });
       if (window.ISG && ISG.water && ISG.water.labels) ISG.water.labels();
       /* town and county names belong to the page and stay put: every other name keeps off them */
@@ -353,7 +365,7 @@ function isgLakeMapDepth(get, chain, wtm) {
               for (var t = long; t > 0 && !self(from[0] + (to[0] - from[0]) * t / long, from[1] + (to[1] - from[1]) * t / long); t -= 1);
               t = Math.max(0, t - 5) / long;
               at.tie = [[from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t], to];
-              tie(at.tie);
+              tie(at.tie, [at.x, at.y]);
               for (var t = 0; t <= 1; t += .1) { var lx = at.tie[0][0] + (at.tie[1][0] - at.tie[0][0]) * t, ly = at.tie[0][1] + (at.tie[1][1] - at.tie[0][1]) * t; taken.push([lx - 2, ly - 2, lx + 2, ly + 2]); }
             }
           }
@@ -373,7 +385,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; });
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
-        if (n.tie) tie(n.tie);
+        if (n.tie) tie(n.tie, [x, y]);
         if (n.path) {
           var pid = 'isgrn' + got.indexOf(n) + 'x' + Math.round(W), row = el('text', { 'text-anchor': 'middle', 'font-family': 'Roboto, sans-serif', 'font-size': n.size / k, dy: '.35em', fill: '#686672', 'class': 'isg-wrn' }, names);
           el('path', { id: pid, fill: 'none', d: 'M' + n.path.map(function (p) { return (p[0] / k + home[0]).toFixed(2) + ' ' + (p[1] / k + home[1]).toFixed(2); }).join('L') }, names);
