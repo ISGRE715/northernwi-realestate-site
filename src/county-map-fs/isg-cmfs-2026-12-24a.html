@@ -324,8 +324,8 @@ function open(startKey,swap,view){
   F={close:close,shut:shut};if(!swap){history.pushState({isgMap:1},'')}W.addEventListener('popstate',onPop);W.addEventListener('resize',size);D.addEventListener('keydown',onKey);
   size();if(D.fonts&&D.fonts.ready){D.fonts.ready.then(function(){if(F&&!an&&!g){settle()}})}
   box.tabIndex=-1;box.focus({preventScroll:true});if(!swap){hint()}
-  /* the other map's view, if the visitor had moved it: the same ground stays on screen */
-  if(view&&PJ()){var a=toMap(view[0]),b=toMap(view[1]),k0=V.w/(b[0]-a[0]);if(k0>rest*1.02){var o0=lim({s:Math.min(k0,rest*24),x:0,y:0});o0.x=(a[0]+b[0]-V.w/o0.s)/2;o0.y=(a[1]+b[1]-V.h/o0.s)/2;put(lim(o0));settle()}}
+  /* the other map's view, if the visitor had moved it: the same ground stays on screen. Homes are looked at far closer than this drawing holds up, so it stops at 4 times */
+  if(view&&PJ()){var a=toMap(view[0]),b=toMap(view[1]),k0=V.w/(b[0]-a[0]);if(k0>rest*1.02){var o0=lim({s:Math.min(k0,rest*4),x:0,y:0});o0.x=(a[0]+b[0]-V.w/o0.s)/2;o0.y=(a[1]+b[1]-V.h/o0.s)/2;put(lim(o0));settle()}}
   REG.area.isOpen=function(){return !!F};REG.area.box=function(){return box};
   /* the ground on screen, corner to corner, west-south then east-north: as it opens, or as it is now if it has been moved */
   REG.area.ground=function(now){if(!F||!PJ()){return null}var o=now?V:restV();if(now&&!(V.s>rest*1.02)){return null}return [toLL(o.x,o.y+V.h/o.s),toLL(o.x+V.w/o.s,o.y)]};
@@ -359,7 +359,7 @@ function swapTo(k,sw,st){
   (function go(){
     if(id!==asked||!st.isConnected){return}
     try{if(to.ready()){var view=REG[me].ground(true);to.open(view);if(to.isOpen()){over(view);return}}}catch(e){}
-    if(++n===4){w=st.__wait=el('div','cmf__wait',st,'Loading homes')}
+    if(++n===9){w=st.__wait=el('div','cmf__wait',st,'Loading homes')}
     if(n>200){if(w){w.remove();st.__wait=null}sw.mark(me);m[me].click();return}
     setTimeout(go,75)})()}
 
