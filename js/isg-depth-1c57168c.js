@@ -2221,15 +2221,19 @@ function isgLakeMapDepth(get, chain, wtm) {
       var cp = el('clipPath', { id: id + '-c' }, g);
       map.mb.forEach(function (m) { el('path', { d: m[3], 'clip-rule': 'evenodd' }, cp); });
       tint = el('g', { 'class': 'isg-wds', 'clip-path': 'url(#' + id + '-c)' }, g);
-      map.mb.forEach(function (m) { el('path', { d: m[3], fill: '#8fa6e8', 'fill-opacity': .42, 'fill-rule': 'evenodd' }, tint); });
+      /* every lake's deepest water is the site's own navy, #0C0F24, and each step toward the shore is lighter (Alex 2026-12-24: "make sure that the starting color for
+         the lake is 0c0f24"). Each band lies over the lake's own shape, which keeps its color, so a lake that opens a page still lights up under the mouse */
+      map.mb.forEach(function (m) {
+        var d = lakes.filter(function (d) { return String(d.wbic) === String(m[1]); })[0]; if (!d) return;
+        var steps = all.filter(function (v) { return d.lines.some(function (l) { return l[0] === v; }); }), edge = [m[3]].concat(steps.map(function (v) {
+          return d.lines.filter(function (l) { return l[0] === v; }).map(function (l) { return 'M' + ring(d, l[1], pj).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }).join('');
+        }));
+        steps.forEach(function (v, i) { el('path', { d: edge[i] + edge[i + 1], fill: '#8fa6e8', 'fill-opacity': +(.42 * (1 - i / steps.length)).toFixed(3), 'fill-rule': 'evenodd' }, tint); });
+      });
     }
     var pens = el('g', { mask: 'url(#' + id + ')', 'class': 'isg-wdp' }, g), nums = el('g', {}, g);
     lakes.forEach(function (d, lake) {
       d.shore.forEach(function (r) { walls.push({ lake: lake, ring: ring(d, r, pj) }); });
-      if (tint) all.forEach(function (v) {
-        var same = d.lines.filter(function (l) { return l[0] === v; });
-        if (same.length) el('path', { fill: '#0C0F24', 'fill-opacity': .36, 'fill-rule': 'evenodd', d: same.map(function (l) { return 'M' + ring(d, l[1], pj).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }).join('') }, tint);
-      });
       d.lines.forEach(function (l) {
         var r = ring(d, l[1], pj);
         lines.push({ lake: lake, depth: l[0], ring: r, pen: el('path', Object.assign({ d: 'M' + r.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z' }, pen(all.indexOf(l[0]))), pens) });
@@ -2420,7 +2424,9 @@ function isgLakeVeil() {
   css.id = 'isg-lakeveil-css';
   css.textContent = '@media (min-width:992px){.isg-heromap.isg-lkv>*{opacity:0!important;transition:none!important}}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
     /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
-    '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}';
+    '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}' +
+    /* nor does the page's own lake, which opens nothing (Alex 2026-12-24: "i see no reason why the subject lake needs to highlight on hover") */
+    '@media (min-width:992px){.isg-wmap__svg>path.isg-wmap__mb{pointer-events:none}}';
   document.head.appendChild(css);
   if (!box || window.innerWidth < 992) return;
   box.classList.add('isg-lkv');
