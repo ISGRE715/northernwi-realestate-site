@@ -1,16 +1,26 @@
-# Lake pages: the lake's own data is asked for at the top of the page, and its words are written as soon as the page's own scripts are ready.
-# Run from the repo root with the live water file: python3 src/lake-first/build.py js/isg-water-XXXXXXXX.min.js
-# Writes isg-lake-first.html (Head box, first) and isg-lake-early.html (Body box, right after the water script). Run again whenever the water script changes:
-# with another data address the head part is ignored and the page loads as it did before.
-import json,re,subprocess,sys
-w=open(sys.argv[1]).read()
-base=re.findall(r'ISG\.water\.base="([^"]+)"',w)[-1]
-node='var window={},I=window.ISG={water:{}};var out={};var src=require("fs").readFileSync(process.argv[1],"utf8");var ISG={water:{index:function(a){a.forEach(function(e){var m=/^\\/wi\\/[^\\/]+-([0-9]{5,})\\/$/.exec(e[0]);if(m)(out[e[8]]=out[e[8]]||[]).push(m[1]);});}}};src.split("ISG.water.index(").slice(1).forEach(function(p){var d=0,q=0,i=0;for(;i<p.length;i++){var c=p[i];if(q){if(c==="\\\\")i++;else if(c==="\\"")q=0;}else if(c==="\\"")q=1;else if(c==="["||c==="{")d++;else if(c==="]"||c==="}"){d--;if(!d)break;}}ISG.water.index(eval("("+p.slice(0,i+1)+")"));});console.log(JSON.stringify(out))'
-by=json.loads(subprocess.check_output(['node','-e',node,sys.argv[1]]))
-table=json.dumps({k:' '.join(v) for k,v in sorted(by.items())},separators=(',',':'))
-head='<script id="isg-lake-first">/* Lake pages (2026-12-24, Alex: the page first, never blank until all is in): the lake\'s data is asked for at once, not after the whole page is read. Built by src/lake-first/build.py */(function(){var s=location.pathname.split("/"),w=s[1]==="wi"&&s.length===4&&s[2].split("-").pop();if(!w||!window.fetch){return;}var B='+json.dumps(base)+',T='+table+',k=Object.keys(T).filter(function(c){return (" "+T[c]+" ").indexOf(" "+w+" ")>=0;})[0];if(!k){return;}var r=fetch(B+"isg-waters-"+k+".json").then(function(a){return a.json();});r.catch(function(){});window.__isgLakeRec={base:B,all:r};})();</script>'
-early='''<script id="isg-lake-early">/* Lake pages (2026-12-24): the words are written in the same turn as the title and buttons, not after the rest of the page has built itself */(function(){var W=window.ISG&&ISG.water,R=window.__isgLakeRec,p='/'+location.pathname.split('/').filter(function(a){return a;}).join('/')+'/',e=W&&W.ix&&W.ix[p],load=W&&W.load;if(!e||!load||!R||R.base!==W.base){return;}W.load=function(x){return x===e?R.all.then(function(a){return a[e[0]]||load(e);}).catch(function(){return load(e);}):load(x);};document.addEventListener('DOMContentLoaded',function(){var h=document.querySelector('.isg-sec-hero');if(h&&h.querySelector('.isg-heromap')&&h.querySelector('.isg-kicker')){W.run();}});})();</script>'''
+# Lake pages: each lake's own record as a small script, so the words are written in the same turn as the title and buttons.
+# Run from the repo root with the live water script and the folder holding its isg-waters-*.json files (the commit in ISG.water.base):
+#   python3 src/lake-first/build.py js/isg-water-XXXXXXXX.min.js FOLDER
+# 1. Writes lake-first/{DNR number}.js. Commit and push them.
+# 2. python3 src/lake-first/build.py html COMMIT   writes the two page blocks that point at that commit.
+# Run both again whenever the water script's data address changes. Until then a record with another data address is ignored and the page loads as it did before.
+import glob,json,os,re,sys
+HERE='src/lake-first/'
+if sys.argv[1]!='html':
+    base=re.findall(r'ISG\.water\.base="([^"]+)"',open(sys.argv[1]).read())[-1]; n=0
+    os.makedirs('lake-first',exist_ok=True)
+    for old in glob.glob('lake-first/*.js'): os.remove(old)
+    for f in sorted(glob.glob(sys.argv[2]+'/isg-waters-*.json')):
+        for path,rec in json.load(open(f)).items():
+            m=re.fullmatch(r'/wi/[^/]+-([0-9]{5,})/',path)
+            if m:
+                open(f'lake-first/{m[1]}.js','w').write('window.__isgLakeRec='+json.dumps({'base':base,'path':path,'rec':rec},separators=(',',':'),ensure_ascii=False)+';\n'); n+=1
+    print(n,'records for',base); sys.exit()
+at='https://cdn.jsdelivr.net/gh/kj7dvj2k/northernwi-realestate-site@'+sys.argv[2]+'/lake-first/'
+name="(location.pathname.match(new RegExp('^/wi/[^/]+-([0-9]{5,})/?$'))||[])[1]"
+head='<script id="isg-lake-first">/* Lake pages (2026-12-24, Alex: the page first, never blank until all is in): the lake\'s own record is asked for at once, not after the whole page is read. Built by src/lake-first/build.py */(function(){var n='+name+';if(!n){return;}var s=document.createElement("script");s.src="'+at+'"+n+".js";document.head.appendChild(s);})();</script>'
+early='<script id="isg-lake-early">/* If the record is not here yet, wait for it: it is a few KB and already on its way */(function(){var n='+name+''';if(n&&window.ISG&&ISG.water&&!window.__isgLakeRec){document.write('<scr'+'ipt src="'''+at+''''+n+'.js"></scr'+'ipt>');}})();</script>'''
+early+='''<script id="isg-lake-words">/* The words are written in the same turn as the title and buttons, not after the rest of the page has built itself */(function(){var W=window.ISG&&ISG.water,R=window.__isgLakeRec,p='/'+location.pathname.split('/').filter(function(a){return a;}).join('/')+'/',e=W&&W.ix&&W.ix[p],load=W&&W.load;if(!e||!load||!R||R.base!==W.base||R.path!==p){return;}W.load=function(x){return x===e?Promise.resolve(R.rec):load(x);};document.addEventListener('DOMContentLoaded',function(){var h=document.querySelector('.isg-sec-hero');if(!W.ready||!h||!h.querySelector('.isg-heromap')||!h.querySelector('.isg-kicker')){return;}W.run();W.ready.then(function(){document.dispatchEvent(new Event('isg-fit'));});});})();</script>'''
 for f,t in (('isg-lake-first',head),('isg-lake-early',early)):
     assert '\\' not in t, f   # the site strips backslashes
-    open(f'src/lake-first/{f}.html','w').write(t)
-print(base,len(head),{k:len(v) for k,v in by.items()})
+    open(HERE+f+'.html','w').write(t)
