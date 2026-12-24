@@ -195,6 +195,13 @@ function isgLakeMapDepth(get, chain, wtm) {
       el('text', { x: x, y: y + 12, 'font-size': 34, 'font-weight': 700, fill: '#0C0F24', 'text-anchor': 'middle' }, g).textContent = h.ref;
       g.__line = h.line;
     });
+    var sides = el('g', { 'pointer-events': 'none' }, svg);
+    [[0, 0], [1, map.w]].forEach(function (e) {
+      var gr = el('linearGradient', { id: 'isg-wside' + e[0], x1: e[0], x2: 1 - e[0], y1: 0, y2: 0 }, sides);
+      el('stop', { offset: 0, 'stop-color': '#eee' }, gr); el('stop', { offset: 1, 'stop-color': '#eee', 'stop-opacity': 0 }, gr);
+      el('rect', { x: e[0] ? e[1] - 180 : -1, y: -10, width: 181, height: map.h + 20, fill: 'url(#isg-wside' + e[0] + ')' }, sides);
+      el('rect', { x: e[0] ? e[1] - 1 : -4000, y: -4000, width: 4001, height: 12000, fill: '#eee' }, sides);
+    });
     var names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none' }, svg);
     [].forEach.call(svg.querySelectorAll('g.isg-wcn'), function (g) { g.remove(); });
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
@@ -220,8 +227,9 @@ function isgLakeMapDepth(get, chain, wtm) {
       var h = Math.max(tall * (many ? 1.07 : low ? 1.12 : 1.2), (y1 - y0) * 1.1, wide * (many ? 1.12 : 1.26) * b.height / b.width), w = h * b.width / b.height;
       w *= out; h *= out;
       /* never past the edge of what the page's map holds */
-      var most = Math.min(1, map.W / w, map.HH / h); w *= most; h *= most;
-      function seat() { return [Math.max(0, Math.min(map.W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(map.HH - h, (y0 + y1 - h) / 2)), w, h]; }
+      var most = Math.min(1, svg.__isgBig ? 1 : map.W / w, map.HH / h); w *= most; h *= most;
+      /* the large map on a wide screen can show more ground than the map holds: it stands in the middle and its sides fade out */
+      function seat() { return [w > map.W ? (map.W - w) / 2 : Math.max(0, Math.min(map.W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(map.HH - h, (y0 + y1 - h) / 2)), w, h]; }
       var at = seat(), rim = 14 / b.width * w;
       /* a home for sale just past the edge is taken in, as long as the lake keeps most of its size */
       var past = homes.list.filter(function (o) { return o.p[0] < at[0] + rim || o.p[0] > at[0] + w - rim || o.p[1] < at[1] + rim || o.p[1] > at[1] + h - rim; });
@@ -231,7 +239,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           if (o.p[0] < at[0] - room || o.p[0] > at[0] + w + room || o.p[1] < at[1] - room || o.p[1] > at[1] + h + room) return;
           x0 = Math.min(x0, o.p[0] - rim * 2); x1 = Math.max(x1, o.p[0] + rim * 2); y0 = Math.min(y0, o.p[1] - rim * 2); y1 = Math.max(y1, o.p[1] + rim * 2);
         });
-        var H = Math.max(h, y1 - y0, (x1 - x0) * b.height / b.width), grow = Math.min(H / h, 1.3, map.W / w, map.HH / h);
+        var H = Math.max(h, y1 - y0, (x1 - x0) * b.height / b.width), grow = Math.min(H / h, 1.3, svg.__isgBig ? 9 : map.W / w, map.HH / h);
         if (H / h > 1.3) { x0 = X0; y0 = Y0; x1 = X1; y1 = Y1; } else { w *= grow; h *= grow; }
         at = seat();
       }
@@ -246,7 +254,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
     var turn = 0, busy = false, next1 = null, cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
-    return function (done) {
+    run.view = function (w, h) { return view({ width: w, height: h }, 1); };
+    return run;
+    function run(done) {
       var b = svg.getBoundingClientRect();
       if (b.width < 100) return;
       /* the page adds its town names late, once its own data is in */
@@ -295,7 +305,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       }
       if (seen()) lid();
       step(0);
-    };
+    }
     function seen() { return !document.hidden && !document.documentElement.classList.contains('isg-area-hold') && !svg.closest('.isg-hmw'); }
     /* the finished map takes over without a jump: the picture on top glides to the new view as it fades, so the lake is one lake all the way
        (Alex dislikes a map that shifts after it shows). Only the picture moves; the map under it is being measured and stands still */
@@ -309,14 +319,17 @@ function isgLakeMapDepth(get, chain, wtm) {
       run.onfinish = run.oncancel = function () { old.remove(); };
       [].forEach.call(svg.parentNode.querySelectorAll('.isg-whm'), function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' }); });
     }
+    /* the map's own buttons (lake-big.js) keep their corners */
+    function corners(W, H) { return !window.matchMedia('(min-width: 992px)').matches ? [] : [[W - 46, 0, W, 46]].concat(svg.__isgBig ? [[W - 54, H - 126, W, H]] : []); }
     function lay(b, out, type) {
       home = view(b, out);
       map.w = home[2]; map.h = home[3];
+      sides.style.display = svg.__isgBig && home[2] > map.W ? '' : 'none';
       if (svg.__isgSetF) svg.__isgSetF(home); else svg.setAttribute('viewBox', home.map(function (q) { return Math.round(q * 10) / 10; }).join(' '));
       var k = b.width / home[2], W = b.width, H = b.height;
       function px(p) { return [(p[0] - home[0]) * k, (p[1] - home[1]) * k]; }
       function all(rs) { return rs.map(function (r) { return r.map(px); }); }
-      var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = [], put1 = {};
+      var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = corners(W, H), put1 = {};
       var mineWet = isgWithin(mine, W, H), nearWet = isgWithin([].concat.apply([], near.map(function (o) { return o.rings; })), W, H);
       function wet(x, y) { return mineWet(x, y) || nearWet(x, y); }
       names.textContent = '';
@@ -382,7 +395,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         return best;
       }
       /* homes for sale first: every name and sign keeps off their prices */
-      if (homes.list.length) homes.seat(px, W, H, { taken: [], wet: nearWet, own: mineWet, shy: shy.length && isgSpots([[].concat.apply([], roads.filter(function (r) { return shy.indexOf(r.name) >= 0; }).map(function (r) { return fine(r.p.map(px), 5, true); }))]), paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
+      if (homes.list.length) homes.seat(px, W, H, { taken: corners(W, H), wet: nearWet, own: mineWet, shy: shy.length && isgSpots([[].concat.apply([], roads.filter(function (r) { return shy.indexOf(r.name) >= 0; }).map(function (r) { return fine(r.p.map(px), 5, true); }))]), paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
         .forEach(function (s) { taken.push(s.r); if (!s.dot) for (var t = 0; t <= 1; t += .25) { var x = s.a[0] + (s.e[0] - s.a[0]) * t, y = s.a[1] + (s.e[1] - s.a[1]) * t; taken.push([x - 4, y - 4, x + 4, y + 4]); } });
       /* a county the last try had no room for goes in ahead of the roads; the rest take what the other names leave (see the end) */
       if (window.ISG && ISG.water && ISG.water.labels && lined) ISG.water.labels();
@@ -568,9 +581,23 @@ function isgLakeMapDepth(get, chain, wtm) {
     lakes.forEach(function (d) { d.lines.forEach(function (l) { if (all.indexOf(l[0]) < 0) all.push(l[0]); }); });
     all.sort(function (a, b) { return a - b; });
     var g = el('g', { 'class': 'isg-wdl', 'pointer-events': 'none' }), mask = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -4000, y: -4000, width: 12000, height: 12000 }, g);
-    var pens = el('g', { mask: 'url(#' + id + ')' }, g), nums = el('g', {}, g);
+    /* Several lakes at once stand small on a computer's page, and their dashed lines and numbers ran together there (Alex 2026-12-24, on the Pike chain:
+       "the bathymetry just looks bad ... It's all too small"). There each lake is shaded instead, light at the shore and darker with every line, and the lines
+       and numbers come in on the large map */
+    var soft = !!chain && window.matchMedia('(min-width: 992px)').matches, tint = null;
+    if (soft) {
+      var cp = el('clipPath', { id: id + '-c' }, g);
+      map.mb.forEach(function (m) { el('path', { d: m[3], 'clip-rule': 'evenodd' }, cp); });
+      tint = el('g', { 'class': 'isg-wds', 'clip-path': 'url(#' + id + '-c)' }, g);
+      map.mb.forEach(function (m) { el('path', { d: m[3], fill: '#8fa6e8', 'fill-opacity': .42, 'fill-rule': 'evenodd' }, tint); });
+    }
+    var pens = el('g', { mask: 'url(#' + id + ')', 'class': 'isg-wdp' }, g), nums = el('g', {}, g);
     lakes.forEach(function (d, lake) {
       d.shore.forEach(function (r) { walls.push({ lake: lake, ring: ring(d, r, pj) }); });
+      if (tint) all.forEach(function (v) {
+        var same = d.lines.filter(function (l) { return l[0] === v; });
+        if (same.length) el('path', { fill: '#0C0F24', 'fill-opacity': .36, 'fill-rule': 'evenodd', d: same.map(function (l) { return 'M' + ring(d, l[1], pj).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }).join('') }, tint);
+      });
       d.lines.forEach(function (l) {
         var r = ring(d, l[1], pj);
         lines.push({ lake: lake, depth: l[0], ring: r, pen: el('path', Object.assign({ d: 'M' + r.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z' }, pen(all.indexOf(l[0]))), pens) });
@@ -616,6 +643,8 @@ function isgLakeMapDepth(get, chain, wtm) {
         return o;
       }
       thin(k);
+      var lite = soft && !svg.__isgBig;
+      pens.style.display = lite ? 'none' : '';
       nums.textContent = ''; mask.textContent = '';
       el('rect', { x: -4000, y: -4000, width: 12000, height: 12000, fill: '#fff' }, mask);
       [].forEach.call(svg.querySelectorAll('text, g.isg-wb'), function (t) {
@@ -629,6 +658,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       });
       [].forEach.call(box.querySelectorAll('.isg-whp'), function (t) { var r = t.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); });
       var pts = lines.map(function (l) { return px(l.ring); }), shore = walls.map(function (w) { return px(w.ring); }), hw = size * .62, hh = size * .5;
+      if (lite) return;
       /* free distance around a number's box */
       var round = lakes.map(function (d, lake) {
         return isgSpots(pts.map(function (p, n) { return !lines[n].off && lines[n].lake === lake ? p : []; }).concat([[].concat.apply([], shore.filter(function (w, n) { return walls[n].lake === lake; }))]));
@@ -657,7 +687,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         var X = (best.x - ctm.e) / k, Y = (best.y - ctm.f) / k, w = (hw + 1.5) / k, h = (hh + 1.5) / k;
         taken.push([best.x - hw - 6, best.y - hh - 6, best.x + hw + 6, best.y + hh + 6]);
         el('rect', { x: X - w, y: Y - h, width: 2 * w, height: 2 * h, fill: '#000' }, mask);
-        el('text', { x: X, y: Y + size * .36 / k, 'font-size': size / k, 'font-weight': 500, 'font-family': 'Roboto, sans-serif', fill: '#fff', 'text-anchor': 'middle', 'class': 'isg-wdn' }, nums).textContent = v;
+        el('text', { x: X, y: Y + size * .36 / k, 'font-size': size / k, 'font-weight': 500, 'font-family': 'Roboto, sans-serif', fill: '#fff', 'text-anchor': 'middle', 'class': 'isg-wdn', 'data-w': svg.getAttribute('viewBox').split(' ')[2] }, nums).textContent = v;
       });
     }
     /* what the layout depends on: the same picture as last time is left as it is, since placing every name again costs a slow computer up to a second */
@@ -668,12 +698,14 @@ function isgLakeMapDepth(get, chain, wtm) {
       return n.join();
     }
     var due = 0, seen = '';
-    function again() { if (look() === seen) return; place(); seen = look(); }
+    function again() { if (svg.__isgHold || look() === seen) return; place(); seen = look(); }
     function soon() { clearTimeout(due); due = setTimeout(again, 150); }
     place(); seen = look();
     /* the page finishes its names and crop a little later; a zoom or a new crop changes the view box */
     [600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(again, t); });
     homes.ready.then(function () { place(); seen = look(); });
+    /* the large map on computers (lake-big.js) */
+    if (set.view) isgLakeBig(svg, { name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, relay: function (done) { set(function () { number(); seen = look(); done(); }); } });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);
   }

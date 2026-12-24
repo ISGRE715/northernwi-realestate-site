@@ -1,0 +1,172 @@
+/* The lake map grown over the top of the page (Alex 2026-12-24, on the Pike chain: "on desktop we should allow a full screen button just like a little icon ...
+   cause it to grow like the area map does to cover up the hero and everything ... allow somebody to scroll in on it").
+   Computers and wide tablets only (992px and up). It is the page's own map, moved to a larger frame and back, never a second one: scroll or the two buttons zoom,
+   a drag moves it, X, Esc or the same corner icon puts it back. `o`: name, view(w, h) the resting view for a frame, relay(done) lays the names out again */
+function isgLakeBig(svg, o) {
+  var box = svg.parentNode, hm = svg.closest('.isg-heromap'), row = hm && hm.closest('.cbl__row'), tabs = document.querySelector('.isg-wtabs'), wide = window.matchMedia('(min-width: 992px)');
+  if (!row || !tabs || box.querySelector('.isg-lbgo')) return;
+  var st = document.createElement('style'); st.id = 'isg-lbig-css'; st.textContent = BIGCSS; document.head.appendChild(st);
+  var GROW = '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>', SHRINK = '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>', EASE = 'cubic-bezier(.3,.7,.2,1)', LONG = 460;
+  function icon(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
+  function button(cls, label, d, parent) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = icon(d); parent.appendChild(b); return b; }
+  var go = button('isg-lbgo', 'Full screen', GROW, box), tools = document.createElement('div'); tools.className = 'isg-lbzoom'; box.appendChild(tools);
+  var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
+  var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
+  var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
+  var open = false, moving = 0, full = null, cur = null, goal = null, raf = 0, small = null;
+  function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
+  function nums() { return svg.getAttribute('viewBox').split(' ').map(Number); }
+  function write(v) { cur = v; svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 100) / 100; }).join(' ')); }
+  function css(e, m) { Object.keys(m).forEach(function (k) { if (m[k] === null) e.style.removeProperty(k); else e.style.setProperty(k, m[k], 'important'); }); }
+
+  /* everything written on the map keeps its size on screen; z is how much of the resting view is showing */
+  function sizes(z) {
+    [].forEach.call(svg.querySelectorAll('g.isg-wb'), function (g) {
+      var x = g.getAttribute('data-x'), y = g.getAttribute('data-y'), t = g.getAttribute('transform') || '';
+      if (g.__lbz === undefined || t !== g.__lbz) g.__lbt = t;
+      g.__lbz = z < .995 ? 'translate(' + x + ' ' + y + ') scale(' + z + ') translate(' + -x + ' ' + -y + ') ' + g.__lbt : g.__lbt;
+      if (t !== g.__lbz) g.setAttribute('transform', g.__lbz);
+    });
+    [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
+      var q = p.__isgtie; if (!q) return;
+      p.setAttribute('d', 'M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * z, q.at[1] + (e[1] - q.at[1]) * z] : e; }).map(function (e) { return e[0].toFixed(1) + ' ' + e[1].toFixed(1); }).join('L'));
+    });
+    [].forEach.call(svg.querySelectorAll('text'), function (t) {
+      if (t.parentNode.getAttribute('class') === 'isg-wb') return;
+      /* a depth's number is written for the zoom it was placed at */
+      if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] + 'px'; return; }
+      if (!t.__isgb) { var c = getComputedStyle(t); t.__isgb = [parseFloat(c.fontSize) || 0, parseFloat(c.strokeWidth) || 0]; }
+      var b = t.__isgb;
+      if (z < .995) { if (b[0]) t.style.fontSize = b[0] * z + 'px'; if (b[1]) t.style.strokeWidth = b[1] * z + 'px'; }
+      else { t.style.fontSize = ''; t.style.strokeWidth = ''; }
+    });
+  }
+  function clamp(v) {
+    var w = Math.max(full[2] / 8, Math.min(full[2], v[2])), h = w * full[3] / full[2];
+    return [Math.max(full[0], Math.min(full[0] + full[2] - w, v[0])), Math.max(full[1], Math.min(full[1] + full[3] - h, v[1])), w, h];
+  }
+  function show(v) {
+    write(v); var z = v[2] / full[2]; sizes(z);
+    box.classList.toggle('is-in', z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
+  }
+  /* a wheel's steps run together into one glide */
+  function glide() {
+    raf = 0; if (!open || moving || !goal) return;
+    var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
+    show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
+    if (near || calm()) goal = null; else raf = requestAnimationFrame(glide);
+  }
+  function to(v) { goal = clamp(v); if (!raf) raf = requestAnimationFrame(glide); }
+  /* by: how many times closer; fx, fy: the spot that stays put, as a share of the frame */
+  function zoom(by, fx, fy) {
+    var v = goal || cur, w = Math.max(full[2] / 8, Math.min(full[2], v[2] / by)), h = w * full[3] / full[2];
+    to([v[0] + (v[2] - w) * fx, v[1] + (v[3] - h) * fy, w, h]);
+  }
+
+  /* where the large map stands: across the whole top section, and as tall as the screen has room for */
+  function room() {
+    var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
+    if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
+    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0;
+    /* scrolled too far down, or too low on a short screen: the page comes along so the whole map is in view */
+    if (r.top < under || tall < 520) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
+    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, shift: shift };
+  }
+  function seat(at) {
+    css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
+    css(panel, { height: at.strip + at.h + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
+  }
+  function unseat() { box.style.cssText = small.css; }
+  /* from one look of the map to another in one glide. The map is drawn once, for the large frame, and only moved */
+  function glideBox(from, end, then) {
+    var me = ++moving, B = { duration: LONG, easing: EASE, fill: 'both' };
+    function map(s) { var k = s.r.w / s.v[2], K = full.w / full[2]; return 'translate(' + (s.r.x + (full[0] - s.v[0]) * k).toFixed(2) + 'px,' + (s.r.y + (full[1] - s.v[1]) * k).toFixed(2) + 'px) scale(' + (k / K).toFixed(5) + ')'; }
+    function cut(s) { return 'inset(' + [s.r.y, full.w - s.r.x - s.r.w, full.h - s.r.y - s.r.h, s.r.x].map(function (n) { return n.toFixed(1) + 'px'; }).join(' ') + ')'; }
+    svg.style.transformOrigin = '0 0';
+    var runs = [svg.animate([{ transform: map(from) }, { transform: map(end) }], B), box.animate([{ clipPath: cut(from) }, { clipPath: cut(end) }], B),
+      panel.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: end.r.big ? 260 : LONG, easing: 'ease', fill: 'both' })], did = false;
+    function done() { if (did || me !== moving) return; did = true; runs.forEach(function (a) { a.cancel(); }); then(); }
+    runs[0].onfinish = done; setTimeout(done, LONG + 400);
+  }
+  function names(on) { box.classList.toggle('is-lbmove', !on); }
+  function settle() {
+    var me = ++moving; goal = null; svg.__isgHold = false;
+    o.relay(function () {
+      if (me !== moving) return;
+      moving = 0; names(true);
+      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); }
+    });
+  }
+  function grow() {
+    if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
+    var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
+    small = { css: box.style.cssText, v: nums(), r: { x: b.left - m.left - at.x, y: b.top - m.top - at.y, w: b.width, h: b.height } };
+    open = true; svg.__isgHold = true; svg.__isgBig = true; names(false);
+    row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
+    full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); sizes(1);
+    go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
+    if (Math.abs(at.shift) > 2) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
+    if (calm()) { settle(); return; }
+    glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
+  }
+  function put() {
+    open = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat();
+    write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
+  }
+  function close(now) {
+    if (!open || moving) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
+    svg.__isgHold = true; goal = null; names(false);
+    if (now || calm()) return put();
+    var was = cur.slice(); write(full.slice()); sizes(1);
+    glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
+  }
+  go.addEventListener('click', function () { if (open) close(); else grow(); });
+  shut.addEventListener('click', function () { close(); go.focus({ preventScroll: true }); });
+  plus.addEventListener('click', function () { zoom(1.7, .5, .5); }); minus.addEventListener('click', function () { zoom(1 / 1.7, .5, .5); }); back.addEventListener('click', function () { to(full.slice()); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
+  /* the two words above the map: Area Map puts this one away first, Lake Map closes it */
+  document.addEventListener('click', function (e) {
+    var t = open && e.target.closest && e.target.closest('.isg-wtabs button'); if (!t) return;
+    if (t === tabs.querySelector('button')) close(); else close(true);
+  }, true);
+  var late = 0;
+  window.addEventListener('resize', function () {
+    if (!open) return;
+    if (!wide.matches) return close(true);
+    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; var at = room(); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); sizes(1); settle(); }, 160);
+  });
+
+  box.addEventListener('wheel', function (e) {
+    if (!open || e.ctrlKey && !e.deltaY) return;
+    e.preventDefault(); if (moving) return;
+    var b = svg.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+    zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0022)), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+  }, { passive: false });
+  /* one finger or the mouse moves the map, two fingers zoom it; a press that moved is not a click on a lake or a price */
+  var on = {}, was = null, dragged = false;
+  function held() { return Object.keys(on).map(function (k) { return on[k]; }); }
+  function grab() { var p = held(); was = p.length ? { v: (goal || cur).slice(), x: p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y: p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length, d: p[1] ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 : 0 } : null; }
+  box.addEventListener('pointerdown', function (e) {
+    if (!Object.keys(on).length) dragged = false;
+    if (!open || moving || e.button > 0 || e.target.closest('button')) return;
+    on[e.pointerId] = [e.clientX, e.clientY]; grab();
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!on[e.pointerId] || !was || !open) return;
+    on[e.pointerId] = [e.clientX, e.clientY];
+    var p = held(), x = p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y = p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length;
+    if (!dragged && p.length < 2 && Math.hypot(x - was.x, y - was.y) < 5) return;
+    dragged = true; box.classList.add('is-drag');
+    var b = svg.getBoundingClientRect(), by = p[1] && was.d ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) / was.d : 1, w = Math.max(full[2] / 8, Math.min(full[2], was.v[2] / by)), h = w * full[3] / full[2];
+    goal = null; show(clamp([was.v[0] + was.v[2] * (was.x - b.left) / b.width - w * (x - b.left) / b.width, was.v[1] + was.v[3] * (was.y - b.top) / b.height - h * (y - b.top) / b.height, w, h]));
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) { if (!on[e.pointerId]) return; delete on[e.pointerId]; box.classList.remove('is-drag'); grab(); }); });
+  box.addEventListener('dragstart', function (e) { if (open) e.preventDefault(); });
+  box.addEventListener('click', function (e) {
+    if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
+    /* open ground on the small map opens the large one; a lake or a price keeps its own link */
+    if (!open && wide.matches && !e.target.closest('a,button,[data-wb],.isg-wgo')) grow();
+  }, true);
+  /* the phones' own two-finger zoom stays out of the large map */
+  hm.addEventListener('touchstart', function (e) { if (open && box.contains(e.target)) e.stopPropagation(); }, { capture: true, passive: true });
+}
