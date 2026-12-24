@@ -1,0 +1,199 @@
+<style id="isg-tour-css">
+/* Tour request with no account (Alex 2026-12-23): replaces the plugin's sign-up box on for-sale pages */
+.isg-tf{position:fixed;inset:0;z-index:100020;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,15,36,.55);font:400 15px/1.45 Roboto,sans-serif;color:#111;text-align:left}
+.isg-tf *{box-sizing:border-box}
+.isg-tf__box{position:relative;width:100%;max-width:480px;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:28px;background:#eee;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.isg-tf h2{margin:0 44px 2px 0;font:800 24px/1.2 Manrope,sans-serif;color:#0c0f24;letter-spacing:0;text-transform:none}
+.isg-tf__addr{margin:0 44px 18px 0;font-size:15px}
+.isg-tf .isg-tf__x{position:absolute;top:14px;right:14px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;cursor:pointer}
+.isg-tf__x::before,.isg-tf__x::after{content:"";position:absolute;left:14px;top:21px;width:16px;height:2px;background:#0c0f24;transform:rotate(45deg)}
+.isg-tf__x::after{transform:rotate(-45deg)}
+.isg-tf__how{display:flex;margin:0 0 12px;padding:0;border:0}
+.isg-tf__how label{flex:1;margin:0;cursor:pointer}
+.isg-tf__how input{position:absolute;opacity:0}
+.isg-tf__how span{display:flex;align-items:center;justify-content:center;height:44px;background:#fff;font-weight:500;color:#111}
+.isg-tf__how input:checked+span{background:#0c0f24;color:#fff}
+.isg-tf__two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.isg-tf__f{display:block;margin:0 0 12px}
+.isg-tf__f b{display:block;margin:0 0 4px;font:500 14px/1.3 Roboto,sans-serif;color:#111}
+.isg-tf .isg-tf__f input,.isg-tf .isg-tf__f select{display:block;width:100%;height:48px;margin:0;padding:0 12px;border:0;border-radius:0;background-color:#fff;font:400 16px/1.2 Roboto,sans-serif;color:#111;box-shadow:none}
+.isg-tf .isg-tf__f textarea{display:block;width:100%;height:96px;margin:0;padding:10px 12px;border:0;border-radius:0;background:#fff;font:400 16px/1.4 Roboto,sans-serif;color:#111;resize:vertical}
+.isg-tf .isg-tf__f.is-bad textarea,.isg-tf .isg-tf__f.is-bad input{box-shadow:inset 0 -3px 0 #c62828}
+.isg-tf__f small{display:none;margin-top:4px;font-size:14px;color:#a31515}
+.isg-tf__f.is-bad small{display:block}
+.isg-tf :focus-visible{outline:3px solid #506caa;outline-offset:2px}
+.isg-tf .isg-tf__box:focus,.isg-tf .isg-tf__f input:focus,.isg-tf .isg-tf__f textarea:focus{outline:0}
+.isg-tf__how input:focus-visible+span{outline:3px solid #506caa;outline-offset:2px}
+.isg-tf__note{display:none;align-items:center;margin:0 0 12px;padding:8px 12px;background:#c62828;color:#fff;font:500 14px/1.4 Roboto,sans-serif}
+.isg-tf__note.is-on{display:flex}
+.isg-tf .isg-tf__go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:4px 0 0;padding:0 16px;border:0;border-radius:0;background:#0c0f24;color:#fff;font:800 16px/1.2 Manrope,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;cursor:pointer}
+.isg-tf .isg-tf__go[disabled]{opacity:.6;cursor:default}
+.isg-tf__err{margin:10px 0 0;font-weight:500;color:#a31515}
+.isg-tf__err:empty{display:none}
+.isg-tf__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.isg-tf__agent{display:flex;align-items:center;gap:14px;margin:20px 0 0;padding:16px 0 0;border-top:2px solid #0c0f24}
+.isg-tf__agent img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.isg-tf__agent i{display:block;font:500 13px/1.3 Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.isg-tf__logo{flex:0 0 56px;width:56px;height:56px;display:flex;align-items:center}
+.isg-tf__logo svg{display:block;width:100%;height:100%}
+.isg-tf__agent a{display:block;color:#0c0f24}
+.isg-tf__agent strong{display:block;font:800 16px/1.3 Manrope,sans-serif}
+@media(max-width:599px){.isg-tf{align-items:flex-end;padding:0}.isg-tf__box{max-width:none;max-height:100dvh;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}.isg-tf .isg-tf__x{top:10px;right:10px}}
+</style>
+<script id="isg-tour-form">
+(function(){
+  var PATH=location.pathname,SOLD=PATH.indexOf("/sold-listing/detail/")===0;
+  if((PATH.indexOf("/listing-detail/")!==0&&!SOLD)||window.__isgTF)return;window.__isgTF=1;
+  var NOTE="Short notice: we will do our best, but many listings need extra time to approve a showing.",
+      DAYS=30,OPEN_ON=3,box=null,back=null,opened=0;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
+  function two(n){return (n<10?"0":"")+n;}
+  /* today's date where the homes are, whatever the visitor's clock says */
+  function parts(ms){
+    var o={};new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"})
+      .formatToParts(new Date(ms)).forEach(function(p){o[p.type]=Number(p.value);});return o;
+  }
+  function day(n){var p=parts(Date.now());return new Date(Date.UTC(p.year,p.month-1,p.day+n));}
+  /* a Central date and time as a moment, right across a clock change */
+  function moment(d,h,m){
+    var want=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,m),t=want,i,p;
+    for(i=0;i<2;i++){p=parts(t);t+=want-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);}
+    return t;
+  }
+  function saved(){try{return JSON.parse(localStorage.getItem("isg_me")||"{}")||{};}catch(e){return {};}}
+  function address(){
+    var a=document.querySelector(".lofty-detail-address"),
+        t=a?a.innerText.split(String.fromCharCode(10)).map(function(l){return l.trim();}).filter(Boolean).slice(0,2).join(", "):"";
+    return t||document.title.split("|")[0].trim();
+  }
+  /* what is already picked on the page's own tour card */
+  function picked(){
+    var c=document.querySelector(".lofty-request-tour"),o={day:OPEN_ON,virtual:false},s,i;
+    if(!c)return o;
+    s=[].slice.call(c.querySelectorAll(".day-slide"));
+    i=s.findIndex(function(d){return d.classList.contains("day-active");});
+    if(i>=0&&i<DAYS)o.day=i;
+    s=c.querySelector(".tab-type.active");o.virtual=!!s&&s.textContent.trim().toLowerCase().indexOf("virtual")===0;
+    return o;
+  }
+  function field(name,label,type,auto,value,bad){
+    var f=el("label","isg-tf__f"),i=el("input");
+    i.name=name;i.type=type;i.autocomplete=auto;i.value=value||"";i.required=true;
+    if(type==="tel")i.inputMode="tel";
+    f.appendChild(el("b","",label));f.appendChild(i);f.appendChild(el("small","",bad));
+    i.addEventListener("input",function(){f.classList.remove("is-bad");i.removeAttribute("aria-invalid");});
+    return f;
+  }
+  function select(name,label){var f=el("label","isg-tf__f"),s=el("select");s.name=name;f.appendChild(el("b","",label));f.appendChild(s);return f;}
+  function option(s,v,t){var o=el("option","",t);o.value=v;s.appendChild(o);}
+  function close(){
+    if(!box)return;box.remove();box=null;document.documentElement.style.overflow=document.documentElement.style.scrollbarGutter="";
+    document.removeEventListener("keydown",keys,true);if(back&&back.focus)back.focus();
+  }
+  function keys(e){
+    if(e.key==="Escape"){e.stopPropagation();close();return;}
+    if(e.key!=="Tab")return;
+    var a=[].filter.call(box.querySelectorAll("button,input,select,textarea,a[href]"),function(x){return x.tabIndex>=0&&!x.disabled;}),f=a[0],l=a[a.length-1];
+    if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus();}
+    else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus();}
+  }
+  function agentRow(){
+    var a=window.ISG_tourAgent&&ISG_tourAgent(),r,t,i;if(!a||!a.name)return null;
+    r=el("div","isg-tf__agent");if(a.pic){i=el("img");i.src=a.pic;i.alt="";r.appendChild(i);}else if(a.mark){i=el("div","isg-tf__logo");i.appendChild(a.mark);r.appendChild(i);}
+    t=el("div");if(a.role)t.appendChild(el("i","",a.role));t.appendChild(el("strong","",a.name));t.appendChild(el("span","",a.team?a.sub:"Inter-State Group, eXp Realty"));
+    if(a.phone){i=el("a","","("+a.phone.slice(0,3)+") "+a.phone.slice(3,6)+"-"+a.phone.slice(6));i.href="tel:+1"+a.phone;t.appendChild(i);}
+    r.appendChild(t);return r;
+  }
+  /* words = a question about the listing; without them it is a tour request */
+  function open(from,words){
+    if(box)return;var ask=words!==undefined,SEND=ask?"Send Message":"Request Tour";back=from;opened=Date.now();
+    var p=picked(),m=saved(),b=el("div","isg-tf__box"),f=el("form"),how=el("fieldset","isg-tf__how"),pair=el("div","isg-tf__two"),
+        d=select("day","Day"),t=select("time","Start time"),note=el("p","isg-tf__note",NOTE),hp=el("label","isg-tf__hp","Company"),
+        go=el("button","isg-tf__go",SEND),err=el("p","isg-tf__err"),x=el("button","isg-tf__x"),h=el("h2","",ask?"Ask about this listing":"Request a tour"),i,n,o,w;
+    box=el("div","isg-tf");
+    b.setAttribute("role","dialog");b.tabIndex=-1;b.setAttribute("aria-modal","true");b.setAttribute("aria-labelledby","isg-tf-h");h.id="isg-tf-h";
+    x.type="button";x.setAttribute("aria-label","Close");x.onclick=close;
+    how.setAttribute("aria-label","Kind of tour");
+    ["In-Person","Virtual Tour"].forEach(function(v,k){var l=el("label"),r=el("input");r.type="radio";r.name="how";r.value=v;r.checked=(k===1)===p.virtual;l.appendChild(r);l.appendChild(el("span","",v));how.appendChild(l);});
+    for(i=0;i<DAYS;i++){w=day(i);option(d.lastChild,String(i),w.toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric"}));}
+    for(i=16;i<=38;i++){n=Math.floor(i/2);option(t.lastChild,two(n)+":"+(i%2?"30":"00"),((n+11)%12+1)+":"+(i%2?"30":"00")+(n<12?" AM":" PM"));}
+    d.lastChild.value=String(p.day);t.lastChild.value="10:00";
+    function when(){var q=t.lastChild.value.split(":");return moment(day(Number(d.lastChild.value)),Number(q[0]),Number(q[1]));}
+    function warn(){note.classList.toggle("is-on",when()-Date.now()<864e5);err.textContent="";}
+    d.lastChild.onchange=t.lastChild.onchange=warn;warn();note.setAttribute("role","status");
+    pair.appendChild(d);pair.appendChild(t);
+    o=el("input");o.name="company";o.tabIndex=-1;o.autocomplete="off";hp.setAttribute("aria-hidden","true");hp.appendChild(o);
+    go.type="submit";err.setAttribute("role","alert");f.noValidate=true;
+    var q0=el("label","isg-tf__f"),ta=el("textarea");ta.name="words";ta.value=words||"";ta.required=true;
+    q0.appendChild(el("b","","Message"));q0.appendChild(ta);q0.appendChild(el("small","","Enter a message."));
+    ta.addEventListener("input",function(){q0.classList.remove("is-bad");});
+    (ask?[q0]:[how,pair,note]).concat([
+     field("name","Name","text","name",[m.firstName,m.lastName].filter(Boolean).join(" "),"Enter your name."),
+     field("email","Email","email","email",m.account,"Enter an email like name@example.com."),
+     field("phone","Phone","tel","tel",m.phoneNumber,"Enter a 10 digit phone number."),hp,go,err]).forEach(function(e){f.appendChild(e);});
+    f.addEventListener("submit",function(e){
+      e.preventDefault();e.stopPropagation();if(go.disabled)return;
+      var g=function(k){return f.elements[k].value.trim();},ph=g("phone").replace(/[^0-9]/g,""),bad=[],nm,ag;
+      if(ph.length===11&&ph.charAt(0)==="1")ph=ph.slice(1);
+      if(ask&&!g("words"))bad.push("words");
+      if(g("name").length<2)bad.push("name");
+      if(!/^[^ @]+@[^ @]+[.][^ @.]+$/.test(g("email")))bad.push("email");
+      if(ph.length!==10)bad.push("phone");
+      if(bad.length){bad.forEach(function(k){f.elements[k].closest("label").classList.add("is-bad");f.elements[k].setAttribute("aria-invalid","true");});f.elements[bad[0]].focus();return;}
+      if(!ask&&when()<Date.now()){err.textContent="That time has passed. Pick a later one.";return;}
+      if(g("company")||Date.now()-opened<1500){done();return;}
+      nm=g("name").split(/ +/);ag=window.ISG_tourAgent&&ISG_tourAgent();
+      var q={kind:"tour",formName:"Tour request",endpoint:"/isg/tour-form",
+        visitor:{firstName:nm[0],lastName:nm.slice(1).join(" "),account:g("email"),phoneNumber:ph},
+        payload:{firstName:nm[0],lastName:nm.slice(1).join(" "),email:g("email"),phone:ph,appointmentStartTime:when(),
+          question:(ask?"":f.elements.how.value)+(ag&&!ag.team?"; Listing agent: "+ag.name:"")}};
+      if(ask){
+        q.kind="message";q.formName="Listing question";q.endpoint="/isg/listing-message";delete q.payload.appointmentStartTime;
+        q.payload.question=g("words");q.payload.otherMsg=ag&&!ag.team?"Listing agent: "+ag.name:"";
+      }
+      go.disabled=true;go.textContent="Sending";
+      /* the site's lead capture answers by setting sent to a promise; no answer means nothing went out */
+      document.dispatchEvent(new CustomEvent("isg:lead",{detail:q}));
+      Promise.race([q.sent||Promise.reject(),new Promise(function(a,r){setTimeout(r,15000);})]).then(done,function(){
+        go.disabled=false;go.textContent=SEND;err.textContent="";
+        err.appendChild(document.createTextNode("That did not send. Try again, or call "));
+        var n=ag&&ag.phone||"7152009424",c=el("a","","("+n.slice(0,3)+") "+n.slice(3,6)+"-"+n.slice(6));c.href="tel:+1"+n;err.appendChild(c);
+      });
+    });
+    function done(){
+      if(!box)return;var c=el("button","isg-tf__go","Back to the listing"),a=agentRow();
+      f.remove();h.textContent=ask?"Message sent":"Request sent";ad.textContent=address();
+      var line=el("p","",ask?"We will get back to you soon.":"We will contact you to confirm "+new Date(when()).toLocaleString("en-US",{timeZone:"America/Chicago",weekday:"long",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})+".");
+      line.setAttribute("role","status");b.querySelectorAll(".isg-tf__agent").forEach(function(r){r.remove();});
+      b.appendChild(line);c.type="button";c.onclick=close;b.appendChild(c);if(a)b.appendChild(a);c.focus();
+    }
+    var ad=el("p","isg-tf__addr",address()),ar=agentRow();
+    [x,h,ad,f].concat(ar||[]).forEach(function(e){b.appendChild(e);});
+    box.appendChild(b);box.addEventListener("mousedown",function(e){if(e.target===box)close();});
+    document.body.appendChild(box);if(innerWidth>document.documentElement.clientWidth)document.documentElement.style.scrollbarGutter="stable";document.documentElement.style.overflow="hidden";document.addEventListener("keydown",keys,true);
+    /* a touch screen's keyboard would cover the form at once, so only a computer starts in a field */
+    var first=matchMedia("(pointer:coarse)").matches?b:f.elements[ask?"words":m.account?"day":"name"];
+    first.focus({preventScroll:true});
+  }
+  /* the plugin has no account here, so saving opens the same home on the site where the account is */
+  function save(t){
+    var c=t.closest(".lofty-house-item"),a=c&&c.querySelector("a[href*='listing']"),p=c?a&&new URL(a.href,location.href).pathname:PATH;
+    if(p)location.href="https://idx.inter-state.realestate"+p+"?isPopup=0";
+    return !!p;
+  }
+  /* the page's own buttons, before the plugin sees the click and opens its sign-up box */
+  window.addEventListener("click",function(e){
+    var t=e.target;if(!t||!t.closest||t.closest(".isg-tf,.lofty-schedule-pop"))return;
+    var b=t.closest(".schedule-tour-lofty"),m,w;
+    if(b)open(b);
+    else if((b=t.closest(".get-touch-submit-btn"))){
+      m=b.parentElement.querySelector(".message-textarea");
+      w=m?m.value.trim():SOLD?"I like this property. Do you have any recommendations for similar ones?":"I'm interested in this listing";
+      open(b,w);
+    }
+    else if((b=t.closest(".lofty-save,.lofty-house-img .lofty-icon-heart,.lofty-house-img .lofty-icon-heart-mask"))){if(!save(b))return;}
+    else return;
+    e.preventDefault();e.stopImmediatePropagation();
+  },true);
+})();
+</script>
