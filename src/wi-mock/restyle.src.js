@@ -1,17 +1,16 @@
 /* MOCKUP ONLY, never load on the live site for visitors. The statewide map drawn in the look of the large lake map. */
 (async function(){
 var D=(DATA),NS='http://www.w3.org/2000/svg',s=document.querySelector('svg.isg-wi__svg'),box=s.closest('.isg-wi'),NAVY='#0C0F24';
-box.classList.remove('is-lay');s.style.background=(window.__V==='A'?'#fff':'#eee');
+box.classList.remove('is-lay');;
 var vb=s.getAttribute('viewBox').split(' ').map(Number),u=vb[2]/s.getBoundingClientRect().width,PH=matchMedia('(max-width:767px)').matches;
 function el(t,a,p,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
-var V=window.__V||'B',G=V==='B'?'#eee':'#fff';
+var V='A',G='#fff';
 var st=document.createElement('style');st.id='isg-wi-mock';st.textContent=
-'.isg-wi__svg .isg-wi__land,.isg-wi__svg .isg-wi__sl,.isg-wi__svg .isg-wi__mn{fill:'+G+'}'+
-'.isg-wi__svg .isg-wi__sup,.isg-wi__svg .isg-wi__nem,.isg-wi__svg .isg-wi__lk{fill:#0C0F24}'+
-'.isg-wi__svg .isg-wi__rv{stroke:#0C0F24;stroke-width:.8px;stroke-opacity:.38}'+
-'.isg-wi__svg .isg-wi__hw{stroke:'+(V==='B'?'#fff':'#eee')+'}.isg-wi__svg .isg-wi__hw-US{stroke-width:4px}.isg-wi__svg .isg-wi__hw-WI{stroke-width:2.8px}.isg-wi__svg .isg-wi__hw-CX,.isg-wi__svg .isg-wi__hw-CTH{stroke-width:1.4px}'+
-'.isg-wi__svg .isg-wi__labels .isg-wi__t{stroke:'+G+'}'+
-'.mkl text{letter-spacing:.018em}'+(V==='B'?'#isgwi-gcr{fill:#0C0F24!important}.isg-wi-hg{background:#eee!important}.isg-wi-hg svg{display:none!important}.isg-hg2{display:none!important}':'');document.head.appendChild(st);if(V==='B')document.querySelectorAll('.isg-wi-title,.isg-wi-intro,.isg-wi-intro *').forEach(function(e){e.style.setProperty('color','#fff','important')});
+'.isg-wi__svg .isg-wi__rv{stroke:#0C0F24;stroke-width:.8px;stroke-opacity:.3}'+
+'.isg-wi__svg .isg-wi__hw{stroke:#e4e4e6}.isg-wi__svg .isg-wi__hw-US{stroke-width:5px}.isg-wi__svg .isg-wi__hw-WI{stroke-width:3.6px}.isg-wi__svg .isg-wi__hw-CX,.isg-wi__svg .isg-wi__hw-CTH{stroke-width:1.6px}'+
+'.isg-wi__svg .isg-wi__labels .isg-wi__t{font-family:Roboto,sans-serif!important;fill:'+NAVY+';stroke:#fff;stroke-width:'+2.5*u+'px;letter-spacing:.018em;word-spacing:0;font-weight:400}'+
+'.isg-wi__svg .isg-wi__labels .isg-wi__t.isg-wi__c1{font-size:'+18*u+'px;font-weight:700}.isg-wi__svg .isg-wi__labels .isg-wi__t.isg-wi__c2{font-size:'+15*u+'px;font-weight:700}.isg-wi__svg .isg-wi__labels .isg-wi__t.isg-wi__c3{font-size:'+14*u+'px}'+
+'.mkl text{letter-spacing:.018em}';document.head.appendChild(st);
 s.querySelectorAll('#isgwi-tree circle').forEach(function(c){c.setAttribute('fill',V==='B'?'#fff':'#eee')});
 /* Lake Superior stays one flat blue: no depth shading, lines or numbers (Alex 2026-12-24) */
 var sup=s.querySelectorAll('path.isg-wi__sup'),top=s.querySelector('.isg-wi__sup2')||sup[sup.length-1],defs=s.querySelector('defs');
@@ -36,7 +35,7 @@ var rd=el('g',{mask:'url(#isgwi-fade)','pointer-events':'none'});own.parentNode.
 s.querySelectorAll('.isg-wi__hw-US,.isg-wi__hw-WI').forEach(function(h){if(h.closest('.isg-wi__c'))return;var P=h.parentNode,q=P!==s&&P.getAttribute('transform');(q?el('g',{transform:q},rd):rd).appendChild(h.cloneNode(true))});
 /* highway signs as on the lake map: white, navy edge */
 s.querySelectorAll('.isg-wi__sh').forEach(function(g){var t=g.querySelector('text').textContent,x=+g.dataset.x,y=+g.dataset.y,S=PH?.8:1,w=(t.length*5.8+9)*u*S,h=13.5*u*S;g.textContent='';g.setAttribute('transform','translate('+x+','+y+')');
- el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:h/2,style:'fill:#fff;stroke:'+NAVY+';stroke-width:'+1*u+'px'},g);el('text',{y:3.2*u*S,style:'font:700 '+9*u*S+'px Roboto,sans-serif;fill:'+NAVY+';text-anchor:middle'},g,t)});
+ el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:h/2,style:'fill:#fff;stroke:'+NAVY+';stroke-width:'+1.2*u+'px'},g);el('text',{y:3.2*u*S,style:'font:700 '+9*u*S+'px Roboto,sans-serif;fill:'+NAVY+';text-anchor:middle'},g,t)});
 if(document.fonts){await Promise.all(['400 14px Roboto','500 14px Roboto','700 14px Roboto'].map(function(f){return document.fonts.load(f)}));}
 var labs=s.querySelector('.isg-wi__labels');labs.parentNode.insertBefore(num,labs);var fg=el('linearGradient',{id:'mk-f',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:775,y2:893},defs);el('stop',{offset:0,'stop-color':'#fff','stop-opacity':0},fg);el('stop',{offset:1,'stop-color':'#fff'},fg);num.parentNode.insertBefore(el('rect',{x:-500,y:775,width:3000,height:900,fill:'url(#mk-f)','pointer-events':'none'}),s.querySelector('.isg-wi__shs'));
 function vis(e){for(;e&&e!==s;e=e.parentNode){var c=getComputedStyle(e);if(c.display==='none')return false}return true}
