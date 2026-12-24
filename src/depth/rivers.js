@@ -78,7 +78,7 @@ function isgRiver(get, P, reach, town) {
     if (!near) return null;
     /* a home whose map was drawn by hand and approved keeps it */
     var own = (ix.h || []).filter(function (h) { return Math.hypot(h[0] - P[0], h[1] - P[1]) < 120; })[0];
-    if (own) return get('rivers/' + own[2]).then(function (d) { return d && { m: 24, h: [P[0] - d.at[0], d.at[1] - P[1]], d: d }; });
+    if (own) return get('rivers/' + own[2]).then(function (d) { return d && { own: 1, m: 24, h: [P[0] - d.at[0], d.at[1] - P[1]], d: d }; });
     return Promise.all(want.map(function (k) { return get('rivers/' + k[0] + '_' + k[1] + '.json'); })).then(function (all) {
       var T = []; all.forEach(function (t, n) { if (t) T.push({ t: t, o: [want[n][0] * C - at[0], at[1] - (want[n][1] + 1) * C] }); });
       function rows(k, f) { T.forEach(function (x) { (x.t[k] || []).forEach(function (r) { f(r, x.o, x.t); }); }); }

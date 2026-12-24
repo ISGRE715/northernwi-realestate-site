@@ -194,7 +194,7 @@
           if (best) return best;
           /* the listing's own words are waited for only when a lake is close enough for them to matter */
           var close = Object.keys(ix).filter(function (k) { var b = ix[k]; return k.length === 7 && P[0] > b[0] - NAMED && P[0] < b[0] + b[2] + NAMED && P[1] < b[1] + NAMED && P[1] > b[1] - b[3] - NAMED; }).concat(keys.filter(function (k) { return k.length > 7; }));
-          return Promise.all(close.map(function (k) { return near([k], NAMED); })).then(function (h) { return h.some(Boolean) ? named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; }) : null; });
+          return Promise.all(close.map(function (k) { return near([k], NAMED); })).then(function (h) { return h.some(Boolean) ? river.then(function (r) { return r && r.own ? null : named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; }); }) : null; });
         });
       });
     }).then(function (best) {
