@@ -4,7 +4,9 @@
 .isg-wait.isg-wait{position:absolute!important;left:0;top:0;right:0;bottom:0;z-index:6;opacity:1!important;pointer-events:none;}
 .isg-wait__in{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#eee;transition:opacity .3s ease;}
 .isg-wait__in svg{width:24%;min-width:92px;max-width:190px;height:auto;opacity:0;animation:isgWin .25s ease .3s forwards;}
-.isg-wait--out .isg-wait__in{opacity:0;}
+/* the letters go first, then the gray, so they never lie over the finished map */
+.isg-wait--out .isg-wait__in{opacity:0;transition-delay:.12s;}
+.isg-wait--out .isg-wait__in svg{animation:none;opacity:0;}
 @keyframes isgWin{to{opacity:1}}
 .isg-wait path{animation:isgWw 1.8s ease-in-out infinite;animation-delay:calc(var(--d)*.11s);opacity:.16}.isg-wait rect{opacity:.3}@keyframes isgWw{0%,55%,100%{opacity:.16}22%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.isg-wait path,.isg-wait rect{animation:none!important;opacity:1!important;}}
@@ -17,7 +19,7 @@
   function off(box){
     var w=box&&box.__isgWait;if(!w)return;
     box.__isgWait=null;w.classList.add('isg-wait--out');
-    setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},340);
+    setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},460);
   }
   function on(box){
     if(!box||box.__isgWait)return;
