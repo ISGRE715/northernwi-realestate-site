@@ -326,6 +326,7 @@ function isgAreaMap(hm, d, back) {
     if (!ui) panel(); wide = true; if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
     /* where the page has its own two map buttons, they stay where they are: the names share their line and the map starts where the page's map starts */
     if (d.tabs) { var t = Math.round(hm.getBoundingClientRect().top - row.getBoundingClientRect().top) + (d.inset || 0); ui.box.style.setProperty('--top', (t >= 28 && t <= 70 ? t : 56) + 'px'); ui.box.style.setProperty('--keep', d.tabs.offsetWidth + 28 + 'px'); }
+    var kid = hm; while (kid.parentElement && kid.parentElement !== row) kid = kid.parentElement; if (row.clientHeight - kid.offsetHeight < 2) row.style.justifyContent = 'flex-start'; /* the row centers its content: without this a short opening hops down when the row grows */
     row.style.minHeight = '600px'; ui.box.classList.add('is-on'); ui.box.style.transition = 'none'; ui.box.style.clipPath = seat(); ui.box.offsetWidth;
     ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); ready(); ui.x.focus({ preventScroll: true });
   }
@@ -333,7 +334,7 @@ function isgAreaMap(hm, d, back) {
     if (!wide) return; wide = false; map = null; var quick = calmMotion || now === true, wait = d.tabs && !quick ? 200 : 0; ui.box.classList.remove('is-open'); back();
     /* with the page's own buttons the page's map comes back first, then the panel draws in behind it */
     function shrink() { if (!wide) ui.box.style.clipPath = seat(); } if (wait) setTimeout(shrink, wait); else shrink();
-    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.minHeight = ''; if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
+    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.minHeight = row.style.justifyContent = ''; if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
   }
   var big = matchMedia('(min-width: 992px)'); (big.addEventListener ? big.addEventListener('change', flip) : big.addListener(flip));
   function flip() { if (wide && !big.matches) close(true); else if (big.matches && hm.classList.contains('isg-cmarea')) back(); }
