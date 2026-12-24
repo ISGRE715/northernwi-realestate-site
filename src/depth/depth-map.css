@@ -3,6 +3,7 @@
 .isg-dm-frame>svg{position:absolute;left:0;top:0;overflow:visible}
 .isg-dm-title{position:absolute;left:0;top:0;z-index:1;max-width:100%}
 .isg-dm-name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em}
+.isg-dm-grade{font:700 15px/20px Roboto,sans-serif;color:#1f5cb0;margin-top:2px}
 .isg-dm-legend{position:absolute;z-index:1;font-size:14px;line-height:20px;color:#111}
 .isg-dm-keys,.isg-dm-set{display:flex}
 .isg-dm-col{width:190px}
