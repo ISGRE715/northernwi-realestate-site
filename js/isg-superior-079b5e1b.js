@@ -7,7 +7,7 @@ var D={"d":{"20":[[849.4,211.6,842.6,214.6,830.8,218.8,820.6,223.9,818.3,224.8,8
 var ROOM=[['2',[[571,260],[510,251],[447,243.6],[418,251.6]]],['2',[[703,228],[690,228],[760,266]]],['13',[[531,124],[445,157],[401,207],[480,150]]],['13',[[627,209],[640,190],[641,155],[650,275]]],['53',[[336,262],[341,275]]],['63',[[585,285],[585,276]]]];
 var BAY=[['Chequamegon Bay',[[650,205],[645,212],[655,200]]]];
 var LAND=[['Douglas County',[[330,262],[300,258],[395,225],[290,262]]],['Bayfield County',[[545,200],[540,215],[560,185],[520,215]]],['Ashland County',[[705,262],[700,272],[690,255],[715,275]]],['Iron County',[[778,262],[775,285]]]];
-var css='@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif}.isg-sx .m{font-family:Manrope,sans-serif}'+
+var css='@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif;letter-spacing:.02em}.isg-sx .m{font-family:Manrope,sans-serif}'+
  '.isg-sx-sg{transition:opacity .15s}.isg-gband svg:has(.isg-grt>*) .isg-sx-sg,.isg-gband svg:has(.isg-gqr>*) .isg-sx-sg{opacity:0}';
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function path(q){var s='M';for(var i=0;i<q.length;i+=2)s+=(i?'L':'')+q[i]+' '+q[i+1];return s}
@@ -54,7 +54,7 @@ function draw(svg){
  // names: on their own land where they fit, else in the water beside it
  var put=function(t,x,y,a,cls){var e=el('text',a,top);e.textContent=t;if(cls)e.setAttribute('class',cls);var n=e.getComputedTextLength(),h=+a['font-size'];e.remove();
   return {e:e,n:n,h:h,at:function(x,y){e.setAttribute('x',R(x));e.setAttribute('y',R(y+h*.35));top.appendChild(e)},box:function(x,y,p){p=px(p||2);return[x-n/2-p,y-h*.5-p,x+n/2+p,y+h*.5+p]}}};
- LAND.forEach(function(c){var t=put(c[0].toUpperCase(),0,0,{'font-size':px(12),'font-weight':800,'letter-spacing':'.14em',fill:'#686672','text-anchor':'middle'},'m');
+ LAND.forEach(function(c){var t=put(c[0].toUpperCase(),0,0,{'font-size':px(12),'font-weight':800,style:'letter-spacing:.14em',fill:'#686672','text-anchor':'middle'},'m');
   c[1].some(function(p){var b=t.box(p[0],p[1],5);if(!free(b)||box(b)>0)return false;busy.push(b);t.at(p[0],p[1]);return true})});
  // how far a name's box is from an island's own land
  var gap=function(b,u){if(!u[5]){u[5]=[];for(var i=0;i<=10;i++)for(var j=0;j<=10;j++){var x=u[3][0]+(u[3][2]-u[3][0])*i/10,y=u[3][1]+(u[3][3]-u[3][1])*j/10;if(!wet(x,y))u[5].push([x,y])}}
@@ -66,9 +66,13 @@ function draw(svg){
     var d=Math.hypot(x-c[0],y-c[1]);if(ok&&(!best||d<best[1]))best=[an,d,x,y,ca,sa,L,Hh]}});
    if(best){var bw=Math.abs(best[4])*best[6]+Math.abs(best[5])*best[7],bh=Math.abs(best[5])*best[6]+Math.abs(best[4])*best[7];busy.push([best[2]-bw,best[3]-bh,best[2]+bw,best[3]+bh]);t.at(best[2],best[3]);if(best[0])t.e.setAttribute('transform','rotate('+best[0]+' '+R(best[2])+' '+R(best[3])+')');done=1}}
   if(done)return 1;t.e.setAttribute('fill','#fff');t.e.setAttribute('stroke',NAVY);t.e.setAttribute('stroke-width',px(4));t.e.setAttribute('paint-order','stroke');t.e.setAttribute('stroke-linejoin','round');
-  var r=t.n/2+px(8),h=t.h/2+px(4);m=[[B[2]+r,c[1]],[B[0]-r,c[1]],[c[0],B[1]-h],[c[0],B[3]+h],[B[2]+r,B[1]+h],[B[2]+r,B[3]-h],[B[0]-r,B[3]-h],[B[0]-r,B[1]+h],[c[0]+r*.6,B[1]-h],[c[0]-r*.6,B[1]-h],[c[0]+r*.6,B[3]+h],[c[0]-r*.6,B[3]+h]];
-  m.some(function(p){b=t.box(p[0],p[1],1.5);b[0]-=px(4);b[2]+=px(4);var k=gap(b,i);// never beside another island as close as its own
-   if(!free(b)||box(b)<21||D.i.some(function(u){return u!==i&&gap(b,u)<k+px(3)}))return false;busy.push(b);t.at(p[0],p[1]);return done=1});return done};
+  // in the water: the spot all round it that is nearest its own land and farthest from any other island's
+  var r=t.n/2+px(6),h=t.h/2+px(3),W=B[2]-B[0],H=B[3]-B[1],f,cand=[],bs=-1e9,at=null;
+  for(f=0;f<=4;f++){cand.push([B[0]+W*f/4,B[1]-h],[B[0]+W*f/4,B[3]+h],[B[0]-r,B[1]+H*f/4],[B[2]+r,B[1]+H*f/4],[B[0]-r+W*f/4,B[1]-h],[B[2]+r-W*f/4,B[1]-h],[B[0]-r+W*f/4,B[3]+h],[B[2]+r-W*f/4,B[3]+h])}
+  cand.forEach(function(p){b=t.box(p[0],p[1],1.5);b[0]-=px(3);b[2]+=px(3);if(!free(b)||box(b)<21)return;
+   b=t.box(p[0],p[1],0);var k=gap(b,i),near=1e9;if(k>px(14))return;D.i.forEach(function(u){if(u!==i)near=Math.min(near,gap(b,u))});
+   if(near<k+px(4))return;var sc=Math.min(near,px(22))-1.5*k-.08*Math.hypot(p[0]-c[0],p[1]-c[1]);if(sc>bs){bs=sc;at=p}});
+  if(!at)return 0;b=t.box(at[0],at[1],1.5);b[0]-=px(3);b[2]+=px(3);busy.push(b);t.at(at[0],at[1]);return 1};
  D.i.forEach(function(i){isl(i,i[0],1)||isl(i,i[0].replace(' Island',''),1)});
  BAY.forEach(function(c){var t=put(c[0],0,0,{'font-size':px(12),'font-weight':400,fill:'#fff','text-anchor':'middle'});c[1].some(function(p){var b=t.box(p[0],p[1],3);if(!free(b)||box(b)<21)return false;busy.push(b);t.at(p[0],p[1]);return true})});
  // depths: each in a gap in its own line, spread out, the deep open water first
