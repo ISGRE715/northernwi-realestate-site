@@ -1,0 +1,8 @@
+const B=require('./bench.js');const tag=process.argv[2],[w,h]=(process.argv[3]||'412x860').split('x').map(Number);(async()=>{const p=await B.open({county:process.argv[4]||'bayfield',w,h,wait:3000,video:'v_'+tag});const T0=Date.now();const W=ms=>p.waitForTimeout(ms);
+await p.evaluate(()=>document.querySelector('.isg-cmap__svg').scrollIntoView({block:'center',behavior:'instant'}));await W(300);
+const r=await p.evaluate(()=>{const q=document.querySelector('.isg-cmap__svg').getBoundingClientRect();return [q.x+q.width*.5,q.y+q.height*.55]});await p.touchscreen.tap(...r);await W(5300);await p.screenshot({path:tag+'_a.png'});
+const seq=()=>p.evaluate(()=>{window.__q=[];const t0=performance.now();(function f(){const c=[...document.querySelectorAll('.cmf.is-on')];__q.push(Math.round(performance.now()-t0)+':'+c.map(e=>(+getComputedStyle(e).opacity).toFixed(2)).join('/'));if(performance.now()-t0<1500)requestAnimationFrame(f)})()});
+for(const k of ['Listings','Area','Listings']){await seq();await p.locator('.cmf.is-on .isg-mbar__m',{hasText:k}).last().tap();await W(1700);console.log(k,(await p.evaluate(()=>__q)).filter((x,i,a)=>!i||x.split(':')[1]!==a[i-1].split(':')[1]).join(' '));await p.screenshot({path:tag+'_'+k+'.png'})}
+console.log(await p.evaluate(()=>[document.querySelectorAll('.cmf').length,document.querySelector('.isg-maplist-map').parentElement.className]),p.errs);
+await p.goBack();await W(500);console.log('back',await p.evaluate(()=>[document.querySelectorAll('.cmf').length,document.querySelector('.isg-maplist-map').parentElement.className]));
+await p.context().close();await p.b.close()})()

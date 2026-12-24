@@ -4,6 +4,7 @@ html.tmf-on :is(.isg-heromap,.isg-cmap__lmap) .isg-maplegend,html.tmf-on :is(.is
 html.tmf-on :is(.isg-heromap,.isg-cmap__lmap)>.tmf-map{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y;}
 html.tmf-on.cmf-fin :is(.isg-heromap,.isg-cmap__lmap)>.tmf-map *:not(.mapboxgl-ctrl-attrib):not(.mapboxgl-ctrl-attrib *):not(.mapboxgl-ctrl-logo){pointer-events:none !important;}
 .cmf.is-on{display:flex;flex-direction:column;position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;background:#fff;color:#000;overflow:hidden;overscroll-behavior:none;animation:cmfin .18s ease;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.cmf.is-swap{animation:none;}.cmf.is-out{z-index:2147483001;pointer-events:none;animation:none;background:none;}.cmf.is-out .cmf__st{background:#fff;}.cmf.is-gone .cmf__st,.cmf.is-gone .cmf__bar{opacity:0;transition:opacity .2s ease;}
 @keyframes cmfin{from{opacity:0}to{opacity:1}}
 html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.isg-mapfs .rev_cta_container,html.isg-mapfs .awesome-frontend-nav{display:none !important;}
 .cmf{outline:0;}.cmf *{box-sizing:border-box;}

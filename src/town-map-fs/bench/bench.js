@@ -16,7 +16,7 @@ const HC=c=>`<!doctype html><html><head><meta charset=utf-8><meta name=viewport 
 <section class="cbl isg-sec isg-sec-hero"><div class="cbl__row"><div class="cbl__column"><div class="cbl__column-box"><div class="cbl__widget cbl__widget--text"><h1>${c} County, WI</h1><p>County text goes here.</p></div></div></div><div class="cbl__column"><div class="cbl__column-box"><div class="cbl__widget cbl__widget--image"><img></div></div></div></div></section>
 <section class="cbl isg-sec" id="isg-sec-map"><div class="isg-maplist-map"></div></section><section style="height:1500px;background:#fafafa"></section></div>/*REST*/</body></html>`;
 const CMFS=()=>process.env.CMFS||'/home/claude/northernwi-realestate-site/js/'+fs.readdirSync('/home/claude/northernwi-realestate-site/js').filter(f=>/^isg-cmfs/.test(f)).map(f=>[fs.statSync('/home/claude/northernwi-realestate-site/js/'+f).mtimeMs,f]).sort((a,b)=>b[0]-a[0])[0][1];
-exports.CMFS=CMFS;
+exports.CMFS=CMFS;const BAR=()=>'/home/claude/northernwi-realestate-site/js/'+fs.readdirSync('/home/claude/northernwi-realestate-site/js').filter(f=>/^isg-mapbar/.test(f)).map(f=>[fs.statSync('/home/claude/northernwi-realestate-site/js/'+f).mtimeMs,f]).sort((a,b)=>b[0]-a[0])[0][1];exports.BAR=BAR;
 /* the same made-up homes, spread over the county's own zips */
 const spread=c=>{const m=JSON.parse(R('mapdata.json')).c[c+'-county'];return homes.map((h,i)=>Object.assign({},h,{longitude:-91.45+((i*37)%100)/155,latitude:46.2+((i*61)%100)/170,city:'Bayfield',zipCode:'54814'}))};
 const S=s=>'<script>'+s.replace(/<\/?script[^>]*>/g,'').split('</script').join('<\\/script')+'</script>';
@@ -24,7 +24,7 @@ exports.JS=JS;exports.launch=()=>chromium.launch({args:['--use-gl=angle','--use-
 exports.open=async function(o){const b=o.browser||await exports.launch(),touch=o.touch!==false;
  const ctx=await b.newContext(Object.assign({viewport:{width:o.w||412,height:o.h||785},hasTouch:touch,isMobile:touch,deviceScaleFactor:o.dpr||1},o.video?{recordVideo:{dir:o.video,size:{width:o.w||412,height:o.h||785}}}:{}));
  const p=await ctx.newPage();p.errs=[];p.miss=new Set();p.on('pageerror',e=>p.errs.push(e.message.slice(0,200)));
- const cty=o.county,cHomes=cty?spread(cty):homes;const html=(cty?HC(cty[0].toUpperCase()+cty.slice(1)):H()).replace('/*STD*/',()=>S(R('std.js'))).replace('/*REST*/',()=>S(R('site.js'))+S(R('water.js'))+R('pinch.html')+(o.block===false?'':(cty?S(fs.readFileSync(CMFS(),'utf8')):'')+(cty&&o.town===false?'':S(fs.readFileSync(JS,'utf8')))));
+ const cty=o.county,cHomes=cty?spread(cty):homes;const html=(cty?HC(cty[0].toUpperCase()+cty.slice(1)):H()).replace('/*STD*/',()=>S(R('std.js'))).replace('/*REST*/',()=>S(R('site.js'))+S(R('water.js'))+R('pinch.html')+S(fs.readFileSync(BAR(),'utf8'))+(o.block===false?'':(cty?S(fs.readFileSync(CMFS(),'utf8')):'')+(cty&&o.town===false?'':S(fs.readFileSync(JS,'utf8')))));
  await ctx.route('**/*',r=>{const u=r.request().url(),cors={'access-control-allow-origin':'*'};
   if(r.request().resourceType()==='document')return r.fulfill({contentType:'text/html',body:/listing-detail/.test(u)?'<h1>LISTING</h1>':/hayward|-county/.test(u)?html:'<h1>OTHER '+u+'</h1>'});
   if(/mapbox-gl\.js/.test(u))return r.fulfill({contentType:'text/javascript',headers:cors,body:B('mb/package/dist/mapbox-gl.js')});

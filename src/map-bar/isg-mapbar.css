@@ -1,17 +1,17 @@
-/* The one top bar of every full screen map: name, the switch between maps, reset, close. */
+/* The one top bar of every full screen map: name, the switch between maps, reset, close. The map names sit on the right, right where the page has them. */
 .isg-mbar,.isg-mbar *{box-sizing:border-box;}
 .isg-mbar{flex:none;position:relative;z-index:5;display:flex;flex-wrap:wrap;align-items:center;background:#fff;color:#000;border-bottom:1px solid #d6d6d6;padding:env(safe-area-inset-top,0px) calc(6px + env(safe-area-inset-right,0px)) 0 calc(16px + env(safe-area-inset-left,0px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .isg-mbar .isg-mbar__t{flex:1 1 0;min-width:0;margin:0;font:800 20px/56px Manrope,sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .isg-mbar button.isg-mbar__i{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:56px;margin:0;padding:0;border:0;border-radius:0;background:none;color:#000;cursor:pointer;touch-action:manipulation;box-shadow:none;transition:opacity .18s ease,visibility 0s;}
 .isg-mbar .isg-mbar__i svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;}
 .isg-mbar .isg-mbar__i.is-off{opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .18s;}
-.isg-mbar .isg-mbar__s{flex:1 0 100%;pointer-events:none;position:relative;display:flex;gap:26px;margin-top:-6px;}
+.isg-mbar .isg-mbar__s{flex:1 0 100%;pointer-events:none;position:relative;display:flex;justify-content:flex-end;gap:22px;margin-top:-6px;padding-right:15px;}
 .isg-mbar button.isg-mbar__m{pointer-events:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#686672;font:600 13px/40px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;transition:color .2s ease;}
 .isg-mbar button.isg-mbar__m.is-on{color:#000;}
 .isg-mbar .isg-mbar__s:after{content:"";position:absolute;left:0;bottom:-1px;width:var(--w,0);height:3px;background:#000;transform:translateX(var(--x,0));transition:transform .26s ease,width .26s ease;}
 .isg-mbar .isg-mbar__s.is-still:after{transition:none;}
 /* room on one line: a tablet, or a phone on its side */
-@media (min-width:600px){.isg-mbar .isg-mbar__t{flex:0 1 auto;margin-right:34px;}.isg-mbar .isg-mbar__s{flex:1 1 auto;margin:0;}.isg-mbar button.isg-mbar__m{line-height:56px;}.isg-mbar .isg-mbar__t:nth-last-child(3){flex:1 1 0;}}
+@media (min-width:600px){.isg-mbar .isg-mbar__s{flex:0 0 auto;margin:0 0 0 24px;}.isg-mbar button.isg-mbar__m{line-height:56px;}}
 @media (max-height:480px){.isg-mbar .isg-mbar__t{line-height:46px;}.isg-mbar button.isg-mbar__i{height:46px;}}
 @media (min-width:600px) and (max-height:480px){.isg-mbar button.isg-mbar__m{line-height:46px;}}
 .isg-mbar button:focus-visible{outline:2px solid #3d6a9e;outline-offset:-4px;}

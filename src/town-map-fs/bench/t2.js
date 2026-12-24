@@ -15,11 +15,11 @@ if(which==='side'){await p.locator('.cmf__tab',{hasText:'For Sale'}).tap();await
 const cam=()=>p.evaluate(()=>cam());let a=await cam();
 await T('touchStart',[[200,400]]);for(let i=1;i<10;i++){await T('touchMove',[[200-i*8,400-i*10]]);await W(16)}await T('touchEnd',[]);await W(900);console.log('one finger',a,'->',a=await cam(),'page moved',await p.evaluate(y=>scrollY-y,yb),'hint left',await p.evaluate(()=>!!document.querySelector('.cmf .isg-pinch')));
 await T('touchStart',[[180,400],[230,400]]);for(let i=1;i<12;i++){await T('touchMove',[[180-i*7,400],[230+i*7,400]]);await W(16)}await T('touchEnd',[]);await W(900);console.log('pinch',a,'->',await cam());
-await p.locator('.cmf__b',{hasText:'Reset'}).tap();await W(900);console.log('reset',await cam());
+await p.locator('.isg-mbar__i.is-reset').tap();await W(900);console.log('reset',await cam());
 // a number of homes, then a single home, by finger
 const at=k=>p.evaluate(k=>{const e=[...document.querySelectorAll('.isg-maplist-pin')].find(e=>e.style.display!=='none'&&!e.classList.contains('is-under')&&e.classList.contains('is-many')===k&&(()=>{const r=e.getBoundingClientRect();return r.left>20&&r.right<390&&r.top>80&&r.bottom<700})());if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]},k);
 let q=await at(true);await p.touchscreen.tap(...q);await W(1200);console.log('tap a number',await cam(),await p.evaluate(()=>card()));
-await p.locator('.cmf__b',{hasText:'Reset'}).tap();await W(900);q=await at(false);await p.touchscreen.tap(...q);await W(1300);console.log('tap a home',await p.evaluate(()=>card()));await p.screenshot({path:'g1.png'});
+await p.locator('.isg-mbar__i.is-reset').tap();await W(900);q=await at(false);await p.touchscreen.tap(...q);await W(1300);console.log('tap a home',await p.evaluate(()=>card()));await p.screenshot({path:'g1.png'});
 const X=p.locator('.isg-mappop-wrap:not(.isg-fading) .mapboxgl-popup-close-button');await X.tap();await W(500);console.log('X closes',await p.evaluate(()=>card()));
 // filter
 await p.locator('.cmf__tab',{hasText:'Filter'}).tap();await W(400);const n0=await p.evaluate(()=>vis());await p.locator('.cmf .isg-mapmore__t',{hasText:'LAND'}).tap();await W(900);const n1=await p.evaluate(()=>vis());
@@ -30,5 +30,5 @@ await p.locator('.cmf__tab',{hasText:'For Sale'}).tap();await W(400);console.log
 await p.touchscreen.tap(200,150);await W(400);console.log('map tap closes menu',await p.evaluate(()=>!document.querySelector('.cmf__pn.is-on')));
 // every lake and river row
 let miss=[];for(const t of ['Lakes','Rivers']){await p.locator('.cmf__tab',{hasText:t}).tap();await W(300);const n=await p.locator('.cmf__pn.is-on .cmf__r').count();for(const i of [0,Math.floor(n/2),n-1]){if(!await p.locator('.cmf__pn.is-on').count()){await p.locator('.cmf__tab',{hasText:t}).tap();await W(300)}await p.locator('.cmf__pn.is-on .cmf__r').nth(i).tap();await W(900);const g=await p.evaluate(()=>{const c=document.querySelector('.cmf__card.is-on'),f=document.querySelector('.cmf .isg-wflag');if(!c)return 'none';const r=c.getBoundingClientRect(),q=f&&f.getBoundingClientRect();return c.querySelector('.cmf__ch').textContent+' | '+((c.querySelector('a')||{}).textContent||'no link')+' | flag '+(q?(q.bottom<r.top&&q.top>60&&q.left>0&&q.right<412?'clear':'HIDDEN '+[q.top,q.bottom,q.left,q.right].map(Math.round)):'none')});console.log(' ',g)}}
-await p.locator('.cmf__b',{hasText:'Close'}).tap();await W(700);console.log('closed',await p.evaluate(y=>[!document.querySelector('.cmf'),!!document.querySelector('.isg-heromap .isg-maplegend'),scrollY-y,document.querySelectorAll('.isg-wflag').length,cam()],yb));
+await p.locator('.isg-mbar__i.is-close').tap();await W(700);console.log('closed',await p.evaluate(y=>[!document.querySelector('.cmf'),!!document.querySelector('.isg-heromap .isg-maplegend'),scrollY-y,document.querySelectorAll('.isg-wflag').length,cam()],yb));
 await p.touchscreen.tap(...r);await W(700);console.log('opens again',await p.evaluate(()=>!!document.querySelector('.cmf.is-on')),p.errs);await p.b.close()})()

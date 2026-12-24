@@ -39,9 +39,9 @@ function fs(){
   else{var r=mapEl.getBoundingClientRect();ON=r.bottom+W.pageYOffset>ih+1}
   D.documentElement.classList.toggle('tmf-on',ON);return ON}
 
-function open(swap){
+function open(swap,view){
   var map=theMap();if(F||!fs()||!map){return}
-  if(!W.isgMapBar){clearTimeout(open.w);open.w=setTimeout(function(){open(swap)},120);return}
+  if(!W.isgMapBar){clearTimeout(open.w);open.w=setTimeout(function(){open(swap,view)},120);return}
   var ISG=W.ISG||{},GL=W.__isgGL||W.mapboxgl,home=mapEl.parentNode,mark=D.createComment('map'),sy=W.pageYOffset,foc=D.activeElement;
   var h1=D.querySelector('.isg-sec-hero h1'),name=((h1&&h1.textContent.trim())||'Map').split(',')[0];
   /* all the page shows, corner to corner: getBounds() leaves out any padding an earlier move left behind */
@@ -50,12 +50,14 @@ function open(swap){
   var was={c:map.getCenter(),z:map.getZoom(),b:seen(),pd:map.getPadding(),mb:map.getMaxBounds(),mz:map.getMinZoom(),co:map.getCooperativeGestures()};
   /* a small page map can be at the site's lowest zoom and still cut a tall county, so a county opens fitted to its own outline, with a margin */
   var gm=county&&W.ISG_MAPLIST_CFG&&W.ISG_MAPLIST_CFG.polys;
-  if(gm&&gm.length){var bb=box4([].concat.apply([],gm.map(function(q){return q[0]}))),mx=(bb[2]-bb[0])*.05,my=(bb[3]-bb[1])*.05;was.b=[[bb[0]-mx,bb[1]-my],[bb[2]+mx,bb[3]+my]]}
+  if(gm&&gm.length){var bb=box4([].concat.apply([],gm.map(function(q){return q[0]}))),mx=(bb[2]-bb[0])*.05,my=(bb[3]-bb[1])*.05;was.b=[[bb[0]-mx,bb[1]-my],[bb[2]+mx,bb[3]+my]];
+    /* opened from the Area map: the county sits exactly where that map had it, so only the drawing changes */
+    if(swap&&W.__isgMapFs.area.ground()){was.b=W.__isgMapFs.area.ground()}}
   var cc=map.getCanvasContainer(),blk=['mapboxgl-touch-pan-blocker-override','mapboxgl-scrollable-page'].filter(function(c){return cc.classList.contains(c)});
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
   var R=W.__isgMapFs,sw=W.isgMapBar(box,{title:name,reset:function(){reset()},close:function(){close()},modes:county&&R&&R.modes?R.modes():null,cur:'list',go:function(w){if(F){R.swapTo(w,sw,st)}}});sw.cur='list';
   var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar',box);card.setAttribute('aria-live','polite');
-  D.documentElement.classList.add('isg-mapfs');box.classList.add('is-on');
+  D.documentElement.classList.add('isg-mapfs');box.classList.add('is-on');if(swap){box.classList.add('is-swap')}
   F={shut:function(){shut()}};closePops();home.insertBefore(mark,mapEl);st.insertBefore(mapEl,card);
   map.setCooperativeGestures(false);blk.forEach(function(c){cc.classList.remove(c)});
   var lg=mapEl.querySelector('.isg-maplegend'),lgMark=null,openTab='',tabs={},sel=null,flag=null,job=0,lastEl=null;
@@ -157,7 +159,11 @@ function open(swap){
     if(Math.abs(W.pageYOffset-sy)>1){W.scrollTo(0,sy)}if(foc&&foc.focus&&foc!==D.body){foc.focus({preventScroll:true})}}
   function close(){if(!F){return}if(history.state&&history.state.isgMap){history.back();setTimeout(shut,250)}else{shut()}}
   if(!swap){history.pushState({isgMap:1},'')}W.addEventListener('popstate',shut);W.addEventListener('resize',onSize);D.addEventListener('keydown',onKey);
-  map.resize();roam();rest(0);home0=eye();map.on('move',moved);box.tabIndex=-1;box.focus({preventScroll:true});if(!swap){hint()}
+  map.resize();roam();rest(0);home0=eye();map.on('move',moved);if(view){map.fitBounds(view,{padding:NOPAD,duration:0})}
+  if(county&&R){R.list.box=function(){return box};R.list.ground=function(){return F&&home0&&map.getZoom()>home0.z+.03?seen():null};
+    /* drawn once its tiles are in, or after .7 s, and the bubbles have had a moment to sort themselves */
+    R.list.settled=function(f){var t0=Date.now(),drawn=0;map.once('render',function(){drawn=1});map.triggerRepaint();(function look(){if(!F){return}if(drawn&&map.areTilesLoaded()||Date.now()-t0>700){setTimeout(f,80)}else{setTimeout(look,30)}})()}}
+  box.tabIndex=-1;box.focus({preventScroll:true});if(!swap){hint()}
 }
 
 /* TAPS ON THE PAGE. The finger decides. Caught on window, ahead of the site's own bubbles and the map library. */
@@ -175,7 +181,7 @@ W.addEventListener('click',function(e){if(!onPage(e.target)||!finger(e)||(e.targ
 
 var n=0,iv=setInterval(function(){var m=D.querySelector('.isg-heromap > .isg-maplist-map,.isg-cmap__lmap > .isg-maplist-map');
   if(m){clearInterval(iv);mapEl=m;county=m.closest('.isg-cmap');m.classList.add('tmf-map');
-    if(county){var R=W.__isgMapFs=W.__isgMapFs||{};R.list={ready:ready,open:function(){open(true)},isOpen:function(){return !!F},shut:function(){if(F){F.shut()}}}}
+    if(county){var R=W.__isgMapFs=W.__isgMapFs||{};R.list={ready:ready,open:function(view){open(true,view)},isOpen:function(){return !!F},shut:function(){if(F){F.shut()}},ground:function(){return null}}}
     Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return fs()?1:0}});fs();
     W.addEventListener('resize',function(){fs();setTimeout(fs,1600)});[1000,3000,6000,10000,14900].forEach(function(t){setTimeout(fs,t)});return}
   if(++n>600){clearInterval(iv)}},100);
