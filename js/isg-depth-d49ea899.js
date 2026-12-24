@@ -2274,14 +2274,14 @@ function isgLakeBig(svg, o) {
     to([v[0] + (v[2] - w) * fx, v[1] + (v[3] - h) * fy, w, h]);
   }
 
-  /* where the large map stands: across the whole top section, and as tall as the screen has room for */
+  /* where the large map stands: across the whole top section, never leaving part of it showing, and as tall as the screen has room for */
   function room() {
     var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
     if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
     var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0;
     /* scrolled too far down, or too low on a short screen: the page comes along so the whole map is in view */
     if (r.top < under || tall < 520) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
-    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, shift: shift };
+    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, r.height - strip, Math.min(tall, r.width * .9))), strip: strip, shift: shift };
   }
   function seat(at) {
     css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
