@@ -56,14 +56,14 @@ function open(swap,view){
   var cc=map.getCanvasContainer(),blk=['mapboxgl-touch-pan-blocker-override','mapboxgl-scrollable-page'].filter(function(c){return cc.classList.contains(c)});
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
   var R=W.__isgMapFs,sw=W.isgMapBar(box,{title:name,reset:function(){reset()},close:function(){close()},modes:county&&R&&R.modes?R.modes():null,cur:'list',go:function(w){if(F){R.swapTo(w,sw,st)}}});sw.cur='list';
-  var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar',box);card.setAttribute('aria-live','polite');
+  var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar cmf-legend',box);/* 'legend': the site puts a card away on any tap outside it, except on a legend */card.setAttribute('aria-live','polite');
   D.documentElement.classList.add('isg-mapfs');box.classList.add('is-on');if(swap){box.classList.add('is-swap')}
   F={shut:function(){shut()}};closePops();home.insertBefore(mark,mapEl);st.insertBefore(mapEl,card);
   map.setCooperativeGestures(false);blk.forEach(function(c){cc.classList.remove(c)});
   var lg=mapEl.querySelector('.isg-maplegend'),lgMark=null,openTab='',tabs={},sel=null,flag=null,job=0,lastEl=null;
 
   /* a filter refits the map to what is left: into the part the open menu leaves clear, not behind it */
-  map.fitBounds=function(b,o){if(openTab==='f'&&o&&(typeof o.padding==='number'||o.padding&&o.padding.right===300)){o=Object.assign({},o,{padding:{top:50,left:40,right:40,bottom:tabs.f.p.offsetHeight+30}})}return Object.getPrototypeOf(map).fitBounds.call(map,b,o)};
+  map.fitBounds=function(b,o){if((openTab==='f'||openTab==='h'&&low())&&o&&(typeof o.padding==='number'||o.padding&&o.padding.right===300)){o=Object.assign({},o,{padding:{top:50,left:40,right:40,bottom:tabs[openTab].p.offsetHeight+30}})}return Object.getPrototypeOf(map).fitBounds.call(map,b,o)};
   function closePops(){[].forEach.call(mapEl.querySelectorAll('.isg-mappop-wrap:not(.isg-fading) .mapboxgl-popup-close-button'),function(b){b.click()})}
   function light(k){sel=k;[].forEach.call(bar.querySelectorAll('.cmf__r'),function(r){r.classList.toggle('is-on',!!k&&r.__k===k)})}
   function hideCard(){card.classList.remove('is-on');if(flag){flag.remove();flag=null}}
@@ -72,11 +72,31 @@ function open(swap,view){
   /* run f when the map has come to rest, unless something else was picked meanwhile */
   function then(f){var j=++job,go=function(){if(F&&j===job){f()}};if(map.isMoving()){map.once('moveend',function(){setTimeout(go,30)})}else{setTimeout(go,30)}}
 
+  /* the For Sale list and a home's card stay open together (Alex 2026-12-24): the list keeps to the lower third, and the card sits above it.
+     low() is the list's height, or 0 on a screen too short for both, where one still replaces the other */
+  function low(){var h=st.clientHeight,n=Math.floor(Math.min(h*.36,h-297));return n<105?0:n}
+  function popNow(){var a=(map._popups||[]).filter(function(p){return p.isOpen()});return a[a.length-1]||null}
+  /* the open card, all of it, into the part of the map the list leaves clear; a photo too tall for that gets shorter */
+  function above(pop){var n=low(),b=pop&&pop.getElement&&pop.getElement();if(!n||openTab!=='h'||!b||!b.isConnected){return}
+    var ph=b.querySelector('.isg-mc__photo'),room=st.clientHeight-n-52,h;
+    if(ph){ph.style.removeProperty('height');h=ph.offsetHeight;if(b.offsetHeight>room){ph.style.setProperty('height',Math.max(36,h-b.offsetHeight+room)+'px','important')}}
+    var p=map.project(pop.getLngLat()),w=b.offsetWidth/2+8,x=Math.max(w,Math.min(st.clientWidth-w,p.x)),y=Math.min(st.clientHeight-n-18,Math.max(p.y,b.offsetHeight+34));
+    if(Math.abs(p.x-x)>1||Math.abs(p.y-y)>1){roam();map.panBy([p.x-x,p.y-y],{duration:reduced()?0:300})}}
+  /* a card has opened: its row in the list lights up with it, and goes out with it */
+  function carded(pop){var q=pop.getLngLat(),e=pins().filter(function(e){return e.__ll[0]===q.lng&&e.__ll[1]===q.lat});if(e.indexOf(sel)<0&&e.length===1){light(e[0]);show()}
+    var on=sel;pop.once('close',function(){if(F&&sel===on){light(null)}});above(pop)}
+  function show(){var p=tabs.h&&tabs.h.p,r=p&&p.querySelector('.cmf__r.is-on');if(!r||openTab!=='h'){return}
+    var a=r.offsetTop,b=a+r.offsetHeight;if(a<p.scrollTop||b>p.scrollTop+p.clientHeight){p.scrollTop=a-(p.clientHeight-r.offsetHeight)/2}}
+  var fit0=ISG.popFit,seenPop=null;
+  ISG.popFit=function(m,pop){if(m!==map){return fit0&&fit0.apply(this,arguments)}seenPop=pop;carded(pop);if(!(openTab==='h'&&low())&&fit0){fit0.apply(this,arguments)}};
+  /* a number of homes at one spot opens its own list without asking popFit */
+  st.addEventListener('pointerup',function(){setTimeout(function(){var p=F&&popNow();if(p&&p!==seenPop){seenPop=p;above(p)}},120)},true);
+
   /* a home: the map glides to it, then its own bubble is pressed, so the card is the site's own. Pressed as a finger (touchend), never as a click: some
      Android phones say they can hover, and there a click leaves for the listing page */
-  function home1(e){
-    tab('');clear();light(e);
-    map.easeTo({center:e.__ll,padding:NOPAD,zoom:Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),offset:[0,Math.min(150,st.clientHeight*.22)],duration:reduced()?0:600});
+  function home1(e){var n=openTab==='h'?low():0;
+    if(!n){tab('')}clear();light(e);if(n){roam()}
+    map.easeTo({center:e.__ll,padding:NOPAD,zoom:Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),offset:[0,n?st.clientHeight/2-n-20:Math.min(150,st.clientHeight*.22)],duration:reduced()?0:600});
     then(function(){setTimeout(function(){if(!F||sel!==e){return}var m=e.classList.contains('is-many');e.classList.remove('is-many');var t=new Event('touchend',{cancelable:true});e.__tx=e.__ty=0;t.touches=[];t.changedTouches=[{clientX:0,clientY:0}];e.dispatchEvent(t);if(m){e.classList.add('is-many')}},60)})}
 
   /* a water: fitted above its card, with the site's name flag on it */
@@ -120,9 +140,11 @@ function open(swap,view){
   function fillPlaces(p){p.textContent='';places().forEach(function(a){line(p,a,function(){tab('');clear();light(a);a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}).appendChild(el('span','',null,a.textContent))})}
   function add(k,t,fill){var b=el('button','cmf__tab',bar,t),p=el('div','cmf__pn',bar);b.type='button';b.setAttribute('aria-expanded','false');b.addEventListener('click',function(){tab(openTab===k?'':k)});tabs[k]={b:b,p:p,fill:fill}}
   function tab(k){if(k===openTab){return}
-    if(k){hint(true);if(tabs[k].fill){tabs[k].fill(tabs[k].p)}hideCard();closePops();job++}
+    if(k){hint(true);if(tabs[k].fill){tabs[k].fill(tabs[k].p)}hideCard();if(k!=='h'||!low()){closePops()}job++}
+    if(k==='h'){tabs.h.p.style.maxHeight=low()?low()+'px':''}
     var a=D.activeElement;if(!k&&a&&a.tagName==='INPUT'){a.blur()}
-    openTab=k;Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',q===k)})}
+    openTab=k;Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',q===k)});
+    if(k==='h'){show();above(popNow())}}
   if(pins().length){add('h','For Sale',fillHomes)}
   if(waters(false).length){add('l','Lakes',function(p){fillWater(p,false)})}
   if(waters(true).length){add('r','Rivers',function(p){fillWater(p,true)})}
@@ -130,8 +152,8 @@ function open(swap,view){
   if(lg&&pins().length){add('f','Filter');lgMark=D.createComment('filter');lg.parentNode.insertBefore(lgMark,lg);tabs.f.p.appendChild(lg)}
   bar.classList.toggle('is-5',Object.keys(tabs).length>4);if(!bar.firstChild){bar.style.display='none'}
 
-  /* a touch on the map puts an open menu or a water's card away */
-  function onMap(e){if(e.target.closest('.cmf__card')){return}if(e.touches.length>1){open.pinched=1;hint(true)}if(openTab){tab('')}}
+  /* a touch on the map puts an open menu or a water's card away; the For Sale list stays until its own button closes it */
+  function onMap(e){if(e.target.closest('.cmf__card')){return}if(e.touches.length>1){open.pinched=1;hint(true)}if(openTab&&!(openTab==='h'&&low())){tab('')}}
   function onTap(e){if(e.target.closest('.cmf__card')||!e.isTrusted){return}if(card.classList.contains('is-on')){clear()}else{light(null)}}
   st.addEventListener('touchstart',onMap,{passive:true,capture:true});st.addEventListener('click',onTap,true);
   box.addEventListener('touchmove',function(e){var p=e.target.closest('.cmf__pn');if(e.target.type==='range'||st.contains(e.target)){return}if((!p||p.scrollHeight<=p.clientHeight)&&e.cancelable){e.preventDefault()}},{passive:false});
@@ -148,9 +170,9 @@ function open(swap,view){
   function moved(){if(!home0||!F){return}var p=map.project(home0.q),w=st.clientWidth/2,h=st.clientHeight/2;sw.moved(Math.abs(map.getZoom()-home0.z)>.03||Math.hypot(p.x-w,p.y-h)>12)}
   function reset(){tab('');clear();roam();rest(450)}
   function onKey(e){if(e.key==='Escape'){close()}else if(e.key==='Tab'){var f=[].filter.call(box.querySelectorAll('button,a[href],input,[tabindex="0"]'),function(x){return x.offsetParent&&getComputedStyle(x).visibility!=='hidden'}),i=f.indexOf(D.activeElement);if(f.length&&(e.shiftKey?i<=0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}}
-  function onSize(){setTimeout(function(){if(F&&home0){var q=map.cameraForBounds(was.b,{padding:NOPAD});if(q){home0={q:q.center,z:q.zoom};if(q.center.lng===undefined){home0=null}else{moved()}}}},300);if(W.innerWidth>=992&&!TCH.matches){close()}}
+  function onSize(){if(openTab==='h'){tab('')}setTimeout(function(){if(F&&home0){var q=map.cameraForBounds(was.b,{padding:NOPAD});if(q){home0={q:q.center,z:q.zoom};if(q.center.lng===undefined){home0=null}else{moved()}}}},300);if(W.innerWidth>=992&&!TCH.matches){close()}}
   function shut(){if(!F){return}
-    tab('');clear();hint(true);map.stop();map.off('move',moved);delete map.fitBounds;
+    tab('');clear();hint(true);map.stop();map.off('move',moved);delete map.fitBounds;ISG.popFit=fit0;
     if(lgMark){lgMark.parentNode.replaceChild(lg,lgMark)}
     mark.parentNode.replaceChild(mapEl,mark);F=null;
     map.setCooperativeGestures(was.co);blk.forEach(function(c){cc.classList.add(c)});

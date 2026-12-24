@@ -1,0 +1,100 @@
+/* northernwi.realestate: the site's own maps take the standard. Every color, size and corner comes from standard.css. */
+
+/* town, county, community and home page maps */
+html body .isg-maplist-pin.isg-bub { box-sizing: border-box !important; width: auto !important; min-width: 0 !important; height: var(--isg-bub-tall) !important; padding: 0 6px !important; border: 0 !important; border-radius: var(--isg-bub-corner) !important; box-shadow: none !important; background: var(--isg-bub) !important; color: var(--isg-bub-ink) !important; font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub) !important; letter-spacing: .2px !important; opacity: 1 !important; translate: 0 50%; }
+html body .isg-maplist-pin.isg-bub::before { display: none !important; }
+html body .isg-maplist-pin.isg-bub::after { content: "" !important; display: block !important; position: absolute !important; inset: -8px -3px !important; border: 0 !important; background: none !important; }
+html body .isg-maplist-pin.isg-bub.is-held { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .isg-maplist-pin.isg-bub.is-sold { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
+html body .isg-maplist-pin.isg-bub.is-dot { width: var(--isg-bub-dot) !important; height: var(--isg-bub-dot) !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; line-height: 0 !important; }
+html body .isg-maplist-pin.isg-bub.is-dot.is-sold { width: 10px !important; height: 10px !important; }
+html body .isg-maplist-pin.isg-bub.is-many { width: auto !important; min-width: var(--isg-bub-many) !important; height: var(--isg-bub-many) !important; padding: 0 5px !important; border-radius: calc(var(--isg-bub-many) / 2) !important; line-height: var(--isg-bub-many) !important; }
+html body .isg-maplist-pin.isg-bub:hover { background: var(--isg-bub-on) !important; color: #fff !important; }
+html body .isg-maplist-pin.isg-bub.is-under { visibility: hidden !important; pointer-events: none !important; }
+.isg-maplegend__dot.isg-bubkey { background: var(--isg-bub) !important; border: 0 !important; box-shadow: none !important; }
+.isg-maplegend__dot.isg-bubkey.is-held { background: var(--isg-bub-held) !important; }
+.isg-maplegend__dot.isg-bubkey.is-sold { background: var(--isg-bub-sold) !important; }
+
+/* lake pages */
+.isg-whm a.isg-whp.isg-whp { background: var(--isg-bub); color: var(--isg-bub-ink) !important; border-radius: var(--isg-bub-corner); box-shadow: none; }
+.isg-whm a.isg-whp.isg-whp.is-held { background: var(--isg-bub-held); color: var(--isg-bub-held-ink) !important; box-shadow: none; }
+.isg-whm a.isg-whp.isg-whp.is-dot { border-radius: 50%; }
+.isg-whm a.isg-whp.isg-whp:hover, .isg-whm a.isg-whp.isg-whp.is-on { background: var(--isg-bub-on); color: #fff !important; }
+.isg-whm.isg-whm path { stroke: var(--isg-bub); }
+.isg-whm.isg-whm circle { fill: var(--isg-bub); }
+.isg-whm.isg-whm g.is-held path { stroke: var(--isg-bub-held); }
+.isg-whm.isg-whm g.is-held circle { fill: var(--isg-bub-held); }
+.isg-whc.isg-whc { pointer-events: auto; }
+
+/* lot maps on community pages */
+.isg-lotmap .isg-lotmap__pin.isg-lotmap__pin { height: var(--isg-bub-tall); padding: 0 6px; border: 0; border-radius: var(--isg-bub-corner); box-shadow: none; background: var(--isg-bub); color: var(--isg-bub-ink); font: 500 var(--isg-bub-size)/var(--isg-bub-tall) var(--isg-f-bub); }
+.isg-lotmap .isg-lotmap__pin.isg-lotmap__pin::before, .isg-lotmap .isg-lotmap__pin.isg-lotmap__pin::after { display: none; }
+.isg-lotmap .isg-lotmap__pin.isg-lotmap__pin--pending.isg-lotmap__pin { background: var(--isg-bub-held); color: var(--isg-bub-held-ink); }
+.isg-lotmap .isg-lotmap__pin.isg-lotmap__pin:hover { background: var(--isg-bub-on); color: #fff; }
+
+/* Lake Superior shore: the drawn map (computers) and its swatches; the phone map's layers are recolored in northernwi.js */
+.isg-gpt.isg-gpt > circle:not(.isg-gpt__d) { fill: transparent; stroke: none; }
+.isg-gpt.isg-gpt > .isg-gpt__d { fill: var(--isg-bub); transform: scale(1.3); transform-box: fill-box; transform-origin: center; }
+.isg-gpt.isg-gpt.is-held > .isg-gpt__d { fill: var(--isg-bub-held); }
+.isg-gpt.isg-gpt .isg-gpt__c { fill: var(--isg-bub-ink); }
+.isg-gpt.isg-gpt:hover > .isg-gpt__d, .isg-gpt.isg-gpt.is-on > .isg-gpt__d { fill: var(--isg-bub-on); }
+.isg-gpt.isg-gpt:hover .isg-gpt__c, .isg-gpt.isg-gpt.is-on .isg-gpt__c { fill: #fff; }
+:is(.isg-wibox__l i, .isg-gmb__dot, .isg-gmb i, .isg-gmb span):is([style*="34, 197, 94"]) { background: var(--isg-bub) !important; }
+:is(.isg-wibox__l i, .isg-gmb__dot, .isg-gmb i, .isg-gmb span):is([style*="239, 159, 39"], [style*="245, 158, 11"]) { background: var(--isg-bub-held) !important; }
+.isg-gmb__dot[style*="12, 15, 36"] { background: var(--isg-bub-sold) !important; }
+/* its card carries the drive times too, in the same clothes */
+.isg-sec-hero > .isg-glc.isg-glc { box-shadow: var(--isg-card-lift); }
+.isg-glc .isg-glc__p.isg-glc__p { height: var(--isg-card-photo); }
+.isg-glc .isg-glc__b { padding: 14px 16px 0; }
+.isg-glc .isg-glc__pr { font: 800 22px/1.15 var(--isg-f-head); letter-spacing: -.2px; }
+.isg-glc .isg-glc__one .isg-glc__ad { margin-top: 7px; font-size: 14px; font-weight: 500; }
+.isg-glc .isg-glc__ci { color: #686672; font-size: 13px; }
+.isg-glc .isg-glc__one .isg-glc__sp { flex-wrap: wrap; gap: 2px 14px; margin-top: 9px; color: #686672; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.isg-glc .isg-glc__one .isg-glc__sp span { padding: 0; border: 0; }
+.isg-glc .isg-glc__one .isg-glc__tt { gap: 0 16px; margin: 12px 16px 0; padding-top: 10px; border-top: 1px solid #e3e3e6; }
+.isg-glc .isg-glc__one .isg-glc__tr { padding: 0; border: 0; }
+.isg-glc .isg-glc__tl { color: #686672; font-size: 12px; letter-spacing: 0; text-transform: none; }
+.isg-glc .isg-glc__tv { margin-top: 0; }
+.isg-glc .isg-glc__td { color: #686672; }
+.isg-glc .isg-glc__go { margin: 14px 16px 16px; padding: 0; height: 42px; font: 500 14px/42px var(--isg-f-bub); letter-spacing: .02em; text-transform: none; }
+.isg-glc.isg-glc.isg-glc * { letter-spacing: 0 !important; }
+.isg-glc.isg-glc .isg-glc__go { text-transform: capitalize !important; }
+
+/* calm hover: what arrives fades in, what leaves fades out (northernwi.js) */
+.isg-fading, .isg-fading * { pointer-events: none !important; }
+.isg-gband .isg-wibox { transition: opacity .2s !important; }
+.isg-gband .isg-gzip { transition: fill-opacity .25s !important; }
+.isg-gband .isg-grt > *, .isg-gband .isg-gqr > * { animation: isg-calm .25s ease-out; }
+.isg-gband .isg-fading > * { animation: none; }
+.isg-sec-hero > .isg-glc.isg-glc { transition: opacity .16s ease-out; }
+
+/* sold homes on the Buyers page map */
+.isgb-pin.isgb-pin { width: 10px; height: 10px; background: var(--isg-bub-sold); }
+.isgb-pin.isgb-pin:hover { background: var(--isg-bub-on); }
+
+/* the card: laid over the site's own card styles */
+html body .isg-pc.isg-mc.isg-mc { width: var(--isg-card-wide); padding: 0 !important; }
+html body .isg-mc .isg-chip { left: 12px; right: auto; top: 12px; background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
+html body .isg-mc .isg-chip.is-held { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .isg-mc .isg-chip.is-sold { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
+.isg-mc .isg-mc__go { color: #fff !important; }
+html:not([data-isg-keys]) body .isg-pc.isg-mc:focus { outline: none !important; }
+/* its button has to be within reach of a mouse */
+html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .isg-mc, html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .isg-mc *, html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .isg-pc--list, html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .isg-pc--list * { pointer-events: auto !important; }
+
+/* the status word on every listing card and page */
+html body .af-status-badge.af-status-badge { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
+html body .af-status-badge.af-status-badge:is([class*="conting"], [class*="pending"], [class*="contract"], [class*="bump"]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .af-status-badge.af-status-badge:is([class*="--sold"], [class*="--closed"]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
+
+/* the X on a card, on touch screens */
+html body .mapboxgl-popup.isg-mappop-wrap.isg-mappop-wrap .mapboxgl-popup-close-button.mapboxgl-popup-close-button { pointer-events: auto !important; right: 8px !important; top: 8px !important; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; color: #0c0f24 !important; text-shadow: none !important; box-shadow: none !important; font: 400 22px/32px Roboto, Arial, sans-serif !important; z-index: 2; }
+
+/* the search pages: the card in Lofty's popup, and the status words (the bubbles are in lofty.css) */
+html body .lofty-status-tag.lofty-status-tag:is(.active, .comingsoon, [class*="coming" i]) { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
+html body .lofty-status-tag.lofty-status-tag:is([class*="conting" i], [class*="pending" i], [class*="contract" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .lofty-status-tag.lofty-status-tag:is([class*="sold" i], [class*="closed" i]) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
+
+/* the price, beds and baths sliders in a map's filter: round ends; the check boxes stay square (Alex 2026-12-24) */
+html body .isg-mm-rng input[type=range]::-webkit-slider-thumb { border-radius: 50%; }
+html body .isg-mm-rng input[type=range]::-moz-range-thumb { border-radius: 50%; }
