@@ -21,7 +21,20 @@ function isgOwnRoad(road, address) {
   var loose = find(function (t) { return t.replace(/^ [nsew] /, ' '); });
   return loose.length === 1 ? loose[0] : '';
 }
-function isgRoadNames(list, o) {
+/* the work comes in steps, one road at a time, so a page that is already in use can take them between frames (isgSteps); isgRoadNames does it in one go */
+function isgRoadNames(list, o) { return isgSteps(isgRoadSteps(list, o)); }
+/* runs a stepped job: in one go and returns its result, or, with `then`, in slices of about 40 ms with the page free in between. `still` false drops the job */
+function isgSteps(job, then, still) {
+  var s;
+  if (!then) { do s = job.next(); while (!s.done); return s.value; }
+  (function on() {
+    if (still && !still()) return;
+    var t = performance.now();
+    do s = job.next(); while (!s.done && performance.now() - t < 40);
+    if (s.done) then(s.value); else setTimeout(on, 0);
+  })();
+}
+function* isgRoadSteps(list, o) {
   /* every road drawn must end up named. In turn: names over land; the ones left without room placed first; one shared name for two roads that meet and differ only by N, S, E or W (Pinecrest Rd); names out over the next lake's water */
   function plain(n) { return n.replace(/^[NSEW] /, ''); }
   function meet(a, b) {
@@ -32,34 +45,35 @@ function isgRoadNames(list, o) {
   /* a name that has to cross the next lake's shore is half as bad as one on a line */
   function cost(g) { return g.bare.length * 10 + g.reduce(function (n, t) { return n + (t.tie ? 1 : t.rough ? .5 : 0); }, 0); }
   function off(g) { return g.bare.concat(g.filter(function (t) { return t.tie || t.rough; }).map(function (t) { return t.name; })); }
-  function go(sea) {
+  function* go(sea) {
     for (var k = 0; k < 2 && (!best || cost(best) || k === 0); k++) {
-      var got = isgRoadTry(list, o, first, sea);
+      var got = yield* isgRoadTry(list, o, first, sea);
       if (!best || cost(got) < cost(best)) best = got; else if (k) break;
       first = off(got).concat(first).filter(function (n, i, a) { return a.indexOf(n) === i; });
     }
   }
-  go(false);
-  off(best).forEach(function (n) {
-    if (n === o.own || plain(n) === n || off(best).indexOf(n) < 0) return;
+  yield* go(false);
+  for (var bad = off(best), at = 0; at < bad.length; at++) {
+    var n = bad[at];
+    if (n === o.own || plain(n) === n || off(best).indexOf(n) < 0) continue;
     var twin = list.filter(function (r) { return r.name !== n && r.name !== o.own && plain(r.name) !== r.name && plain(r.name) === plain(n) && meet(n, r.name); })[0];
-    if (!twin) return;
+    if (!twin) continue;
     twin = twin.name;
     var was = [list, best, first, o.kept];
     o.kept = Object.assign({}, o.kept, { road: {} });
     list = list.map(function (r) { return r.name === n || r.name === twin ? Object.assign({}, r, { name: plain(n) }) : r; });
     first = [plain(n)].concat(first.filter(function (f) { return f !== n && f !== twin; }));
     best = null;
-    go(false);
+    yield* go(false);
     if (cost(best) >= cost(was[1])) { list = was[0]; best = was[1]; first = was[2]; o.kept = was[3]; }
-  });
-  if (best.bare.length && o.over) go(1);
+  }
+  if (best.bare.length && o.over) yield* go(1);
   /* then the thin line may pass over another road; last, it may meet its road close to where another one joins */
-  if (best.bare.length) go(2);
-  if (best.bare.length) go(3);
+  if (best.bare.length) yield* go(2);
+  if (best.bare.length) yield* go(3);
   /* and in the smaller type, the line a little longer */
-  if (best.bare.length) go(4);
-  if (o.strict && best.bare.indexOf(o.own) >= 0) { o.strict = false; go(4); }
+  if (best.bare.length) yield* go(4);
+  if (o.strict && best.bare.indexOf(o.own) >= 0) { o.strict = false; yield* go(4); }
   return best;
 }
 /* the county data cuts one road into short pieces: pieces of the same name that meet end to end are one line again, the straightest pair first, so a name may run across the cuts */
@@ -119,6 +133,22 @@ function isgNearest(points, most, W, H) {
   at.add = add;
   return at;
 }
+/* the same table for several sets of points at once (up to `most`): at(x, y, no) is how far the nearest point outside set `no` is */
+function isgTwoNearest(sets, most, W, H) {
+  var P = 40, w = Math.ceil((W + 2 * P) / 2) + 1, h = Math.ceil((H + 2 * P) / 2) + 1, far = most * most, one = new Float32Array(w * h).fill(far), two = new Float32Array(w * h).fill(far), who = new Int16Array(w * h).fill(-1), r = Math.ceil(most / 2);
+  sets.forEach(function (runs, n) { runs.forEach(function (pts) { pts.forEach(function (p) {
+    if (!p) return;
+    var x = (p[0] + P) / 2, y = (p[1] + P) / 2, a = Math.max(0, Math.ceil(x - r)), b = Math.min(w - 1, Math.floor(x + r)), c = Math.max(0, Math.ceil(y - r)), d = Math.min(h - 1, Math.floor(y + r));
+    for (var j = c; j <= d; j++) for (var i = a, dy = (j - y) * (j - y), k = j * w + a; i <= b; i++, k++) {
+      var m = 4 * ((i - x) * (i - x) + dy);
+      if (m < one[k]) { if (who[k] !== n) { two[k] = one[k]; who[k] = n; } one[k] = m; } else if (m < two[k] && who[k] !== n) two[k] = m;
+    }
+  }); }); });
+  return function (x, y, no) {
+    var i = Math.round((x + P) / 2), j = Math.round((y + P) / 2), k = j * w + i;
+    return i < 0 || j < 0 || i >= w || j >= h ? most : Math.sqrt(who[k] === no ? two[k] : one[k]);
+  };
+}
 /* free distance around a box (centre, width, height), up to `most`, to lists of points sorted into 16 px squares, so only the few beside the box are read.
    skip: the list left out, unless `but` says its point at that place counts all the same */
 function isgSpots(lists) {
@@ -162,7 +192,7 @@ function isgCurve(pts) {
   }
   return A.map(function (v, i) { return v[4] / v[i]; });
 }
-function isgRoadTry(list, o, first, sea) {
+function* isgRoadTry(list, o, first, sea) {
   var FW = o.box[2], FH = o.box[3];
   if (!o.kept) o.kept = { shore: isgNearest(o.shore, o.reach ? o.reach + 62 : 48, FW, FH), bank: isgNearest(o.banks || [], 24, FW, FH), wet: o.wet, over: o.over, road: {} };
   var K = o.kept, named = isgNearest([], 24, FW, FH);   /* named: how far the names already placed are */
@@ -201,13 +231,19 @@ function isgRoadTry(list, o, first, sea) {
     });
     e.runs.push(pts);
   });
+  function scrap(e) { return !!o.cut && o.cut[e.name] && e.len < 260; }
   var order = Object.keys(by).map(function (k) { return by[k]; }).filter(function (e) { return e.name && (e.len > 32 || (e.name === o.own && e.len > 0)); });
   var own = order.filter(function (e) { return e.name === o.own; })[0] || o.from && order.slice().sort(function (a, b) { return a.home - b.home; })[0];
   order.sort(function (a, b) { var i = first.indexOf(a.name), j = first.indexOf(b.name); return (b === own) - (a === own) || (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.len / a.name.length - b.len / b.name.length; });
   var all = [];
   Object.keys(by).map(function (k) { return by[k]; }).forEach(function (e) { e.runs.forEach(function (p) { p.forEach(function (q) { if (q) all.push(q); }); }); });
-  function gapTo(n, x, y) { return (K.road[n] || (K.road[n] = isgNearest([].concat.apply([], by[n].runs).filter(Boolean), 40, FW, FH)))(x, y); }
-  var allNames = Object.keys(by), roadAt = K.all || (K.all = isgNearest(all, 24, FW, FH));
+  /* near another road: one table for all of them, holding for every spot its nearest road and the nearest one with another name (this took most of a large map's time road by road) */
+  function other(e, x, y, lim) {
+    var T = K.road[' two'] || (K.road[' two'] = isgTwoNearest(Object.keys(by).map(function (k) { return by[k].runs; }), 16, FW, FH));
+    return T(x, y, e.no) < lim;
+  }
+  Object.keys(by).forEach(function (k, i) { by[k].no = i; });
+  var roadAt = K.all || (K.all = isgNearest(all, 24, FW, FH));
   /* is a spot clearly nearer to this road than to any other */
   function owns(e, x, y, w) {
     function gap(q) { return Math.hypot(Math.max(0, Math.abs(q[0] - x) - w / 2), q[1] - y); }
@@ -246,7 +282,7 @@ function isgRoadTry(list, o, first, sea) {
           if (room < 0) return;
           /* never upside down, never over another road */
           for (var z = 1; z < line.length; z++) if (line[z][0] < line[z - 1][0] - 1.5) return;
-          if (line.some(function (q) { return on ? allNames.some(function (m) { return by[m] !== e && gapTo(m, q[0], q[1]) < hh + 2; }) : roadAt(q[0], q[1]) < hh + 2; })) return;
+          if (line.some(function (q) { return on ? other(e, q[0], q[1], hh + 2) : roadAt(q[0], q[1]) < hh + 2; })) return;
           var score = room - tight * 900 - Math.abs(uy) * 14 + (d < 0 ? 6 : 0) - 8 * (o.spots || []).filter(function (q) { return line.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < hh + 2; }); }).length;
           if (!best || score > best.score) best = { score: score, name: e.name, size: size, on: on, rows: [e.name], line: [line[0], line[line.length - 1]], path: longer(line), cells: line };
         });
@@ -256,7 +292,8 @@ function isgRoadTry(list, o, first, sea) {
     });
     return best;
   }
-  order.forEach(function (e) {
+  for (var turn = 0; turn < order.length; turn++) { yield; place(order[turn]); }
+  function place(e) {
     if (out.length >= o.max || out.some(function (t) { return t.name === e.name; })) return;
     var best = null, words = e.name.split(' '), forms = [[e.name]];
     /* two lines, never a lone Dr, Rd or N on one of them */
@@ -291,7 +328,7 @@ function isgRoadTry(list, o, first, sea) {
               if (K.wet(x, y) || (!on && roadAt(x, y) < hh + 2)) return;
               rows.forEach(function (z, r) { var h = (r - split / 2) * 13; for (var t = 0; t <= steps; t++) { var k = (t / steps - .5) * w; cells.push([x + ux * k - uy * h, y + uy * k + ux * h]); } });
               var room = clear(cells, 34, loose, e === own, size);
-              if (room < 0 || cells.some(function (q) { return on ? allNames.some(function (m) { return by[m] !== e && gapTo(m, q[0], q[1]) < size * .55 + 1; }) : roadAt(q[0], q[1]) < hh + 2; })) return;
+              if (room < 0 || cells.some(function (q) { return on ? other(e, q[0], q[1], size * .55 + 1) : roadAt(q[0], q[1]) < hh + 2; })) return;
               /* level and above the line reads best; buildings under the letters read worst */
               var score = room - (hi - lo) * 2 - Math.abs(uy) * 14 + (below ? 0 : 6) - (far - 1) * 30 - split * 10 - 8 * (o.spots || []).filter(function (q) { return cells.some(function (z) { return Math.hypot(z[0] - q[0], z[1] - q[1]) < hh + 2; }); }).length;
               if (!best || score > best.score) best = { score: score, name: e.name, size: size, on: on, rough: loose > 1, rows: rows, line: [[x - ux * w / 2, y - uy * w / 2], [x + ux * w / 2, y + uy * w / 2]], cells: cells };
@@ -322,13 +359,14 @@ function isgRoadTry(list, o, first, sea) {
         });
       }); });
     }
-    if (!best && (o.every || e === own)) {
+    /* on a view zoomed in on the large lake map a road that only passes the corner of the frame stays without a name there: no line for a scrap (Alex 2026-12-24) */
+    if (!best && (o.every && !scrap(e) || e === own)) {
       /* the property's own road always gets its name: with no land in reach, on this lake's own open water */
       [0, 1].forEach(function (last) { if (best || (last && (e !== own || sea < 3))) return; afloat = !!last;
       (sea > 3 ? [B, small] : [B]).forEach(function (type) { var hh = type * .55, gap = type === B ? 13 : 11.5;
       (sea ? [18, 24, 36, 50, 66, 84, 110, 140] : [18, 24, 36, 50, 66]).forEach(function (reach) { if (!best) forms.forEach(function (rows) {
         var ww = isgWide(rows, type) + 4, tall = hh + (rows.length - 1) * gap / 2;
-        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += e === own && o.strict !== undefined ? 1 : 5) if (p[i] && (sea > 2 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, p[i][0], p[i][1]) < 12; }))) for (var a = 0; a < 16; a++) {
+        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += e === own && o.strict !== undefined ? 1 : 5) if (p[i] && (sea > 2 || !other(e, p[i][0], p[i][1], 12))) for (var a = 0; a < 16; a++) {
           var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8), q = p[i], end = [q[0] + dx * reach, q[1] + dy * reach], cells = [];
           /* the line meets the middle of the name's nearest side */
           var flat = Math.abs(dx) > .5, x = end[0] + (flat ? (dx > 0 ? 1 : -1) * (ww / 2 + 2) : 0), y = end[1] + (flat ? 0 : (dy > 0 ? 1 : -1) * (tall + 2));
@@ -338,7 +376,7 @@ function isgRoadTry(list, o, first, sea) {
           if (room < 0 || cells.some(function (z) { return roadAt(z[0], z[1]) < hh + 3; })) continue;
           for (var t = 6, ok = true; ok && t < reach; t += 3) {
             var lx = q[0] + dx * t, ly = q[1] + dy * t;
-            ok = (afloat || !K.wet(lx, ly)) && (sea || !(o.over && K.over(lx, ly))) && (sea > 1 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, lx, ly) < 5; })) && (e === own && o.strict && t < 20 || !o.walls.some(function (r) { return lx > r[0] - 3 && lx < r[2] + 3 && ly > r[1] - 3 && ly < r[3] + 3; })) && named(lx, ly) >= hh + 3;
+            ok = (afloat || !K.wet(lx, ly)) && (sea || !(o.over && K.over(lx, ly))) && (sea > 1 || !other(e, lx, ly, 5)) && (e === own && o.strict && t < 20 || !o.walls.some(function (r) { return lx > r[0] - 3 && lx < r[2] + 3 && ly > r[1] - 3 && ly < r[3] + 3; })) && named(lx, ly) >= hh + 3;
           }
           if (!ok || (best && room <= best.score)) continue;
           for (t = 6; t < reach; t += 5) cells.push([q[0] + dx * t, q[1] + dy * t]);
@@ -348,9 +386,9 @@ function isgRoadTry(list, o, first, sea) {
       }); }); afloat = false;
     }
     if (best) { out.push(best); best.cells.forEach(named.add); }
-  });
+  }
   /* roads too short to read here: no name found and only a scrap showing */
-  out.bare = order.filter(function (e) { return !out.some(function (t) { return t.name === e.name; }); }).map(function (e) { return e.name; });
+  out.bare = order.filter(function (e) { return !scrap(e) && !out.some(function (t) { return t.name === e.name; }); }).map(function (e) { return e.name; });
   out.scraps = Object.keys(by).filter(function (k) { return by[k].len < 120 && !out.some(function (t) { return t.name === k; }); });
   return out;
 }
