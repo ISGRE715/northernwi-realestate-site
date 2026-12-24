@@ -133,6 +133,12 @@ function isgRiver(get, P, reach, town) {
       function span(l) { for (var i = 1, n = 0; i < l.length; i++) n += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return n; }
       var x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; shore.forEach(function (r) { r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
       trout = trout.filter(function (t) { return trim(t[1], [x0 - 40, y0 - 40, x1 + 40, y1 + 40]).reduce(function (n, l) { return n + span(l); }, 0) >= 120; });
+      /* color is a highlight: a river that is trout water from end to end stays plain and only a stretch of another class is colored; streams of the plain class stay plain too; the Fish row names the class (Alex 2026-12-24) */
+      var sums = [0, 0, 0, 0]; trout.forEach(function (t) { if (t[2]) sums[t[0]] += span(t[1]); });
+      var most = [1, 2, 3].reduce(function (a, b) { return sums[b] > sums[a] ? b : a; }), long = 0;
+      flow.forEach(function (p, i) { var q = flow[i - 1], d = q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 0; if (d < 120) long += d; });
+      var whole = sums[most] && sums[1] + sums[2] + sums[3] >= .85 * long ? most : 0;
+      if (whole) trout = trout.filter(function (t) { return !(t[2] && t[0] === whole); }).map(function (t) { return t[0] === whole ? [0].concat(t.slice(1)) : t; });
       var ways = {}, wide = [x0 - 900, y0 - 900, x1 + 900, y1 + 900], road = [];
       rows('r', function (r, o) { var k = r[0] + '|' + r[1]; ways[k] = ways[k] || { n: 0, l: [] }; ways[k].n += r[2]; trim(pairs(r[3], o), wide).forEach(function (l) { ways[k].l.push(l); }); });
       Object.keys(ways).forEach(function (k) {
@@ -163,6 +169,7 @@ function isgRiver(get, P, reach, town) {
       if (kind) riv.push(['Type', kind]);
       if (A[4]) riv.push(['State rating', ['', 'Outstanding water', 'Exceptional water'][A[4]]]);
       if (A[5]) riv.push(['Protected as', 'National Wild and Scenic River']);
+      if (!A[3] && whole) A = A.slice(0, 3).concat(whole, A.slice(4));
       if (A[3]) fish.push(['Trout', ['', 'Class 1, self-sustaining', 'Class 2, some stocking', 'Class 3, stocked'][A[3]]]);
       if (A[8]) fish.push(['Species', A[8]]);
       if (w === 2843800) fish.push(['Game fish', 'Walleye, musky, northern pike, smallmouth bass, lake sturgeon'], ['Panfish', 'Yellow perch, black crappie, rock bass, pumpkinseed'], ['Also', 'Channel catfish, burbot, redhorse']);
