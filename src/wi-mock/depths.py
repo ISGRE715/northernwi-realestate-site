@@ -9,9 +9,9 @@ yu=lambda r:(47.11-(47.2-(r+.5)/H*.7))*KY
 N=590;rows=np.arange(H);last=g[:,W-12]
 def shore(x):
     col=wet[:,min(int((x-XA)*S),wet.shape[1]-1)];return np.nonzero(col)[0].max()/S+YA
-s0=shore(848);dr=.7/H*KY;ext=np.zeros((H,N),g.dtype)
+sh0=shore;s0=shore(848);dr=.7/H*KY;ext=np.zeros((H,N),g.dtype)
 for j in range(N):
-    sh=(s0-shore(xu(W+j)))/dr;r=rows+sh*np.clip((yu(rows)-20)/80,0,1);ext[:,j]=np.interp(r,rows,last,right=0)
+    sh=(s0-shore(xu(W+j)))/dr;r=rows+sh*np.clip((yu(rows)-20)/80,0,1);v=np.interp(r,rows,last,right=0);t=min(1,j/170);t=t*t*(3-2*t);off=np.clip((sh0(xu(W+j))-yu(rows))/45,0,1);ext[:,j]=v*(1-t*off)+300*t*off
 g=np.concatenate([g,ext],1);s=gaussian_filter(g,2.0);s0_=gaussian_filter(G0,2.0)
 X=lambda c:((c+.5)/W*2.15-92.35+92.9294)*KX
 Y=lambda r:(47.11-(47.2-(r+.5)/H*.7))*KY
