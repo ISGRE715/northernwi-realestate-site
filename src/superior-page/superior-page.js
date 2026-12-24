@@ -47,11 +47,11 @@ function draw(svg){
    el('text',{x:x,y:y+px(4),'font-size':px(11.5),'font-weight':700,fill:NAVY,'text-anchor':'middle'},sg).textContent=k;return true})});
  // names: on their own land where they fit, else in the water beside it
  var put=function(t,x,y,a,cls){var e=el('text',a,top);e.textContent=t;if(cls)e.setAttribute('class',cls);var n=e.getComputedTextLength(),h=+a['font-size'];e.remove();
-  return {e:e,n:n,h:h,at:function(x,y){e.setAttribute('x',R(x));e.setAttribute('y',R(y+h*.35));top.appendChild(e)},box:function(x,y,p){p=px(p||2);return[x-n/2-p,y-h*.5-p,x+n/2+p,y+h*.5+p]}}};
+  return {e:e,n:n,h:h,at:function(x,y){e.setAttribute('x',R(x));e.setAttribute('y',R(y+h*.35));if(!e.parentNode)top.appendChild(e)},box:function(x,y,p){p=px(p||2);return[x-n/2-p,y-h*.5-p,x+n/2+p,y+h*.5+p]}}};
  LAND.forEach(function(c){var t=put(c[0].toUpperCase(),0,0,{'font-size':px(12),'font-weight':800,style:'letter-spacing:.14em',fill:'#686672','text-anchor':'middle'},'m');
   c[1].some(function(p){var b=t.box(p[0],p[1],5);if(!free(b)||box(b)>0)return false;busy.push(b);t.at(p[0],p[1]);return true})});
  BAY.forEach(function(c){var t=put(c[0],0,0,{'font-size':px(12),'font-weight':400,fill:'#fff','text-anchor':'middle'});c[1].some(function(p){var b=t.box(p[0],p[1],3);if(!free(b)||box(b)<21)return false;busy.push(b);t.at(p[0],p[1]);return true})});
- isle={svg:svg,o:o,top:top,put:put,free:free,box:box,at:{}};show(null);hear(svg);
+ isle={svg:svg,o:o,top:top,put:put,free:free,box:box};show(null);hear(svg);
 }
 // island names: only while the pointer is on the island (Alex 2026-12-24: "fuck it just show the names on hover only. eagle isalnd too")
 var isle,on=null;
@@ -59,23 +59,20 @@ function away(q,x,y){var m=1e9,i,j,In=false;for(i=0,j=q.length-2;i<q.length;j=i,
   m=Math.min(m,Math.hypot(x-a-t*w,y-b-t*h));if((b>y)!==(d>y)&&x<(a-c)*(y-d)/(b-d)+c)In=true!==In}return In?0:m}
 function show(u){var k=isle;if(on&&(!u||on.u!==u)){on.g.style.opacity=0;(function(g){setTimeout(function(){g.remove()},160)})(on.g);on=null}
  if(!u||on)return;var px=function(n){return n/k.o},g=el('g',{'class':'isg-sx-is'},k.top),t=k.put(u[0],0,0,{'font-size':px(13),'font-weight':500,fill:'#fff',stroke:NAVY,'stroke-width':px(4),'paint-order':'stroke','stroke-linejoin':'round','text-anchor':'middle'});
- var c=k.at[u[0]];if(!c){var q=u[1],X=q.filter(function(v,i){return i%2===0}),Y=q.filter(function(v,i){return i%2}),B=[Math.min.apply(0,X),Math.min.apply(0,Y),Math.max.apply(0,X),Math.max.apply(0,Y)],mx=(B[0]+B[2])/2,my=(B[1]+B[3])/2,n=t.n/2+px(7),h=t.h/2+px(5);
-  // the open water nearest its own island that stays clear of every other one; Madeline's never goes under, where the La Pointe card opens
-  var L=[],i,j;for(i=0;i<=12;i++)for(j=0;j<=12;j++){var x=B[0]-n+(B[2]-B[0]+2*n)*i/12,y=B[1]-h-px(4)+(B[3]-B[1]+2*h+px(8))*j/12,b=t.box(x,y,2),own=1e9,oth=1e9;
-   if(!k.free(b)||(u[0]==='Madeline Island'&&y>my))continue;
-   for(var e=0;e<=6;e++)for(var f=0;f<=2;f++){var X1=b[0]+(b[2]-b[0])*e/6,Y1=b[1]+(b[3]-b[1])*f/2;own=Math.min(own,away(q,X1,Y1));D.i.forEach(function(w){if(w!==u)oth=Math.min(oth,away(w[1],X1,Y1))})}
-   if(own<px(3))continue;L.push([own*k.o+Math.max(0,9-oth*k.o)*5+Math.abs(x-mx)*k.o*.12,x,y,b])}
-  L.sort(function(m,w){return m[0]-w[0]});var bs=1e9;c=[mx,B[1]-h];
-  for(i=0;i<L.length&&i<60&&L[i][0]<bs;i++){var sc=L[i][0]+(21-k.box(L[i][3]))*12;if(sc<bs){bs=sc;c=[L[i][1],L[i][2]]}}
-  k.at[u[0]]=c}
- t.at(c[0],c[1]);g.appendChild(t.e);on={u:u,g:g}}
+ g.appendChild(t.e);on={u:u,g:g,t:t}}
+// the name rides just above the pointer, so the arrow never covers it (Alex 2026-12-24: "You can't put the fucking island titles underneath where the mouse is hovering");
+// against the header it moves to the left of the pointer, the side the arrow leaves clear
+function ride(e,r,v){var k=isle,t=on.t,px=function(n){return n/k.o},hd=document.querySelector('.sp-header'),top=Math.max(0,r.top,hd?hd.getBoundingClientRect().bottom:0),
+ half=t.n*k.o/2,hh=t.h*k.o/2,cx=Math.max(r.left+half+6,Math.min(Math.min(r.right,document.documentElement.clientWidth)-half-6,e.clientX)),cy=e.clientY-12-hh;
+ if(cy-hh<top+4){cx=e.clientX-14-half;cy=Math.max(top+4+hh,e.clientY)}
+ t.at(v.x+px(cx-r.left),v.y+px(cy-r.top))}
 function hear(svg){if(svg.__isgIs)return;svg.__isgIs=1;
  // what a town leaves behind (reservation, roads, labels) goes at the same time and pace as its shade: the shared map file holds it back
  // 220ms for shared roads, and it was left standing on bare land (Alex 2026-12-24: "why to the reservation boundaries fade out at a different rate")
  new MutationObserver(function(l){l.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList.contains('isg-fading')&&n.getAnimations)n.getAnimations().forEach(function(a){a.effect.updateTiming({delay:0,duration:250,easing:'ease'})})})})}).observe(svg,{childList:true});
  svg.addEventListener('pointermove',function(e){if(!isle||isle.svg!==svg)return;if(e.target.closest&&e.target.closest('.isg-gpt'))return show(null);
   var r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,x=v.x+(e.clientX-r.left)/isle.o,y=v.y+(e.clientY-r.top)/isle.o,best=null,m=7/isle.o;
-  D.i.forEach(function(u){var a=away(u[1],x,y);if(a<m||a===0){m=a;best=u}});show(best)});
+  D.i.forEach(function(u){var a=away(u[1],x,y);if(a<m||a===0){m=a;best=u}});show(best);if(on)ride(e,r,v)});
  svg.addEventListener('pointerleave',function(){if(isle)show(null)})}
 function tick(){try{if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
  var s=document.querySelector('.isg-gband:not(.is-mb)>svg');if(s)draw(s)}catch(e){window.__isgSupErr=String(e&&e.stack||e)}}
