@@ -13,13 +13,13 @@ body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:
 .isg-wmap.is-lbmove :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){opacity:0!important;transition:opacity .08s}
 body .isg-sec .isg-wmap button.isg-lbgo{position:absolute;right:4px;top:4px;left:auto;bottom:auto;z-index:8;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:none;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;opacity:.62;transition:opacity .2s,transform .25s cubic-bezier(.3,.7,.2,1)}
 body .isg-sec .isg-heromap .isg-wmap button.isg-lbgo:focus:not(:focus-visible),body .isg-sec .isg-lbzoom button:focus:not(:focus-visible),body .isg-sec .isg-lbig button:focus:not(:focus-visible){outline:0!important}
-body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.25)}
+body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.35)}
 body .isg-sec .isg-wmap button.isg-lbgo:focus-visible,body .isg-sec .isg-lbzoom button:focus-visible{outline-offset:-3px!important}
 body .isg-sec .isg-wmap.is-big button.isg-lbgo,body .isg-sec .isg-wmap.is-big button.isg-lbgo:hover{right:6px;top:6px;width:36px;height:42px;background:#fff;opacity:1;transform:none}
 /* the mouse anywhere on the small map wakes the button: it darkens and grows, and its corners push outward three times (Alex 2026-12-24: "just animate the fullscreen button so people can see it when they hover the map at all") */
-@media (hover:hover){body .isg-sec .isg-wmap:not(.is-big):hover button.isg-lbgo{opacity:1;transform:scale(1.25)}
+@media (hover:hover){body .isg-sec .isg-wmap:not(.is-big):hover button.isg-lbgo{opacity:1;transform:scale(1.35)}
 .isg-wmap:not(.is-big):hover .isg-lbgo path{animation:isg-lbout .9s ease-in-out 3}}
-.isg-lbgo path:nth-child(1){--x:-2.5px;--y:-2.5px}.isg-lbgo path:nth-child(2){--x:2.5px;--y:-2.5px}.isg-lbgo path:nth-child(3){--x:-2.5px;--y:2.5px}.isg-lbgo path:nth-child(4){--x:2.5px;--y:2.5px}
+.isg-lbgo path:nth-child(1){--x:-4px;--y:-4px}.isg-lbgo path:nth-child(2){--x:4px;--y:-4px}.isg-lbgo path:nth-child(3){--x:-4px;--y:4px}.isg-lbgo path:nth-child(4){--x:4px;--y:4px}
 @keyframes isg-lbout{45%{transform:translate(var(--x),var(--y))}}
 @media (prefers-reduced-motion:reduce){.isg-wmap .isg-lbgo path{animation:none!important}}
 .isg-lbgo svg{overflow:visible;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter}
