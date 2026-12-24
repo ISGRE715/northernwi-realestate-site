@@ -160,7 +160,8 @@ function isgLakeBig(svg, o) {
     var b = svg.getBoundingClientRect(), by = p[1] && was.d ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) / was.d : 1, w = Math.max(full[2] / 8, Math.min(full[2], was.v[2] / by)), h = w * full[3] / full[2];
     goal = null; show(clamp([was.v[0] + was.v[2] * (was.x - b.left) / b.width - w * (x - b.left) / b.width, was.v[1] + was.v[3] * (was.y - b.top) / b.height - h * (y - b.top) / b.height, w, h]));
   });
-  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) { if (!on[e.pointerId]) return; delete on[e.pointerId]; box.classList.remove('is-drag'); grab(); }); });
+  /* the page opens a lake as the mouse button comes up (isg-water), before any click: heard first here, so the end of a drag never reaches it */
+  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) { if (!on[e.pointerId]) return; delete on[e.pointerId]; box.classList.remove('is-drag'); grab(); if (dragged) e.stopPropagation(); }, true); });
   box.addEventListener('dragstart', function (e) { if (open) e.preventDefault(); });
   box.addEventListener('click', function (e) {
     if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }

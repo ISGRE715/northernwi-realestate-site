@@ -320,7 +320,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       [].forEach.call(svg.parentNode.querySelectorAll('.isg-whm'), function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' }); });
     }
     /* the map's own buttons (lake-big.js) keep their corners */
-    function corners(W, H) { return !window.matchMedia('(min-width: 992px)').matches ? [] : [[W - 46, 0, W, 46]].concat(svg.__isgBig ? [[W - 54, H - 126, W, H]] : []); }
+    function corners(W, H) { return !window.matchMedia('(min-width: 992px)').matches ? [] : [[W - 46, 0, W, svg.__isgBig ? 162 : 46]]; }
     function lay(b, out, type) {
       home = view(b, out);
       map.w = home[2]; map.h = home[3];
