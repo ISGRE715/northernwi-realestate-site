@@ -39,7 +39,7 @@ function isgLakeBig(svg, o) {
     [].forEach.call(svg.querySelectorAll('text'), function (t) {
       if (t.parentNode.getAttribute('class') === 'isg-wb' || t.closest('.isg-wgone')) return;   /* names on their way out stay as they were */
       /* a depth's number is written for the zoom it was placed at */
-      if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] + 'px'; return; }
+      if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] * fit + 'px'; return; }
       if (!t.__isgb) { var c = getComputedStyle(t); t.__isgb = [parseFloat(c.fontSize) || 0, parseFloat(c.strokeWidth) || 0]; }
       var b = t.__isgb, s = own && own.contains(t) ? zr : z;
       if (Math.abs(s - 1) > .005) { if (b[0]) t.style.fontSize = b[0] * s + 'px'; if (b[1]) t.style.strokeWidth = b[1] * s + 'px'; }

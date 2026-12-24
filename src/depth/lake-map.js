@@ -527,12 +527,14 @@ function isgLakeMapDepth(get, chain, wtm) {
         taken = taken.concat(walls.slice(before));
         return none;
       }
+      /* the large map can show more ground than it holds, and fades out there: no sign stands in the fade */
+      var ends = home[2] > map.W && svg.__isgBig ? [Math.max(6, px([0, 0])[0] + 44), Math.min(W - 6, px([map.W, 0])[0] - 44)] : [6, W - 6];
       /* highway badges: on their own road, in view, never over water */
       var lost = [];
       badges.forEach(function (g) {
         var at = [].concat.apply([], g.line.map(function (r) { return dots(r.map(px), 4, true); })).filter(function (p) { return p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H; });
         var full = (g.kids[0][3].width || 64) * .42;
-        var best = isgSignSpot({ at: at, w: full, h: 24, box: [6, 6, W - 6, H - 6], taken: taken.map(function (r) { return [r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]; }), own: mineWet, near: nearWet,
+        var best = isgSignSpot({ at: at, w: full, h: 24, box: [ends[0], 6, ends[1], H - 6], taken: taken.map(function (r) { return [r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]; }), own: mineWet, near: nearWet,
           score: function (x, y) { return Math.min(x, W - x, y, H - y, 60) - Math.abs(y - H / 2) * .05; } });
         /* an attribute, not a style: the page's own scripts clear a sign's style and would bring back one that has no room */
         if (Z) Z.then.push(put); else put();
