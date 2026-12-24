@@ -2,9 +2,13 @@
    PAGES names the pages that have a lot file in community/. LIVE names the ones visitors see; the rest show only in browsers
    that opened a page with #cmap (#cmap-off ends it). */
 (function () {
+  var KIN = '.isg-kin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.isg-kin a{position:relative;display:block;height:260px;overflow:hidden;background:#0c0f24}'
+    + '.isg-kin__img{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .4s ease}.isg-kin a:hover .isg-kin__img{transform:scale(1.03)}'
+    + '.isg-kin__name{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 18px;background:linear-gradient(rgba(12,15,36,0),rgba(12,15,36,.82));color:#fff;font:600 19px/1.25 Manrope,sans-serif;letter-spacing:.3px}'
+    + '@media (max-width:767px){.isg-kin{grid-template-columns:repeat(2,minmax(0,1fr))}.isg-kin a{height:170px}.isg-kin a:last-child:nth-child(odd){grid-column:span 2}.isg-kin__name{font-size:15px;padding:30px 12px 12px}}';
   var LIVE = { 'bolder-pointe': 1, 'apostle-highlands': 1, 'brickyard-creek': 1, 'sawgrass': 1, 'telemark-village': 1, 'port-superior': 1 }, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek', '/wi/cornucopia/sawgrass': 'sawgrass', '/wi/cable/telemark-village': 'telemark-village', '/wi/bayfield/port-superior': 'port-superior' };
   var here = location.pathname.replace(/[/]+$/, ''), slug = PAGES[here];
-  cards(); part();
+  cards(); part(); kin();
   if (!slug) return;
   try {
     if (location.hash === '#cmap') localStorage.setItem('isg-cmap', '1');
@@ -101,6 +105,27 @@
       a.href = '/wi/bayfield/port-superior/'; a.textContent = 'Port Superior'; a.style.cssText = 'color:inherit;text-decoration:underline;text-underline-offset:3px'; v.appendChild(a); f.appendChild(k); f.appendChild(v); box.appendChild(f);
     })();
   }
+  /* the condominiums inside a community, as the photo cards town pages use, right above the homes for sale (Alex 2026-12-23, on a row of text
+     links: "why not use cards for the condo pages. you basically hid it in there"). A condominium's own page shows the community and its neighbors */
+  function kin() {
+    var A = 'https://assets.agentfire3.com/uploads/sites/2744/2026/', C = '/wi/bayfield/condos/', ALL = [
+      ['/wi/bayfield/port-superior', 'Port Superior', A + '12/port-superior-wi-aerial-view-768x384.fit.jpg'],
+      [C + 'port-superior', 'Port Superior Village', A + '11/port-superior-bayfield-condominium-768x768.fit.jpg'],
+      [C + 'waterford-on-the-bay', 'Waterford on the Bay', A + '11/waterford-on-the-bay-bayfield-condominium-color-768x768.fit.jpg'],
+      [C + 'brookside-hideaway', 'Brookside Hideaway', A + '11/brookside-hideaway-bayfield-condominium-768x768.fit.jpg']];
+    if (!ALL.some(function (c) { return c[0] === here; })) return;
+    var n = 0; (function look() {
+      var at = document.querySelector('.isg-sec-forsale'); if (!at) { if (++n < 150) setTimeout(look, 100); return; }
+      var st = document.createElement('style'), sec = document.createElement('div'), box = document.createElement('div'), h = document.createElement('h2'), g = document.createElement('div');
+      st.textContent = KIN; document.head.appendChild(st); sec.className = 'isg-sec cbl cbl__block'; sec.id = 'isg-sec-kin'; box.className = 'cbl__container container'; h.className = 'cb-title h2'; g.className = 'isg-kin';
+      h.textContent = here === ALL[0][0] ? 'Condominiums In Port Superior' : 'More In Port Superior';
+      ALL.forEach(function (c) {
+        if (c[0] === here) return; var a = document.createElement('a'), i = document.createElement('span'), t = document.createElement('span');
+        a.href = c[0] + '/'; i.className = 'isg-kin__img'; i.style.backgroundImage = 'url("' + c[2] + '")'; t.className = 'isg-kin__name'; t.textContent = c[1]; a.appendChild(i); a.appendChild(t); g.appendChild(a);
+      });
+      box.appendChild(h); box.appendChild(g); sec.appendChild(box); at.parentNode.insertBefore(sec, at);
+    })();
+  }
   /* a few facts about the community in the site's grid. No table of lots: the map is the list (Alex 2026-12-22) */
   function facts(d) {
     var after = document.querySelector('.isg-sec-forsale') || document.querySelector('.isg-sec-nav'); if (!after || !d.facts) return;
@@ -109,10 +134,6 @@
     h.className = 'cb-title h2'; h.textContent = 'About ' + d.name; box.appendChild(h);
     var g = mk('isg-cmfacts', box); if (d.facts.length < 4) g.classList.add('is-rows');
     d.facts.forEach(function (f) { var c = mk('isg-cmfact', g); mk('isg-cm__k', c, f[0]); mk('isg-cm__v', c, f[1]); });
-    if (d.pages) {
-      var kin = mk('isg-cmkin', box); mk('isg-cm__k', kin, 'Condominium Pages');
-      Object.keys(d.pages).forEach(function (n) { var a = document.createElement('a'); a.href = d.pages[n]; a.textContent = n; kin.appendChild(a); });
-    }
     after.parentNode.insertBefore(sec, after.nextSibling);
   }
   function start() {

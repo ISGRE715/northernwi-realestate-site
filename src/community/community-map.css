@@ -161,9 +161,6 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 .isg-cm__pins a.isg-cm__pin:after{content:"";position:absolute;inset:-9px}
 .isg-cm__pop{position:absolute;left:0;top:0;z-index:5;visibility:hidden}
 .isg-cm__pop.is-on{visibility:visible}
-.isg-cmkin{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;margin:-8px 0 28px}
-.isg-cmkin .isg-cm__k{flex:1 0 100%}
-.isg-cmkin a{color:#0C0F24;font-size:16px;text-decoration:underline;text-underline-offset:3px}
 /* the site holds the street map back until it has finished; the lots do not wait for it */
 .isg-heromap.isg-hmw:not(.is-thin) > .isg-cmhost{opacity:1!important}
 /* the lots and the area map trade places as on the lake pages: neither is cut away, and the two words above them hold still */
