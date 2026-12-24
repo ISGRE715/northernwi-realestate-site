@@ -8,6 +8,7 @@
     + '@media (max-width:767px){.isg-kin{grid-template-columns:repeat(2,minmax(0,1fr))}.isg-kin a{height:170px}.isg-kin a:last-child:nth-child(odd){grid-column:span 2}.isg-kin__name{font-size:15px;padding:30px 12px 12px}}';
   var LIVE = { 'bolder-pointe': 1, 'apostle-highlands': 1, 'brickyard-creek': 1, 'sawgrass': 1, 'telemark-village': 1, 'port-superior': 1 }, PAGES = { '/wi/bayfield/bolder-pointe': 'bolder-pointe', '/wi/bayfield/apostle-highlands': 'apostle-highlands', '/wi/bayfield/brickyard-creek': 'brickyard-creek', '/wi/cornucopia/sawgrass': 'sawgrass', '/wi/cable/telemark-village': 'telemark-village', '/wi/bayfield/port-superior': 'port-superior', '/wi/cable/lakewoods': 'lakewoods' };
   var here = location.pathname.replace(/[/]+$/, ''), slug = PAGES[here];
+  window.isgPlaceNumbers = null; // no numbers of its own, so the numbers row doesn't wait for them
   cards(); part(); kin();
   if (!slug) return;
   try {
@@ -22,6 +23,25 @@
      it is read from the branch and not from the fixed version; the fixed copy stands in when that fails */
   function read(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   var sold = read('https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/claude/project-thread-ffulzj/community/sales.json').catch(function () { return read(BASE + 'sales.json'); }).then(function (j) { return j.sales || {}; }).catch(function () { return {}; });
+
+  /* what the numbers row under the opening words shows when the MLS has fewer than 3 sales in a year (src/stats-row): the sales a visitor
+     can open on this map, each once, and the lot counts */
+  var tell; window.isgPlaceNumbers = new Promise(function (r) { tell = r; });
+  function numbers(d, map) {
+    var seen = {}, sales = [], money = function (v) { return '$' + (v >= 999500 ? (v / 1e6).toFixed(2).replace(/0$/, '') + 'M' : Math.round(v / 1e3) + 'K'); };
+    map.lots.forEach(function (o, i) {
+      (o.sold || []).forEach(function (s) {
+        var key = s.id ? 'm' + s.id : s.on + '|' + s.price + (s.lots > 1 ? '' : '|' + i + '|' + (s.unit || ''));
+        if (seen[key] || !(s.price > 0) || !(s.on >= '2021')) return; seen[key] = 1; sales.push(s);
+      });
+    });
+    sales.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
+    var out = [], n = sales.length, by = sales.map(function (s) { return s.price; }).sort(function (a, b) { return a - b; });
+    if (n > 2) out.push(['Sales since 2021', String(n)], ['Median sale', money(n % 2 ? by[(n - 1) / 2] : (by[n / 2 - 1] + by[n / 2]) / 2)]);
+    if (n) out.push(['Last sale', money(sales[0].price)], ['Last sold', +sales[0].on.slice(5, 7) + '/' + sales[0].on.slice(2, 4)]);
+    var count = (d.facts || []).filter(function (f) { return /^[0-9,]+$/.test(f[1]); });
+    return { boxes: out.concat(count).slice(0, 6), note: (n ? 'Sales from state transfer records and the MLS since January 2021.' : '') + (count.length ? (n ? ' ' : '') + 'Property counts from county records.' : '') };
+  }
 
   function listings() {
     var place = ((window.ISG && ISG.PLACES) || {})[here + '/'];
@@ -59,7 +79,7 @@
     new MutationObserver(seat).observe(hm.parentNode, { childList: true });
     hm.classList.add('isg-cmon'); turn.mark(0);
     /* the aerial comes in whole, then the map opens on it; without it the flat drawing stands in */
-    var feed = listings(), go = function () { window.ISG_COMMUNITY = isgCommunityMap(host, d, feed, sold); }; facts(d);
+    var feed = listings(), go = function () { var map = window.ISG_COMMUNITY = isgCommunityMap(host, d, feed, sold); map.ready.then(function () { tell(numbers(d, map)); }, function () { tell(null); }); }; facts(d);
     go();
   }
   /* the server can keep an old copy of a town's page list that has no photo for a new community; its card then gets the photo here */

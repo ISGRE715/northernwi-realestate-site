@@ -561,6 +561,6 @@ function isgCommunityMap(host, data, feed, state_sales) {
     host.dispatchEvent(new CustomEvent('isg-cm-ready', { bubbles: true }));
   }
   take([]);
-  Promise.all([Promise.resolve(feed).catch(function () { return []; }), Promise.resolve(state_sales).catch(function () { return {}; })]).then(function (q) { take(q[0], q[1]); });
-  return { lots: lots, pick: function (i) { pick(i == null ? null : lots[i]); }, size: size, status: status };
+  var ready = Promise.all([Promise.resolve(feed).catch(function () { return []; }), Promise.resolve(state_sales).catch(function () { return {}; })]).then(function (q) { take(q[0], q[1]); });
+  return { lots: lots, ready: ready, pick: function (i) { pick(i == null ? null : lots[i]); }, size: size, status: status };
 }
