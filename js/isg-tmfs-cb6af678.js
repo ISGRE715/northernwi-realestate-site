@@ -96,7 +96,9 @@ function open(swap,view){
      Android phones say they can hover, and there a click leaves for the listing page */
   function home1(e){var n=openTab==='h'?low():0;
     if(!n){tab('')}clear();light(e);if(n){roam()}
-    map.easeTo({center:e.__ll,padding:NOPAD,zoom:Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),offset:[0,n?st.clientHeight/2-n-20:Math.min(150,st.clientHeight*.22)],duration:reduced()?0:600});
+    var at=map.project(e.__ll),far=Math.hypot(at.x-st.clientWidth/2,at.y-st.clientHeight/2)>1.2*Math.max(st.clientWidth,st.clientHeight)&&map.getZoom()>10;
+    /* a home far from the last one: the map backs out and comes in again, or a street view of miles would race past in half a second */
+    map[far?'flyTo':'easeTo']({center:e.__ll,padding:NOPAD,zoom:Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),offset:[0,n?st.clientHeight/2-n-20:Math.min(150,st.clientHeight*.22)],duration:reduced()?0:far?1100:600});
     then(function(){setTimeout(function(){if(!F||sel!==e){return}var m=e.classList.contains('is-many');e.classList.remove('is-many');var t=new Event('touchend',{cancelable:true});e.__tx=e.__ty=0;t.touches=[];t.changedTouches=[{clientX:0,clientY:0}];e.dispatchEvent(t);if(m){e.classList.add('is-many')}},60)})}
 
   /* a water: fitted above its card, with the site's name flag on it */
