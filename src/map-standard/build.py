@@ -9,7 +9,7 @@ std = small(read('standard.css') + read('lofty.css'))
 # every color, size and typeface has one home: a name used anywhere is set in standard.css, and no site file carries its own status color
 named = set(re.findall(r'(--isg-[\w-]+):', read('standard.css')))
 for f in ('lofty.css', 'northernwi.css', 'search.css', 'idx.css', 'northernwi.js', 'idx.js'):
-    lost = set(re.findall(r'var\((--isg-[\w-]+)', read(f))) - named; own = re.findall(r'(?i)#(?:22c55e|506caa|d85a30|ef9f27|283362|a9adb8)\b', read(f))
+    lost = set(re.findall(r'var\((--isg-[\w-]+)', read(f))) - named; own = re.findall(r'(?i)#(?:22c55e|506caa|d85a30|ef9f27|283362|a9adb8|91a3c9)\b', read(f))
     if lost or own: sys.exit('%s: not in standard.css: %s %s' % (f, sorted(lost), own))
 for f in ('northernwi.css', 'search.css', 'lofty.css', 'idx.css'):
     if ':has(' in read(f): sys.exit(f + ': no :has(), it slows every page; mark the element from the script')
