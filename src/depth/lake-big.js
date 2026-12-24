@@ -21,9 +21,11 @@ function isgLakeBig(svg, o) {
   function css(e, m) { Object.keys(m).forEach(function (k) { if (m[k] === null) e.style.removeProperty(k); else e.style.setProperty(k, m[k], 'important'); }); }
 
   /* everything written on the map keeps its size on screen; z is how much of the resting view is showing */
+  var fit = 1;
+  function by() { return open ? cur[2] / o.ref() * fit : 1; }
   function sizes(z) {
-    /* names stand at the size of the view they were laid out for, which may be a zoomed one (o.near) */
-    var zr = open ? cur[2] / o.ref() : 1, own = svg.querySelector('g.isg-wnm');
+    /* names stand at the size of the view they were laid out for, which may be a zoomed one (o.near) or, until the large map's own names are in, one in the small frame (fit) */
+    var zr = by(), own = svg.querySelector('g.isg-wnm');
     [].forEach.call(svg.querySelectorAll('g.isg-wb'), function (g) {
       var x = g.getAttribute('data-x'), y = g.getAttribute('data-y'), t = g.getAttribute('transform') || '';
       if (g.__lbz === undefined || t !== g.__lbz) g.__lbt = t;
@@ -58,9 +60,9 @@ function isgLakeBig(svg, o) {
   function again() {
     if (!open || moving) return;
     if (raf || goal) { rest = setTimeout(again, 60); return; }
-    if (cur[2] < full[2] * .995) o.near(cur.slice(), function () { away = true; sizes(cur[2] / full[2]); });
-    else if (large) { if (away) { away = false; o.home(large.k, function () { write(full.slice()); sizes(1); }); } else svg.__isgHold = false; }
-    else o.near(full.slice(), function () { away = false; sizes(1); }, function () { var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; });
+    if (cur[2] < full[2] * .995) o.near(cur.slice(), function () { away = true; fit = 1; sizes(cur[2] / full[2]); });
+    else if (large) { if (away) { away = false; o.home(large.k, function () { fit = 1; write(full.slice()); sizes(1); }); } else svg.__isgHold = false; }
+    else o.near(full.slice(), function () { away = false; fit = 1; sizes(1); }, function () { var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; });
   }
   /* a wheel's steps run together into one glide */
   function glide() {
@@ -88,9 +90,17 @@ function isgLakeBig(svg, o) {
     return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift, alone: alone };
   }
   /* the header is out of the way only while the map is what the visitor is looking at */
-  var solo = false;
+  var solo = false, gone = false;
   function alone(on) { solo = on; header(); }
-  function header() { document.documentElement.classList.toggle('isg-lbalone', solo && row.getBoundingClientRect().bottom > 160); }
+  function header() {
+    var out = solo && row.getBoundingClientRect().bottom > 160, bar = document.querySelector('.sp-header'), root = document.documentElement.classList;
+    if (out === gone) return;
+    gone = out;
+    if (!bar || calm()) return root.toggle('isg-lbalone', out);
+    if (!out) root.remove('isg-lbalone');
+    var run = bar.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: out ? 180 : 260, easing: 'ease', fill: 'forwards' });
+    run.onfinish = function () { if (out && gone) root.add('isg-lbalone'); run.cancel(); };
+  }
   window.addEventListener('scroll', function () { if (solo) header(); }, { passive: true });
   function seat(at) {
     css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
@@ -125,7 +135,7 @@ function isgLakeBig(svg, o) {
     });
     /* each line ends where its name is */
     [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
-      var q = p.__isgtie, zr = cur[2] / o.ref(); if (!q) return;
+      var q = p.__isgtie, zr = by(); if (!q) return;
       runs.push(p.animate(frames(function (c) { return { d: 'path("M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * zr * c, q.at[1] + (e[1] - q.at[1]) * zr * c] : e; }).map(function (e) { return e[0].toFixed(2) + ' ' + e[1].toFixed(2); }).join('L') + '")' }; }), how));
     });
     /* prices lie over the map, not in it: each keeps to its own home */
@@ -155,7 +165,7 @@ function isgLakeBig(svg, o) {
     open = true; svg.__isgHold = true; svg.__isgBig = true;
     row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
     full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && (large.w !== at.w || large.h !== at.h)) large = null;
-    write(full.slice()); o.wide(full); sizes(1); away = true;
+    fit = b.width / at.w; write(full.slice()); o.wide(full); sizes(1); away = true;
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
     small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
     if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
@@ -190,7 +200,7 @@ function isgLakeBig(svg, o) {
   window.addEventListener('resize', function () {
     if (!open) return;
     if (!wide.matches) return close(true);
-    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
+    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); fit *= full.w / at.w; full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
   });
 
   box.addEventListener('wheel', function (e) {
