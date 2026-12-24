@@ -22,13 +22,27 @@ function isgDepthMap(host, data, home, address, room) {
   var marks = LAND.map(function (p) { return [p, BADGE]; });
   if (home) marks.push([home, PIN]);
   /* the property's own road, and the stretch of it nearest the property: the map always has room for both */
-  var OWN = isgOwnRoad(data.road, address), stretch = [], ROADS = (data.road || []).filter(function (r) { return r[0] === OWN || !r[4] && (r[1] || r[3] > 1); });   /* r[4]: a highway that is neither a main road nor a way to the lake (superior-roads.py) */
+  var OWN = isgOwnRoad(data.road, address), stretch = [], WAY = OWN && data.way && data.way[OWN] || [],
+    ROADS = (data.road || []).filter(function (r) { return r[0] === OWN && (OWN || !data.city) || !r[4] && (r[1] || r[3] > 1); })
+      .concat(WAY.map(function (p) { return ['', 0, p, 0]; }));   /* r[4]: a highway that is neither a main road nor a way to the lake (superior-roads.py) */
   if (home && OWN) stretch = nearestStretch(data.road.filter(function (r) { return r[0] === OWN; }), home, 160, 700);
   var HANG = [];
   var stay = marks.concat(stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
   /* when its name finds no room, the map is laid out again with room kept above, below or beside that stretch, one after the other */
   var WIDE = OWN.length * 6.6 + 22, ROOMS = stretch.length ? [null, [18, 46, 18, 18], [18, 26, 18, 40], [18, 26, WIDE, 18], [WIDE, 26, 18, 18]] : [null],
     SKIRTS = [[0, 0, 84, 50], [0, 0, 0, 44], [0, 60, 0, 60], [0, 0, 60, 0], [40, 30, 60, 60]];
+
+  function wayIn() {
+    if (!home || !data.city) return [];
+    function off(p, i) { return Math.hypot(p[i] - home[0], p[i + 1] - home[1]); }
+    var p = WAY.slice().sort(function (a, b) { return Math.min(off(a, 0), off(a, a.length - 2)) - Math.min(off(b, 0), off(b, b.length - 2)); })[0] || [], out = [];
+    /* its road is not known: the highway nearest the home */
+    if (!p.length) p = [].concat.apply([], nearestStretch(ROADS.filter(function (r) { return /^(US )?Hwy /.test(r[0]); }), home, 160, 1e9));
+    for (var i = 0; i < p.length; i += 2) out.push([[p[i], p[i + 1]], [18, 12, 18, 26]]);
+    /* a highway miles inland would leave the shore too small to read: there the road runs off the edge of the map */
+    var far = out.reduce(function (m, q) { return Math.max(m, x0 - q[0][0], q[0][0] - x1, y0 - q[0][1], q[0][1] - y1); }, 0);
+    return far > .35 * Math.max(x1 - x0, y1 - y0) ? [] : out;
+  }
 
   function style(d) {
     var st = STYLE[DEPTHS.indexOf(d) % STYLE.length];
@@ -74,8 +88,10 @@ function isgDepthMap(host, data, home, address, room) {
   water.forEach(function (r) {
     r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   });
+  /* Lake Superior: how the home's road reaches the highway stays in the picture, so no road there hangs loose (superior-links.py) */
+  var LINK = wayIn();
   if (data.city) HANG = signRoom();
-  stay = HANG.concat(stay);
+  stay = HANG.concat(LINK, stay);
   stay.forEach(function (m) { var p = m[0]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
   var LW = x1 - x0, LH = y1 - y0;
   /* Lake Superior: land kept free for highway signs. One that only just enters the map hangs from the road it leaves; one that joins two towns stands midway between them, off the shore */
@@ -188,8 +204,8 @@ function isgDepthMap(host, data, home, address, room) {
   var hull;
   /* land kept clear past the lake's farthest points, px: left, top, right, bottom, so short roads close to the shore have room for their names */
   function keepRoom(pad, skirt) {
-    if (pad) stay = HANG.concat(marks, stretch.map(function (p, i) { return [p, i === stretch.length >> 1 ? pad : [18, 26, 18, 18]]; }));
-    else stay = HANG.concat(marks, stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
+    if (pad) stay = HANG.concat(marks, LINK, stretch.map(function (p, i) { return [p, i === stretch.length >> 1 ? pad : [18, 26, 18, 18]]; }));
+    else stay = HANG.concat(marks, LINK, stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
     hull = [].concat.apply([], water.map(function (r) { return dense(r, Math.max(LW, LH) / 160); }));
     if (skirt) {
       var q = [].concat.apply([], water), end = function (k, d) { return q.reduce(function (a, b) { return (b[k] - a[k]) * d > 0 ? b : a; }); };
@@ -665,7 +681,8 @@ function isgDepthMap(host, data, home, address, room) {
   function roads(W, L, X, Y, path, s) {
     if (!data.road) return 0;
     var g = el('g', { 'class': 'isg-dm-roads' }, svg), id = 'dr' + Math.random().toString(36).slice(2);
-    var walls = fade(id, W, L.M, COAST.map(path).join(''), 0, g, '', L.cols);
+    /* on Lake Superior a highway that runs in under the legend does not come out below it as a scrap */
+    var walls = fade(id, W, L.M, COAST.map(path).join(''), 0, g, '', data.city && L.lg === 'row' ? L.cols.concat([[-9, L.ly - 4, W + 9, L.H + 9]]) : L.cols);
     var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', stroke: '#eee', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
     var list = ROADS.map(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);

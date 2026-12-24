@@ -19,6 +19,7 @@ for f in sorted(glob.glob('depth/55*.json')):
         county='County' in n or 'Co Rd' in n
         if n in LINKS or county and n not in LOTS and (g.length<400 or g.intersection(shore).length<g.length/2):off.append(n)
     for r in d['road']:
+        if len(r)>5:continue   # added by superior-links.py
         del r[4:]
         if r[1] and r[0] in off:r.append(1)
     json.dump(d,open(f,'w'),separators=(',',':'));print(d['wbic'],d['town'],'left out:',', '.join(off) or 'none')
