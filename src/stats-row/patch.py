@@ -25,7 +25,7 @@ r('if(d.length<2){return}var C=document.createElement("div");C.className="isg-st
 # phones: every value on one line and all at one size, the largest that fits the narrowest cell, so the cells match and the lines meet
 r('var B=function(){var t=[].slice.call(C.querySelectorAll(".isg-stat"));t.forEach(function(t){t.style.width="auto"});',
   'var W=0;var B=function(){W=C.clientWidth;var t=[].slice.call(C.querySelectorAll(".isg-stat"));t.forEach(function(t){t.style.width="auto"});'
-  'var Q=t.reduce(function(e,t){var c=t.parentNode,g=getComputedStyle(c),p=parseFloat(g.paddingLeft)+parseFloat(g.paddingRight);var h=getComputedStyle(t);p+=parseFloat(h.paddingLeft)+parseFloat(h.paddingRight);return c.clientWidth?Math.min(e,c.clientWidth-(p<10?10:p+4)):e},9999);'
+  'var Q=t.reduce(function(e,t){var c=t.parentNode,g=getComputedStyle(c),p=parseFloat(g.paddingLeft)+parseFloat(g.paddingRight);var h=getComputedStyle(t);p+=parseFloat(h.paddingLeft)+parseFloat(h.paddingRight);return c.clientWidth?Math.min(e,c.clientWidth-(p<10?10:p+8)):e},9999);'
   '[["isg-stat__v",14],["isg-stat__k",8]].forEach(function(o){var l=[].slice.call(C.querySelectorAll("."+o[0]));'
   'var x=function(){return l.reduce(function(e,t){var L=document.createRange();L.selectNodeContents(t);return Math.max(e,L.getBoundingClientRect().width)},0)};'
   'l.forEach(function(t){t.style.fontSize=t.style.letterSpacing=""});if(Q<20||x()<=Q){return}'
