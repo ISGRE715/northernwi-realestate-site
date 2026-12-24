@@ -15,6 +15,13 @@ var css=D.createElement('style');css.id='isg-tmfs-css';css.textContent="/* Town 
 function el(t,c,p,x){var e=D.createElement(t);if(c){e.className=c}if(x!=null){e.textContent=x}if(p){p.appendChild(e)}return e}
 function pins(){return [].filter.call(mapEl.querySelectorAll('.isg-maplist-pin'),function(e){return e.__l&&e.__ll})}
 function theMap(){var w=W.ISG&&W.ISG.water&&W.ISG.water.__map,p=pins()[0];p=p&&p.__map;return p||(w&&w.getContainer&&w.getContainer()===mapEl?w:null)}
+/* the homes can be on the map before the map itself has finished loading. A county map is not touched until the site has drawn the county's outline and set its own
+   view and limits, or both would be overwritten a moment later (seen on the live page: the first tap on Listings stayed on the Area map) */
+var seenAt=0;
+function ready(){var m=theMap();if(!m){return false}if(!county){return true}seenAt=seenAt||Date.now();
+  try{if(m.getSource('isg-poly')){return true}}catch(e){}return Date.now()-seenAt>5000}
+var asking=0;
+function ask(){if(asking||F){return}var n=0;(function go(){asking=0;if(F||!fs()){return}if(ready()){open();return}if(++n<80){asking=setTimeout(go,75)}})()}
 function money(n){return '$'+Math.round(n).toLocaleString('en-US')}
 function reduced(){return W.matchMedia('(prefers-reduced-motion:reduce)').matches}
 
@@ -40,9 +47,9 @@ function open(swap){
   function seen(){var w=mapEl.clientWidth,h=mapEl.clientHeight,a=map.unproject([0,h]),b=map.unproject([w,0]);return [[a.lng,a.lat],[b.lng,b.lat]]}
   var NOPAD={top:0,bottom:0,left:0,right:0};
   var was={c:map.getCenter(),z:map.getZoom(),b:seen(),pd:map.getPadding(),mb:map.getMaxBounds(),mz:map.getMinZoom(),co:map.getCooperativeGestures()};
-  /* a small page map can be at the site's lowest zoom and still cut a tall county, so a county opens fitted to its own outline (the site's isg-poly shape), with a margin */
-  var pol=county&&map.getStyle().sources['isg-poly'],gm=pol&&pol.data&&(pol.data.geometry||pol.data).coordinates;
-  if(gm){var bb=box4([].concat.apply([],gm.map(function(q){return q[0]}))),mx=(bb[2]-bb[0])*.05,my=(bb[3]-bb[1])*.05;was.b=[[bb[0]-mx,bb[1]-my],[bb[2]+mx,bb[3]+my]]}
+  /* a small page map can be at the site's lowest zoom and still cut a tall county, so a county opens fitted to its own outline, with a margin */
+  var gm=county&&W.ISG_MAPLIST_CFG&&W.ISG_MAPLIST_CFG.polys;
+  if(gm&&gm.length){var bb=box4([].concat.apply([],gm.map(function(q){return q[0]}))),mx=(bb[2]-bb[0])*.05,my=(bb[3]-bb[1])*.05;was.b=[[bb[0]-mx,bb[1]-my],[bb[2]+mx,bb[3]+my]]}
   var cc=map.getCanvasContainer(),blk=['mapboxgl-touch-pan-blocker-override','mapboxgl-scrollable-page'].filter(function(c){return cc.classList.contains(c)});
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
   var top=el('div','cmf__top',box);el('div','cmf__ti',top,name);
@@ -160,13 +167,13 @@ W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now();f
 ['pointerdown','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','mouseover','mousemove','mouseenter','mouseleave'].forEach(function(n){W.addEventListener(n,function(e){
   if(!onPage(e.target)){return}
   if(/^mouse/.test(n)?!(ptr&&ptr!=='mouse'):(/^pointer/.test(n)&&e.pointerType==='mouse')){return}
-  e.stopPropagation();if(n==='touchstart'&&e.touches.length===2){open()}
+  e.stopPropagation();if(n==='touchstart'&&e.touches.length===2){ask()}
 },{capture:true,passive:true})});
-W.addEventListener('click',function(e){if(!onPage(e.target)||!finger(e)||(e.target.closest('.mapboxgl-ctrl-attrib,.mapboxgl-ctrl-logo'))){return}e.preventDefault();e.stopPropagation();open()},true);
+W.addEventListener('click',function(e){if(!onPage(e.target)||!finger(e)||(e.target.closest('.mapboxgl-ctrl-attrib,.mapboxgl-ctrl-logo'))){return}e.preventDefault();e.stopPropagation();ask()},true);
 
 var n=0,iv=setInterval(function(){var m=D.querySelector('.isg-heromap > .isg-maplist-map,.isg-cmap__lmap > .isg-maplist-map');
   if(m){clearInterval(iv);mapEl=m;county=m.closest('.isg-cmap');m.classList.add('tmf-map');
-    if(county){var R=W.__isgMapFs=W.__isgMapFs||{};R.list={ready:function(){return !!theMap()},open:function(){open(true)},isOpen:function(){return !!F},shut:function(){if(F){F.shut()}}}}
+    if(county){var R=W.__isgMapFs=W.__isgMapFs||{};R.list={ready:ready,open:function(){open(true)},isOpen:function(){return !!F},shut:function(){if(F){F.shut()}}}}
     Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return fs()?1:0}});fs();
     W.addEventListener('resize',function(){fs();setTimeout(fs,1600)});[1000,3000,6000,10000,14900].forEach(function(t){setTimeout(fs,t)});return}
   if(++n>600){clearInterval(iv)}},100);

@@ -29,7 +29,7 @@ exports.open=async function(o){const b=o.browser||await exports.launch(),touch=o
   if(r.request().resourceType()==='document')return r.fulfill({contentType:'text/html',body:/listing-detail/.test(u)?'<h1>LISTING</h1>':/hayward|-county/.test(u)?html:'<h1>OTHER '+u+'</h1>'});
   if(/mapbox-gl\.js/.test(u))return r.fulfill({contentType:'text/javascript',headers:cors,body:B('mb/package/dist/mapbox-gl.js')});
   if(/mapbox-gl\.css/.test(u))return r.fulfill({contentType:'text/css',headers:cors,body:B('mb/package/dist/mapbox-gl.css')});
-  if(/api\.mapbox\.com\/styles/.test(u))return r.fulfill({json:style,headers:cors});
+  if(/api\.mapbox\.com\/styles/.test(u)){return new Promise(k=>setTimeout(k,o.slow||0)).then(()=>r.fulfill({json:style,headers:cors}))}
   if(/mapbox\.com/.test(u))return r.fulfill({status:204,headers:cors,body:''});
   const fo=/(manrope|roboto)\.woff2/.exec(u);if(fo)return r.fulfill({contentType:'font/woff2',body:B(fo[0])});
   if(/wi-lakes/.test(u))return r.fulfill({contentType:'application/json',headers:cors,body:B('wilakes.json')});

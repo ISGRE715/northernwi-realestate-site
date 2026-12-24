@@ -359,7 +359,7 @@ function swapTo(k,sw,st){
   sw.mark(k);m[k].click();if(k===me){return}
   (function go(){
     if(id!==asked||!st.isConnected){return}
-    if(to.ready()){to.open();if(to.isOpen()){REG[me].shut();return}}
+    try{if(to.ready()){to.open();if(to.isOpen()){REG[me].shut();return}}}catch(e){}
     if(++n===4){w=st.__wait=el('div','cmf__wait',st,'Loading homes')}
     if(n>200){if(w){w.remove();st.__wait=null}sw.mark(me);m[me].click();return}
     setTimeout(go,75)})()}
