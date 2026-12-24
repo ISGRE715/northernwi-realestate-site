@@ -143,6 +143,13 @@
       (ISG ? bar('.pc-fixed-banner,.mobile-fixed-banner', phone ? 86 : 111) + bar('.detail-bottom-menu', phone ? 65 : 0)
         : bar('.sp-header', phone ? 88 : 164) + bar('.lofty-mobile-fix-bottom', phone ? 70 : 0));
   }
+  /* the town in the page's title (14615 Cranberry River Rd, Herbster, WI 54844) */
+  function town() { var m = document.title.match(/, *([^,]+), *WI\b/); return m ? m[1].trim() : ''; }
+  /* the listing itself names the river, not only a road called after it */
+  function says(n) {
+    var t = (document.querySelector(ISG ? '#main, main, body' : 'main, body') || document.body).textContent;
+    return new RegExp('\\b' + n.replace(/^(St[.]|East|West|North|South)( Fork)? /, '').replace(/[.*+?^$(){}|]/g, '.') + '\\b(?! *(?:Rd|Road|Dr|Drive|Ln|Lane|Trl|Trail|St|Street|Ave|Avenue|Ct|Way|Cir|Pl)\\b)', 'i').test(t);
+  }
   var index = get('index.json');
   var tries = 0;
   function start() {
@@ -185,6 +192,9 @@
           return best || named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; });
         });
       });
+    }).then(function (best) {
+      /* no lake: a home on a named river gets the stretch of river around it */
+      return best || isgRiver(get, P, NAMED, town()).then(function (r) { return r && (r.m <= ONSHORE || says(r.d.name)) ? r : null; });
     }).then(function (best) {
       var key = spot();
       if (!best || !key || document.querySelector('.isg-dm')) return;

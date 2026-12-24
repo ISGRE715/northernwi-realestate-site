@@ -882,8 +882,10 @@ function isgDepthMap(host, data, home, address, room) {
     }).join(''), fill: 'none', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
     /* an island is white like the land around the lake, with the same bold shore, so it never reads as a depth line */
     var isl = islands.filter(function (r) { return Math.sqrt(area(r)) * s > 3; });
-    if (isl.length) el('path', { d: isl.map(path).join(''), fill: data.city ? 'none' : '#fff', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
+    if (isl.length) el('path', { d: isl.map(path).join(''), fill: data.city ? 'none' : '#fff', stroke: data.river ? 'none' : '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
 
+    /* on a river an island can run off the map, so its shore is left open there like the banks */
+    if (isl.length && data.river) el('path', { d: isl.map(function (r) { var i = data.shore.indexOf(r); return banks(r, (data.open || []).filter(function (o) { return o[0] === i; }).map(function (o) { return o[1]; }), X, Y); }).join(''), fill: 'none', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
     var pts = data.lines.map(function (l) { return dense(l[1].map(function (p) { return [X(p), Y(p)]; }), 4, l[2]); });
     var shore = data.shore.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 5); });
     var texts = [title, legend].map(function (e) { return [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]; });
