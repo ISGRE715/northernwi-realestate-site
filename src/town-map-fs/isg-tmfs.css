@@ -1,0 +1,51 @@
+/* Town page listing maps on phones and touch screens. The full screen frame, bar and lists are the county maps' (isg-cmfs), so the two feel like one feature. */
+html.tmf-on .isg-heromap .isg-maplegend,html.tmf-on .isg-heromap .mapboxgl-ctrl-top-right,html.tmf-on .isg-heromap .isg-mappop-wrap,html.tmf-on .isg-heromap .isg-wflag,html.tmf-on .isg-heromap .mapboxgl-touch-pan-blocker{display:none !important;}
+.cmf.is-on{display:flex;flex-direction:column;position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;background:#fff;color:#000;overflow:hidden;overscroll-behavior:none;animation:cmfin .18s ease;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+@keyframes cmfin{from{opacity:0}to{opacity:1}}
+html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.isg-mapfs .rev_cta_container,html.isg-mapfs .awesome-frontend-nav{display:none !important;}
+.cmf{outline:0;}.cmf *{box-sizing:border-box;}
+.cmf button{border:0;border-radius:0;margin:0;cursor:pointer;touch-action:manipulation;}
+.cmf__top{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 16px;touch-action:none;}
+.cmf__ti{flex:1 1 auto;min-width:0;font:800 18px/1.2 Manrope,sans-serif;}
+.cmf__b{flex:none;background:#0C0F24;color:#fff;font:500 12px/1 Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:16px;}
+.cmf__st{flex:1 1 0;min-height:0;position:relative;overflow:hidden;touch-action:none;}
+.cmf__st>.isg-maplist-map{position:absolute !important;left:0;top:0;width:100% !important;height:100% !important;min-height:0 !important;aspect-ratio:auto !important;margin:0 !important;isolation:isolate;z-index:0;}
+.cmf .mapboxgl-ctrl-top-right{display:none !important;}
+.cmf__bar{flex:none;position:relative;z-index:4;display:flex;background:#fff;border-top:1px solid #000;padding-bottom:env(safe-area-inset-bottom,0px);}
+.cmf__tab{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:9px;height:54px;padding:0 6px;background:#fff;color:#000;font:600 13px/1 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;}
+.cmf__tab+.cmf__tab{border-left:1px solid #d6d6d6 !important;}
+.cmf__tab:after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(2px) rotate(-135deg);transition:transform .25s ease;}
+.cmf__tab[aria-expanded="true"]{background:#0C0F24;color:#fff;}.cmf__tab[aria-expanded="true"]:after{transform:translateY(-2px) rotate(45deg);}
+@media (max-width:374px){.cmf__tab{font-size:12px;letter-spacing:.03em;gap:6px;padding:0 3px;}}
+.cmf__bar.is-5 .cmf__tab{font-size:12px;letter-spacing:.03em;padding:0 3px;}.cmf__bar.is-5 .cmf__tab:after{display:none;}
+.cmf__pn{position:absolute;left:0;right:0;bottom:100%;margin-bottom:1px;background:#fff;max-height:46vh;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;visibility:hidden;clip-path:inset(100% 0 0 0);transition:clip-path .25s ease,visibility 0s linear .25s;}
+.cmf__pn.is-on{visibility:visible;clip-path:inset(0);transition:clip-path .25s ease,visibility 0s;}
+.cmf button.cmf__r{display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:6px 16px;background:#fff;color:#000;font:400 16px/1.3 Roboto,Arial,sans-serif;text-align:left;border-bottom:1px solid #eeeeee;touch-action:pan-y;}
+.cmf__r span{flex:1 1 auto;min-width:0;}.cmf__r em{flex:none;font-style:normal;font-size:13px;color:#686672;}
+.cmf__r i{flex:none;min-width:26px;padding:2px 5px;background:#14304A;color:#fff;font:600 12px/17px Roboto,Arial,sans-serif;text-align:center;}.cmf__r i.is-0{background:none;}
+.cmf__r b{display:block;font:600 16px/1.3 Manrope,sans-serif;}.cmf__r small{display:block;font-size:13px;line-height:1.35;color:#686672;}
+.cmf button.cmf__r.is-on{background:#14304A;color:#fff;}.cmf__r.is-on em,.cmf__r.is-on small{color:#fff;}
+.cmf__no{padding:16px;font:400 16px/1.4 Roboto,Arial,sans-serif;}
+.cmf__card{position:absolute;left:10px;bottom:10px;z-index:80;min-width:190px;max-width:min(300px,calc(100% - 20px));background:#0C0F24;color:#fff;padding:12px 14px;font:400 13px/1.35 Roboto,Arial,sans-serif;visibility:hidden;opacity:0;transition:opacity .18s ease;}
+.cmf__card.is-on{visibility:visible;opacity:1;}
+.cmf__cs{font-size:12px;opacity:.75;}.cmf__ch{font:600 18px/1.25 Manrope,sans-serif;}
+.cmf__cr{display:flex;justify-content:space-between;gap:18px;padding-top:4px;}.cmf__cr b{font:600 13px/1.35 Manrope,sans-serif;text-align:right;}
+.cmf a.cmf__go{display:block;margin-top:12px;background:#fff;color:#0C0F24 !important;font:600 13px/1.25 Manrope,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-align:center;text-decoration:none !important;padding:13px 14px;touch-action:manipulation;}
+/* .999 on purpose: a solid list over the map made Chrome drop the map's picture behind it */
+.cmf__pn{opacity:.999;}
+.cmf .isg-wflag__t{background:#fff !important;color:#000 !important;}.cmf .isg-wflag__p{border-top-color:#fff !important;}
+/* the page's own filter box, laid open in the Filter menu */
+.cmf__pn .isg-maplegend{position:static !important;width:100% !important;max-width:none !important;min-width:0 !important;margin:0 !important;padding:6px 16px 14px !important;background:#fff !important;box-shadow:none !important;border:0 !important;display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:0 !important;}
+.cmf__pn .isg-maplegend .isg-mapmore{display:flex !important;animation:none !important;max-height:none !important;overflow:visible !important;padding:0 0 8px !important;margin:0 0 6px !important;gap:0 !important;}
+.cmf__pn .isg-maplegend .isg-maplegend__item{display:flex !important;align-items:center;gap:10px;min-height:40px;padding:0 !important;font-size:13px !important;touch-action:pan-y;}
+html .cmf__pn .isg-maplegend .isg-maplegend__more,html .cmf__pn .isg-maplegend .isg-maplegend__comm,html .cmf__pn .isg-maplegend .isg-maplegend__list{display:none !important;}
+.cmf__pn .isg-maplegend .isg-maplegend__dot{display:block !important;flex:0 0 12px;width:12px;height:12px;border-radius:50%;}
+.cmf__pn .isg-maplegend .isg-maplegend__item--off{opacity:.45;}
+.cmf__pn .isg-maplegend .isg-mapmore__h{margin:10px 0 2px !important;font-size:14px !important;}
+.cmf__pn .isg-maplegend .isg-mm-rng{flex:none !important;height:34px !important;margin:0 11px;}
+.cmf__pn .isg-maplegend .isg-mm-rng:before,.cmf__pn .isg-maplegend .isg-mm-fill{top:16px !important;}
+.cmf__pn .isg-maplegend .isg-mm-rng input[type=range]{height:34px !important;}
+.cmf__pn .isg-maplegend .isg-mm-tx{height:40px !important;font-size:16px !important;user-select:text;-webkit-user-select:text;}
+@media (prefers-reduced-motion:reduce){.cmf,.cmf *{animation:none !important;transition:none !important;}}
+/* a phone on its side has no room for the card's photo: a strip of it stays, with the status on it */
+@media (max-height:500px){.cmf .isg-mc .isg-mc__photo{height:36px !important;min-height:0 !important;}.cmf .isg-mc .isg-mc__photo .isg-chip{top:6px !important;}.cmf .isg-mc .isg-mc__body{padding-top:8px !important;}}

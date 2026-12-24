@@ -1,0 +1,16 @@
+// every size: prompt flag and tap agree, map returns, menus, no overflow
+const B=require('./bench.js');const SZ=[[320,568],[360,640],[375,667],[390,844],[412,915],[430,932],[344,882],[882,344],[768,1024],[820,1180],[844,390],[915,412],[1024,768],[1180,820],[1138,712],[1280,800],[1366,1024],[884,1104],[1104,884]];
+const part=+process.argv[2],of=+process.argv[3];
+(async()=>{const b=await B.launch();for(let i=part;i<SZ.length;i+=of){const [w,h]=SZ[i];const p=await B.open({browser:b,w,h,wait:2500});let o=[w+'x'+h],bad=[];
+ const st=()=>p.evaluate(()=>{const m=document.querySelector('.isg-maplist-map'),r=m.getBoundingClientRect(),M=m.querySelector('.isg-maplist-pin').__map;return {f:m.__isgtapfs,b:Math.round(r.bottom+scrollY),w:Math.round(r.width),leg:!!m.querySelector('.isg-maplegend')&&getComputedStyle(m.querySelector('.isg-maplegend')).display,z:M.getZoom().toFixed(3),lng:M.getCenter().lng.toFixed(4),co:M.getCooperativeGestures(),par:m.parentElement.className,y:scrollY}});
+ await p.evaluate(()=>{const e=document.querySelector('.isg-heromap'),r=e.getBoundingClientRect();if(r.bottom>innerHeight)e.scrollIntoView({block:'center'})});await p.waitForTimeout(200);
+ const a=await st();const r=await p.evaluate(()=>{const q=document.querySelector('.isg-heromap').getBoundingClientRect();return [q.x+q.width*.62,Math.min(innerHeight-20,Math.max(80,q.y+q.height*.8))]});
+ await p.touchscreen.tap(...r);await p.waitForTimeout(700);const open=await p.evaluate(()=>!!document.querySelector('.cmf.is-on'));o.push('fits='+(a.b<=h+1),'flag='+a.f,'open='+open);
+ if(!!a.f!==open)bad.push('flag/tap differ');if((a.leg==='none')!==open)bad.push('legend '+a.leg);
+ if(open){const g=await p.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),B=q('.cmf__bar'),T=[...document.querySelectorAll('.cmf__tab')].map(t=>t.scrollWidth-t.clientWidth),pins=[...document.querySelectorAll('.isg-maplist-pin')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());return {bar:B.bottom===innerHeight,barw:B.width===innerWidth,over:Math.max(...T),cut:pins.filter(r=>r.width&&(r.left<-30||r.right>innerWidth+30)).length,map:q('.isg-maplist-map').height+q('.cmf__top').height+B.height===innerHeight,tabs:T.length}});
+  if(!g.bar||!g.barw||g.over>0||g.cut||!g.map)bad.push(JSON.stringify(g));
+  await p.locator('.cmf__tab',{hasText:'For Sale'}).tap();await p.waitForTimeout(350);await p.locator('.cmf__pn.is-on .cmf__r').nth(5).tap();await p.waitForTimeout(1700);
+  const c=await p.evaluate(()=>{const e=document.querySelector('.isg-mappop-wrap:not(.isg-fading)');if(!e)return null;const r=e.getBoundingClientRect(),m=document.querySelector('.cmf__st').getBoundingClientRect();return [Math.round(r.top-m.top),Math.round(m.bottom-r.bottom),Math.round(r.left),Math.round(innerWidth-r.right)]});if(!c||(h>600&&Math.min(...c)<0))bad.push('card '+c);o.push('card '+c);
+  await p.screenshot({path:`s_${w}x${h}.png`});
+  await p.goBack();await p.waitForTimeout(400);const z=await st();if(z.z!==a.z||z.lng!==a.lng||z.co!==a.co||z.par!==a.par||z.w!==a.w||z.y!==a.y||z.f!==a.f)bad.push('back '+JSON.stringify([a,z]))}
+ if(p.errs.length)bad.push(p.errs[0]);console.log(o.join(' '),bad.length?'BAD '+bad.join(' ; '):'ok');await p.context().close()}await b.close()})()
