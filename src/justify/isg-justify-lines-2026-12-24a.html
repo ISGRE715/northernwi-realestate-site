@@ -99,10 +99,17 @@
     }
     return {cut:cut,max:mx};
   }
+  /* isg-justify-cap also spaces these paragraphs or sets them left; one owner only, so its marks come off before the next paint */
+  function own(p){
+    var ls=getComputedStyle(p.parentNode).letterSpacing;
+    if(p.style.textAlign!=='justify')imp(p,'text-align','justify');
+    if(p.style.letterSpacing!==ls)imp(p,'letter-spacing',ls);
+    if(eye&&!p.__je){p.__je=1;eye.observe(p,{attributes:true,attributeFilter:['style']});}
+  }
   function set(o){
     var P=[],ok=true,fl;
     o.ps.forEach(function(p){
-      restore(p);imp(p,'text-align','justify');imp(p,'hyphens','none');imp(p,'-webkit-hyphens','none');imp(p,'word-break','normal');imp(p,'overflow-wrap','normal');
+      restore(p);own(p);imp(p,'hyphens','none');imp(p,'-webkit-hyphens','none');imp(p,'word-break','normal');imp(p,'overflow-wrap','normal');
     });
     if(window.innerWidth>991){o.s=sig(o);return;}
     fl=floats(o.g);
@@ -175,7 +182,7 @@
     var L=p.querySelectorAll('.isg-jl');
     for(var i=0;i<L.length;i++)if(L[i].getBoundingClientRect().height>lh*1.5||L[i].scrollWidth>L[i].clientWidth+2){restore(p);return;}
   }
-  var known=[],busy=0,ro=window.ResizeObserver?new ResizeObserver(function(){run();}):null;
+  var known=[],busy=0,eye=window.MutationObserver?new MutationObserver(function(m){m.forEach(function(x){own(x.target);});}):null,ro=window.ResizeObserver?new ResizeObserver(function(){run();}):null;
   function plain(){known.forEach(function(o){o.ps.forEach(restore);o.s='';});}
   /* the first-screen fits always measure the plain text; the lines go back before the next paint */
   function wrap(n){
