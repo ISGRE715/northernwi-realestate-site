@@ -129,6 +129,9 @@ function isgRiver(get, P, reach, town) {
       rows('t', function (r, o) { var k = r[0] + '|' + r[1] + '|' + r[2]; trim(pairs(r[3], o), box).forEach(function (l) { (lines[k] = lines[k] || []).push(l); }); });
       var trout = [];
       Object.keys(lines).forEach(function (k) { var q = k.split('|'); join(lines[k], 1.9).forEach(function (l) { if (+q[1] !== w || l.some(function (p) { return shoreAway(p) < 14 || shore.some(function (s) { return inside(p, s); }); })) trout.push([+q[0], l, +q[1] === w ? 1 : 0, q[2]]); }); });
+      /* a class with only a stub in view would put a line in the legend that nobody can find on the map */
+      function span(l) { for (var i = 1, n = 0; i < l.length; i++) n += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return n; }
+      trout = trout.filter(function (t) { return span(t[1]) >= 120; });
       var x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; shore.forEach(function (r) { r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
       var ways = {}, wide = [x0 - 900, y0 - 900, x1 + 900, y1 + 900], road = [];
       rows('r', function (r, o) { var k = r[0] + '|' + r[1]; ways[k] = ways[k] || { n: 0, l: [] }; ways[k].n += r[2]; trim(pairs(r[3], o), wide).forEach(function (l) { ways[k].l.push(l); }); });
