@@ -1,0 +1,58 @@
+
+#isg-pg .pg-topx .pg-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+#isg-pg .pg-topx .pg-ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--grey)}
+#isg-pg .pg-topx .pg-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+#isg-pg .pg-of{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 22px}
+#isg-pg .pg-of a{display:flex;flex-direction:column;gap:2px;background:var(--grey);padding:16px 18px;color:var(--navy);text-decoration:none}
+#isg-pg .pg-of small{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:500}
+#isg-pg .pg-of b{font-size:19px;font-weight:500;line-height:1.3}
+#isg-pg .pg-of span{font-size:15px;color:#5a5f70}
+#isg-pg .pg-bz{background:var(--navy);color:#fff}
+#isg-pg .pg-bz .pg-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center}
+#isg-pg .pg-bz p{color:#fff}
+#isg-pg .pg-bz-k{font-size:15px !important;text-transform:uppercase;letter-spacing:.1em;font-weight:500;opacity:.75;margin:0 0 14px !important}
+#isg-pg .pg-bz-n{display:flex;flex-direction:column;gap:6px;margin:0 0 18px !important}
+#isg-pg .pg-bz-n b{font-size:96px;line-height:1;font-weight:500;letter-spacing:-.01em}
+#isg-pg .pg-bz-n span{font-size:22px;line-height:1.4;max-width:520px}
+#isg-pg .pg-bz-s{font-size:17px;opacity:.85;max-width:520px;margin:0 !important}
+#isg-pg .pg-bz-r{background:#fff;color:var(--navy);padding:28px 28px 26px}
+#isg-pg .pg-bz-r p{color:var(--navy)}
+#isg-pg .pg-bz-q{font-size:22px !important;font-weight:500;margin:0 0 14px !important}
+#isg-pg .pg-bz-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+#isg-pg .pg-bz-chips button,#isg-pg .pg-rvf button{appearance:none;border:2px solid #000;background:#fff;color:#000;font:500 14px/1 Roboto,Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:0 10px;min-height:48px;cursor:pointer;border-radius:0}
+#isg-pg .pg-bz-chips button.on,#isg-pg .pg-rvf button.on{background:#0b0e23;border-color:#0b0e23;color:#fff}
+#isg-pg .pg-bz-pl{display:flex;flex-direction:column;gap:6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:500;margin:0 0 16px}
+#isg-pg .pg-bz-pl input{appearance:none;border:0;background:var(--grey);color:var(--navy);font:500 22px/1 Roboto,Helvetica,Arial,sans-serif;padding:0 16px;height:56px;border-radius:0;width:100%;letter-spacing:0;text-transform:none}
+#isg-pg .pg-bz-out{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:64px;margin:0 0 16px !important}
+#isg-pg .pg-bz-out b{font-size:44px;line-height:1;font-weight:500}
+#isg-pg .pg-bz-out span{font-size:17px;line-height:1.4;color:#5a5f70;flex:1 1 200px}
+#isg-pg .pg-bz-r .pg-btns{grid-template-columns:1fr 1fr;margin:0}
+#isg-pg .pg-steps{background:#fff}
+#isg-pg .pg-sl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#isg-pg .pg-sl li{background:var(--grey);padding:22px 22px 20px;margin:0}
+#isg-pg .pg-sl span{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--navy);color:#fff;font-size:15px;font-weight:500;margin-bottom:14px}
+#isg-pg .pg-sl h3{font-size:21px;line-height:1.3;margin:0 0 8px;color:var(--navy);font-weight:500}
+#isg-pg .pg-sl p{font-size:16px;line-height:1.55;margin:0;color:#5a5f70}
+#isg-pg .pg-sales{background:#f6f6f7}
+#isg-pg .pg-sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;min-height:200px}
+#isg-pg .pg-sc{display:flex;flex-direction:column;background:#fff;color:var(--navy);text-decoration:none}
+#isg-pg .pg-sc .ph{position:relative;aspect-ratio:4/3;background:var(--grey);overflow:hidden}
+#isg-pg .pg-sc img{display:block;width:100%;height:100%;object-fit:cover}
+#isg-pg .pg-sc .tag{position:absolute;top:12px;left:12px;background:#0b0e23;color:#fff;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:6px 9px}
+#isg-pg .pg-sc .pr{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:22px;font-weight:500}
+#isg-pg .pg-sc .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
+#isg-pg .pg-sc .bd b{font-size:16px;font-weight:500}
+#isg-pg .pg-sc .bd span{font-size:14px;color:#5a5f70}
+#isg-pg .pg-rvf{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+#isg-pg .pg-rvf button{padding:0 22px}
+#isg-pg .pg-allrv .pg-rv.off{display:none}
+#isg-pg .pg-allrv .pg-rv:nth-child(n+4){display:flex}
+#isg-pg .pg-allrv .pg-rv.off:nth-child(n+4){display:none}
+#isg-pg .pg-band{text-align:center}
+#isg-pg .pg-band .cb-title.h2{color:#fff}
+#isg-pg .pg-band p{margin:0 auto 26px}
+#isg-pg .pg-band .pg-btns{grid-template-columns:repeat(2,minmax(0,294px));justify-content:center}
+@media (max-width:1199px){ #isg-pg .pg-sl{grid-template-columns:1fr 1fr} #isg-pg .pg-bz-n b{font-size:80px} }
+@media (max-width:991px){ #isg-pg .pg-topx .pg-wrap,#isg-pg .pg-bz .pg-wrap{grid-template-columns:1fr;gap:28px} #isg-pg .pg-topx .pg-ph{order:-1} #isg-pg .pg-topx .pg-ph img{aspect-ratio:16/9} #isg-pg .pg-sg{grid-template-columns:1fr 1fr} }
+@media (max-width:767px){ #isg-pg .pg-topx{padding-top:0} #isg-pg .pg-topx .pg-ph{margin:0 calc(-1 * var(--isg-r,16px)) 0 calc(-1 * var(--isg-l,16px))} #isg-pg .pg-topx .pg-btns,#isg-pg .pg-bz-r .pg-btns,#isg-pg .pg-band .pg-btns{grid-template-columns:1fr} #isg-pg .pg-bz-chips{grid-template-columns:1fr 1fr} #isg-pg .pg-bz-r{padding:20px 18px} #isg-pg .pg-bz-n b{font-size:64px} #isg-pg .pg-bz-n span{font-size:19px} #isg-pg .pg-bz-out b{font-size:36px} #isg-pg .pg-sl{grid-template-columns:1fr} #isg-pg .pg-of{grid-template-columns:1fr} #isg-pg .pg-rvf button{flex:1 1 0;padding:0 8px} }
+@media (max-width:599px){ #isg-pg .pg-sg{grid-template-columns:1fr 1fr;gap:10px} #isg-pg .pg-sc .pr{font-size:17px;padding:22px 10px 8px} #isg-pg .pg-sc .bd{padding:10px} #isg-pg .pg-sc .bd b{font-size:14px} #isg-pg .pg-sc .bd span{font-size:13px} #isg-pg .pg-sc .tag{top:8px;left:8px;font-size:11px;padding:4px 7px} }
