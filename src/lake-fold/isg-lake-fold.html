@@ -29,7 +29,7 @@ html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat{width:100%!important;text-alig
 html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat__k{white-space:nowrap;margin-bottom:0!important;padding-bottom:12px;border-bottom:2.66667px solid #000;}
 html.isg-ldesk #isg-sec-hero .isg-statx .isg-stat__v{padding-top:13px;}
 }
-/* the numbers come in after the page shows: their row is kept free until then, so nothing under it moves (Alex 2026-12-23) */
+/* the numbers come in after the page shows: their row is kept free until then, on lake and subdivision pages, so nothing under it moves (Alex 2026-12-23) */
 .isg-lfhold{display:none;}
 html.isg-ldesk .isg-lfhold{display:block;height:123px;margin-top:var(--lf-gap,26px);}
 .isg-lfmore{display:none;}
@@ -139,7 +139,7 @@ html.isg-ldesk .isg-lfmore.on{display:inline-block;background:none;border:0;bord
   /* holds the numbers' place, and fits the page again in the same moment they arrive; the site gives up on them after 20 seconds, and so does this */
   function keepRow(col,st,btn){
     if(st){if(hold&&hold.parentNode)hold.parentNode.removeChild(hold);return;}
-    if(hold||!document.body.classList.contains('isg-water'))return;
+    if(hold)return;
     var at=btn;while(at.parentNode!==col&&col.contains(at.parentNode))at=at.parentNode;
     hold=document.createElement('div');hold.className='isg-lfhold';hold.setAttribute('aria-hidden','true');
     col.insertBefore(hold,at.nextSibling);
