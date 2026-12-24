@@ -264,7 +264,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     };
     run.back = function (k) {
       turn++; busy = false; next1 = []; if (cover) { cover.remove(); cover = null; }
-      near.drop(); names = k.names; ref = k.ref;
+      near.drop(); ref = k.ref;
+      /* the names laid out for a zoomed view give way to the ones kept */
+      if (names !== k.names) { names.remove(); names = k.names; svg.appendChild(names); names.getAnimations().forEach(function (a) { a.cancel(); }); }
       var w = k.was; lastW = w[0]; lastH = w[1]; lastT = w[2]; lastN = w[3]; home = w[4].slice(); best = w[5]; shy = w[6]; first = w[7]; map.w = w[8]; map.h = w[9]; svg.__isgFull = k.full;
       k.all.forEach(function (q) {
         var e = q[0], had = {};
@@ -323,7 +325,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         if (Math.hypot(w.x - n.x, w.y - n.y) > .5) n.e.animate([{ translate: (w.x - n.x) / u + 'px ' + (w.y - n.y) / u + 'px' }, { translate: '0px 0px' }], how);
       });
       [].forEach.call(names.querySelectorAll('.isg-wtie'), come); homes.at.forEach(function (s) { if (s.g) come(s.g); });
-      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' }); setTimeout(function () { old.remove(); }, 220);
+      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' }); setTimeout(function () { if (old !== names) old.remove(); }, 220);
     }
     return run;
     function run(done) {

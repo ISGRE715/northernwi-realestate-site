@@ -95,7 +95,7 @@ function isgLakeBig(svg, o) {
   function seat(at) {
     css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
     /* the whole map fits the window; what is left of the top section under it is covered too */
-    css(panel, { height: Math.max(at.strip + at.h, at.all) + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
+    css(panel, { height: Math.max(at.strip + at.h + (at.alone ? 24 : 0), at.all) + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
   }
   function unseat() { box.style.cssText = small.css; }
   /* from one look of the map to another in one glide. The map is drawn once, for the large frame, and only moved */
