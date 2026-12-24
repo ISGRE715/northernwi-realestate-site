@@ -4,6 +4,21 @@
 "/wi/cornucopia/sawgrass/",
 "Sawgrass",
 "Community in Cornucopia"
+],
+[
+"/wi/cable/telemark-village/",
+"Telemark Village",
+"Community in Cable"
+],
+[
+"/wi/cable/lakewoods/",
+"Lakewoods",
+"Community in Cable"
+],
+[
+"/wi/bayfield/port-superior/",
+"Port Superior",
+"Community in Bayfield"
 ]
 ],
 "points": {
@@ -51,6 +66,7 @@
 "/wi/bayfield/condos/reiten-boat-yard/",
 "/wi/bayfield/condos/schoolhouse/",
 "/wi/bayfield/condos/waterford-on-the-bay/",
+"/wi/bayfield/port-superior/",
 "/wi/bean-lake-2718500/",
 "/wi/bear-lake-2105100/",
 "/wi/bear-lake-2403200/",
@@ -90,6 +106,8 @@
 "/wi/byhre-lake-4000002/",
 "/wi/cable-lake-2729700/",
 "/wi/cable/",
+"/wi/cable/lakewoods/",
+"/wi/cable/telemark-village/",
 "/wi/callahan-lake-2434700/",
 "/wi/cameron/",
 "/wi/catawba/",
@@ -265,6 +283,7 @@
 "/wi/martha-lake-2314300/",
 "/wi/mason/",
 "/wi/mccann-lake-2350400/",
+"/wi/mccarry-lake-2903400/",
 "/wi/mcdermott-lake-2296500/",
 "/wi/mckenzie-lake-2706800/",
 "/wi/meder-lake-2935300/",
