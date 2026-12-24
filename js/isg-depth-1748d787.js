@@ -2534,7 +2534,7 @@ function isgLakeBig(svg, o) {
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, stand, ride);
   }
   function put() {
-    open = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
+    open = false; fit = 1; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
