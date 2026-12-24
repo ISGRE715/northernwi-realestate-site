@@ -290,10 +290,10 @@ function isgLakeMapDepth(get, chain, wtm) {
       names = z.names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none', style: 'opacity:0' }, svg);
       z.undo = function () { names = old; home = rest; homes.at = at; z.names.remove(); };
       isgSteps(lay(b, 1, 12, z), function () {
-        var was = stands(old, at), fresh = homes.at;
+        var was = stands(old, at);
         zoomed = null; home = rest; ref = v[2];
         z.then.forEach(function (f) { f(); });
-        gone(old); names.style.opacity = ''; homes.at = fresh; homes.draw();
+        gone(old); names.style.opacity = ''; homes.draw();
         placed(); glide(was, old);
       }, function () { return me === turn; });
     }
@@ -533,7 +533,7 @@ function isgLakeMapDepth(get, chain, wtm) {
             for (var a in c[3]) c[0].setAttribute(a, c[3][a] * best.s);
           });
           g.g.setAttribute('data-x', X); g.g.setAttribute('data-y', Y);
-          if (Z) g.g.setAttribute('transform', 'translate(' + X + ' ' + Y + ') scale(' + .42 / k + ') translate(' + -X + ' ' + -Y + ')');
+          if (Z) g.g.setAttribute('transform', 'translate(' + X + ' ' + Y + ') scale(' + .42 * map.w / W + ') translate(' + -X + ' ' + -Y + ')');
         }
         taken.push([best.x - best.w / 2 - 2, best.y - best.h / 2 - 2, best.x + best.w / 2 + 2, best.y + best.h / 2 + 2]);
         /* the line to a sign standing off its road stops at the sign's edge, never across its letters */

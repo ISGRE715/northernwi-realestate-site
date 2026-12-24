@@ -80,12 +80,18 @@ function isgLakeBig(svg, o) {
   function room() {
     var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
     if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
-    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, most = Math.min(innerHeight - under - strip - 20, r.width * .9);
-    /* scrolled too far down, or an ordinary monitor, where the page's header would cost the map a good part of its height: the page comes along, so the map has
-       the whole window and all of it is in view (Alex 2026-12-24: "consider whether or not that aspect ratio is actually going to fit on most monitors") */
-    if (r.top < under || most - tall > 50) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
-    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift };
+    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, most = Math.min(innerHeight - 12 - strip - 20, r.width * .9), alone = most - tall > 50;
+    /* scrolled too far down, or an ordinary monitor, where the page's header would cost the map a good part of its height: the page comes along and the
+       header steps out while the map is open, so the map has the whole window and all of it is in view (Alex 2026-12-24: "consider whether or not that aspect ratio is actually going to fit on most monitors") */
+    if (alone) under = 12;
+    if (r.top < under || alone) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
+    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift, alone: alone };
   }
+  /* the header is out of the way only while the map is what the visitor is looking at */
+  var solo = false;
+  function alone(on) { solo = on; header(); }
+  function header() { document.documentElement.classList.toggle('isg-lbalone', solo && row.getBoundingClientRect().bottom > 160); }
+  window.addEventListener('scroll', function () { if (solo) header(); }, { passive: true });
   function seat(at) {
     css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
     /* the whole map fits the window; what is left of the top section under it is covered too */
@@ -124,7 +130,7 @@ function isgLakeBig(svg, o) {
     if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
     var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
     small = { css: box.style.cssText, v: nums(), r: { x: b.left - m.left - at.x, y: b.top - m.top - at.y, w: b.width, h: b.height } };
-    small.k = o.keep();
+    small.k = o.keep(); alone(at.alone);
     open = true; svg.__isgHold = true; svg.__isgBig = true; names(false);
     row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
     full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && large.w === at.w && large.h === at.h) o.back(large.k); else o.fresh();
@@ -141,8 +147,8 @@ function isgLakeBig(svg, o) {
   }
   function close(now) {
     clearTimeout(rest); o.drop(); away = false;
-    if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
-    svg.__isgHold = true; goal = null; naming = loose = false; names(false);
+    if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); alone(false); put(); } return; }
+    svg.__isgHold = true; goal = null; naming = loose = false; names(false); alone(false);
     /* the page goes back to where it was, unless the visitor has moved it since */
     if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: now || calm() ? 'auto' : 'smooth' });
     if (now || calm()) return put();
@@ -162,7 +168,7 @@ function isgLakeBig(svg, o) {
   window.addEventListener('resize', function () {
     if (!open) return;
     if (!wide.matches) return close(true);
-    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; var at = room(); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); sizes(1); settle(); }, 160);
+    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); sizes(1); settle(); }, 160);
   });
 
   box.addEventListener('wheel', function (e) {
