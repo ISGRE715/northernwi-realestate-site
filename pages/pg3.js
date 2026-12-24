@@ -85,3 +85,20 @@
   }
 })();
 ;(function(){function a(){if(document.getElementById('contact'))return;var f=document.querySelector('.cbl__block form');if(f){var b=f.closest('.cbl__block');if(b)b.id='contact';}}document.addEventListener('DOMContentLoaded',a);window.addEventListener('load',a);setTimeout(a,500);setTimeout(a,2000);})();
+;(function(){
+  /* phones: the opening fills the first screen exactly, photo takes the slack */
+  function fit(){
+    var t=document.querySelector('#isg-pg .pg-topx'); if(!t) return;
+    var im=t.querySelector('.pg-ph img'); if(!im) return;
+    if(window.innerWidth>767){ im.style.height=''; im.style.aspectRatio=''; return; }
+    im.style.height=''; im.style.aspectRatio='';
+    var r=t.getBoundingClientRect(), top=r.top+window.scrollY;
+    var base=im.getBoundingClientRect().height, rest=r.height-base;
+    var want=window.innerHeight-top-rest;
+    var w=im.getBoundingClientRect().width;
+    if(want>=w*0.4 && want<=w*1.1){ im.style.aspectRatio='auto'; im.style.height=Math.round(want)+'px'; }
+  }
+  var tm; function later(){ clearTimeout(tm); tm=setTimeout(fit,120); }
+  window.addEventListener('resize',later); window.addEventListener('load',fit);
+  setTimeout(fit,50); setTimeout(fit,900); setTimeout(fit,2500);
+})();
