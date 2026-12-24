@@ -4,4 +4,5 @@ Not live. Parts of one save:
 2. isg-area-hold -> isg-area-hold-2026-12-24c.html.
 3. isg-prefit-js, one line: `setTimeout(show, Math.max(300, 2500 - t0));` -> the same with `window.__isgPrefit = show;` after it.
 4. isg-lake-fold, one line: `window.addEventListener('load',function(){setTimeout(fit,300);});` -> the same with `document.addEventListener('isg-fit',fit);` after it.
+   And in the same block `if(col.querySelector('.isg-stats')){eye.disconnect();` -> the same with `var nt=col.querySelector('.isg-stats__note');if(nt)nt.textContent=nt.textContent.split(' Median sold prices.').join('');` after it (the water script takes those words off a moment later, in view).
 5. The lake map script (js/isg-depth-*.js) built from this branch.

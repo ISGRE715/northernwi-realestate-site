@@ -1,7 +1,8 @@
 <style id="isg-wait-css">
 /* a map or list that is still being made: its space stands at its final size with the ISG grid in it (Alex 2026-12-24) */
 .isg-heromap.isg-lkv>*:not(.isg-wait):not(.isg-wtabs){opacity:0!important;transition:none!important;}
-.isg-wait.isg-wait{position:absolute!important;left:0;top:0;right:0;bottom:0;z-index:6;opacity:1!important;pointer-events:none;}
+/* three classes, so the site's own hold on the map box (.isg-hmw > *) does not hide the icon as well */
+.isg-heromap>.isg-wait.isg-wait,.isg-wait.isg-wait{position:absolute!important;left:0;top:0;right:0;bottom:0;z-index:6;opacity:1!important;pointer-events:none;}
 .isg-wait__in{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#eee;transition:opacity .3s ease;}
 .isg-wait__in svg{width:24%;min-width:92px;max-width:190px;height:auto;opacity:0;animation:isgWin .25s ease .3s forwards;}
 /* the letters go first, then the gray, so they never lie over the finished map */
