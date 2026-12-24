@@ -1,5 +1,8 @@
 /* Town page listing maps on phones and touch screens. The full screen frame, bar and lists are the county maps' (isg-cmfs), so the two feel like one feature. */
-html.tmf-on .isg-heromap .isg-maplegend,html.tmf-on .isg-heromap .mapboxgl-ctrl-top-right,html.tmf-on .isg-heromap .isg-mappop-wrap,html.tmf-on .isg-heromap .isg-wflag,html.tmf-on .isg-heromap .mapboxgl-touch-pan-blocker{display:none !important;}
+html.tmf-on :is(.isg-heromap,.isg-cmap__lmap) .isg-maplegend,html.tmf-on :is(.isg-heromap,.isg-cmap__lmap) .mapboxgl-ctrl-top-right,html.tmf-on :is(.isg-heromap,.isg-cmap__lmap) .isg-mappop-wrap,html.tmf-on :is(.isg-heromap,.isg-cmap__lmap) .isg-wflag,html.tmf-on :is(.isg-heromap,.isg-cmap__lmap) .mapboxgl-touch-pan-blocker,html.tmf-on .isg-cmap__fslot{display:none !important;}
+/* On the page a finger only opens the map: nothing under it answers or lights up */
+html.tmf-on :is(.isg-heromap,.isg-cmap__lmap)>.tmf-map{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y;}
+html.tmf-on.cmf-fin :is(.isg-heromap,.isg-cmap__lmap)>.tmf-map *:not(.mapboxgl-ctrl-attrib):not(.mapboxgl-ctrl-attrib *):not(.mapboxgl-ctrl-logo){pointer-events:none !important;}
 .cmf.is-on{display:flex;flex-direction:column;position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;background:#fff;color:#000;overflow:hidden;overscroll-behavior:none;animation:cmfin .18s ease;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 @keyframes cmfin{from{opacity:0}to{opacity:1}}
 html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.isg-mapfs .rev_cta_container,html.isg-mapfs .awesome-frontend-nav{display:none !important;}
@@ -49,3 +52,5 @@ html .cmf__pn .isg-maplegend .isg-maplegend__more,html .cmf__pn .isg-maplegend .
 @media (prefers-reduced-motion:reduce){.cmf,.cmf *{animation:none !important;transition:none !important;}}
 /* a phone on its side has no room for the card's photo: a strip of it stays, with the status on it */
 @media (max-height:500px){.cmf .isg-mc .isg-mc__photo{height:36px !important;min-height:0 !important;}.cmf .isg-mc .isg-mc__photo .isg-chip{top:6px !important;}.cmf .isg-mc .isg-mc__body{padding-top:8px !important;}}
+/* the page's "Tap for full screen" prompt must not turn up in a map that is already full screen */
+.cmf .isg-maplist-map>.isg-pinch{display:none !important;}

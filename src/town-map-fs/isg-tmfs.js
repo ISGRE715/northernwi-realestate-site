@@ -5,10 +5,12 @@
       open at a time. A pick moves the map there: a home opens the site's own card, a water a card with a button to its page.
    3. One layout or the other (fs() is the only test; the prompt and the tap both read it): always under 992px, and on a wider touch screen
       only when the map does not fit on the first screen.
+   4. County pages have two maps, Area and Listings. This file does their Listings map; the Area map and the switch between them in full screen
+      are the county block's (src/county-map-fs).
    The page's own map is moved into the full screen frame and back, never a second map: same homes, same filters, no second map load. */
 (function(){
 if(window.__isgTmfs){return}window.__isgTmfs=1;
-var D=document,W=window,TCH=W.matchMedia('(hover: none) and (pointer: coarse)'),mapEl=null,F=null,ON=null,at='',till=Date.now()+15000,ptr='',ptrT=0;
+var D=document,W=window,TCH=W.matchMedia('(hover: none) and (pointer: coarse)'),mapEl=null,county=null,F=null,ON=null,at='',till=Date.now()+15000,ptr='',ptrT=0;
 var css=D.createElement('style');css.id='isg-tmfs-css';css.textContent='__CSS__';D.head.appendChild(css);
 function el(t,c,p,x){var e=D.createElement(t);if(c){e.className=c}if(x!=null){e.textContent=x}if(p){p.appendChild(e)}return e}
 function pins(){return [].filter.call(mapEl.querySelectorAll('.isg-maplist-pin'),function(e){return e.__l&&e.__ll})}
@@ -20,6 +22,8 @@ function reduced(){return W.matchMedia('(prefers-reduced-motion:reduce)').matche
 function fs(){
   if(F){return true}
   if(!mapEl){return false}
+  /* a county page: its own block has already decided, for both of its maps */
+  if(county){ON=county.classList.contains('cmf-on');D.documentElement.classList.toggle('tmf-on',ON);return ON}
   var iw=W.innerWidth,ih=W.innerHeight,k=at.split('x');
   if(at&&Date.now()>till&&+k[0]===iw&&Math.abs(k[1]-ih)<130){return ON}
   if(at&&(+k[0]!==iw||Math.abs(k[1]-ih)>=130)){till=Date.now()+1500}
@@ -28,7 +32,7 @@ function fs(){
   else{var r=mapEl.getBoundingClientRect();ON=r.bottom+W.pageYOffset>ih+1}
   D.documentElement.classList.toggle('tmf-on',ON);return ON}
 
-function open(){
+function open(swap){
   var map=theMap();if(F||!fs()||!map){return}
   var ISG=W.ISG||{},GL=W.__isgGL||W.mapboxgl,home=mapEl.parentNode,mark=D.createComment('map'),sy=W.pageYOffset,foc=D.activeElement;
   var h1=D.querySelector('.isg-sec-hero h1'),name=((h1&&h1.textContent.trim())||'Map').split(',')[0];
@@ -36,13 +40,17 @@ function open(){
   function seen(){var w=mapEl.clientWidth,h=mapEl.clientHeight,a=map.unproject([0,h]),b=map.unproject([w,0]);return [[a.lng,a.lat],[b.lng,b.lat]]}
   var NOPAD={top:0,bottom:0,left:0,right:0};
   var was={c:map.getCenter(),z:map.getZoom(),b:seen(),pd:map.getPadding(),mb:map.getMaxBounds(),mz:map.getMinZoom(),co:map.getCooperativeGestures()};
+  /* a small page map can be at the site's lowest zoom and still cut a tall county, so a county opens fitted to its own outline (the site's isg-poly shape), with a margin */
+  var pol=county&&map.getStyle().sources['isg-poly'],gm=pol&&pol.data&&(pol.data.geometry||pol.data).coordinates;
+  if(gm){var bb=box4([].concat.apply([],gm.map(function(q){return q[0]}))),mx=(bb[2]-bb[0])*.05,my=(bb[3]-bb[1])*.05;was.b=[[bb[0]-mx,bb[1]-my],[bb[2]+mx,bb[3]+my]]}
   var cc=map.getCanvasContainer(),blk=['mapboxgl-touch-pan-blocker-override','mapboxgl-scrollable-page'].filter(function(c){return cc.classList.contains(c)});
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
   var top=el('div','cmf__top',box);el('div','cmf__ti',top,name);
   var bR=el('button','cmf__b',top,'Reset'),bC=el('button','cmf__b',top,'Close');bR.type=bC.type='button';
+  var R=W.__isgMapFs,sw=county&&R&&R.sw?R.sw(top,'list',function(w){if(F){R.swapTo(w,sw,st)}}):null;
   var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar',box);card.setAttribute('aria-live','polite');
   D.documentElement.classList.add('isg-mapfs');box.classList.add('is-on');
-  F={};closePops();home.insertBefore(mark,mapEl);st.insertBefore(mapEl,card);
+  F={shut:function(){shut()}};closePops();home.insertBefore(mark,mapEl);st.insertBefore(mapEl,card);
   map.setCooperativeGestures(false);blk.forEach(function(c){cc.classList.remove(c)});
   var lg=mapEl.querySelector('.isg-maplegend'),lgMark=null,openTab='',tabs={},sel=null,flag=null,job=0,lastEl=null;
 
@@ -67,8 +75,8 @@ function open(){
   function box4(r){var b=[180,90,-180,-90];r.forEach(function(p){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])});return b}
   function linkOf(r){var a=r.tr&&r.tr.querySelector('a[href]');return (a&&a.getAttribute('href'))||r.href||''}
   function size(r){return r.acres?(r.acres>=1e6?(r.acres/1e6).toFixed(1)+'M':Number(r.acres).toLocaleString('en-US'))+' ac':r.mi?(r.mi>=10?Math.round(r.mi):Math.round(r.mi*10)/10)+' mi':''}
-  /* the page's pan limit is cut for a square map; a tall screen needs room above and below it, or the map is forced in closer */
-  function roam(){if(!was.mb){return}var s=was.mb.getSouth(),n=was.mb.getNorth(),w=was.mb.getWest(),e=was.mb.getEast(),h=n-s,v=e-w;map.setMaxBounds([[w-v*.25,s-h],[e+v*.25,n+h]])}
+  /* the page's pan limit and lowest zoom are cut for a square map; a tall or a wide screen needs more room around it, or the map is forced in closer */
+  function roam(){map.setMaxBounds(null);map.setMinZoom(0);var q=map.cameraForBounds(was.b,{padding:NOPAD});map.setMinZoom(Math.min(was.mz,q?q.zoom-.01:was.mz));if(!was.mb){return}var s=was.mb.getSouth(),n=was.mb.getNorth(),w=was.mb.getWest(),e=was.mb.getEast(),h=n-s,v=e-w,b=was.b,need=(b[1][1]-b[0][1])/Math.cos(b[0][1]*Math.PI/180)*st.clientWidth/Math.max(1,st.clientHeight),x=Math.max(v*.25,(need*1.2-v)/2);map.setMaxBounds([[w-x,s-h],[e+x,n+h]])}
   function wide(b){var m=map.getMaxBounds();if(m&&!(m.contains([b[0],b[1]])&&m.contains([b[2],b[3]]))){m.extend([[b[0]-.02,b[1]-.02],[b[2]+.02,b[3]+.02]]);map.setMaxBounds(m)}}
   function water(r){
     tab('');clear();light(r);card.textContent='';
@@ -139,14 +147,16 @@ function open(){
     if(Math.abs(W.pageYOffset-sy)>1){W.scrollTo(0,sy)}if(foc&&foc.focus&&foc!==D.body){foc.focus({preventScroll:true})}}
   function close(){if(!F){return}if(history.state&&history.state.isgMap){history.back();setTimeout(shut,250)}else{shut()}}
   bR.addEventListener('click',reset);bC.addEventListener('click',close);
-  history.pushState({isgMap:1},'');W.addEventListener('popstate',shut);W.addEventListener('resize',onSize);D.addEventListener('keydown',onKey);
-  map.resize();roam();rest(0);box.tabIndex=-1;box.focus({preventScroll:true});hint();
+  if(!swap){history.pushState({isgMap:1},'')}W.addEventListener('popstate',shut);W.addEventListener('resize',onSize);D.addEventListener('keydown',onKey);
+  map.resize();roam();rest(0);box.tabIndex=-1;box.focus({preventScroll:true});if(!swap){hint()}
 }
 
 /* TAPS ON THE PAGE. The finger decides. Caught on window, ahead of the site's own bubbles and the map library. */
 function finger(e){return e.pointerType?e.pointerType!=='mouse':(ptr&&ptr!=='mouse'&&Date.now()-ptrT<1200)}
 function onPage(t){return !F&&mapEl&&t&&t.nodeType===1&&mapEl.contains(t)&&fs()&&theMap()}
-W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now()},{capture:true,passive:true});
+function fin(on){D.documentElement.classList.toggle('cmf-fin',on)}
+fin(W.matchMedia('(pointer: coarse)').matches);
+W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now();fin(ptr!=='mouse')},{capture:true,passive:true});
 ['pointerdown','pointerup','touchstart','touchmove','touchend','mousedown','mouseup','mouseover','mousemove','mouseenter','mouseleave'].forEach(function(n){W.addEventListener(n,function(e){
   if(!onPage(e.target)){return}
   if(/^mouse/.test(n)?!(ptr&&ptr!=='mouse'):(/^pointer/.test(n)&&e.pointerType==='mouse')){return}
@@ -154,8 +164,10 @@ W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now()},
 },{capture:true,passive:true})});
 W.addEventListener('click',function(e){if(!onPage(e.target)||!finger(e)||(e.target.closest('.mapboxgl-ctrl-attrib,.mapboxgl-ctrl-logo'))){return}e.preventDefault();e.stopPropagation();open()},true);
 
-var n=0,iv=setInterval(function(){var m=D.querySelector('.isg-heromap > .isg-maplist-map');
-  if(m){clearInterval(iv);mapEl=m;Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return fs()?1:0}});fs();
+var n=0,iv=setInterval(function(){var m=D.querySelector('.isg-heromap > .isg-maplist-map,.isg-cmap__lmap > .isg-maplist-map');
+  if(m){clearInterval(iv);mapEl=m;county=m.closest('.isg-cmap');m.classList.add('tmf-map');
+    if(county){var R=W.__isgMapFs=W.__isgMapFs||{};R.list={ready:function(){return !!theMap()},open:function(){open(true)},isOpen:function(){return !!F},shut:function(){if(F){F.shut()}}}}
+    Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return fs()?1:0}});fs();
     W.addEventListener('resize',function(){fs();setTimeout(fs,1600)});[1000,3000,6000,10000,14900].forEach(function(t){setTimeout(fs,t)});return}
   if(++n>600){clearInterval(iv)}},100);
 })();

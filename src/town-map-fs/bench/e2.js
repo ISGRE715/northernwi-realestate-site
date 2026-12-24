@@ -1,0 +1,7 @@
+// before/after: what lights up under a finger held on the page's county map
+const B=require('./bench.js');(async()=>{const p=await B.open({county:'bayfield',wait:2200});const r=await p.evaluate(()=>{const q=document.querySelector('.isg-cmap__svg').getBoundingClientRect();return [q.x+q.width*.5,q.y+q.height*.7]});
+const c=await p.context().newCDPSession(p);const look=()=>p.evaluate(()=>{const h=[...document.querySelectorAll('.isg-cmap__svg :hover')].map(e=>e.tagName),a=document.querySelector('.isg-cmap__svg a:hover path');return {hov:h.join(),fill:a&&getComputedStyle(a).fill,tap:getComputedStyle(document.querySelector('.isg-cmap__svg a')).webkitTapHighlightColor}});
+console.log(process.argv[2],'rest',await look());const m=await p.evaluate(r=>{const e=document.elementFromPoint(...r);return e.tagName+' in link '+!!e.closest('a')},r);
+await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r[0],y:r[1]}]});await p.waitForTimeout(250);await p.screenshot({path:'h_'+process.argv[2]+'.png'});console.log(process.argv[2],m,await look());
+await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(16);console.log(process.argv[2],'after lift',await look());await p.waitForTimeout(700);console.log('open',await p.evaluate(()=>document.querySelectorAll('.cmf.is-on').length));
+await c.send('Input.emulateTouchFromMouseEvent',{type:'mouseMoved',x:1,y:1,timestamp:1,button:'none'}).catch(()=>{});await p.b.close()})()
