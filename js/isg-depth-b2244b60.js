@@ -1443,7 +1443,7 @@ function isgDepthMap(host, data, home, address, room) {
       if (!d) return;
       if (!t[2]) el('path', { d: d, fill: 'none', stroke: '#555', 'stroke-width': 1, 'stroke-linejoin': 'round' }, g);
       if (t[2] && !over) el('path', { d: d, fill: 'none', stroke: '#cfe0f8', 'stroke-width': 90, 'stroke-linejoin': 'round', 'clip-path': 'url(#' + id + ')' }, g);
-      if (t[2] && over) [['#fff', across + 6], ['#bcd3f5', 4.5]].forEach(function (c) { el('path', { d: d, fill: 'none', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round' }, g); });
+      if (t[2] && over) [['#fff', across + 11], ['#bcd3f5', 4.5]].forEach(function (c) { el('path', { d: d, fill: 'none', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round', 'stroke-linecap': c[0] === '#fff' ? 'round' : 'butt' }, g); });
       if (t[0]) el('path', Object.assign({ d: d }, trout(t[0], t[2] ? over ? 4.5 : 3 : 2.4)), g);
     });
   }
@@ -1551,7 +1551,7 @@ function isgDepthMap(host, data, home, address, room) {
         if (lines.length) { var m = [0, 7, -7, 13, -13, 19, -19, 26, -26].map(function (t) { return [p[0] - u[1] * t, p[1] + u[0] * t]; }).filter(function (q) { return wet(q[0], q[1]) && !near(lines, q, 8) && !near(shores, q, 11); })[0]; if (!m) return null; p = m; }
         if (bend > 2.6 * ease || p[0] < 12 || p[0] > W - 12 || p[1] < 12 || p[1] > L.M - 12) return null;
         if (full.some(function (b) { return p[0] > b[0] - 9 && p[0] < b[2] + 9 && p[1] > b[1] - 9 && p[1] < b[3] + 9; }) || near(ways, p, 9 / ease) || near(side, p, 12 / ease)) return null;
-        return { x: p[0], y: p[1], u: u, v: bend * 13 + Math.max(0, 23 - long) * 3 };
+        return { x: p[0], y: p[1], u: u, v: bend * (across < 13 ? 26 : 13) + Math.max(0, 23 - long) * 3 };
       });
       return { good: good, n: fine.length };
     }).sort(function (a, b) { return b.n - a.n; }).forEach(function (r) {
@@ -1561,7 +1561,7 @@ function isgDepthMap(host, data, home, address, room) {
         var set = [], cost = 0;
         for (var k = 0; k < count; k++) {
           var at = (k + s) * step, pick = null;
-          for (var i = Math.max(0, Math.round(at - step * .3 * ease)); i <= Math.min(r.n - 1, at + step * .3 * ease); i++) {
+          for (var i = Math.max(0, Math.round(at - step * (across < 13 ? .4 : .3) * ease)); i <= Math.min(r.n - 1, at + step * (across < 13 ? .4 : .3) * ease); i++) {
             var c = r.good[i]; if (!c) continue;
             var v = c.v + Math.abs(i - at) * 1.1;
             if ((!pick || v < pick.v) && !set.concat(put).some(function (q) { return Math.hypot(q.x - c.x, q.y - c.y) < 52; })) pick = { x: c.x, y: c.y, u: c.u, v: v };
