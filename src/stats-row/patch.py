@@ -19,7 +19,7 @@ r('if(d.length<2){return}var C=document.createElement("div");C.className="isg-st
   'var F=[c.length?"Sales in the last "+l+" months.":n.length?"MLS sales on record.":"",has("Median")?"Median sold prices.":"",has("New")?"New listings in the last 90 days.":""].filter(Boolean).join(" ");'
   'var J=function(){'
   'if(d.length<2&&s){var X=(e.querySelector(".cbl__text")||e).textContent.replace(/,/g,""),q=function(t){var e=X.match(t);return e&&Number(e[1]).toLocaleString("en-US")};'
-  'var Y=[["Acres",q(/([0-9.]+) acres/)],["Deepest point",q(/([0-9.]+) feet at (?:the|its) deepest/)],["Average depth",q(/averages ([0-9.]+) feet/)],["Miles of shoreline",q(/([0-9.]+) miles? of shoreline/)]].filter(function(t){return t[1]}).map(function(t){return/epth|eepest/.test(t[0])?[t[0],t[1]+" ft"]:t});'
+  'var Y=[["Acres",q(/([0-9.]+) acres/)],["Deepest point",q(/([0-9.]+) feet at (?:the|its) deepest/)||q(/deepest water is ([0-9.]+) feet/)],["Average depth",q(/averages ([0-9.]+) feet/)],["Miles of shoreline",q(/([0-9.]+) miles? of shoreline/)]].filter(function(t){return t[1]}).map(function(t){return/epth|eepest/.test(t[0])?[t[0],t[1]+" ft"]:t});'
   'if(d.length+Y.length>1){d=d.concat(Y);F="Lake facts from the Wisconsin DNR."}}'
   'if(d.length<2){return}var C=document.createElement("div");C.className="isg-stats";')
 r('k.textContent=' + note + ';', 'k.textContent=F;')
