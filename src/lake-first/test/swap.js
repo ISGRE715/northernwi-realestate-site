@@ -6,6 +6,7 @@ sw('<style id="isg-prefit-css">',g[3]+g[4]+'<style id="isg-prefit-css">');
 sw((x.match(/<script id="isg-area-hold">[^]*?<.script>/)||['zz'])[0],g[0]+g[2].trim());
 sw('setTimeout(show, Math.max(300, 2500 - t0));','setTimeout(show, Math.max(300, 2500 - t0)); window.__isgPrefit = show;');
 var l="window.addEventListener('load',function(){setTimeout(fit,300);});";sw(l,l+"document.addEventListener('isg-fit',fit);");
+var t="if(col.querySelector('.isg-stats')){eye.disconnect();";sw(t,t+"var nt=col.querySelector('.isg-stats__note');if(nt)nt.textContent=nt.textContent.split(' Median sold prices.').join('');");
 sw((x.match(/[0-9a-f]{40}.js.isg-depth-[0-9a-f]{8}[.]js/)||['zz'])[0],C+'/js/'+D);
 var w=(x.match(/<script[^>]*src="[^"]*isg-water-[^"]*"[^>]*><.script>/)||['zz'])[0];sw(w,w+g[1]);
 S.setItem('neu',x);return n};
