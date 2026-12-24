@@ -684,8 +684,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
     isgLakeArea(svg, rec.map, wtm);
+    /* the index lists lakes with depth lines only; a lake with no survey still has a file here, with its roads and buildings (2026-12-24) */
     (chain ? get('chain-' + chain + '.json') : Promise.resolve(null)).then(function (c) { whole = c; return get('index.json'); }).then(function (ix) {
-      return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return ix && ix[k] && a.indexOf(k) === i; })
+      return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return (!chain || ix && ix[k]) && a.indexOf(k) === i; })
         .map(function (k) { return get(k + '.json'); }));
     }).then(function (d) {
       /* phones: the map's height is settled now, before the wait for homes and town names, so a slow phone never shows the page and then grows the map (2026-12-24) */
