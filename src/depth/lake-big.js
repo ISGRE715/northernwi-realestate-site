@@ -116,9 +116,12 @@ function isgLakeBig(svg, o) {
     var me = ++moving, B = { duration: LONG, easing: EASE, fill: 'both' };
     function map(s) { var k = s.r.w / s.v[2], K = full.w / full[2]; return 'translate(' + (s.r.x + (full[0] - s.v[0]) * k).toFixed(2) + 'px,' + (s.r.y + (full[1] - s.v[1]) * k).toFixed(2) + 'px) scale(' + (k / K).toFixed(5) + ')'; }
     function cut(s) { return 'inset(' + [s.r.y, full.w - s.r.x - s.r.w, full.h - s.r.y - s.r.h, s.r.x].map(function (n) { return n.toFixed(1) + 'px'; }).join(' ') + ')'; }
+    function foot(s) { return 'inset(-7px -7px ' + (s.r.big ? 0 : Math.max(0, panel.offsetHeight - parseFloat(panel.style.getPropertyValue('--strip')) - s.r.y - s.r.h)).toFixed(1) + 'px -7px)'; }
     svg.style.transformOrigin = '0 0';
     var runs = [svg.animate([{ transform: map(from) }, { transform: map(end) }], B), box.animate([{ clipPath: cut(from) }, { clipPath: cut(end) }], B),
       panel.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: end.r.big ? 260 : LONG, easing: 'ease', fill: 'both' }),
+      /* the white behind the map ends where the map ends, so no second edge runs across the photos below */
+      panel.animate([{ clipPath: foot(from) }, { clipPath: foot(end) }], B),
       dim.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: LONG, easing: 'ease', fill: 'both' })].concat(more ? more(from) : []), did = false;
     function done() { if (did || me !== moving) return; did = true; runs.forEach(function (a) { a.cancel(); }); then(); }
     runs[0].onfinish = done; setTimeout(done, LONG + 400);
