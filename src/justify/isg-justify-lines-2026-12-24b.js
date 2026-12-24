@@ -213,11 +213,15 @@
     var g=function(){if(!busy){busy=1;Promise.resolve().then(function(){busy=0;run();});}plain();return f.apply(this,arguments);};
     g.__j=1;window[n]=g;
   }
+  function wi(){
+    var n=0;document.querySelectorAll(WI+' p').forEach(function(p){if(!p.__jb){glue(p);if(p.querySelector('.isg-nb'))n=1;}});
+    if(n&&window.innerWidth<=767&&typeof window.ISG_WIFOLD==='function')window.ISG_WIFOLD(true);
+  }
   function run(){
     ['ISG_AREAFOLD','ISG_PAGEFOLD'].forEach(wrap);
     if(busy||!document.documentElement.classList.contains('isg-ready')||(document.fonts&&document.fonts.status==='loading'))return;
     /* /wi/ justifies its own text and fits the size and spacing to the screen (isg-wi-fold); only its hyphens are ours */
-    document.querySelectorAll(WI+' p').forEach(glue);
+    wi();
     groups().forEach(function(o){
       var k=null;known.forEach(function(x){if(x.g===o.g)k=x;});
       if(k){k.ps=o.ps;o=k;}else{known.push(o);if(ro)ro.observe(o.g);}
@@ -229,7 +233,7 @@
   function burst(ms){var t=Date.now(),iv=setInterval(function(){run();if(Date.now()-t>ms)clearInterval(iv);},120);run();}
   if(window.MutationObserver)new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',run);
-  burst(15000);
+  wi();burst(15000);
   var ww=window.innerWidth;
   window.addEventListener('resize',function(){if(window.innerWidth===ww)return;ww=window.innerWidth;plain();burst(3000);},true);
 })();
