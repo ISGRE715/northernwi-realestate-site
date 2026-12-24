@@ -191,6 +191,9 @@ html.isg-ldesk .isg-lfmore.on{display:inline-block;background:none;border:0;bord
       }
       if(more){more.textContent=open?'See Less':'See More';more.setAttribute('aria-expanded',String(open));}
     }else type(pick);
+    /* never lower than a whole listing card, so a card opened on the map is not cut off (Alex 2026-12-24) */
+    var low=400-(btn.getBoundingClientRect().bottom-hm.getBoundingClientRect().top);
+    if(low>0){set('--lf-pb',Math.round(((parseFloat(de.style.getPropertyValue('--lf-pb'))||0)+low)*10)/10+'px');if(btn.getBoundingClientRect().bottom+window.scrollY+stH>H)alone=true;}
     var h=Math.round((btn.getBoundingClientRect().bottom-hm.getBoundingClientRect().top)*10)/10;
     set('--lf-map',h+'px');
     /* never a sliver of the numbers at the bottom edge */
