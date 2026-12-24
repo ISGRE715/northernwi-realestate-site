@@ -1,5 +1,10 @@
 [
  [
+  "isg-justify-lines",
+  "if(busy||!document.documentElement.classList.contains('isg-ready')||(document.fonts&&document.fonts.status==='loading'))return;",
+  "if(busy||!window.ISG_LF&&(!document.documentElement.classList.contains('isg-ready')||(document.fonts&&document.fonts.status==='loading')))return;"
+ ],
+ [
   "isg-area-hold",
   "s=location.pathname.split('/');if(s[1]!=='wi'||!s[2]||s.length<4){return;}",
   "s=location.pathname.split('/');if(window.ISG_LF||s[1]!=='wi'||!s[2]||s.length<4){return;}"

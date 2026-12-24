@@ -26,7 +26,10 @@ HOLD=SPLIT+"if(s[1]!=='wi'||!s[2]||s.length<4){return;}"
 EYE="if(col.querySelector('.isg-stats')){eye.disconnect();"
 LOAD="window.addEventListener('load',function(){setTimeout(fit,300);});"
 SHOW='setTimeout(show, Math.max(300, 2500 - t0));'
+JUST="if(busy||!document.documentElement.classList.contains('isg-ready')||(document.fonts&&document.fonts.status==='loading'))return;"
 swaps=[
+ # phones: the words now show before the main script says ready, and the line setter waited for that, so the text stood ragged for a moment
+ ['isg-justify-lines',JUST,"if(busy||!window.ISG_LF&&(!document.documentElement.classList.contains('isg-ready')||(document.fonts&&document.fonts.status==='loading')))return;"],
  ['isg-area-hold',HOLD,HOLD.replace("if(","if(window.ISG_LF||")],
  ['isg-prefit-js',SHOW,SHOW+' if (window.ISG_LF) window.__isgPrefit = show;'],
  ['isg-lake-fold',LOAD,LOAD+"if(window.ISG_LF)document.addEventListener('isg-fit',fit);"],
