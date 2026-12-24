@@ -1,17 +1,17 @@
 /* MOCKUP ONLY, never load on the live site for visitors. The statewide map drawn in the look of the large lake map. */
 (async function(){
 var D=(DATA),NS='http://www.w3.org/2000/svg',s=document.querySelector('svg.isg-wi__svg'),box=s.closest('.isg-wi'),NAVY='#0C0F24';
-box.classList.remove('is-lay');s.style.background=(window.__V==='B'?'#eee':'#fff');
+box.classList.remove('is-lay');s.style.background=(window.__V==='A'?'#fff':'#eee');
 var vb=s.getAttribute('viewBox').split(' ').map(Number),u=vb[2]/s.getBoundingClientRect().width,PH=matchMedia('(max-width:767px)').matches;
 function el(t,a,p,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
-var V=window.__V||'A',G=V==='B'?'#eee':'#fff';
+var V=window.__V||'B',G=V==='B'?'#eee':'#fff';
 var st=document.createElement('style');st.id='isg-wi-mock';st.textContent=
 '.isg-wi__svg .isg-wi__land,.isg-wi__svg .isg-wi__sl,.isg-wi__svg .isg-wi__mn{fill:'+G+'}'+
 '.isg-wi__svg .isg-wi__sup,.isg-wi__svg .isg-wi__nem,.isg-wi__svg .isg-wi__lk{fill:#0C0F24}'+
-'.isg-wi__svg .isg-wi__rv{stroke:#0C0F24;stroke-width:.35px}'+
+'.isg-wi__svg .isg-wi__rv{stroke:#0C0F24;stroke-width:.8px;stroke-opacity:.38}'+
 '.isg-wi__svg .isg-wi__hw{stroke:'+(V==='B'?'#fff':'#eee')+'}.isg-wi__svg .isg-wi__hw-US{stroke-width:4px}.isg-wi__svg .isg-wi__hw-WI{stroke-width:2.8px}.isg-wi__svg .isg-wi__hw-CX,.isg-wi__svg .isg-wi__hw-CTH{stroke-width:1.4px}'+
 '.isg-wi__svg .isg-wi__labels .isg-wi__t{stroke:'+G+'}'+
-(V==='B'?'#isgwi-gcr{fill:#0C0F24!important}':'');document.head.appendChild(st);
+'.mkl text{letter-spacing:.018em}'+(V==='B'?'#isgwi-gcr{fill:#0C0F24!important}.isg-wi-hg{background:#eee!important}.isg-wi-hg svg{display:none!important}.isg-wi-title,.isg-wi-intro,.isg-wi-intro *{color:#fff!important}':'');document.head.appendChild(st);
 s.querySelectorAll('#isgwi-tree circle').forEach(function(c){c.setAttribute('fill',V==='B'?'#fff':'#eee')});
 /* Lake Superior stays one flat blue: no depth shading, lines or numbers (Alex 2026-12-24) */
 var sup=s.querySelectorAll('path.isg-wi__sup'),top=s.querySelector('.isg-wi__sup2')||sup[sup.length-1],defs=s.querySelector('defs');
