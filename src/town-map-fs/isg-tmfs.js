@@ -56,11 +56,12 @@ function open(){
   /* run f when the map has come to rest, unless something else was picked meanwhile */
   function then(f){var j=++job,go=function(){if(F&&j===job){f()}};if(map.isMoving()){map.once('moveend',function(){setTimeout(go,30)})}else{setTimeout(go,30)}}
 
-  /* a home: the map glides to it, then its own bubble is pressed, so the card is the site's own */
+  /* a home: the map glides to it, then its own bubble is pressed, so the card is the site's own. Pressed as a finger (touchend), never as a click: some
+     Android phones say they can hover, and there a click leaves for the listing page */
   function home1(e){
     tab('');clear();light(e);
     map.easeTo({center:e.__ll,padding:NOPAD,zoom:Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),offset:[0,Math.min(150,st.clientHeight*.22)],duration:reduced()?0:600});
-    then(function(){setTimeout(function(){if(!F||sel!==e){return}var m=e.classList.contains('is-many');e.classList.remove('is-many');e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));if(m){e.classList.add('is-many')}},60)})}
+    then(function(){setTimeout(function(){if(!F||sel!==e){return}var m=e.classList.contains('is-many');e.classList.remove('is-many');var t=new Event('touchend',{cancelable:true});e.__tx=e.__ty=0;t.touches=[];t.changedTouches=[{clientX:0,clientY:0}];e.dispatchEvent(t);if(m){e.classList.add('is-many')}},60)})}
 
   /* a water: fitted above its card, with the site's name flag on it */
   function box4(r){var b=[180,90,-180,-90];r.forEach(function(p){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])});return b}
