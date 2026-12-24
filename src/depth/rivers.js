@@ -143,7 +143,7 @@ function isgRiver(get, P, reach, town) {
       rows('r', function (r, o) { var k = r[0] + '|' + r[1]; ways[k] = ways[k] || { n: 0, l: [] }; ways[k].n += r[2]; trim(pairs(r[3], o), wide).forEach(function (l) { ways[k].l.push(l); }); });
       Object.keys(ways).forEach(function (k) {
         var q = k.split('|');
-        join(ways[k].l, 1.9).forEach(function (l) { if (+q[1] || ways[k].n > 1 || l.some(function (p) { return shoreAway(p) < 500; })) road.push([q[0], +q[1], flat(l), ways[k].n]); });
+        join(ways[k].l, 1.9).forEach(function (l) { if (+q[1] || l.some(function (p) { return shoreAway(p) < 550; })) road.push([q[0], +q[1], flat(l), ways[k].n]); });
       });
       road.sort(function (a, b) { return b[1] - a[1] || b[3] - a[3]; });
       var next = [], bld = [], land = [], lots = null, ld = 1e9;
@@ -163,7 +163,7 @@ function isgRiver(get, P, reach, town) {
       if (wd > 30) riv.push(['Width here', 'About ' + num(wd < 300 ? Math.round(wd / 10) * 10 : Math.round(wd / 50) * 50) + ' ft']);
       if (A[0] >= 1) riv.push(['Avg flow', num(A[0]) + ' cubic ft a second']);
       if (V[1] >= 1) riv.push(['Length', (V[1] >= 10 ? Math.round(V[1]) : V[1].toFixed(1)) + ' miles']);
-      if (window.isgLook === 3 && flow.length) {
+      if (flow.length && !dl.length) {
         var c = flow.reduce(function (a, p, i) { return Math.hypot(p[0] - home[0], p[1] - home[1]) < Math.hypot(flow[a][0] - home[0], flow[a][1] - home[1]) ? i : a; }, 0), e = [0, 0];
         for (var z = Math.max(0, c - 9); z <= Math.min(flow.length - 1, c + 9); z++) { e[0] += flow[z][2]; e[1] += flow[z][3]; }
         riv.push(['Flows', ['East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast'][(Math.round(Math.atan2(e[1], e[0]) / Math.PI * 4) + 8) % 8]]);
@@ -197,7 +197,7 @@ function isgRiver(get, P, reach, town) {
           info.push(['Ownership here', ['Owner Occupant', 'Elsewhere in ' + (town || 'town'), 'Elsewhere in Wisconsin', 'Out of State'].map(function (t, i) { return [pc[i] + '%', t]; }).filter(function (r) { return r[0] !== '0%'; }), 1]);
         }
       }
-      return { m: best.m, h: home, d: { name: V[0], wbic: 'river', at: at, shore: shore, lines: dl, max: 0, land: land, open: open, page: '', grade: whole, next: next, river: 1, trout: trout, flow: flow, road: road, bld: bld, info: info } };
+      return { m: best.m, h: home, d: { name: V[0], wbic: 'river', at: at, shore: shore, lines: dl, max: 0, land: land, open: open, page: '', grade: whole, next: next, river: 1, size: 2 * R, trout: trout, flow: flow, road: road, bld: bld, info: info } };
     });
   });
 }
