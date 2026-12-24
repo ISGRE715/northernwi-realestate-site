@@ -1,0 +1,18 @@
+# The ISG grid loading icon -> src/wait/isg-wait.html (one Head box block). Run from the repo root: python3 src/wait/build.py [1|2|3]
+# 1 the letters ripple, 2 the logo draws itself, 3 line by line. The letters are the outlines of the site's own grid logo (grid-letters.txt), never redrawn.
+import json,sys
+KIND=int(sys.argv[1]) if len(sys.argv)>1 else 1
+P=[l.strip() for l in open('src/wait/grid-letters.txt') if l.strip()]
+assert len(P)==15 and KIND in (1,2,3)
+svg='<svg viewBox="0 0 3000 1952" aria-hidden="true"><g fill="#0c0f24">'
+svg+=''.join(f'<rect style="--k:isgWu" x="{x}" y="0" width="24" height="1952"/>' for x in (587.5,1187.5,1787.5,2387.5))
+svg+=''.join(f'<rect style="--k:isgWh" x="0" y="{y}" width="3000" height="24"/>' for y in (651.5,1299.5))
+svg+=''.join(f'<path style="--d:{i//5+i%5};--r:{i//5};--p:isgWp{i}" d="{d}"/>' for i,d in enumerate(P))+'</g></svg>'
+MOVE={1:'.isg-wait path{animation:isgWw 1.8s ease-in-out infinite;animation-delay:calc(var(--d)*.11s);opacity:.16}.isg-wait rect{opacity:.3}@keyframes isgWw{0%,55%,100%{opacity:.16}22%{opacity:1}}',
+2:'.isg-wait rect{transform-box:fill-box;transform-origin:center;animation:var(--k) 3s cubic-bezier(.6,0,.2,1) infinite}.isg-wait path{opacity:0;animation:var(--p) 3s linear infinite}@keyframes isgWh{0%{transform:scaleX(0);opacity:1}24%,82%{transform:scaleX(1);opacity:1}96%,100%{transform:scaleX(1);opacity:0}}@keyframes isgWu{0%{transform:scaleY(0);opacity:1}24%,82%{transform:scaleY(1);opacity:1}96%,100%{transform:scaleY(1);opacity:0}}'+''.join(f'@keyframes isgWp{i}{{0%,{22+i*2}%{{opacity:0}}{29+i*2}%,82%{{opacity:1}}94%,100%{{opacity:0}}}}' for i in range(15)),
+3:'.isg-wait rect{opacity:.3}.isg-wait path{animation:isgWr 2.4s ease-in-out infinite;animation-delay:calc(var(--r)*.3s);opacity:.16}@keyframes isgWr{0%,70%,100%{opacity:.16}18%,42%{opacity:1}}'}
+out=open('src/wait/isg-wait.src.html').read().replace('/*MOVE*/',MOVE[KIND]).replace('/*SVG*/',json.dumps(svg))
+assert '\\' not in out.replace('\\"',''),'backslash'
+out=out.replace(json.dumps(svg),"'"+svg+"'")
+assert '\\' not in out
+open('src/wait/isg-wait.html','w').write(out); print('isg-wait.html',len(out),'kind',KIND)

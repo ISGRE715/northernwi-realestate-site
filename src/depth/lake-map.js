@@ -896,6 +896,7 @@ function isgLakeMapDepth(get, chain, wtm) {
 function isgLakeShow() {
   var box = document.querySelector('.isg-sec-hero .isg-heromap'), lake = box && box.querySelector('.isg-wmap');
   if (!lake) return;
+  box.__isgShown = true;
   if ((box.classList.contains('isg-hmw') || box.classList.contains('isg-lkv')) && lake.animate) {
     /* the street map underneath stays out of sight until the lake map covers it, or it shows through the fade */
     box.classList.add('isg-lkf'); setTimeout(function () { box.classList.remove('isg-lkf'); }, 400);
@@ -905,17 +906,19 @@ function isgLakeShow() {
   /* the site's own timer adds the class once, when it first finds the map */
   setTimeout(function () { box.classList.remove('isg-hmw'); }, 200);
 }
-/* Computers: the site's own hold ends as soon as the street map underneath has its homes, which can be before the lake map is finished. The plain map then showed,
+/* The site's own hold (computers) ends as soon as the street map underneath has its homes, which can be before the lake map is finished. The plain map then showed,
    and changed to the finished one with a zoom and a fade (Alex 2026-12-24, Lake Millicent: "looks bad"). So the lake map has its own hold, ended only by isgLakeShow. */
 function isgLakeVeil() {
   var box = document.querySelector('.isg-sec-hero .isg-heromap'), css = document.createElement('style');
   css.id = 'isg-lakeveil-css';
-  css.textContent = '@media (min-width:992px){.isg-heromap.isg-lkv>*{opacity:0!important;transition:none!important}}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
+  css.textContent = '.isg-heromap.isg-lkv>*:not(.isg-wait):not(.isg-wtabs){opacity:0!important;transition:none!important}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
     /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
     '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}';
   document.head.appendChild(css);
-  if (!box || window.innerWidth < 992) return;
+  if (!box) return;
   box.classList.add('isg-lkv');
+  /* the box stands at its final size meanwhile, with the ISG grid loading icon in it (Alex 2026-12-24); src/wait */
+  if (window.ISG_WAIT) window.ISG_WAIT.on(box);
   /* if a lake file never arrives, the page's own map is better than none */
   setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, 8000);
 }
