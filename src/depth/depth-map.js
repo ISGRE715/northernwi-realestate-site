@@ -994,10 +994,10 @@ function isgDepthMap(host, data, home, address, room) {
       if (!d) return;
       if (!t[2]) el('path', { d: d, fill: 'none', stroke: '#555', 'stroke-width': 1, 'stroke-linejoin': 'round' }, g);
       if (t[2] && !over) el('path', { d: d, fill: 'none', stroke: '#cfe0f8', 'stroke-width': 90, 'stroke-linejoin': 'round', 'clip-path': 'url(#' + id + ')' }, g);
-      el('path', Object.assign({ d: d }, trout(t[0], t[2] ? over ? 4 : 3 : 2.4)), g);
+      if (t[0]) el('path', Object.assign({ d: d }, trout(t[0], t[2] ? over ? 4 : 3 : 2.4)), g);
     });
   }
-  /* the river's flow: one word and a slim arrow running along the river's own course, clear of every name, sign, road and the pin */
+  /* the river's flow: one level word and a straight arrow beside the river, clear of every name, sign, road and the pin */
   function flows(W, L, X, Y) {
     var o = frame.getBoundingClientRect(), full = L.cols.concat([title, legend].map(function (e) { return [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]; }));
     [].forEach.call(svg.querySelectorAll('text,rect'), function (e) {
@@ -1028,41 +1028,34 @@ function isgDepthMap(host, data, home, address, room) {
     data.flow.forEach(function (f, i) { var b = data.flow[i - 1]; if (!b || Math.hypot(f[0] - b[0], f[1] - b[1]) > 120) runs.push([]); runs[runs.length - 1].push([X(f), Y(f)]); });
     var small = [].concat.apply([], TROUT.map(function (t) { return dense(t[1].map(function (p) { return [X(p), Y(p)]; }), 5, true); })), homes = (data.bld || []).map(function (b) { return [X(b), Y(b)]; });
     var near = function (list, p, d) { return list.some(function (q) { return Math.abs(q[0] - p[0]) < d && Math.abs(q[1] - p[1]) < d && Math.hypot(q[0] - p[0], q[1] - p[1]) < d; }); };
-    [['Downstream', 68], ['Flow', 26]].some(function (word) {
-      var long = word[1] + 34;
+    /* a level word with a short straight arrow at its end, pointing the way the river runs there; nothing bends (Alex 2026-12-24) */
+    [['Downstream', 63], ['Flow', 26]].some(function (word) {
+      var wide = word[1] + 34, w = wide / 2, h = 13;
       runs.forEach(function (run) {
         for (var i = 0; i < run.length; i++) {
-          var j = i; while (j < run.length && Math.hypot(run[j][0] - run[i][0], run[j][1] - run[i][1]) < long) j++;
-          if (j >= run.length) break;
-          var a = run[i], b = run[j], c = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / c, (b[1] - a[1]) / c], n = [-u[1], u[0]], top = 0, num = 0, den = 0, off = [];
-          /* the bend that fits this stretch best, held to a gentle one */
-          run.slice(i, j + 1).forEach(function (p) { var t = ((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / c, h = (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1], k = 4 * t * (1 - t); num += k * h; den += k * k; off.push([t, h]); });
-          top = Math.max(-14, Math.min(14, den ? num / den : 0));
-          var hi = 0, lo = 0; off.forEach(function (q) { var e = q[1] - top * 4 * q[0] * (1 - q[0]); hi = Math.max(hi, e); lo = Math.min(lo, e); });
-          (wet ? [0, 14, -14, 28, -28, 42, -42, 56, -56] : [hi + 16, lo - 16, hi + 22, lo - 22, hi + 30, lo - 30]).forEach(function (d) {
-            var at = function (t) { var h = d + top * 4 * t * (1 - t), l = (c - long) / 2 + t * long; return [a[0] + u[0] * l + n[0] * h, a[1] + u[1] * l + n[1] * h]; }, pts = [], k;
-            for (k = 0; k <= 16; k++) pts.push(at(k / 16));
-            if (pts.some(function (p) {
-              return p[0] < 9 || p[0] > W - 9 || p[1] < 9 || p[1] > L.M - 9 || wet && !wet(p[0], p[1]) ||
-                full.some(function (b) { return p[0] > b[0] - 9 && p[0] < b[2] + 9 && p[1] > b[1] - 9 && p[1] < b[3] + 9; }) ||
-                near(shores, p, 11) || near(lines, p, 10) || near(small, p, 14) || near(ways, p, 11);
-            })) return;
-            var m = at(.5), v = Math.abs(Math.hypot(m[0] - (home ? X(home) : W / 2), m[1] - (home ? Y(home) : L.M / 2)) - 90) + Math.abs(d) * 3 + Math.abs(u[1]) * 40 + pts.filter(function (p) { return near(homes, p, 9); }).length * 12;
-            if (!best || v < best.v) best = { v: v, pts: pts, long: long, word: word, back: u[0] < 0 };
+          var j = i, m = i; while (j < run.length - 1 && Math.hypot(run[j][0] - run[i][0], run[j][1] - run[i][1]) < 90) j++;
+          var a = run[i], b = run[j], c = Math.hypot(b[0] - a[0], b[1] - a[1]); if (c < 40) break;
+          m = (i + j) >> 1; var u = [(b[0] - a[0]) / c, (b[1] - a[1]) / c], n = [-u[1], u[0]], reach = Math.abs(n[0]) * w + Math.abs(n[1]) * h;
+          [1, -1].forEach(function (side) {
+            for (var d = wet ? 0 : reach + 6; d < reach + 70; d += 6) {
+              var x = run[m][0] + n[0] * d * side, y = run[m][1] + n[1] * d * side, box = [x - w, y - h, x + w, y + h];
+              if (box[0] < 5 || box[2] > W - 5 || box[1] < 5 || box[3] > L.M - 5) continue;
+              if (wet && [[0, 0], [2, 1], [0, 3], [2, 3], [1, 1], [1, 3]].some(function (q) { return !wet(box[q[0]], box[q[1]]); })) continue;
+              if (full.some(function (o) { return box[0] < o[2] + 5 && box[2] > o[0] - 5 && box[1] < o[3] + 4 && box[3] > o[1] - 4; })) continue;
+              if ([shores, lines, small, ways].some(function (l) { return l.some(function (q) { return q[0] > box[0] - 5 && q[0] < box[2] + 5 && q[1] > box[1] - 4 && q[1] < box[3] + 4; }); })) continue;
+              var v = Math.abs(Math.hypot(x - (home ? X(home) : W / 2), y - (home ? Y(home) : L.M / 2)) - 100) + (d - (wet ? 0 : reach)) * 3 + homes.filter(function (q) { return q[0] > box[0] - 3 && q[0] < box[2] + 3 && q[1] > box[1] - 3 && q[1] < box[3] + 3; }).length * 14;
+              if (!best || v < best.v) best = { v: v, x: x, y: y, w: w, u: u, word: word };
+              break;
+            }
           });
         }
       });
       return best;
     });
     if (!best) return;
-    best.at = function (t) { var k = Math.min(15, Math.floor(t * 16)), a = best.pts[k], b = best.pts[k + 1], f = t * 16 - k; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
-    var id = 'isg-dm-f' + Math.random().toString(36).slice(2), line = function (t0, t1) { var q = [], k; for (k = 0; k <= 12; k++) { var p = best.at(t0 + (t1 - t0) * k / 12); q.push(p[0].toFixed(1) + ' ' + p[1].toFixed(1)); } return 'M' + q.join('L'); };
-    var g = el('g', { 'class': 'isg-dm-flow' }, svg), w = (best.word[1] + 5) / best.long, e = best.at(1), q = best.at(.94);
-    el('path', { id: id, d: best.back ? line(w, 0) : line(0, w), fill: 'none' }, g);
-    var tx = el('text', { 'class': 'isg-dm-num', dy: 4, style: 'font-size:12px;font-weight:400;fill:#333;font-style:italic' }, g);
-    el('textPath', { href: '#' + id, startOffset: '50%', 'text-anchor': 'middle' }, tx, best.word[0]);
-    el('path', { d: line(w, 1), fill: 'none', stroke: '#333', 'stroke-width': 1.2 }, g);
-    el('path', { d: 'M-7 -3.5L0 0L-7 3.5', fill: 'none', stroke: '#333', 'stroke-width': 1.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: 'translate(' + e[0].toFixed(1) + ' ' + e[1].toFixed(1) + ') rotate(' + (Math.atan2(e[1] - q[1], e[0] - q[0]) * 180 / Math.PI).toFixed(1) + ')' }, g);
+    var g = el('g', { 'class': 'isg-dm-flow' }, svg), left = best.u[0] < -.2;
+    el('text', { x: (left ? best.x + best.w - best.word[1] / 2 : best.x - best.w + best.word[1] / 2).toFixed(1), y: (best.y + 4).toFixed(1), 'text-anchor': 'middle', 'class': 'isg-dm-num', style: 'font-size:12px;font-weight:400;fill:#333' }, g, best.word[0]);
+    el('path', { d: 'M-12 0H12M6 -4L12 0L6 4', fill: 'none', stroke: '#333', 'stroke-width': 1.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: 'translate(' + (left ? best.x - best.w + 13 : best.x + best.w - 13).toFixed(1) + ' ' + best.y.toFixed(1) + ') rotate(' + (Math.atan2(best.u[1], best.u[0]) * 180 / Math.PI).toFixed(1) + ')' }, g);
   }
   draw();
   if (window.ResizeObserver) new ResizeObserver(draw).observe(frame);
