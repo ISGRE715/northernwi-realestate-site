@@ -706,10 +706,10 @@ function isgLakeMapDepth(get, chain, wtm) {
     lakes.forEach(function (d) { d.lines.forEach(function (l) { if (all.indexOf(l[0]) < 0) all.push(l[0]); }); });
     all.sort(function (a, b) { return a - b; });
     var g = el('g', { 'class': 'isg-wdl', 'pointer-events': 'none' }), mask = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -4000, y: -4000, width: 12000, height: 12000 }, g);
-    /* Several lakes at once stand small on a computer's page, and their dashed lines and numbers ran together there (Alex 2026-12-24, on the Pike chain:
-       "the bathymetry just looks bad ... It's all too small"). There each lake is shaded instead, light at the shore and darker with every line, and the lines
-       and numbers come in on the large map */
-    var soft = !!chain && window.matchMedia('(min-width: 992px)').matches, tint = null;
+    /* On a computer's page the small map shades its lakes, light at the shore and darker with every line, and the dashed lines and numbers come in on the large
+       map (Alex 2026-12-24, on the Pike chain: "the bathymetry just looks bad ... It's all too small"; the same evening, for single lakes too: "I thought you
+       were going to make all area guide lake pages look like this"). A lake with no survey has nothing to shade */
+    var soft = all.length > 0 && window.matchMedia('(min-width: 992px)').matches, tint = null;
     if (soft) {
       var cp = el('clipPath', { id: id + '-c' }, g);
       map.mb.forEach(function (m) { el('path', { d: m[3], 'clip-rule': 'evenodd' }, cp); });

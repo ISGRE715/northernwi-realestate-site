@@ -6,7 +6,7 @@ function isgLakeBig(svg, o) {
   var box = svg.parentNode, hm = svg.closest('.isg-heromap'), row = hm && hm.closest('.cbl__row'), tabs = document.querySelector('.isg-wtabs'), wide = window.matchMedia('(min-width: 992px)');
   if (!row || !tabs || box.querySelector('.isg-lbgo')) return;
   var st = document.createElement('style'); st.id = 'isg-lbig-css'; st.textContent = BIGCSS; document.head.appendChild(st);
-  var GROW = '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>', SHRINK = '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>', EASE = 'cubic-bezier(.3,.7,.2,1)', LONG = 460;
+  var GROW = ['M9 4H4v5', 'M15 4h5v5', 'M9 20H4v-5', 'M15 20h5v-5'].map(function (d) { return '<path d="' + d + '"/>'; }).join(''), SHRINK = '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>', EASE = 'cubic-bezier(.3,.7,.2,1)', LONG = 460;
   function icon(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
   function button(cls, label, d, parent) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = icon(d); parent.appendChild(b); return b; }
   var go = button('isg-lbgo', 'Full screen', GROW, box), tools = document.createElement('div'); tools.className = 'isg-lbzoom'; box.appendChild(tools);
