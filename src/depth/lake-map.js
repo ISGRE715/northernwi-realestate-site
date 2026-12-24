@@ -136,6 +136,11 @@ function isgLakeMapDepth(get, chain, wtm) {
     }
     return o;
   }
+  /* the height a phone's map needs, from the lake's outline alone */
+  function least(map, many) {
+    var q = [].concat.apply([], [].concat.apply([], map.mb.map(function (m) { return rings(m[3]); }))), span = function (k) { var v = q.map(function (p) { return p[k]; }); return Math.max.apply(0, v) - Math.min.apply(0, v); }, r = span(1) / span(0);
+    return function (w) { return Math.round(many ? Math.max(w * .72, Math.min(w * 1.2, w * r / 1.3)) : Math.max(w * .5, Math.min(Math.max(w * .74, 340), w * r / 1.75))); };
+  }
   /* The surroundings: view, roads, buildings and names. Returns the function that sets the view and places the names for the size on screen. */
   /* many: the page shows several lakes (a chain), so each of them is named on its own water */
   function around(svg, map, lakes, many, homes) {
@@ -235,8 +240,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     map.W = map.W || map.w; map.HH = map.HH || map.h;
     /* phones: a tall lake asks the first-screen fit for a taller map, so it is not drawn small in a low strip */
     (function () {
-      var q = [].concat.apply([], own), span = function (k) { var v = q.map(function (p) { return p[k]; }); return Math.max.apply(0, v) - Math.min.apply(0, v); };
-      svg.__isgLeast = function (w) { return Math.round(many ? Math.max(w * .72, Math.min(w * 1.2, w * span(1) / span(0) / 1.3)) : Math.max(w * .5, Math.min(Math.max(w * .74, 340), w * span(1) / span(0) / 1.75))); };
+      svg.__isgLeast = least(map, many);
       if (window.isgLakeFit) window.isgLakeFit();
     })();
     var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
@@ -683,7 +687,13 @@ function isgLakeMapDepth(get, chain, wtm) {
     (chain ? get('chain-' + chain + '.json') : Promise.resolve(null)).then(function (c) { whole = c; return get('index.json'); }).then(function (ix) {
       return Promise.all(rec.map.mb.map(function (m) { return String(m[1]); }).filter(function (k, i, a) { return ix && ix[k] && a.indexOf(k) === i; })
         .map(function (k) { return get(k + '.json'); }));
-    }).then(function (d) { return soon.then(function () { return d; }); }).then(function (d) {
+    }).then(function (d) {
+      /* phones: the map's height is settled now, before the wait for homes and town names, so a slow phone never shows the page and then grows the map (2026-12-24) */
+      var got = d.filter(Boolean);
+      if (got.length && (chain ? whole : got.some(function (x) { return x.road; }))) svg.__isgLeast = least(rec.map, !!chain);
+      svg.__isgSized = 1;
+      return soon.then(function () { return d; });
+    }).then(function (d) {
       /* the page picks the place for its town names from the map as it stands: they go on before the depth map changes the view, or they land in odd places */
       return new Promise(function (go) { (function named(n) { if (n < 1 || svg.querySelector('text.isg-wl--zn')) go(d); else setTimeout(function () { named(n - 1); }, 40); })(30); });
     }).then(function (d) {
