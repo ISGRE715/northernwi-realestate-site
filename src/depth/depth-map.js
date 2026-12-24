@@ -131,6 +131,12 @@ function isgDepthMap(host, data, home, address, room) {
     el('path', { d: ramp ? 'M3.5 9.5H14.5L12.5 13.5H5.5ZM6 8.5V5H9.5L11.5 8.5Z' : 'M3 7Q9 15 15 7Q9 10 3 7Z', fill: ramp ? '#fff' : '#111' }, b);
   }
 
+  /* which way a river runs: a thin arrow, 24 px long, centred on x, y */
+  function arrow(g, x, y, dx, dy) {
+    var a = el('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + ')', 'class': 'isg-dm-flow' }, g);
+    ['#fff', '#111'].forEach(function (c, i) { el('path', { d: 'M-12 0H12M6.5 -4.5L12 0L6.5 4.5', fill: 'none', stroke: c, 'stroke-width': i ? 1.6 : 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, a); });
+  }
+
   host.classList.add('isg-dm');
   host.textContent = '';
   var frame = div('isg-dm-frame', host), title = div('isg-dm-title', frame);
@@ -151,6 +157,7 @@ function isgDepthMap(host, data, home, address, room) {
   [['r', 'Public boat landing'], ['c', 'Public carry-in']].forEach(function (k) {
     if (LAND.some(function (p) { return (p[2] === 'c') === (k[0] === 'c'); })) key(k[1], function (g) { badge(g, 13, 10, k[0]); }, 20);
   });
+  if (data.flow) key('River flow', function (g) { arrow(g, 13, 10, 1, 0); }, 20);
   if (!who.firstChild) who.remove();
   DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
@@ -159,7 +166,7 @@ function isgDepthMap(host, data, home, address, room) {
   var facts = (data.info || []).map(function (g) {
     return g[0] === 'The lake' && !data.city ? [g[0], [].concat(g[1].slice(0, 1), [['Max depth', data.max + ' ft']], g[1].slice(1))].concat(g.slice(2)) : g;
   });
-  if (!facts.length) div('isg-dm-key', deep, 'Deepest point ' + data.max + ' ft');
+  if (!facts.length && !data.river) div('isg-dm-key', deep, 'Deepest point ' + data.max + ' ft');
   /* lake and shoreline facts, in the space the lake's shape leaves empty. On a phone the first few show and a button opens the rest. */
   var info = null, cols = [], page = 0, PAGES = [], groups = facts.map(function (g) {
     if (!info) { info = div('isg-dm-info', frame); cols = [div('isg-dm-part', info), div('isg-dm-part', info)]; }
@@ -227,13 +234,13 @@ function isgDepthMap(host, data, home, address, room) {
      o.tight: rows closer together. o.rows: on a phone, how many facts show under the map. o.fit: facts beside the map turn in pages of this height. */
   function infoSize(cls, w, o) {
     o = o || {};
-    var id = [cls, w, o.tight, o.rows, o.fit].join(), fold = cls === 'foot' && w < 600;
+    var id = [cls, w, o.tight, o.rows, o.fit].join(), fold = cls === 'foot' && w < 600, few = fold && data.river && facts.reduce(function (n, g) { return n + g[1].length; }, 0) < 5;   /* a small river's few facts all show, with no button */
     info.className = 'isg-dm-info isg-dm-' + cls + (fold ? ' isg-dm-fold' : '') + (o.tight ? ' isg-dm-tight' : '');
     info.style.width = w + 'px';
     var last = cols[1], out = { cls: cls, w: w, o: o };
     if (cls !== 'split') last.style.cssText = '';
     if (o.fit) out.pages = SIZES[id] ? SIZES[id].pages : pagesOf(o.fit);
-    show(o.fit ? out.pages[page] || out.pages[0] : fold ? groups.map(function (d, i) { return i || !o.rows ? null : [0, o.rows - 1]; }) : null, fold || (o.fit && out.pages.length > 1));
+    show(few ? null : o.fit ? out.pages[page] || out.pages[0] : fold ? groups.map(function (d, i) { return i || !o.rows ? null : [0, o.rows - 1]; }) : null, !few && fold || (o.fit && out.pages.length > 1));
     if (!SIZES[id]) SIZES[id] = Object.assign(out, { h: o.fit || Math.ceil(info.offsetHeight), low: cls === 'split' ? Math.ceil(last.offsetHeight) : 0 });
     return SIZES[id];
   }
@@ -852,7 +859,7 @@ function isgDepthMap(host, data, home, address, room) {
     function Y(p) { return L.oy + (p[1] - y0) * s; }
     function path(r, cut) { return 'M' + r.map(function (p) { return X(p).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L') + (cut === true ? '' : 'Z'); }
     svg = el('svg', { width: W, height: L.H, viewBox: '0 0 ' + W + ' ' + L.H, role: 'img',
-      'aria-label': 'Depth map of ' + data.name + ', deepest point ' + data.max + ' feet' }, frame);
+      'aria-label': data.river ? 'Map of the ' + data.name + ' at this property' : 'Depth map of ' + data.name + ', deepest point ' + data.max + ' feet' }, frame);
     /* nothing of the map runs between the blocks of a text column */
     L.cols = L.al === 'side' ? [[W - L.info.w - 8, -9, W + 9, L.H + 9]].concat(L.open ? [[-9, -9, L.info.w + 8, L.H + 9]] : []) : [];
     nameBoxes = [];
@@ -881,7 +888,7 @@ function isgDepthMap(host, data, home, address, room) {
     var pts = data.lines.map(function (l) { return dense(l[1].map(function (p) { return [X(p), Y(p)]; }), 4, l[2]); });
     var shore = data.shore.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 5); });
     var texts = [title, legend].map(function (e) { return [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]; });
-    var placed = [], spots = isgSpots(pts.concat(shore)), wet = data.city ? inLake(X, Y, W, L.M) : null;
+    var placed = [], spots = isgSpots(pts.concat(shore)), wet = data.city || data.river ? inLake(X, Y, W, L.M) : null;
     function len(i) { return pts[i].reduce(function (t, p, j, a) { var n = a[(j + 1) % a.length]; return t + Math.hypot(n[0] - p[0], n[1] - p[1]); }, 0); }
     function near(list, x, y, m) {
       for (var i = 0; i < list.length; i++) { var d = Math.hypot(list[i][0] - x, list[i][1] - y); if (d < m) m = d; }
@@ -946,8 +953,40 @@ function isgDepthMap(host, data, home, address, room) {
       if (home && Math.abs(x - X(home)) < 24 && y < Y(home) + 11 && y > Y(home) - 48) x = X(home) + (x < X(home) ? -24 : 24);
       badge(svg, x, y, p[2]);
     });
+    if (data.flow) flows(W, L, X, Y);
     if (home) pin(svg, X(home), Y(home));
     return miss;
+  }
+  /* up to three arrows for the river's flow: in the water where it is wide enough, else beside it, clear of every name, sign, road and the pin */
+  function flows(W, L, X, Y) {
+    var o = frame.getBoundingClientRect(), full = L.cols.concat([title, legend].map(function (e) { return [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]; })), used = [], all = [];
+    [].forEach.call(svg.querySelectorAll('text,rect'), function (e) {
+      if (e.closest('mask')) return;
+      var b = e.getBoundingClientRect(); if (b.width) full.push([b.left - o.left, b.top - o.top, b.right - o.left, b.bottom - o.top]);
+    });
+    if (home) full.push([X(home) - 14, Y(home) - 40, X(home) + 14, Y(home) + 6]);
+    var edge = [].concat.apply([], data.shore.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 5); }));
+    var ways = [].concat.apply([], ROADS.map(function (r) { var p = []; for (var i = 0; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]); return dense(p, 6, true); }));
+    function gap(list, x, y, dx, dy, m) {   /* from the arrow's shaft to the nearest of these points */
+      for (var i = 0; i < list.length; i++) for (var t = -12; t <= 12; t += 6) m = Math.min(m, Math.hypot(list[i][0] - x - dx * t, list[i][1] - y - dy * t));
+      return m;
+    }
+    data.flow.forEach(function (f) {
+      var x = X(f), y = Y(f), dx = f[2], dy = f[3];
+      if (x < 20 || x > W - 20 || y < 20 || y > L.M - 20) return;
+      [0, 13, -13, 17, -17].forEach(function (d) {
+        var u = x - dy * d, v = y + dx * d, shore = gap(edge, u, v, dx, dy, 30);
+        if (shore < (d ? 9 : 7)) return;
+        if (full.some(function (b) { return u > b[0] - 17 && u < b[2] + 17 && v > b[1] - 15 && v < b[3] + 15; })) return;
+        var road = gap(ways, u, v, dx, dy, 14); if (road < 10) return;
+        all.push({ x: u, y: v, dx: dx, dy: dy, v: (d ? 0 : 40) + road + shore - Math.abs(Math.hypot(u - (home ? X(home) : W / 2), v - (home ? Y(home) : L.M / 2)) - 110) * .12 });
+      });
+    });
+    all.sort(function (a, b) { return b.v - a.v; });
+    all.forEach(function (a) {
+      if (used.length > 2 || used.some(function (b) { return Math.hypot(a.x - b.x, a.y - b.y) < 150; })) return;
+      used.push(a); arrow(svg, a.x, a.y, a.dx, a.dy);
+    });
   }
   draw();
   if (window.ResizeObserver) new ResizeObserver(draw).observe(frame);
