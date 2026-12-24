@@ -306,7 +306,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (seen()) lid();
       step(0);
     }
-    function seen() { return !document.hidden && !document.documentElement.classList.contains('isg-area-hold') && !svg.closest('.isg-hmw'); }
+    function seen() { return !document.hidden && !document.documentElement.classList.contains('isg-area-hold') && !svg.closest('.isg-hmw,.isg-lkv'); }
     /* the finished map takes over without a jump: the picture on top glides to the new view as it fades, so the lake is one lake all the way
        (Alex dislikes a map that shifts after it shows). Only the picture moves; the map under it is being measured and stands still */
     function lift(old) {
@@ -713,6 +713,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     var W = window.ISG && window.ISG.water, rec = W && W.rec, svg = document.querySelector('.isg-wmap__svg');
     if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 50); return; }
     if (svg.querySelector('.isg-wdl')) return;
+    isgLakeVeil();
     var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
     isgLakeArea(svg, rec.map, wtm);
@@ -727,7 +728,14 @@ function isgLakeMapDepth(get, chain, wtm) {
       return soon.then(function () { return d; });
     }).then(function (d) {
       /* the page picks the place for its town names from the map as it stands: they go on before the depth map changes the view, or they land in odd places */
-      return new Promise(function (go) { (function named(n) { if (n < 1 || svg.querySelector('text.isg-wl--zn')) go(d); else setTimeout(function () { named(n - 1); }, 40); })(30); });
+      /* many lakes have no town name in view: once the page has been through its list there is nothing left to wait for (it cost 1.2 s, 2026-12-24) */
+      return new Promise(function (go) {
+        var asked = false, over = false;
+        (function named(n) {
+          if (W.__tw && !asked && window.ISG.mapData) { asked = true; window.ISG.mapData(function () { over = true; }); }
+          if (n < 1 || over || svg.querySelector('text.isg-wl--zn')) go(d); else setTimeout(function () { named(n - 1); }, 40);
+        })(30);
+      });
     }).then(function (d) {
       d = d.filter(Boolean);
       if (svg.querySelector('.isg-wdl')) return;
@@ -737,7 +745,12 @@ function isgLakeMapDepth(get, chain, wtm) {
       }
       function go() { draw(svg, rec.map, d, whole, homes); setTimeout(isgLakeShow, 1500); }
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
-      if (document.documentElement.classList.contains('isg-area-hold') || document.hidden) go(); else requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); });
+      function held() { return document.documentElement.classList.contains('isg-area-hold'); }
+      function soft() { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); }
+      /* computers: a lake with many named roads takes a second or more to lay out (Round Lake), which would keep the words waiting too: the page shows first, then the map */
+      var many = {}; (whole ? [whole] : d).forEach(function (x) { (x.road || []).forEach(function (r) { if (r[1] || r[3] >= 2) many[r[0]] = 1; }); });
+      if (document.hidden || held() && !(svg.closest('.isg-lkv') && Object.keys(many).length > 25)) go();
+      else (function out(n) { if (held() && n) setTimeout(function () { out(n - 1); }, 50); else soft(); })(80);
     });
   }
   wait(400);
@@ -750,10 +763,28 @@ function isgLakeMapDepth(get, chain, wtm) {
 function isgLakeShow() {
   var box = document.querySelector('.isg-sec-hero .isg-heromap'), lake = box && box.querySelector('.isg-wmap');
   if (!lake) return;
-  if (box.classList.contains('isg-hmw') && lake.animate) lake.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
-  box.classList.remove('isg-hmw');
+  if ((box.classList.contains('isg-hmw') || box.classList.contains('isg-lkv')) && lake.animate) {
+    /* the street map underneath stays out of sight until the lake map covers it, or it shows through the fade */
+    box.classList.add('isg-lkf'); setTimeout(function () { box.classList.remove('isg-lkf'); }, 400);
+    lake.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
+  }
+  box.classList.remove('isg-hmw', 'isg-lkv');
   /* the site's own timer adds the class once, when it first finds the map */
   setTimeout(function () { box.classList.remove('isg-hmw'); }, 200);
+}
+/* Computers: the site's own hold ends as soon as the street map underneath has its homes, which can be before the lake map is finished. The plain map then showed,
+   and changed to the finished one with a zoom and a fade (Alex 2026-12-24, Lake Millicent: "looks bad"). So the lake map has its own hold, ended only by isgLakeShow. */
+function isgLakeVeil() {
+  var box = document.querySelector('.isg-sec-hero .isg-heromap'), css = document.createElement('style');
+  css.id = 'isg-lakeveil-css';
+  css.textContent = '@media (min-width:992px){.isg-heromap.isg-lkv>*{opacity:0!important;transition:none!important}}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
+    /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
+    '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}';
+  document.head.appendChild(css);
+  if (!box || window.innerWidth < 992) return;
+  box.classList.add('isg-lkv');
+  /* if a lake file never arrives, the page's own map is better than none */
+  setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, 8000);
 }
 
 /* Phones: two of the site's scripts take turns on the county line over the lake's name, one writing it on one line and one letting it wrap, and the whole page
