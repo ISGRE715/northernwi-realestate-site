@@ -847,7 +847,10 @@ function isgLakeMapDepth(get, chain, wtm) {
     if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 50); return; }
     if (svg.querySelector('.isg-wdl')) return;
     isgLakeVeil();
-    var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
+    var whole = null, homes = isgLakeHomes(svg, rec.map, wtm);
+    /* the loading icon keeps the map's space, so a single lake waits for late prices: coming in after the map, they dropped in on it and moved a road name (2026-12-24).
+       A chain page still waits for its map before it shows, so its wait stays short */
+    var soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, !chain && window.ISG_WAIT ? 5000 : 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
     isgLakeArea(svg, rec.map, wtm);
     (chain ? get('chain-' + chain + '.json') : Promise.resolve(null)).then(function (c) { whole = c; return get('index.json'); }).then(function (ix) {
