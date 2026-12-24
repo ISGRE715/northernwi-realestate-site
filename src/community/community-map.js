@@ -470,12 +470,14 @@ function isgCommunityMap(host, data, feed, state_sales) {
       });
     }
     function lake() {
-      var t = data.waterName, w = wide(t, '500 13px Roboto') + 26, best = null, rings = data.water.map(function (q) { return pts(q).map(at); });
+      var t = data.waterName, w = wide(t, '500 13px Roboto') + 26, best = null, rings = data.water.map(function (q) { return pts(q).map(at); }), shore = lots.map(function (o) { return o.ring.map(at); });
       for (var x = w / 2 + 8; x < W - w / 2 - 6; x += 14) for (var y = 16; y < H - 14; y += 14) {
-        if (!rings.some(function (r) { return [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].every(function (q) { return inside([x + q[0] * w / 2, y + q[1] * 13], r); }); }) || !free([x, y], w, 20)) continue;
+        if (!rings.some(function (r) { return [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].every(function (q) { return inside([x + q[0] * w / 2, y + q[1] * 13], r); }); }) || !free([x, y], w, 20) || onlot(x, y)) continue;
         var m = Math.min(x, W - x, y, H - y); if (!best || m > best.m) best = { m: m, p: [x, y] };
       }
       if (best) { used.push(free(best.p, w, 20)); text(best.p, t, 'isg-cm__w'); }
+      /* a point of land can reach under the middle of the name while its corners stay on water */
+      function onlot(x, y) { for (var i = -4; i <= 4; i++) for (var j = -1; j <= 1; j++) { var q = [x + i * w / 8, y + j * 11]; if (shore.some(function (r) { return inside(q, r); }) || !rings.some(function (r) { return inside(q, r); })) return true; } return false; }
     }
     function brink(p, r) { for (var m = 1e9, i = 0, j = r.length - 1; i < r.length; j = i++) m = Math.min(m, away(p, [r[j], r[i]])); return m; }
     function road(r) {
