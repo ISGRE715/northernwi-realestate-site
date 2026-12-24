@@ -11,6 +11,7 @@ body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:
 .isg-wmap :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){transition:opacity .22s}
 .isg-wmap.is-lbmove :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){opacity:0!important;transition:opacity .08s}
 body .isg-sec .isg-wmap button.isg-lbgo{position:absolute;right:4px;top:4px;left:auto;bottom:auto;z-index:8;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:none;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;opacity:.62;transition:opacity .15s,transform .15s}
+body .isg-sec .isg-heromap .isg-wmap button.isg-lbgo:focus:not(:focus-visible),body .isg-sec .isg-lbzoom button:focus:not(:focus-visible),body .isg-sec .isg-lbig button:focus:not(:focus-visible){outline:0!important}
 body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.1)}
 .isg-lbgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter}
 .isg-lbzoom{position:absolute;right:6px;top:48px;z-index:8;display:none;flex-direction:column;background:#fff}

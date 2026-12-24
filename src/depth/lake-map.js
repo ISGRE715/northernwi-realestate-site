@@ -252,16 +252,18 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (window.isgLakeFit) window.isgLakeFit();
     })();
     var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
-    var turn = 0, busy = false, next1 = null, cover = null, best = null;
+    var turn = 0, busy = false, next1 = [], cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
     run.view = function (w, h) { return view({ width: w, height: h }, 1); };
+    /* everyone who asked while the map was being laid out hears when it stands */
+    function after(done) { if (done && next1.indexOf(done) < 0) next1.push(done); }
     /* the small map and the large one each stay as they were laid out, names, signs, prices and all, so going back to one is not laid out again */
     run.keep = function () {
       return busy ? null : { was: [lastW, lastH, lastT, lastN, home.slice(), best, shy, first, map.w, map.h], at: homes.at, full: svg.__isgFull,
         all: [].map.call(svg.querySelectorAll('*'), function (e) { return [e, [].map.call(e.attributes, function (a) { return [a.name, a.value]; }), [].slice.call(e.childNodes)]; }) };
     };
     run.back = function (k) {
-      turn++; busy = false; next1 = null; if (cover) { cover.remove(); cover = null; }
+      turn++; busy = false; next1 = []; if (cover) { cover.remove(); cover = null; }
       var w = k.was; lastW = w[0]; lastH = w[1]; lastT = w[2]; lastN = w[3]; home = w[4].slice(); best = w[5]; shy = w[6]; first = w[7]; map.w = w[8]; map.h = w[9]; svg.__isgFull = k.full;
       k.all.forEach(function (q) {
         var e = q[0], had = {};
@@ -280,7 +282,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (b.width < 100) return;
       /* the page adds its town names late, once its own data is in */
       var towns = svg.querySelectorAll('text.isg-wl--zn').length;
-      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && homes.list.length === lastN && home) { if (busy) next1 = done || next1; else if (done) done(); return; }
+      if (Math.abs(b.width - lastW) < 2 && Math.abs(b.height - lastH) < 2 && towns === lastT && homes.list.length === lastN && home) { if (busy) after(done); else if (done) done(); return; }
       lastW = b.width; lastH = b.height; lastT = towns; lastN = homes.list.length;
       /* as close as every road and lake can still be named; each step back shows a little more land; on a small screen road names go a size down last */
       var tries = [[1, 12], [1.07, 12], [1.15, 12], [1.24, 12], [1, 10.5], [1.07, 10.5], [1.15, 10.5], [1.24, 10.5]];
@@ -294,7 +296,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       var order = two ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
       if (best) { order.splice(order.indexOf(best[0]), 1); order.unshift(best[0]); }
       var left = tries.map(function () { return 1e9; }), asks = [[]], wants = [best ? best[2] : []], keep = [], kept = [], me = ++turn, still = cover || svg.cloneNode(true);
-      busy = true; next1 = done || next1;
+      busy = true; after(done);
       /* while the large map is up the visitor is already using the page: the work goes in slices, so nothing stops */
       function pass(t, then) { var job = lay(b, t[0], t[1]); if (svg.__isgBig) isgSteps(job, then, function () { return me === turn; }); else then(isgSteps(job)); }
       function step(i) {
@@ -322,9 +324,9 @@ function isgLakeMapDepth(get, chain, wtm) {
         svg.__isgFull = home.slice();
         homes.draw();
         busy = false;
-        var go = next1; next1 = null;
+        var go = next1; next1 = [];
         if (cover) { lift(cover); cover = null; }
-        if (go) go();
+        go.forEach(function (f) { f(); });
       }
       /* the picture the visitor has been looking at stays on top while the names are worked out */
       function lid() {
