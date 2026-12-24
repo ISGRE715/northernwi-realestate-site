@@ -11,7 +11,7 @@ var st=document.createElement('style');st.id='isg-wi-mock';st.textContent=
 '.isg-wi__svg .isg-wi__rv{stroke:#0C0F24;stroke-width:.8px;stroke-opacity:.38}'+
 '.isg-wi__svg .isg-wi__hw{stroke:'+(V==='B'?'#fff':'#eee')+'}.isg-wi__svg .isg-wi__hw-US{stroke-width:4px}.isg-wi__svg .isg-wi__hw-WI{stroke-width:2.8px}.isg-wi__svg .isg-wi__hw-CX,.isg-wi__svg .isg-wi__hw-CTH{stroke-width:1.4px}'+
 '.isg-wi__svg .isg-wi__labels .isg-wi__t{stroke:'+G+'}'+
-'.mkl text{letter-spacing:.018em}'+(V==='B'?'#isgwi-gcr{fill:#0C0F24!important}.isg-wi-hg{background:#eee!important}.isg-wi-hg svg{display:none!important}.isg-wi-title,.isg-wi-intro,.isg-wi-intro *{color:#fff!important}':'');document.head.appendChild(st);
+'.mkl text{letter-spacing:.018em}'+(V==='B'?'#isgwi-gcr{fill:#0C0F24!important}.isg-wi-hg{background:#eee!important}.isg-wi-hg svg{display:none!important}.isg-hg2{display:none!important}':'');document.head.appendChild(st);if(V==='B')document.querySelectorAll('.isg-wi-title,.isg-wi-intro,.isg-wi-intro *').forEach(function(e){e.style.setProperty('color','#fff','important')});
 s.querySelectorAll('#isgwi-tree circle').forEach(function(c){c.setAttribute('fill',V==='B'?'#fff':'#eee')});
 /* Lake Superior stays one flat blue: no depth shading, lines or numbers (Alex 2026-12-24) */
 var sup=s.querySelectorAll('path.isg-wi__sup'),top=s.querySelector('.isg-wi__sup2')||sup[sup.length-1],defs=s.querySelector('defs');
