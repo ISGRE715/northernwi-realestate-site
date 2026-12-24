@@ -102,3 +102,17 @@
   window.addEventListener('resize',later); window.addEventListener('load',fit);
   setTimeout(fit,50); setTimeout(fit,900); setTimeout(fit,2500);
 })();
+;(function(){
+  /* Contact: move AgentFire's lead form widget into our Send a Message tile, hide its old block */
+  function mv(){
+    var box=document.querySelector('#isg-pg [data-msg]'); if(!box||box.getAttribute('data-done')) return true;
+    var w=null, bl=document.querySelectorAll('.cbl__block');
+    for(var i=0;i<bl.length;i++){ if(bl[i].querySelector('#isg-pg')) continue; var x=bl[i].querySelector('.cbl__widget--lead_form'); if(x){ w=x; break; } }
+    if(!w) return false;
+    var old=w.closest('.cbl__block');
+    box.appendChild(w); box.setAttribute('data-done','1');
+    if(old){ old.style.display='none'; old.removeAttribute('id'); }
+    return true;
+  }
+  if(!mv()){ var n=0, iv=setInterval(function(){ if(mv()||++n>40) clearInterval(iv); },150); }
+})();

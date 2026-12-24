@@ -84,7 +84,7 @@ def band(h2, para, bs):
 def office():
     return ('<div class="pg-of">'
             '<a href="https://www.google.com/maps/dir/?api=1&amp;destination=715+Main+Street+West+Ashland+WI+54806"><small>Office</small><b>715 Main Street West</b><span>Ashland, WI 54806</span></a>'
-            '<a href="tel:+17152009424"><small>Phone</small><b>715-200-9424</b><span>Call or text</span></a>'
+            '<a href="tel:+17152009424"><small>Phone</small><b>715-200-9424</b><span>Office line</span></a>'
             '</div>')
 
 
@@ -121,8 +121,9 @@ page('sell', [
 
 page('contact', [
     topx('Inter-State Group', 'Contact us', C['contact intro'],
-         [('Send a message', '#contact'), ('Call 715-200-9424', 'tel:+17152009424')],
+         [('Send a message', '#send-message'), ('Call 715-200-9424', 'tel:+17152009424')],
          '2026/05/Ashland-photo-2.jpg', 'The Ashland, Wisconsin welcome sign', office()),
+    '<section class="pg-msg" id="send-message"><div class="pg-wrap"><h2 class="cb-title h2">Send a Message</h2><div class="pg-msg-box" data-msg></div></div></section>',
     team2('Our agents', 'Call an agent'),
     reviews('What clients say', ['Lauren W.', 'Sam J.', 'Diane P.']),
 ])
