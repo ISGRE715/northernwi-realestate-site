@@ -246,7 +246,7 @@ function isgAreaMap(hm, d, back) {
   function frame(L) {
     seen = L; if (!wide && map.getMaxBounds()) { map.setMaxBounds(null); map.setMinZoom(3); }
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: foot.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion ? 0 : 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: foot.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion || (d.veiled && d.veiled()) ? 0 : 700 });
   }
   function paint(still) {
     if (!map) return;
@@ -254,7 +254,7 @@ function isgAreaMap(hm, d, back) {
     set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
     /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
     var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
-    if (!still && shown.length) frame(near.length ? near : shown);
+    if (!still && shown.length) { frame(near.length ? near : shown); if (d.drawn) { map.once('idle', d.drawn); map.triggerRepaint(); } }
   }
   function pin() {
     var c = document.createElement('canvas'), k = 3 * 1.25, g; c.width = Math.round(28 * k); c.height = Math.round(38 * k); g = c.getContext('2d');
@@ -312,7 +312,7 @@ function isgAreaMap(hm, d, back) {
 
   /* ---- opening across the row, and closing ---- */
   function panel() {
-    ui = { box: mk('div', 'isg-amap', row) }; ui.box.setAttribute('role', 'region'); ui.box.setAttribute('aria-label', 'Area map of ' + d.name);
+    ui = { box: mk('div', 'isg-amap' + (d.tabs ? ' is-steady' : ''), row) }; ui.box.setAttribute('role', 'region'); ui.box.setAttribute('aria-label', 'Area map of ' + d.name);
     var top = mk('div', 'isg-amap__top', ui.box); ui.x = mk('button', 'isg-amap__x', top); ui.x.type = 'button'; ui.x.setAttribute('aria-label', 'Close the area map');
     ui.x.innerHTML = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M1.5 1.5L16.5 16.5M16.5 1.5L1.5 16.5" stroke="currentColor" stroke-width="2"/></svg>'; ui.x.addEventListener('click', close);
     choices(mk('div', 'isg-amap__bar', top));
@@ -324,17 +324,22 @@ function isgAreaMap(hm, d, back) {
   function seat() { var a = row.getBoundingClientRect(), b = hm.getBoundingClientRect(), h = ui.box.offsetHeight; return 'inset(' + [b.top - a.top, a.right - b.right, a.top + h - b.bottom, b.left - a.left].map(function (v) { return Math.max(0, Math.round(v)) + 'px'; }).join(' ') + ')'; }
   function open() {
     if (!ui) panel(); wide = true; if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
+    /* where the page has its own two map buttons, they stay where they are: the names share their line and the map starts where the page's map starts */
+    if (d.tabs) { var t = Math.round(hm.getBoundingClientRect().top - row.getBoundingClientRect().top) + (d.inset || 0); ui.box.style.setProperty('--top', (t >= 28 && t <= 70 ? t : 56) + 'px'); ui.box.style.setProperty('--keep', d.tabs.offsetWidth + 28 + 'px'); }
     row.style.minHeight = '600px'; ui.box.classList.add('is-on'); ui.box.style.transition = 'none'; ui.box.style.clipPath = seat(); ui.box.offsetWidth;
-    ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ready(); ui.x.focus({ preventScroll: true });
+    ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); ready(); ui.x.focus({ preventScroll: true });
   }
   function close(now) {
-    if (!wide) return; wide = false; map = null; ui.box.style.clipPath = seat(); back();
-    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.minHeight = ''; }, calmMotion || now === true ? 0 : 440);
+    if (!wide) return; wide = false; map = null; var quick = calmMotion || now === true, wait = d.tabs && !quick ? 200 : 0; ui.box.classList.remove('is-open'); back();
+    /* with the page's own buttons the page's map comes back first, then the panel draws in behind it */
+    function shrink() { if (!wide) ui.box.style.clipPath = seat(); } if (wait) setTimeout(shrink, wait); else shrink();
+    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.minHeight = ''; if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
   }
   var big = matchMedia('(min-width: 992px)'); (big.addEventListener ? big.addEventListener('change', flip) : big.addListener(flip));
   function flip() { if (wide && !big.matches) close(true); else if (big.matches && hm.classList.contains('isg-cmarea')) back(); }
   return {
     /* true when it opened over the row, so the lots stay where they are underneath */
-    open: function () { if (big.matches) { open(); return true; } wide = false; hm.classList.add('isg-cmarea'); ready(); fit(true); return false; }
+    open: function () { if (big.matches) { open(); return true; } wide = false; hm.classList.add('isg-cmarea'); ready(); fit(true); return false; },
+    close: function () { close(); }
   };
 }

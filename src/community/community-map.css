@@ -161,3 +161,22 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 .isg-cm__pins a.isg-cm__pin:after{content:"";position:absolute;inset:-9px}
 .isg-cm__pop{position:absolute;left:0;top:0;z-index:5;visibility:hidden}
 .isg-cm__pop.is-on{visibility:visible}
+.isg-cmkin{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;margin:-8px 0 28px}
+.isg-cmkin .isg-cm__k{flex:1 0 100%}
+.isg-cmkin a{color:#0C0F24;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+/* the site holds the street map back until it has finished; the lots do not wait for it */
+.isg-heromap.isg-hmw:not(.is-thin) > .isg-cmhost{opacity:1!important}
+/* the lots and the area map trade places as on the lake pages: neither is cut away, and the two words above them hold still */
+body .isg-sec .isg-cmtabs:after{content:"";position:absolute;left:0;bottom:0;width:var(--w,0);height:2px;background:#000;transform:translateX(var(--x,0));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)}
+body .isg-sec .isg-cmtabs button{transition:color .2s}
+body .isg-sec .isg-cmtabs button.is-on{box-shadow:none}
+body .isg-sec .isg-cmtabs.is-over{z-index:90}
+.is-veil > .isg-cmhost{transition:opacity .34s;pointer-events:none}
+.is-veil.is-thin > .isg-cmhost{opacity:0!important}
+.isg-cmarea.is-veil > .isg-cmhost{z-index:58}
+.isg-cmarea > .isg-areafoot{animation:isg-areain .32s .06s both}
+.isg-cmarea.is-back > .isg-areafoot{animation:none;opacity:0;transition:opacity .2s}
+@keyframes isg-areain{from{opacity:0}}
+.cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff}
+@media (min-width:992px){.isg-heromap.is-veil,.isg-cmin.is-veil{z-index:85;pointer-events:none}.is-veil > .isg-cmtabs{pointer-events:auto}.isg-heromap.is-veil{transition:opacity .34s}.isg-heromap.is-veil.is-thin{opacity:0}.isg-cmin.is-veil.is-thin{background:linear-gradient(transparent,transparent) 0 28px no-repeat!important}}
+@media (prefers-reduced-motion:reduce){.isg-cmtabs:after,.isg-cmhost,.isg-heromap,.isg-areafoot{transition:none!important;animation:none!important}}

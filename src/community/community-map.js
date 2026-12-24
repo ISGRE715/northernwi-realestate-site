@@ -256,6 +256,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       if (l.wl) keyed(keys, W < 560 ? l.wl : l.wl + ', approximate spot', '<path class="is-well" d="M15 7h0"/><path class="is-wellin" d="M15 7h0"/><path class="is-wellhole" d="M15 7h0"/>');
       if (!keys.firstChild) keys.remove();
     }
+    if (data.pages && data.pages[l.s]) { var kin = div('isg-cm__row', card), go = document.createElement('a'); div('isg-cm__say', kin, l.s); go.className = 'isg-cm__go'; go.href = data.pages[l.s]; go.textContent = 'View Condo Page'; kin.appendChild(go); }
     var a = o.live, s = o.sold;
     (l.u ? o.all : a ? [a] : []).forEach(function (x) { var row = div('isg-cm__row is-live', card); div('isg-cm__say', row, (l.u && unit_of(x) ? 'Unit ' + unit_of(x) + ', ' : '') + state_of(x) + ', $' + comma(x.price)); link(row, x, 'View Listing'); });
     if (!s.length) return; var list = div('isg-cm__past', card); list.style.maxHeight = (H < 420 ? 86 : 144) + 'px';
