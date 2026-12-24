@@ -1,4 +1,5 @@
 .isg-lbig{position:absolute;left:0;right:0;top:0;z-index:80;background:#fff;box-shadow:0 0 0 7px #fff;color:#0C0F24}
+.isg-lbig::after{content:'';position:absolute;left:-7px;right:-7px;top:100%;height:34px;background:linear-gradient(#fff 24%,rgba(255,255,255,0))}
 .isg-lbig span{position:absolute;left:32px;top:0;font:800 15px/1.2 Manrope,Arial,sans-serif;letter-spacing:0}
 body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:44px;height:var(--strip,30px);min-height:0;margin:0;padding:1px 0 0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:flex-start;justify-content:center;box-shadow:none;cursor:pointer}
 .isg-lbx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6}
@@ -16,6 +17,7 @@ body .isg-sec .isg-wmap button.isg-lbgo{position:absolute;right:4px;top:4px;left
 body .isg-sec .isg-heromap .isg-wmap button.isg-lbgo:focus:not(:focus-visible),body .isg-sec .isg-lbzoom button:focus:not(:focus-visible),body .isg-sec .isg-lbig button:focus:not(:focus-visible){outline:0!important}
 body .isg-sec .isg-wmap button.isg-lbgo:hover,body .isg-sec .isg-wmap button.isg-lbgo:focus-visible{opacity:1;background:none;transform:scale(1.1)}
 body .isg-sec .isg-wmap button.isg-lbgo:focus-visible,body .isg-sec .isg-lbzoom button:focus-visible{outline-offset:-3px!important}
+body .isg-sec .isg-wmap.is-big button.isg-lbgo,body .isg-sec .isg-wmap.is-big button.isg-lbgo:hover{right:6px;top:6px;width:36px;height:42px;background:#fff;opacity:1;transform:none}
 .isg-lbgo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter}
 .isg-lbzoom{position:absolute;right:6px;top:48px;z-index:8;display:none;flex-direction:column;background:#fff}
 body .isg-sec .isg-lbzoom button{width:36px;height:36px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}
