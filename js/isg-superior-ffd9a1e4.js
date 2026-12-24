@@ -60,9 +60,14 @@ function away(q,x,y){var m=1e9,i,j,In=false;for(i=0,j=q.length-2;i<q.length;j=i,
 function show(u){var k=isle;if(on&&(!u||on.u!==u)){on.g.style.opacity=0;(function(g){setTimeout(function(){g.remove()},160)})(on.g);on=null}
  if(!u||on)return;var px=function(n){return n/k.o},g=el('g',{'class':'isg-sx-is'},k.top),t=k.put(u[0],0,0,{'font-size':px(13),'font-weight':500,fill:'#fff',stroke:NAVY,'stroke-width':px(4),'paint-order':'stroke','stroke-linejoin':'round','text-anchor':'middle'});
  var c=k.at[u[0]];if(!c){var q=u[1],X=q.filter(function(v,i){return i%2===0}),Y=q.filter(function(v,i){return i%2}),B=[Math.min.apply(0,X),Math.min.apply(0,Y),Math.max.apply(0,X),Math.max.apply(0,Y)],mx=(B[0]+B[2])/2,my=(B[1]+B[3])/2,n=t.n/2+px(7),h=t.h/2+px(5);
-  // over, under, right, left; the first with open water, else the first that is on the map
-  var L=[[mx,B[1]-h],[mx,B[3]+h],[B[2]+n,my],[B[0]-n,my],[B[2]+n,B[1]],[B[0]-n,B[1]],[B[2]+n,B[3]],[B[0]-n,B[3]]];
-  c=L.filter(function(p){var b=t.box(p[0],p[1],2);return k.free(b)&&k.box(b)===21})[0]||L.filter(function(p){return k.free(t.box(p[0],p[1],2))})[0]||L[0];k.at[u[0]]=c}
+  // the open water nearest its own island that stays clear of every other one; Madeline's never goes under, where the La Pointe card opens
+  var L=[],i,j;for(i=0;i<=12;i++)for(j=0;j<=12;j++){var x=B[0]-n+(B[2]-B[0]+2*n)*i/12,y=B[1]-h-px(4)+(B[3]-B[1]+2*h+px(8))*j/12,b=t.box(x,y,2),own=1e9,oth=1e9;
+   if(!k.free(b)||(u[0]==='Madeline Island'&&y>my))continue;
+   for(var e=0;e<=6;e++)for(var f=0;f<=2;f++){var X1=b[0]+(b[2]-b[0])*e/6,Y1=b[1]+(b[3]-b[1])*f/2;own=Math.min(own,away(q,X1,Y1));D.i.forEach(function(w){if(w!==u)oth=Math.min(oth,away(w[1],X1,Y1))})}
+   if(own<px(3))continue;L.push([own*k.o+Math.max(0,9-oth*k.o)*5+Math.abs(x-mx)*k.o*.12,x,y,b])}
+  L.sort(function(m,w){return m[0]-w[0]});var bs=1e9;c=[mx,B[1]-h];
+  for(i=0;i<L.length&&i<60&&L[i][0]<bs;i++){var sc=L[i][0]+(21-k.box(L[i][3]))*12;if(sc<bs){bs=sc;c=[L[i][1],L[i][2]]}}
+  k.at[u[0]]=c}
  t.at(c[0],c[1]);g.appendChild(t.e);on={u:u,g:g}}
 function hear(svg){if(svg.__isgIs)return;svg.__isgIs=1;
  svg.addEventListener('pointermove',function(e){if(!isle||isle.svg!==svg)return;if(e.target.closest&&e.target.closest('.isg-gpt'))return show(null);
