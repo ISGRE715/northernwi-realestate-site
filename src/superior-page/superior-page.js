@@ -1,5 +1,5 @@
-/* Lake Superior page (/wi/lake-superior/): depth lines, highways, county lines and island names on the page's own map.
-   Computers: drawn into the band's svg, under its town names and homes. Phones: depth lines on the Mapbox map.
+/* Lake Superior page (/wi/lake-superior/): highways, county lines and island names on the page's own map.
+   Drawn into the band's svg, under its town names and homes. No depth lines (Alex 2026-12-24). Phones: nothing added.
    Data: data.py. No backslashes in this file. __DATA__ is filled in by build.py. */
 (function(){
 if(location.pathname.replace(/[/]+$/,'')!=='/wi/lake-superior'||window.__isgSup)return;window.__isgSup=1;
@@ -23,17 +23,10 @@ function draw(svg){
  [].forEach.call(svg.querySelectorAll('.isg-sx'),function(e){e.remove()});
  var px=function(n){return n/o},R=function(n){return Math.round(n*100)/100};
  // under the town dots and names
- var df=el('defs',{'class':'isg-sx'}),cp=el('clipPath',{id:'isg-sx-w'},df);el('path',{d:sup.getAttribute('d')},cp);if(cut)el('path',{d:cut.getAttribute('d')},cp);
- var lg=el('linearGradient',{id:'isg-sx-f',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:-40,y2:-24},df);el('stop',{offset:0,'stop-color':'#000'},lg);el('stop',{offset:1,'stop-color':'#fff'},lg);
- var mk=el('mask',{id:'isg-sx-m',maskUnits:'userSpaceOnUse',x:0,y:-300,width:1200,height:900},df);el('rect',{x:0,y:-300,width:1200,height:900,fill:'url(#isg-sx-f)'},mk);
- svg.insertBefore(df,svg.firstChild);
  band.classList.toggle('isg-sx-in',!draw.n&&!document.documentElement.classList.contains('isg-gwait'));draw.n=1;// drawn late: fades in once
  var g=el('g',{'class':'isg-sx'}),land=el('g',{'class':'isg-sx'}),top=el('g',{'class':'isg-sx'});
  svg.insertBefore(land,cut||sup);svg.insertBefore(g,dot);svg.insertBefore(top,dot);
  D.c.forEach(function(q){el('path',{d:path(q),fill:'none',stroke:'#b9bac2','stroke-width':px(1)},land)});
- var w=el('g',{'clip-path':'url(#isg-sx-w)',mask:'url(#isg-sx-m)',fill:'none',stroke:'#fff','stroke-width':px(1),'stroke-dasharray':px(5)+' '+px(3.4),'stroke-opacity':.5},g);
- var deps=Object.keys(D.d).filter(function(k){return +k>20});
- deps.forEach(function(k){el('path',{d:D.d[k].map(path).join('')},w)});
  ['63','53','13','2'].forEach(function(k){el('path',{d:D.r[k].map(path).join(''),fill:'none',stroke:'#6f7280','stroke-width':px(k==='2'?1.7:1.4),'stroke-linejoin':'round','stroke-linecap':'round'},land)});
  // what may not be covered
  var busy=[],pad=function(e,p){try{var b=e.getBBox();if(b.width)busy.push([b.x-px(p),b.y-px(p),b.x+b.width+px(p),b.y+b.height+px(p)])}catch(x){}};
@@ -75,24 +68,9 @@ function draw(svg){
   if(!at)return 0;b=t.box(at[0],at[1],1.5);b[0]-=px(3);b[2]+=px(3);busy.push(b);t.at(at[0],at[1]);return 1};
  D.i.forEach(function(i){isl(i,i[0],1)||isl(i,i[0].replace(' Island',''),1)});
  BAY.forEach(function(c){var t=put(c[0],0,0,{'font-size':px(12),'font-weight':400,fill:'#fff','text-anchor':'middle'});c[1].some(function(p){var b=t.box(p[0],p[1],3);if(!free(b)||box(b)<21)return false;busy.push(b);t.at(p[0],p[1]);return true})});
- // depths: each in a gap in its own line, spread out, the deep open water first
- var got=[];deps.slice().reverse().forEach(function(k){var t=k+' ft',c=[];D.d[k].forEach(function(q){for(var i=4;i+5<q.length;i+=2){var dx=q[i+4]-q[i-4],dy=q[i+5]-q[i-3];c.push([q[i],q[i+1],Math.abs(dy)/(Math.abs(dx)+.01)])}});
-  c.sort(function(a,b){return a[2]-b[2]});c.forEach(function(p){if(p[2]>1.2||p[1]<-22)return;
-   if(got.some(function(e){var d=Math.hypot(e[0]-p[0],e[1]-p[1]);return d<px(e[2]===k?260:70)}))return;
-   var x=put(t,0,0,{'font-size':px(11),'font-weight':500,fill:'#fff',stroke:NAVY,'stroke-width':px(6),'paint-order':'stroke','stroke-linejoin':'round','text-anchor':'middle'}),b=x.box(p[0],p[1],3);
-   if(!free(b)||box(b)<21)return;busy.push(b);got.push([p[0],p[1],k]);x.at(p[0],p[1])})});
 }
-/* phones: the same lines on the Mapbox map, more of them as it is zoomed */
-function phone(m){if(m.__isgSup)return;try{if(!m.isStyleLoaded())return;m.__isgSup=1;
- var F=[];Object.keys(D.d).forEach(function(k){D.d[k].forEach(function(q){var c=[];for(var i=0;i<q.length;i+=2)c.push([+(q[i]/KX-92.9294).toFixed(5),+(47.11-q[i+1]/KY).toFixed(5)]);F.push({type:'Feature',properties:{f:+k,t:k+' ft'},geometry:{type:'LineString',coordinates:c}})})});
- m.addSource('isg-sx',{type:'geojson',data:{type:'FeatureCollection',features:F}});
- var own=m.getStyle().layers.filter(function(l){return l.type==='symbol'||(l.source&&/^isg/.test(l.source)&&l.type==='circle')})[0],z=own&&own.id,font=['DIN Pro Medium','Arial Unicode MS Regular'];m.getStyle().layers.some(function(l){var f=l.type==='symbol'&&l.layout&&l.layout['text-font'];if(Array.isArray(f)&&typeof f[0]==='string'&&f[0]!=='literal'){font=f;return true}return false});
- var flt=['step',['zoom'],['in',['get','f'],['literal',[100,400,800]]],8.5,['>',['get','f'],20],10,true];
- m.addLayer({id:'isg-sx-l',type:'line',source:'isg-sx',filter:flt,paint:{'line-color':'#fff','line-opacity':.5,'line-width':1,'line-dasharray':[5,3.4]}},z);
- m.addLayer({id:'isg-sx-t',type:'symbol',source:'isg-sx',filter:flt,layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['get','t'],'text-font':font,'text-size':10.5,'text-max-angle':35},paint:{'text-color':'#fff','text-halo-color':NAVY,'text-halo-width':2}},z);
-}catch(e){m.__isgSup=0}}
 function tick(){try{if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
- var s=document.querySelector('.isg-gband:not(.is-mb)>svg');if(s)draw(s);var W=window.ISG&&ISG.water;if(W&&W.__gmm)phone(W.__gmm)}catch(e){window.__isgSupErr=String(e&&e.stack||e)}}
+ var s=document.querySelector('.isg-gband:not(.is-mb)>svg');if(s)draw(s)}catch(e){window.__isgSupErr=String(e&&e.stack||e)}}
 var n=0;(function go(){tick();if(++n<240)setTimeout(go,n<160?125:1000)})();
 window.addEventListener('resize',function(){clearTimeout(tick.t);tick.t=setTimeout(function(){tick();setTimeout(tick,900)},300)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){last='';tick()});
