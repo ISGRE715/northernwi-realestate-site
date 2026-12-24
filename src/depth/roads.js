@@ -59,6 +59,7 @@ function isgRoadNames(list, o) {
   if (best.bare.length) go(3);
   /* and in the smaller type, the line a little longer */
   if (best.bare.length) go(4);
+  if (o.strict && best.bare.indexOf(o.own) >= 0) { o.strict = false; go(4); }
   return best;
 }
 /* the county data cuts one road into short pieces: pieces of the same name that meet end to end are one line again, the straightest pair first, so a name may run across the cuts */
@@ -285,7 +286,7 @@ function isgRoadTry(list, o, first, sea) {
             /* how far the road bows to each side of that straight line */
             var bow = c.map(function (q) { return (q[1] - my) * ux - (q[0] - mx) * uy; }), lo = Math.min.apply(0, bow), hi = Math.max.apply(0, bow);
             if (hi - lo > (on ? 12 : 16)) continue;
-            (on || !loose ? [1] : e === own ? [1, 1.6, 2.2, 2.8, 3.4] : [1, 1.4]).forEach(function (far) { (on ? [(lo + hi) / 2] : [lo - off * far, hi + off * far]).forEach(function (d, below) {
+            (on || !loose || o.strict ? [1] : e === own ? [1, 1.6, 2.2, 2.8, 3.4] : [1, 1.4]).forEach(function (far) { (on ? [(lo + hi) / 2] : [lo - off * far, hi + off * far]).forEach(function (d, below) {
               var x = mx - uy * d, y = my + ux * d, cells = [];
               if (K.wet(x, y) || (!on && roadAt(x, y) < hh + 2)) return;
               rows.forEach(function (z, r) { var h = (r - split / 2) * 13; for (var t = 0; t <= steps; t++) { var k = (t / steps - .5) * w; cells.push([x + ux * k - uy * h, y + uy * k + ux * h]); } });
@@ -315,7 +316,7 @@ function isgRoadTry(list, o, first, sea) {
             var score = room - fee;
             if (o.banks && o.banks.some(function (q) { return Math.abs(q[0] - c[0]) < ww / 2 + 2 && Math.abs(q[1] - c[1]) < tall + 2; })) score -= 60;
             if (best && score <= best.score) return;
-            if (e !== own && !owns(e, c[0], c[1], ww)) return;
+            if ((e !== own || o.strict) && !owns(e, c[0], c[1], ww)) return;
             best = { score: score, name: e.name, rows: rows, line: [[c[0] - ww / 2, c[1]], [c[0] + ww / 2, c[1]]], cells: cells };
           });
         });
@@ -327,7 +328,7 @@ function isgRoadTry(list, o, first, sea) {
       (sea > 3 ? [B, small] : [B]).forEach(function (type) { var hh = type * .55, gap = type === B ? 13 : 11.5;
       (sea ? [18, 24, 36, 50, 66, 84, 110, 140] : [18, 24, 36, 50, 66]).forEach(function (reach) { if (!best) forms.forEach(function (rows) {
         var ww = isgWide(rows, type) + 4, tall = hh + (rows.length - 1) * gap / 2;
-        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += 5) if (p[i] && (sea > 2 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, p[i][0], p[i][1]) < 12; }))) for (var a = 0; a < 16; a++) {
+        e.runs.forEach(function (p) { for (var i = 0; i < p.length; i += e === own && o.strict !== undefined ? 1 : 5) if (p[i] && (sea > 2 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, p[i][0], p[i][1]) < 12; }))) for (var a = 0; a < 16; a++) {
           var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8), q = p[i], end = [q[0] + dx * reach, q[1] + dy * reach], cells = [];
           /* the line meets the middle of the name's nearest side */
           var flat = Math.abs(dx) > .5, x = end[0] + (flat ? (dx > 0 ? 1 : -1) * (ww / 2 + 2) : 0), y = end[1] + (flat ? 0 : (dy > 0 ? 1 : -1) * (tall + 2));
@@ -337,7 +338,7 @@ function isgRoadTry(list, o, first, sea) {
           if (room < 0 || cells.some(function (z) { return roadAt(z[0], z[1]) < hh + 3; })) continue;
           for (var t = 6, ok = true; ok && t < reach; t += 3) {
             var lx = q[0] + dx * t, ly = q[1] + dy * t;
-            ok = (afloat || !K.wet(lx, ly)) && (sea || !(o.over && K.over(lx, ly))) && (sea > 1 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, lx, ly) < 5; })) && !o.walls.some(function (r) { return lx > r[0] - 3 && lx < r[2] + 3 && ly > r[1] - 3 && ly < r[3] + 3; }) && named(lx, ly) >= hh + 3;
+            ok = (afloat || !K.wet(lx, ly)) && (sea || !(o.over && K.over(lx, ly))) && (sea > 1 || !allNames.some(function (n) { return by[n] !== e && gapTo(n, lx, ly) < 5; })) && (e === own && o.strict && t < 20 || !o.walls.some(function (r) { return lx > r[0] - 3 && lx < r[2] + 3 && ly > r[1] - 3 && ly < r[3] + 3; })) && named(lx, ly) >= hh + 3;
           }
           if (!ok || (best && room <= best.score)) continue;
           for (t = 6; t < reach; t += 5) cells.push([q[0] + dx * t, q[1] + dy * t]);
@@ -355,7 +356,7 @@ function isgRoadTry(list, o, first, sea) {
 }
 
 /* Where a highway's sign stands, on both map styles. It never covers water (Alex 2026-12-22: a sign "can't go over where it's covering up important" geography): first a dry spot on its own road, then the same with a smaller sign, then dry land beside the road with a thin line to it.
-   o: at (points on the road), w and h (the sign at full size), box (left, top, right, bottom it stays inside), taken (boxes to keep off), own and near (tests for this lake's water and any other's), score(x, y, w, h). Returns { x, y, w, h, s, tie } or null. */
+   o: beside (also just off the road, for Lake Superior), at (points on the road), w and h (the sign at full size), box (left, top, right, bottom it stays inside), taken (boxes to keep off), own and near (tests for this lake's water and any other's), score(x, y, w, h). Returns { x, y, w, h, s, tie } or null. */
 function isgSignSpot(o) {
   function free(x, y, w, h) {
     return x - w / 2 >= o.box[0] && x + w / 2 <= o.box[2] && y - h / 2 >= o.box[1] && y + h / 2 <= o.box[3]
@@ -372,15 +373,26 @@ function isgSignSpot(o) {
   function offer(x, y, tie) {
     var w = o.w * s, h = o.h * s, c;
     if (!free(x, y, w, h) || !dry(x, y, w + 4, h + 4)) return;
-    c = o.score(x, y, w, h) - (tie ? Math.hypot(x - tie[0], y - tie[1]) : 0);
+    c = o.score(x, y, w, h) - (tie ? Math.hypot(x - tie[0], y - tie[1]) + (o.beside ? 25 : 0) : 0);
     if (!best || c > best.score) best = { score: c, x: x, y: y, w: w, h: h, s: s, tie: tie && [tie, [x, y]] };
   }
-  for (i = 0; i < 3 && !best; i++) { s = [1, .85, .72][i]; o.at.forEach(function (p) { offer(p[0], p[1]); }); }
+  for (i = 0; i < 3 && !best; i++) {
+    s = [1, .85, .72][i];
+    o.at.forEach(function (p, k) {
+      offer(p[0], p[1]);
+      /* beside: a road close along the shore has no room for its sign on the line, so just beside it counts too, touching it or on a short line */
+      if (o.beside && k % 2 === 0) for (var a = 0; a < 8; a++) [8, 14, 20, 27, 34].forEach(function (far) {
+        var dx = Math.cos(a * Math.PI / 4), dy = Math.sin(a * Math.PI / 4), touch = Math.abs(dx * far) < o.w * s / 2 && Math.abs(dy * far) < o.h * s / 2;
+        for (var t = 3; t < far; t += 3) if (o.own(p[0] + dx * t, p[1] + dy * t) || o.near(p[0] + dx * t, p[1] + dy * t)) return;
+        offer(p[0] + dx * far, p[1] + dy * far, touch ? null : p);
+      });
+    });
+  }
   for (i = 0; i < 4 && !best; i++) {
     s = i % 2 ? .75 : 1;
     o.at.forEach(function (p, k) {
       if (k % 3 || p[0] < o.box[0] || p[0] > o.box[2] || p[1] < o.box[1] || p[1] > o.box[3]) return;
-      (i < 2 ? [26, 36, 48, 62] : [18, 80, 100, 125, 150]).forEach(function (far) { for (var a = 0; a < 16; a++) {
+      (o.beside ? [26, 36, 48, 62].slice(0, i < 2 ? 3 : 4) : i < 2 ? [26, 36, 48, 62] : [18, 80, 100, 125, 150]).forEach(function (far) { for (var a = 0; a < 16; a++) {
         var dx = Math.cos(a * Math.PI / 8), dy = Math.sin(a * Math.PI / 8);
         for (var t = 3, ok = true; ok && t < far; t += 3) ok = !o.own(p[0] + dx * t, p[1] + dy * t) && !o.near(p[0] + dx * t, p[1] + dy * t);
         if (ok) offer(p[0] + dx * far, p[1] + dy * far, p);
