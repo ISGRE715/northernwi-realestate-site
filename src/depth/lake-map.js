@@ -14,6 +14,100 @@ function isgLakeMapDepth(get, chain, wtm) {
     if (parent) parent.appendChild(e);
     return e;
   }
+  /* county names: each stands on its own side of the county line, wherever this view has room for it. The page kept one fixed spot for every pair, and a crop, a phone
+     or another name in that spot dropped both (Alex 2026-12-23, Red Cedar Lake: "no label for Washburn county"). Middles of the counties, in the map's own metres: */
+  var COUNTY = { Barron: [375261, 551273], Rusk: [431670, 555785], Sawyer: [431537, 601347], Washburn: [381147, 604495], Burnett: [336025, 601224], Douglas: [372487, 663616], Bayfield: [429673, 684725], Ashland: [468420, 649821], Iron: [501503, 642964], Price: [491964, 578557], Vilas: [557908, 619720] };
+  /* o: map, px (map to screen), W, H, taken (boxes to keep off, added to), own and near (on this lake, on another), put(rows, x, y, turn). Returns the counties left without a name */
+  function countyNames(o) {
+    var W = o.W, H = o.H, pj = o.map.pj, wide = 8.5, off = 12, step = 3, named = o.named || {}, all = [];
+    (o.map.cl || []).forEach(function (c) {
+      var at = COUNTY[c[0].replace(' County', '')];
+      if (!c[1] || !at) return;
+      var runs = rings(c[1]).map(function (l) { return fine(l.map(o.px), step, true); });
+      all.push({ name: c[0], runs: runs, mid: o.px([(at[0] - pj[0]) * pj[2], (pj[1] - at[1]) * pj[2]]), seen: [].concat.apply([], runs).filter(function (p) { return p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H; }) });
+    });
+    if (!all.length) return [];
+    var line = isgSpots(all.map(function (c) { return c.seen; }));
+    /* tight: a county that is only a strip at the edge of the view may stand closer to the frame and the line */
+    function open(x, y, w, h, tight) {
+      var rim = tight ? 2 : 6;
+      return x - w / 2 > rim && x + w / 2 < W - rim && y - h / 2 > rim && y + h / 2 < H - rim && !o.taken.some(function (r) { return x + w / 2 > r[0] - 4 && x - w / 2 < r[2] + 4 && y + h / 2 > r[1] - 4 && y - h / 2 < r[3] + 4; });
+    }
+    function over(x, y, w, h, on) { var a = Math.ceil(w / 5), b = Math.ceil(h / 5); for (var i = 0; i <= a; i++) for (var j = 0; j <= b; j++) if (on(x + w * (i / a - .5), y + h * (j / b - .5))) return true; return false; }
+    /* how good a spot is: open ground, off the lake, away from the frame and from what is there already */
+    function rate(x, y, w, h) {
+      var room = Math.min(40, x - w / 2, W - x - w / 2, y - h / 2, H - y - h / 2);
+      o.taken.forEach(function (r) { room = Math.min(room, Math.hypot(Math.max(0, r[0] - x - w / 2, x - w / 2 - r[2]), Math.max(0, r[1] - y - h / 2, y - h / 2 - r[3]))); });
+      return room - (over(x, y, w, h, o.near) ? 30 : 0);
+    }
+    /* where the line jogs, two counties' middles can lie on the same side of it, and the side is then a guess: no name goes there */
+    function unsure(c, x, y, nx, ny) {
+      var side = (c.mid[0] - x) * nx + (c.mid[1] - y) * ny > 0;
+      return all.some(function (b) { return b !== c && (b.mid[0] - x) * nx + (b.mid[1] - y) * ny > 0 === side && b.seen.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 6; }); });
+    }
+    /* along the line: names is one county, or two back to back */
+    function along(c, names, tight) {
+      var len = Math.max.apply(0, names.map(function (n) { return n.name.length; })) * wide, half = Math.ceil(len / 2 / step), best = null;
+      c.runs.forEach(function (run) {
+        for (var i = half; i < run.length - half; i += 2) {
+          var a = run[i - half], z = run[i + half], long = Math.hypot(z[0] - a[0], z[1] - a[1]);
+          if (long < len * .94) continue;
+          var ux = (z[0] - a[0]) / long, uy = (z[1] - a[1]) / long, cx = (a[0] + z[0]) / 2, cy = (a[1] + z[1]) / 2, bent = false;
+          for (var j = i - half; j <= i + half && !bent; j += 2) bent = Math.abs((run[j][0] - cx) * uy - (run[j][1] - cy) * ux) > 4;
+          if (bent) continue;
+          if (names[1]) { var m = line(cx, cy, 0, 0, 9, all.indexOf(c)); if (m > 4 || !names[1].seen.some(function (p) { return Math.hypot(p[0] - cx, p[1] - cy) < 6; })) continue; }
+          if (unsure(c, cx, cy, -uy, ux)) continue;
+          var turn = Math.atan2(uy, ux) * 180 / Math.PI; if (turn > 88) turn -= 180; if (turn < -92) turn += 180;
+          var score = 0, spots = names.map(function (n) {
+            var side = (n.mid[0] - cx) * -uy + (n.mid[1] - cy) * ux > 0 ? 1 : -1, x = cx - uy * side * (tight ? 10 : off), y = cy + ux * side * (tight ? 10 : off), l = n.name.length * wide;
+            var w = l * Math.abs(ux) + 12 * Math.abs(uy), h = l * Math.abs(uy) + 12 * Math.abs(ux);
+            if (!open(x, y, w, h, tight) || over(x, y, w, h, o.own)) return null;
+            score += rate(x, y, w, h);
+            return { rows: [n.name], x: x, y: y, w: w, h: h, turn: turn };
+          });
+          if (spots.indexOf(null) >= 0) continue;
+          if (!best || score > best.score) best = { spots: spots, score: score };
+        }
+      });
+      return best;
+    }
+    /* no straight stretch long enough: level, in its own county, close to the line and never across one */
+    function level(c, tight) {
+      var best = null, words = c.name.split(' ');
+      [[c.name], words].forEach(function (rows, two) {
+        var w = Math.max.apply(0, rows.map(function (r) { return r.length; })) * wide, h = rows.length * 13;
+        c.seen.forEach(function (p, i) {
+          var q = c.seen[Math.min(c.seen.length - 1, i + 3)], r = c.seen[Math.max(0, i - 3)], long = Math.hypot(q[0] - r[0], q[1] - r[1]);
+          if (i % 2 || !long || long > step * 9) return;
+          var nx = -(q[1] - r[1]) / long, ny = (q[0] - r[0]) / long;
+          if ((c.mid[0] - p[0]) * nx + (c.mid[1] - p[1]) * ny < 0) { nx = -nx; ny = -ny; }
+          if (unsure(c, p[0], p[1], nx, ny)) return;
+          (tight ? [3, 50, 70, 95, 125] : [5, 12, 22, 34]).forEach(function (gap) {
+            var far = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + gap, x = p[0] + nx * far, y = p[1] + ny * far;
+            if (!open(x, y, w, h, tight) || line(x, y, w, h, 4) < (tight ? 2.5 : 4) || over(x, y, w, h, o.own)) return;
+            for (var s = 8; s < gap; s += 3) if (line(p[0] + nx * s, p[1] + ny * s, 0, 0, 4) < 4) return;
+            var score = rate(x, y, w, h) - gap - two * 4;
+            if (!best || score > best.score) best = { spots: [{ rows: rows, x: x, y: y, w: w, h: h, turn: 0 }], score: score };
+          });
+        });
+      });
+      return best;
+    }
+    function set(at, names) {
+      if (!at) return;
+      at.spots.forEach(function (s, i) { o.put(s.rows.map(function (r) { return r.toUpperCase(); }), s.x, s.y, s.turn); o.taken.push([s.x - s.w / 2, s.y - s.h / 2, s.x + s.w / 2, s.y + s.h / 2]); named[names[i].name] = 1; });
+    }
+    all.sort(function (a, b) { return b.seen.length - a.seen.length; });
+    line = isgSpots(all.map(function (c) { return c.seen; }));
+    all.forEach(function (a, i) { all.slice(i + 1).forEach(function (b) {
+      if (o.only && (o.only.indexOf(a.name) < 0 || o.only.indexOf(b.name) < 0)) return;
+      /* a small map names each county once */
+      if (W < 600 ? named[a.name] || named[b.name] : named[a.name] && named[b.name] && a.seen.length + b.seen.length < 300) return;
+      set(along(a, [a, b]), [a, b]);
+    }); });
+    all.forEach(function (c) { if (!named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0)) set(along(c, [c]) || level(c) || along(c, [c], true) || level(c, true), [c]); });
+    return all.filter(function (c) { return !named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0) && c.seen.length * step > 60; }).map(function (c) { return c.name; });
+  }
   function pen(i) {
     var s = STYLE[i % STYLE.length];
     return { fill: 'none', stroke: '#fff', 'stroke-width': s[1], 'stroke-dasharray': s[0], 'stroke-linecap': s[0] === '0.1 3.6' ? 'round' : 'butt',
@@ -97,6 +191,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       g.__line = h.line;
     });
     var names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none' }, svg);
+    [].forEach.call(svg.querySelectorAll('g.isg-wcn'), function (g) { g.remove(); });
     /* the page's own scripts show their lake names again on phones; one replaced here stays hidden */
     el('style', {}, svg).textContent = '.isg-wl[data-isgoff],.isg-wb[data-isgoff]{visibility:hidden!important}';
     [].forEach.call(svg.querySelectorAll('text.isg-wl--ow,text.isg-wl--mb'), function (t) { t.setAttribute('data-isgoff', ''); });
@@ -144,7 +239,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       svg.__isgLeast = function (w) { return Math.round(many ? Math.max(w * .72, Math.min(w * 1.2, w * span(1) / span(0) / 1.3)) : Math.max(w * .5, Math.min(Math.max(w * .74, 340), w * span(1) / span(0) / 1.75))); };
       if (window.isgLakeFit) window.isgLakeFit();
     })();
-    var shy = [];
+    var shy = [], first = [], lined = (map.cl || []).some(function (c) { return c[1]; });
     var turn = 0, busy = false, next1 = null, cover = null, best = null;
     /* a hard lake is laid out several times. Each try runs on its own so the page never locks up, under a still copy of the last finished map; `done` runs once the map stands */
     return function (done) {
@@ -163,21 +258,22 @@ function isgLakeMapDepth(get, chain, wtm) {
          insanely long"). A map laid out before starts from what won last time and stops if it names as much */
       var order = many ? [0, 1] : [0, 2, 1, 4, 5, 6, 3, 7], began = performance.now(), last = -1;
       if (best) { order.splice(order.indexOf(best[0]), 1); order.unshift(best[0]); }
-      var left = tries.map(function () { return 1e9; }), asks = [[]], keep = [], me = ++turn, still = cover || svg.cloneNode(true);
+      var left = tries.map(function () { return 1e9; }), asks = [[]], wants = [best ? best[2] : []], keep = [], kept = [], me = ++turn, still = cover || svg.cloneNode(true);
       busy = true; next1 = done || next1;
       function step(i) {
         if (me !== turn) return;
         var n = order[i], enough = i > 1 && performance.now() - began > 500 || i === 1 && best && left[last] <= best[1];
         if (i < tries.length && !enough) {
-          shy = asks[i]; left[n] = lay(b, tries[n][0], tries[n][1]); last = n; keep[n] = shy;
+          shy = asks[i]; first = wants[i]; left[n] = lay(b, tries[n][0], tries[n][1]); last = n; keep[n] = shy; kept[n] = first;
+          wants[i + 1] = first.concat((svg.getAttribute('data-lone') || '').split(', ').filter(function (n) { return n && first.indexOf(n) < 0; }));
           /* the next try keeps the prices away from every road this one could not name */
           asks[i + 1] = shy.concat((svg.getAttribute('data-bare') || '').split(', ').filter(function (n) { return n && shy.indexOf(n) < 0; }));
           if (left[n]) {
             lid();
             return setTimeout(function () { step(i + 1); }, 0);
           }
-        } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; if (win !== last) { shy = keep[win]; lay(b, t[0], t[1]); } }
-        n = left.indexOf(Math.min.apply(0, left)); best = [n, left[n]];
+        } else { var win = left.indexOf(Math.min.apply(0, left)), t = tries[win]; if (win !== last) { shy = keep[win]; first = kept[win]; lay(b, t[0], t[1]); } }
+        n = left.indexOf(Math.min.apply(0, left)); best = [n, left[n], kept[n]];
         /* the phone page crops its map from this view each time it fits the first screen */
         svg.__isgFull = home.slice();
         homes.draw();
@@ -216,7 +312,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       var k = b.width / home[2], W = b.width, H = b.height;
       function px(p) { return [(p[0] - home[0]) * k, (p[1] - home[1]) * k]; }
       function all(rs) { return rs.map(function (r) { return r.map(px); }); }
-      var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = [];
+      var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = [], put1 = {};
       var mineWet = isgWithin(mine, W, H), nearWet = isgWithin([].concat.apply([], near.map(function (o) { return o.rings; })), W, H);
       function wet(x, y) { return mineWet(x, y) || nearWet(x, y); }
       names.textContent = '';
@@ -231,7 +327,9 @@ function isgLakeMapDepth(get, chain, wtm) {
         return t;
       }
       /* `at` is the middle of the name the line leads to: the pinch zoom shrinks the name and keeps that end of the line on it */
+      var ties = [];
       function tie(l, at) {
+        ties.push(l);
         var on = l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; });
         var t = el('path', { d: 'M' + on.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), stroke: '#686672', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', fill: 'none', 'class': 'isg-wtie' }, names);
         if (!at) return;
@@ -282,6 +380,26 @@ function isgLakeMapDepth(get, chain, wtm) {
       /* homes for sale first: every name and sign keeps off their prices */
       if (homes.list.length) homes.seat(px, W, H, { taken: [], wet: nearWet, own: mineWet, shy: shy.length && isgSpots([[].concat.apply([], roads.filter(function (r) { return shy.indexOf(r.name) >= 0; }).map(function (r) { return fine(r.p.map(px), 5, true); }))]), paved: isgSpots([[].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return fine(l.map(px), 5, true); }))]) })
         .forEach(function (s) { taken.push(s.r); if (!s.dot) for (var t = 0; t <= 1; t += .25) { var x = s.a[0] + (s.e[0] - s.a[0]) * t, y = s.a[1] + (s.e[1] - s.a[1]) * t; taken.push([x - 4, y - 4, x + 4, y + 4]); } });
+      /* a county the last try had no room for goes in ahead of the roads; the rest take what the other names leave (see the end) */
+      if (window.ISG && ISG.water && ISG.water.labels && lined) ISG.water.labels();
+      if (first.length) counties(first);
+      function counties(only) {
+        if (!lined) return [];
+        var at1 = svg.getBoundingClientRect(), walls = taken.slice(), before;
+        function box(t) { var r = t.getBoundingClientRect(); if (r.width) walls.push([r.left - at1.left, r.top - at1.top, r.right - at1.left, r.bottom - at1.top]); }
+        [].forEach.call(svg.querySelectorAll('text.isg-wl--zn,text.isg-wl--co'), function (t) { t.style.display = ''; box(t); });
+        if (!only) {
+          [].forEach.call(names.querySelectorAll('text.isg-wrn'), box);
+          ties.forEach(function (l) { for (var i = 1; i < l.length; i++) for (var s = 0; s <= 1; s += .05) { var x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * s, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * s; walls.push([x - 1, y - 1, x + 1, y + 1]); } });
+        }
+        before = walls.length;
+        var none = countyNames({ map: map, px: px, W: W, H: H, taken: walls, own: mineWet, near: nearWet, only: only, named: put1, put: function (rows, x, y, turn) {
+          var t = write(rows, x, y, 10.5, { fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' });
+          if (turn) t.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + t.getAttribute('x') + ' ' + t.getAttribute('y') + ')');
+        } });
+        taken = taken.concat(walls.slice(before));
+        return none;
+      }
       /* highway badges: on their own road, in view, never over water */
       var lost = [];
       badges.forEach(function (g) {
@@ -396,14 +514,39 @@ function isgLakeMapDepth(get, chain, wtm) {
         var t = write(n.rows || [n.name], x, y, n.size || type, { fill: wet(x, y) ? '#33343f' : '#686672', 'class': 'isg-wrn' });
         t.setAttribute('transform', 'rotate(' + (Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI).toFixed(1) + ' ' + t.getAttribute('x') + ' ' + t.getAttribute('y') + ')');
       });
+      var lone = counties();
+      svg.setAttribute('data-lone', lone.join(', '));
       svg.setAttribute('data-bare', got.bare.concat(missed, lost).join(', '));
-      return got.bare.length * 2 + missed.length + lost.length;
+      /* a county that would not fit on an empty map is only a sliver of this view, and is let go */
+      var slim = lone.length ? countyNames({ map: map, px: px, W: W, H: H, taken: [], own: mineWet, near: nearWet, only: lone, put: function () {} }) : [];
+      return got.bare.length * 2 + missed.length + lost.length + (lone.length - slim.length) * 40;
     }
   }
   /* a lake page with no depth map yet, or no roads: the homes stand on the page's own map, clear of its names and signs */
   function plain(svg, map, homes) {
-    var lastW = 0, lastV = '', n = 0;
-    return function (done) { put(); if (typeof done === 'function') done(); };
+    var lastW = 0, lastV = '', n = 0, names = null, wasW = 0, wasH = 0, wasT = -1;
+    return function (done) { counties(); put(); if (typeof done === 'function') done(); };
+    /* placed on the view at rest only: a pinch zoom scales them where they stand */
+    function counties() {
+      var b = svg.getBoundingClientRect(), m = svg.getScreenCTM(), reset = svg.parentNode.querySelector('.isg-wi__reset'), towns = svg.querySelectorAll('text.isg-wl--zn').length;
+      if (b.width < 100 || !m || !(map.cl || []).some(function (c) { return c[1]; }) || (reset && reset.style.display !== 'none') || (Math.abs(b.width - wasW) < 2 && Math.abs(b.height - wasH) < 2 && towns === wasT)) return;
+      wasW = b.width; wasH = b.height; wasT = towns;
+      [].forEach.call(svg.querySelectorAll('g.isg-wcn'), function (g) { g.remove(); });
+      if (!names) names = el('g', { 'pointer-events': 'none' }, svg);
+      names.textContent = '';
+      if (window.ISG && ISG.water && ISG.water.labels) ISG.water.labels();
+      function px(p) { return [p[0] * m.a + m.e - b.left, p[1] * m.d + m.f - b.top]; }
+      function on(list, at) { return isgWithin([].concat.apply([], list.map(function (o) { return rings(o[at]); })).map(function (r) { return r.map(px); }), b.width, b.height); }
+      var lone = countyNames({ map: map, px: px, W: b.width, H: b.height, own: on(map.mb, 3), near: on(map.ow, 2),
+        taken: [].map.call(svg.querySelectorAll('text, g.isg-wb'), function (t) { var r = t.getBoundingClientRect(); return [r.left - b.left, r.top - b.top, r.right - b.left, r.bottom - b.top]; }).filter(function (r) { return r[2] > r[0]; }),
+        put: function (rows, x, y, turn) {
+          var X = (x + b.left - m.e) / m.a, Y = (y + b.top - m.f) / m.d, t = el('text', { x: X, y: Y, 'text-anchor': 'middle', 'font-family': 'Roboto, sans-serif', 'font-size': 10.5 / m.a, fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' }, names);
+          rows.forEach(function (r, i) { el('tspan', { x: X, dy: (i ? 1.1 : .35 - (rows.length - 1) * .55) + 'em' }, t).textContent = r; });
+          t.__isgb = [10.5 / m.a, 0];
+          if (turn) t.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + X + ' ' + Y + ')');
+        } });
+      svg.setAttribute('data-lone', lone.join(', '));
+    }
     function put() {
       var b = svg.getBoundingClientRect(), m = svg.getScreenCTM(), v = svg.getAttribute('viewBox');
       if (b.width < 100 || !m || !homes.list.length || (Math.abs(b.width - lastW) < 2 && v === lastV && n === homes.list.length)) return;
