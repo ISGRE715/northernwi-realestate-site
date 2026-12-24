@@ -1,5 +1,5 @@
 // Loading test in a normal tab, no scripted reads of the site: `base` in sessionStorage is the page's code (see loading-order.md). mk(commit, depth file) writes `neu`; go(key) runs one.
-window.mk=async function(C,D){var S=sessionStorage,G='https://cdn.jsdelivr.net/gh/kj7dvj2k/northernwi-realestate-site@'+C+'/',get=async function(p){return (await fetch(G+p)).text()};
+window.mk=async function(C,D){var S=sessionStorage,G='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@'+C+'/',get=async function(p){return (await fetch(G+p)).text()};
 var g=await Promise.all(['src/lake-first/isg-lake-first.html','src/lake-first/isg-lake-early.html','src/area-hold/isg-area-hold-2026-12-24d.html','src/wait/isg-wait.html','src/area-hold/isg-area-rest-css.html'].map(get)),x=S.getItem('base'),n=[];
 function sw(a,b){n.push(x.split(a).length-1);x=x.replace(a,function(){return b})}
 sw('<style id="isg-prefit-css">',g[3]+g[4]+'<style id="isg-prefit-css">');

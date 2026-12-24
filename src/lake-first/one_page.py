@@ -31,7 +31,7 @@ swaps=[
  ['isg-prefit-js',SHOW,SHOW+' if (window.ISG_LF) window.__isgPrefit = show;'],
  ['isg-lake-fold',LOAD,LOAD+"if(window.ISG_LF)document.addEventListener('isg-fit',fit);"],
  ['isg-lake-fold',EYE,EYE+"var nt=window.ISG_LF&&col.querySelector('.isg-stats__note');if(nt)nt.textContent=nt.textContent.split(' Median sold prices.').join('');"],
- ['isg-depth',J,J+" if (window.ISG_LF) s.src = 'https://cdn.jsdelivr.net/gh/kj7dvj2k/northernwi-realestate-site@%s/js/%s';"%(commit,depth)],
+ ['isg-depth',J,J+" if (window.ISG_LF) s.src = 'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@%s/js/%s';"%(commit,depth)],
 ]
 os.makedirs(R+'one-page',exist_ok=True)
 for k,v in blocks.items():

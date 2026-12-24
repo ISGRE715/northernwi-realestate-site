@@ -17,7 +17,7 @@ if sys.argv[1]!='html':
             if m:
                 open(f'lake-first/{m[1]}.js','w').write('window.__isgLakeRec='+json.dumps({'base':base,'path':path,'rec':rec,'up':next((c[:2] for c in chains if int(m[1]) in c[2]),None)},separators=(',',':'),ensure_ascii=False)+';\n'); n+=1
     print(n,'records for',base); sys.exit()
-at='https://cdn.jsdelivr.net/gh/kj7dvj2k/northernwi-realestate-site@'+sys.argv[2]+'/lake-first/'
+at='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@'+sys.argv[2]+'/lake-first/'
 name="(location.pathname.match(new RegExp('^/wi/[^/]+-([0-9]{5,})/?$'))||[])[1]"
 head='<script id="isg-lake-first">/* Lake pages (2026-12-24, Alex: the page first, never blank until all is in): the lake\'s own record is asked for at once, not after the whole page is read. Built by src/lake-first/build.py */(function(){var n='+name+';if(!n){return;}var s=document.createElement("script");s.src="'+at+'"+n+".js";document.head.appendChild(s);})();</script>'
 early='<script id="isg-lake-early">/* If the record is not here yet, wait for it: it is a few KB and already on its way */(function(){var n='+name+''';if(n&&window.ISG&&ISG.water&&!window.__isgLakeRec){document.write('<scr'+'ipt src="'''+at+''''+n+'.js"></scr'+'ipt>');}})();</script>'''
