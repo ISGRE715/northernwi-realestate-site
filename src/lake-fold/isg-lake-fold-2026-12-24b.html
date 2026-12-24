@@ -214,8 +214,8 @@ html.isg-ldesk .isg-lfmore.on{display:inline-block;background:none;border:0;bord
     var w=P.hm.getBoundingClientRect().width,H=window.innerHeight,sy=window.scrollY;
     if(!P.svg.__isgFull){P.svg.__isgFull=P.svg.getAttribute('viewBox').split(' ').map(Number);}
     var nd=P.svg.__isgLeast?P.svg.__isgLeast(w):need(P,w),lo=Math.max(Math.round(w*0.5),nd),hi=Math.max(lo,Math.round(w*0.8)),want=Math.max(lo,w*0.66);
-    /* a tall lake asks for a taller map; it gives up to 15% of that, or takes up to the full width, so a whole paragraph and the arrow still end the first screen (2026-12-24) */
-    if(P.svg.__isgLeast){lo=Math.max(Math.round(w*0.5),Math.round(nd*0.85));hi=Math.max(hi,Math.round(w));}
+    /* a tall lake asks for a taller map; it gives up to 30% of that, or takes up to the full width, so a whole paragraph and the arrow still end the first screen (2026-12-24) */
+    if(P.svg.__isgLeast){lo=Math.max(Math.round(w*0.5),Math.round(nd*0.7));hi=Math.max(hi,Math.round(w));}
     var ps=[].slice.call(P.x.querySelectorAll('.cbl__text p'));
     fsz(ps,0);
     var base=parseFloat(getComputedStyle(ps[0]).fontSize)||17,best=null;
