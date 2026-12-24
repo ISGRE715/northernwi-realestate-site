@@ -174,7 +174,6 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 body .isg-sec .isg-cmtabs:after{content:"";position:absolute;left:0;bottom:0;width:var(--w,0);height:2px;background:#000;transform:translateX(var(--x,0));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)}
 body .isg-sec .isg-cmtabs button{transition:color .2s}
 body .isg-sec .isg-cmtabs button.is-on{box-shadow:none}
-body .isg-sec .isg-cmtabs.is-over{z-index:90}
 .is-veil > .isg-cmhost{transition:opacity .34s;pointer-events:none}
 .is-veil.is-thin > .isg-cmhost{opacity:0!important}
 .isg-cmarea.is-veil > .isg-cmhost{z-index:58}
