@@ -2391,11 +2391,11 @@ function isgLakeBig(svg, o) {
       if (t !== g.__lbz) g.setAttribute('transform', g.__lbz);
     });
     [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
-      var q = p.__isgtie; if (!q) return;
+      var q = p.__isgtie; if (!q || p.closest('.isg-wgone')) return;
       p.setAttribute('d', 'M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * zr, q.at[1] + (e[1] - q.at[1]) * zr] : e; }).map(function (e) { return e[0].toFixed(1) + ' ' + e[1].toFixed(1); }).join('L'));
     });
     [].forEach.call(svg.querySelectorAll('text'), function (t) {
-      if (t.parentNode.getAttribute('class') === 'isg-wb') return;
+      if (t.parentNode.getAttribute('class') === 'isg-wb' || t.closest('.isg-wgone')) return;   /* names on their way out stay as they were */
       /* a depth's number is written for the zoom it was placed at */
       if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] + 'px'; return; }
       if (!t.__isgb) { var c = getComputedStyle(t); t.__isgb = [parseFloat(c.fontSize) || 0, parseFloat(c.strokeWidth) || 0]; }
