@@ -9,7 +9,7 @@ def once(s, old, new):
 s = pathlib.Path(sys.argv[1]).read_text(encoding='utf8')
 # r = screen px per map unit; two dots sit 24 px apart, three or more on a ring with 22 px between neighbours; west to east, left to right
 s = once(s, 'p.addEventListener("mouseenter",function(){ie(e.gs,p)});p.addEventListener("mouseleave",function(){te()})',
-  'var g=i<3?12:Math.max(14,11/Math.sin(Math.PI/i)),z=(g+11)/r,q=i<3?11/r:z,v=a("rect",{class:"isg-gcl__h",x:e.x-z,y:e.y-q,width:2*z,height:2*q},n),k=0;'
+  'var g=i<3?12:Math.max(14,11/Math.sin(Math.PI/i)),z=(g+11)/r,q=i<3?11/r:z,v=a("rect",{class:"isg-gcl__h",fill:"transparent",x:e.x-z,y:e.y-q,width:2*z,height:2*q},n),k=0;'
   'var b=e.gs.slice().sort(function(e,t){return e[0]-t[0]}).map(function(t,o){var s=i<3?(o?0:Math.PI):Math.PI+o*2*Math.PI/i,l=a("g",{class:"isg-gcl__m"},n);'
   'l.style.setProperty("--x",(Math.cos(s)*g/r).toFixed(2)+"px");l.style.setProperty("--y",(Math.sin(s)*g/r).toFixed(2)+"px");return u(t,e.x,e.y,l)});'
   'var y=function(e){clearTimeout(k);n.classList.toggle("is-open",e)},m=function(){clearTimeout(k);k=setTimeout(function(){if(Z&&Z.classList.contains("is-on")&&e.gs.indexOf(O)>-1){m();return}y(false)},260)};'
@@ -22,6 +22,11 @@ s = once(s, '.isg-gpt:hover .isg-gpt__c,.isg-gpt.is-on .isg-gpt__c{fill:#ffffff}
   '.isg-gcl__m{opacity:0;pointer-events:none;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .1s}'
   '.isg-gcl.is-open .isg-gcl__m{opacity:1;pointer-events:auto;transform:translate(var(--x),var(--y))}'
   '.isg-gcl .isg-gpt--n{transition:opacity .1s .12s}.isg-gcl.is-open .isg-gpt--n{opacity:0;pointer-events:none;transition:opacity .08s}'
+  # on dark water the near black of a pointed-at dot would vanish, so here it grows and keeps its color
+  '.isg-gcl .isg-gcl__m .isg-gpt.isg-gpt>.isg-gpt__d{transition:transform .12s}.isg-gcl .isg-gcl__m .isg-gpt.isg-gpt:is(:hover,.is-on)>.isg-gpt__d{fill:var(--isg-bub,#EF9F27);transform:scale(1.75)}'
+  '.isg-gcl .isg-gcl__m .isg-gpt.isg-gpt.is-held:is(:hover,.is-on)>.isg-gpt__d{fill:var(--isg-bub-held,#283362)}'
   '@media (prefers-reduced-motion:reduce){.isg-gcl__m,.isg-gcl .isg-gpt--n{transition:none !important}}')
+# a tap on the number splits it too, never the old list
+s = once(s, 't.classList.add("is-on");ie(t.__gs,t);', 'if(t.__gs.length>1){t.parentNode.classList.add("is-open")}else{t.classList.add("is-on");ie(t.__gs,t)}')
 out = pathlib.Path(sys.argv[2]) / ('isg-water-%s.min.js' % hashlib.sha256(s.encode()).hexdigest()[:8])
 out.write_text(s, encoding='utf8'); print(out, len(s))
