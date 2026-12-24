@@ -2474,8 +2474,9 @@ function isgChainLink(id) {
     p.appendChild(a);
     box.parentNode.insertBefore(p, box.nextSibling);
   }
-  if (!c) return;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+  /* the page hold (src/area-hold) waits for this line, or its words would show and then move down */
+  function done() { if (c) put(); window.__isgLakeTop = 1; document.dispatchEvent(new Event('isg-lake-top')); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', done); else done();
 }
 /* Reads a street address into parts, so Road and RD, or County Road G and Cty Rd G, are one. Copied from src/listing-dup/match.js; change both together. */
 var isgAddr = (function () {
