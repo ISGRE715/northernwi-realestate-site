@@ -177,9 +177,11 @@ function isgCommunityMap(host, data, feed, state_sales) {
   function peek(b) {
     clearTimeout(bye); if (b === held) return; held = b; pop.classList.toggle('is-on', !!b); if (!b) return;
     flag(null); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b.x) : ''; if (!pop.firstChild) { held = null; return pop.classList.remove('is-on'); }
-    var w = pop.offsetWidth, h = pop.offsetHeight, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= H - 8 ? down : null, x = b.at[0] - w / 2;
-    if (y === null) { y = Math.max(8, Math.min(H - h - 8, b.at[1] - h / 2)); x = b.at[0] + (b.at[0] < W / 2 ? 38 : -38 - w); }
-    pop.style.transform = 'translate(' + Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px,' + Math.round(y) + 'px)';
+    /* a map shorter than the card (small phones) shows the whole card a little smaller, never cut off */
+    var k = Math.min(1, (H - 8) / pop.offsetHeight), edge = k < 1 ? 4 : 8;
+    var w = pop.offsetWidth * k, h = pop.offsetHeight * k, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= H - 8 ? down : null, x = b.at[0] - w / 2;
+    if (y === null) { y = Math.max(edge, Math.min(H - h - edge, b.at[1] - h / 2)); x = b.at[0] + (b.at[0] < W / 2 ? 38 : -38 - w); }
+    pop.style.transform = 'translate(' + Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px,' + Math.round(y) + 'px)' + (k < 1 ? ' scale(' + k.toFixed(3) + ')' : '');
   }
   /* the card has its own View Listing button, so the pointer gets time to cross to it and the card stays while the pointer is on it */
   function leave() { clearTimeout(bye); bye = setTimeout(function () { peek(null); }, 300); }

@@ -166,7 +166,7 @@ body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height
 /* the bubble's look belongs to the shared map standard (.isg-bub): colors, corners and size are never set here */
 .isg-cm__pins a.isg-cm__pin{position:absolute;transform:translate(-50%,-50%)}
 .isg-cm__pins a.isg-cm__pin:after{content:"";position:absolute;inset:-9px}
-.isg-cm__pop{position:absolute;left:0;top:0;z-index:5;visibility:hidden}
+.isg-cm__pop{position:absolute;left:0;top:0;transform-origin:0 0;z-index:5;visibility:hidden}
 .isg-cm__pop.is-on{visibility:visible}
 /* the site holds the street map back until it has finished; the lots do not wait for it */
 .isg-heromap.isg-hmw:not(.is-thin) > .isg-cmhost{opacity:1!important}
