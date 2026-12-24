@@ -3,7 +3,7 @@ const B=require('./bench.js');const SZ=[[320,568],[360,640],[375,667],[390,844],
 const part=+process.argv[2],of=+process.argv[3];
 (async()=>{const b=await B.launch();for(let i=part;i<SZ.length;i+=of){const [w,h]=SZ[i];const p=await B.open({browser:b,w,h,wait:2500});let o=[w+'x'+h],bad=[];
  const st=()=>p.evaluate(()=>{const m=document.querySelector('.isg-maplist-map'),r=m.getBoundingClientRect(),M=m.querySelector('.isg-maplist-pin').__map;return {f:m.__isgtapfs,b:Math.round(r.bottom+scrollY),w:Math.round(r.width),leg:!!m.querySelector('.isg-maplegend')&&getComputedStyle(m.querySelector('.isg-maplegend')).display,z:M.getZoom().toFixed(3),lng:M.getCenter().lng.toFixed(4),co:M.getCooperativeGestures(),par:m.parentElement.className,y:scrollY}});
- await p.evaluate(()=>{const e=document.querySelector('.isg-heromap'),r=e.getBoundingClientRect();if(r.bottom>innerHeight)e.scrollIntoView({block:'center'})});await p.waitForTimeout(200);
+ await p.evaluate(()=>{const e=document.querySelector('.isg-heromap'),r=e.getBoundingClientRect();if(r.bottom>innerHeight)e.scrollIntoView({block:'center',behavior:'instant'})});await p.waitForTimeout(900);
  const a=await st();const r=await p.evaluate(()=>{const q=document.querySelector('.isg-heromap').getBoundingClientRect();return [q.x+q.width*.62,Math.min(innerHeight-20,Math.max(80,q.y+q.height*.8))]});
  await p.touchscreen.tap(...r);await p.waitForTimeout(700);const open=await p.evaluate(()=>!!document.querySelector('.cmf.is-on'));o.push('fits='+(a.b<=h+1),'flag='+a.f,'open='+open);
  if(!!a.f!==open)bad.push('flag/tap differ');if((a.leg==='none')!==open)bad.push('legend '+a.leg);
