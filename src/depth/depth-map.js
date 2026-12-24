@@ -696,7 +696,8 @@ function isgDepthMap(host, data, home, address, room) {
     marks.forEach(function (k) { var b = k[1], x = X(k[0]), y = Y(k[0]); walls.push([x - b[0] - 3, y - b[1] - 3, x + b[2] + 3, y + b[3] + 3]); });
     walls = walls.concat(nameBoxes);
     var shore = [].concat.apply([], COAST.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 4); }));
-    var rims = [].concat.apply([], next.map(function (n) { return dense(n.ring.map(function (p) { return [X(p), Y(p)]; }), 5); }));
+    var rims = [].concat.apply([], next.map(function (n) { return dense(n.ring.map(function (p) { return [X(p), Y(p)]; }), 5); }))
+      .concat([].concat.apply([], TROUT.filter(function (t) { return !t[2]; }).map(function (t) { return dense(t[1].map(function (p) { return [X(p), Y(p)]; }), 5, true); })));   /* and the trout streams beside a river */
     function pixels(r) { return r.map(function (p) { return [X(p), Y(p)]; }); }
     /* a numbered or lettered highway carries its sign, the same as on the area guide maps: a box for a county highway, a pill for a state or US one (Alex 2026-12-22) */
     /* the layout that won was worked out once already: its names and signs are taken over, not looked for again */
