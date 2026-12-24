@@ -19,12 +19,19 @@ r('if(d.length<2){return}var C=document.createElement("div");C.className="isg-st
   'var F=[c.length?"Sales in the last "+l+" months.":n.length?"MLS sales on record.":"",has("Median")?"Median sold prices.":"",has("New")?"New listings in the last 90 days.":""].filter(Boolean).join(" ");'
   'var J=function(){'
   'if(d.length<2&&s){var X=(e.querySelector(".cbl__text")||e).textContent.replace(/,/g,""),q=function(t){var e=X.match(t);return e&&Number(e[1]).toLocaleString("en-US")};'
-  'var Y=[["Acres",q(/([0-9.]+) acres/)],["Deepest point",q(/([0-9.]+) feet at (?:the|its) deepest/)||q(/deepest water is ([0-9.]+) feet/)],["Average depth",q(/averages ([0-9.]+) feet/)],["Miles of shoreline",q(/([0-9.]+) miles? of shoreline/)]].filter(function(t){return t[1]}).map(function(t){return/epth|eepest/.test(t[0])?[t[0],t[1]+" ft"]:t});'
+  'var Y=[["Acres",q(/([0-9.]+) acres/)],["Deepest point",q(/([0-9.]+) feet at (?:the|its) deepest/)||q(/deepest water is ([0-9.]+) feet/)],["Average depth",q(/averages ([0-9.]+) feet/)],["Shoreline",q(/([0-9.]+) miles? of shoreline/)]].filter(function(t){return t[1]}).map(function(t){return t[0]==="Acres"?t:[t[0],t[1]+(t[0]==="Shoreline"?" mi":" ft")]});'
   'if(d.length+Y.length>1){d=d.concat(Y);F="Lake facts from the Wisconsin DNR."}}'
   'if(d.length<2){return}var C=document.createElement("div");C.className="isg-stats";')
-# a month and year stays on one line on a phone
-r('n.className="isg-stat__v";n.textContent=t[1];L.appendChild(i);', 'n.className="isg-stat__v"+(t[1].length>7?" isg-stat__v--long":"");n.textContent=t[1];L.appendChild(i);')
-r('.isg-stats .isg-stat__v{font-size:28px;letter-spacing:1px;}', '.isg-stats .isg-stat__v{font-size:28px;letter-spacing:1px;}.isg-stats .isg-stat__v--long{font-size:20px;letter-spacing:0;line-height:28px;white-space:nowrap;}')
+# phones: every value on one line and all at one size, the largest that fits the narrowest cell, so the cells match and the lines meet
+r('var B=function(){var t=[].slice.call(C.querySelectorAll(".isg-stat"));t.forEach(function(t){t.style.width="auto"});',
+  'var W=0;var B=function(){W=C.clientWidth;var t=[].slice.call(C.querySelectorAll(".isg-stat"));t.forEach(function(t){t.style.width="auto"});'
+  'var Q=t.reduce(function(e,t){var c=t.parentNode,g=getComputedStyle(c),p=parseFloat(g.paddingLeft)+parseFloat(g.paddingRight);return Math.min(e,c.clientWidth-Math.max(p,10))},9999);'
+  '[["isg-stat__v",14],["isg-stat__k",8]].forEach(function(o){var l=[].slice.call(C.querySelectorAll("."+o[0]));'
+  'var x=function(){return l.reduce(function(e,t){var L=document.createRange();L.selectNodeContents(t);return Math.max(e,L.getBoundingClientRect().width)},0)};'
+  'l.forEach(function(t){t.style.fontSize=t.style.letterSpacing=""});if(Q<20||x()<=Q){return}'
+  'l.forEach(function(t){t.style.letterSpacing="0"});var w=x();if(w>Q){var z=Math.max(o[1],Math.floor(parseFloat(getComputedStyle(l[0]).fontSize)*Q/w*2)/2);l.forEach(function(t){t.style.fontSize=z+"px"})}});')
+r('window.addEventListener("resize",B);if(document.fonts&&', 'window.addEventListener("resize",B);if(window.ResizeObserver){new ResizeObserver(function(){if(C.clientWidth!==W){B()}}).observe(C)}if(document.fonts&&')
+r('.isg-stat__v{display:block;font-family:Manrope', '.isg-stats .isg-stat__v{white-space:nowrap;}.isg-stat__v{display:block;font-family:Manrope')
 r('k.textContent=' + note + ';', 'k.textContent=F;')
 r('if(document.fonts&&document.fonts.ready){document.fonts.ready.then(B)}f()})},500)}function N()',
   'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(B)}f()};'
