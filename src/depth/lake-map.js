@@ -290,7 +290,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       names = z.names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none', style: 'opacity:0' }, svg);
       z.undo = function () { names = old; home = rest; homes.at = at; z.names.remove(); };
       isgSteps(lay(b, 1, 12, z), function () {
-        var was = spots(old, at), fresh = homes.at;
+        var was = stands(old, at), fresh = homes.at;
         zoomed = null; home = rest; ref = v[2];
         z.then.forEach(function (f) { f(); });
         gone(old); names.style.opacity = ''; homes.at = fresh; homes.draw();
@@ -300,10 +300,10 @@ function isgLakeMapDepth(get, chain, wtm) {
     near.drop = function () { if (zoomed) { turn++; zoomed.undo(); zoomed = null; } };
     run.near = near; run.drop = near.drop;
     /* back to the whole view: the names it had, gliding from where they stand now */
-    run.home = function (k, placed) { near.drop(); var old = names, was = spots(old, homes.at); run.back(k); svg.appendChild(old); gone(old); placed(); glide(was, old); };
+    run.home = function (k, placed) { near.drop(); var old = names, was = stands(old, homes.at); run.back(k); svg.appendChild(old); gone(old); placed(); glide(was, old); };
     function gone(g) { g.setAttribute('class', 'isg-wgone'); }
     /* where everything written on the map stands, by what it says */
-    function spots(g, at) {
+    function stands(g, at) {
       var o = {};
       function add(key, e, turn, html) { var r = e.getBoundingClientRect(); if (r.width && !o[key]) o[key] = { e: e, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, turn: turn || 0, html: html }; }
       [].forEach.call(g.querySelectorAll('text'), function (t) { var a = /rotate\((-?[\d.]+)/.exec(t.getAttribute('transform') || ''); add(t.textContent.replace(/ /g, ''), t, a && +a[1]); });
@@ -314,7 +314,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     /* a name seen before moves to its new place, a new one comes in, one that is no longer needed goes out */
     function glide(was, old) {
       if (!svg.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { old.remove(); return; }
-      var now = spots(names, homes.at), k = svg.getScreenCTM().a, how = { duration: 340, easing: 'cubic-bezier(.3,.7,.2,1)' };
+      var now = stands(names, homes.at), k = svg.getScreenCTM().a, how = { duration: 340, easing: 'cubic-bezier(.3,.7,.2,1)' };
       function come(e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }
       Object.keys(now).forEach(function (key) {
         var n = now[key], w = was[key], u = n.html ? 1 : k;

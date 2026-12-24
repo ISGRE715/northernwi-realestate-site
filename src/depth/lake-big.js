@@ -80,9 +80,10 @@ function isgLakeBig(svg, o) {
   function room() {
     var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
     if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
-    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, least = Math.min(520, r.height - strip);
-    /* scrolled too far down, or too low on a short screen: the page comes along so the whole map is in view */
-    if (r.top < under || tall < least) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
+    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, most = Math.min(innerHeight - under - strip - 20, r.width * .9);
+    /* scrolled too far down, or an ordinary monitor, where the page's header would cost the map a good part of its height: the page comes along, so the map has
+       the whole window and all of it is in view (Alex 2026-12-24: "consider whether or not that aspect ratio is actually going to fit on most monitors") */
+    if (r.top < under || most - tall > 50) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
     return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift };
   }
   function seat(at) {
@@ -129,7 +130,8 @@ function isgLakeBig(svg, o) {
     full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && large.w === at.w && large.h === at.h) o.back(large.k); else o.fresh();
     write(full.slice()); sizes(1);
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
-    if (Math.abs(at.shift) > 2) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
+    small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
+    if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
     if (calm()) { settle(); return; }
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
   }
@@ -141,6 +143,8 @@ function isgLakeBig(svg, o) {
     clearTimeout(rest); o.drop(); away = false;
     if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
     svg.__isgHold = true; goal = null; naming = loose = false; names(false);
+    /* the page goes back to where it was, unless the visitor has moved it since */
+    if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: now || calm() ? 'auto' : 'smooth' });
     if (now || calm()) return put();
     var was = cur.slice(); write(full.slice()); sizes(1);
     glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);

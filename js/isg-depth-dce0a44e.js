@@ -1689,7 +1689,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       names = z.names = el('g', { 'class': 'isg-wnm', 'pointer-events': 'none', style: 'opacity:0' }, svg);
       z.undo = function () { names = old; home = rest; homes.at = at; z.names.remove(); };
       isgSteps(lay(b, 1, 12, z), function () {
-        var was = spots(old, at), fresh = homes.at;
+        var was = stands(old, at), fresh = homes.at;
         zoomed = null; home = rest; ref = v[2];
         z.then.forEach(function (f) { f(); });
         gone(old); names.style.opacity = ''; homes.at = fresh; homes.draw();
@@ -1699,10 +1699,10 @@ function isgLakeMapDepth(get, chain, wtm) {
     near.drop = function () { if (zoomed) { turn++; zoomed.undo(); zoomed = null; } };
     run.near = near; run.drop = near.drop;
     /* back to the whole view: the names it had, gliding from where they stand now */
-    run.home = function (k, placed) { near.drop(); var old = names, was = spots(old, homes.at); run.back(k); svg.appendChild(old); gone(old); placed(); glide(was, old); };
+    run.home = function (k, placed) { near.drop(); var old = names, was = stands(old, homes.at); run.back(k); svg.appendChild(old); gone(old); placed(); glide(was, old); };
     function gone(g) { g.setAttribute('class', 'isg-wgone'); }
     /* where everything written on the map stands, by what it says */
-    function spots(g, at) {
+    function stands(g, at) {
       var o = {};
       function add(key, e, turn, html) { var r = e.getBoundingClientRect(); if (r.width && !o[key]) o[key] = { e: e, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, turn: turn || 0, html: html }; }
       [].forEach.call(g.querySelectorAll('text'), function (t) { var a = /rotate\((-?[\d.]+)/.exec(t.getAttribute('transform') || ''); add(t.textContent.replace(/ /g, ''), t, a && +a[1]); });
@@ -1713,7 +1713,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     /* a name seen before moves to its new place, a new one comes in, one that is no longer needed goes out */
     function glide(was, old) {
       if (!svg.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { old.remove(); return; }
-      var now = spots(names, homes.at), k = svg.getScreenCTM().a, how = { duration: 340, easing: 'cubic-bezier(.3,.7,.2,1)' };
+      var now = stands(names, homes.at), k = svg.getScreenCTM().a, how = { duration: 340, easing: 'cubic-bezier(.3,.7,.2,1)' };
       function come(e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }
       Object.keys(now).forEach(function (key) {
         var n = now[key], w = was[key], u = n.html ? 1 : k;
@@ -2424,9 +2424,10 @@ function isgLakeBig(svg, o) {
   function room() {
     var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
     if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
-    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, least = Math.min(520, r.height - strip);
-    /* scrolled too far down, or too low on a short screen: the page comes along so the whole map is in view */
-    if (r.top < under || tall < least) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
+    var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, most = Math.min(innerHeight - under - strip - 20, r.width * .9);
+    /* scrolled too far down, or an ordinary monitor, where the page's header would cost the map a good part of its height: the page comes along, so the map has
+       the whole window and all of it is in view (Alex 2026-12-24: "consider whether or not that aspect ratio is actually going to fit on most monitors") */
+    if (r.top < under || most - tall > 50) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
     return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift };
   }
   function seat(at) {
@@ -2473,7 +2474,8 @@ function isgLakeBig(svg, o) {
     full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && large.w === at.w && large.h === at.h) o.back(large.k); else o.fresh();
     write(full.slice()); sizes(1);
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
-    if (Math.abs(at.shift) > 2) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
+    small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
+    if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
     if (calm()) { settle(); return; }
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
   }
@@ -2485,6 +2487,8 @@ function isgLakeBig(svg, o) {
     clearTimeout(rest); o.drop(); away = false;
     if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); put(); } return; }
     svg.__isgHold = true; goal = null; naming = loose = false; names(false);
+    /* the page goes back to where it was, unless the visitor has moved it since */
+    if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: now || calm() ? 'auto' : 'smooth' });
     if (now || calm()) return put();
     var was = cur.slice(); write(full.slice()); sizes(1);
     glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
