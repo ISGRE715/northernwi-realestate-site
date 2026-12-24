@@ -1,0 +1,128 @@
+<script id="isg-lead-capture">
+/* isg-lead-capture 2026-12-23a */
+(function(){
+  if (window.__isgLC) return; window.__isgLC = 1;
+  var HOOK = "__ISG_HOOK__";
+  var TEST = /isg_lc_test=1/.test(location.search) || localStorage.getItem("isg_lc_test") === "1";
+  function J(v){ try { return JSON.stringify(v); } catch (e) { return "{}"; } }
+  function P(t){ if (!t) return null; if (typeof t === "object") return t; try { return JSON.parse(t); } catch (e) {} try { var o = {}; new URLSearchParams(String(t)).forEach(function(v, k){ o[k] = v; }); return o; } catch (e) { return null; } }
+  function ls(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, J(v)); } catch (e) { return null; } }
+  var ft = ls("isg_ft");
+  if (!ft) {
+    var q = new URLSearchParams(location.search), utm = {};
+    ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(function(k){ if (q.get(k)) utm[k] = q.get(k); });
+    if (q.get("gclid") && !utm.utm_source) { utm.utm_source = "google"; utm.utm_medium = "cpc"; }
+    ft = { landing: location.href.split("#")[0], referrer: document.referrer || "", utm: utm, at: new Date().toISOString() };
+    ls("isg_ft", ft);
+  }
+  function me(u){
+    if (!u || typeof u !== "object") return;
+    var em = u.account || u.email || u.emailAddress, ph = u.phoneNumber || u.phone;
+    if (!em && !ph) return;
+    var cur = ls("isg_me") || {};
+    ["firstName","lastName"].forEach(function(k){ if (u[k]) cur[k] = u[k]; });
+    if (em) cur.account = em; if (ph) cur.phoneNumber = ph;
+    ls("isg_me", cur);
+  }
+  function findUser(o, d){
+    if (!o || typeof o !== "object" || d > 4) return null;
+    if ((o.account || o.email) && (o.firstName || o.leadUserId || o.phoneNumber)) return o;
+    for (var k in o) { var r = findUser(o[k], d + 1); if (r) return r; }
+    return null;
+  }
+  function gaLead(name){ try { if (window.gtag) window.gtag("event", "generate_lead", { form_name: name, page_location: location.href.split("?")[0] }); } catch (e) {} }
+  function send(kind, payload, extra){
+    var b = { kind: kind, site: location.hostname, pageUrl: location.href, pageTitle: document.title, ts: new Date().toISOString(), payload: payload || {}, visitor: ls("isg_me") || {}, firstTouch: ft, test: TEST };
+    for (var k in (extra || {})) b[k] = extra[k];
+    if (TEST) b.payload.question = "[TEST - DELETE] " + (b.payload.question || "");
+    var out = Promise.reject(); out.catch(function(){});
+    try { out = fetch(HOOK, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body: J(b) }); out.catch(function(){}); } catch (e) {}
+    gaLead(b.formName || kind);
+    return out;
+  }
+  var LST = null;
+  /* the MLS feed writes -1 for unknown, as on land */
+  function some(n){ return Number(n) > 0 ? n : undefined; }
+  function listing(){
+    var id = (window.__loftyCurrentListing__ || {}).listingId || (location.pathname.split("/")[2] || "");
+    if (!id || !/listing-detail|sold-listing/.test(location.pathname) || !window.LoftyIdxUtils) return Promise.resolve(null);
+    if (LST) return Promise.resolve(LST);
+    var u = new URL(window.LoftyIdxUtils.ajax_url, location.href);
+    u.searchParams.set("action", "lofty_idx"); u.searchParams.set("path", "/listing/detail"); u.searchParams.set("listingId", String(id));
+    return fetch(u).then(function(r){ return r.json(); }).then(function(j){
+      var i = (j && j.data && j.data.info) || {};
+      LST = { url: location.href.split("#")[0].split("?")[0], street: i.streetAddress, city: i.city, state: i.state, zip: i.zipCode, price: Number(i.price) || undefined, beds: some(i.bedrooms), baths: some(i.bathrooms), sqft: some(i.sqft), lotSqft: some(i.lotSize), type: i.propertyType || i.propertyTypeSecondary, mlsNumber: String(i.mlsListingId || "").replace(/[^0-9]/g, "") };
+      return LST;
+    }).catch(function(){ return null; });
+  }
+  var MAP = [
+    ["leadregister", "registration"], ["thirdparty/loginorregister", "social_registration"],
+    ["leavemsg", "message"], ["visitorinfo", "tour"], ["savesearch", "saved_search"]
+  ];
+  function onLofty(url, body, resp){
+    var u = String(url || "").toLowerCase() + " " + (typeof body === "string" ? body.toLowerCase().slice(0, 400) : "");
+    var r = P(resp) || {}, d = r.data || {};
+    if (u.indexOf("common-info") > -1 || u.indexOf("login-wp") > -1 || u.indexOf("user-login") > -1) { me(findUser(d, 0)); return; }
+    var kind = null, ep = "";
+    for (var i = 0; i < MAP.length; i++) if (u.indexOf(MAP[i][0]) > -1) { kind = MAP[i][1]; ep = MAP[i][0]; break; }
+    if (!kind) return;
+    if (r.status && r.status.code !== undefined && String(r.status.code) !== "0") return;
+    var p = P(body) || {}; if (p.data && typeof p.data === "object") p = p.data;
+    if (kind === "registration" || kind === "social_registration") { me(p); me(d.user || d); }
+    listing().then(function(L){ send(kind, p, { response: d, endpoint: "/lofty/" + ep, listing: L, formName: { registration: "Site sign-up", social_registration: "Site sign-up (social)", message: "Listing question", tour: "Tour request", saved_search: "Saved search" }[kind] }); });
+  }
+  var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function(m, url){ this.__isgU = url; return xo.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function(body){
+    var x = this, url = String(x.__isgU || "");
+    if (url.indexOf("admin-ajax") > -1) x.addEventListener("loadend", function(){ try { if (x.status >= 200 && x.status < 300) onLofty(url, body, x.responseText); } catch (e) {} });
+    return xs.apply(this, arguments);
+  };
+  function val(f, n){ var e = f.querySelector("[name='" + n + "']"); return e ? String(e.value || "").trim() : ""; }
+  function afForm(f){
+    var path = location.pathname, name;
+    if (path.indexOf("/join") === 0) name = "Join our team (agent application)";
+    else if (path.indexOf("/contact") === 0) name = "Contact form";
+    else if (path.indexOf("/perfect-home-finder") === 0) name = "Perfect Home Finder";
+    else if (path.indexOf("/vacant-land") === 0) name = "Private land opportunities";
+    else if (path.indexOf("/wi/") === 0) name = "Area page: What are you looking for?";
+    else name = "Site form";
+    var lines = ["Form: " + name];
+    f.querySelectorAll("[name^='other[']").forEach(function(e){
+      if (e.type === "checkbox" && !e.checked) return;
+      var k = e.name.slice(6, -1), v = String(e.value || "").trim();
+      if (!v || /disclaimer/i.test(k)) return;
+      lines.push(k + ": " + v);
+    });
+    return { name: name, kind: path.indexOf("/join") === 0 ? "recruiting" : "message", p: { firstName: val(f, "first_name"), lastName: val(f, "last_name"), email: val(f, "email_address"), phone: val(f, "phone_number"), question: lines.join("; ") } };
+  }
+  function hookAF(){
+    if (!window.jQuery) return setTimeout(hookAF, 300);
+    window.jQuery(document).on("AgentFire.LeadForm.completed", "form", function(){
+      var a = afForm(this); if (!a || (!a.p.email && !a.p.phone)) return;
+      me({ firstName: a.p.firstName, lastName: a.p.lastName, account: a.p.email, phoneNumber: a.p.phone });
+      send(a.kind, a.p, { endpoint: "/agentfire/lead-form", formName: a.name });
+    });
+  }
+  hookAF();
+  /* our own forms: dispatch "isg:lead" with { kind, formName, endpoint, visitor, payload }; detail.sent is the send itself */
+  document.addEventListener("isg:lead", function(ev){
+    var q = ev.detail; if (!q || q.sent || !q.kind || !q.payload || (!q.payload.email && !q.payload.phone)) return;
+    me(q.visitor);
+    q.sent = listing().then(function(L){ return send(q.kind, q.payload, { listing: L, endpoint: q.endpoint, formName: q.formName }); });
+  });
+  document.addEventListener("submit", function(ev){
+    var f = ev.target; if (!f || !f.closest || !f.closest("#isgb-pop")) return;
+    var g = function(c){ var e = f.querySelector(c); return e ? String(e.value || "").trim() : ""; };
+    var nm = g(".nm").split(" "), addr = g(".addr"), em = g(".em"), ph = g(".ph");
+    if (!em && !ph) return;
+    setTimeout(function(){
+      var L = window.__ISG_LAST_LEAD || {}, list = !!addr, crit = L.criteria || {};
+      var c = ["area " + (crit.area || "any"), (crit.type || []).join("/"), crit.price ? "around $" + crit.price : ""].filter(Boolean).join(", ");
+      var q = (list ? "Form: List With Us (buyers page)" : "Form: Get buyer alerts (buyers page), owner wants to hear when buyers look") + "; Buyer search shown: " + c + (L.buyerCard ? "; Buyer card " + L.buyerCard : "") + (L.scan ? "; Postcard code " + L.scan : "");
+      me({ firstName: nm[0], lastName: nm.slice(1).join(" "), account: em, phoneNumber: ph });
+      send(list ? "seller_info" : "message", { firstName: nm[0], lastName: nm.slice(1).join(" "), email: em, phone: ph, address: addr, roles: "1", question: q }, { endpoint: "/isg/buyers-page", formName: list ? "List With Us" : "Owner buyer alerts" });
+    }, 0);
+  }, true);
+})();
+</script>
