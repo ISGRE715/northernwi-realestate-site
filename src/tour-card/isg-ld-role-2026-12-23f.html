@@ -1,0 +1,111 @@
+<style id="isg-ld-role-css">
+/* Our own listings: title Listing Agent and the agent. Every other listing: the team logo and number, no agent (Alex 2026-12-23) */
+html body .isg-ld-role.isg-ld-role{display:flex;align-items:center;gap:14px;margin:28px 0 0;padding:0;color:#0c0f24;font:500 15px/1 Roboto,sans-serif;letter-spacing:var(--isg-cap-track,.1em);text-transform:uppercase;white-space:nowrap;text-align:left}
+.isg-ld-role::after{content:"";flex:1;height:2px;background:#0c0f24}
+html body .lofty-listing-detail-page .isg-ld-role + .isg-ld-agent{margin-top:16px}
+.isg-ld-popagent{display:flex;align-items:center;gap:14px;margin:16px 0 0;text-align:left;font:400 14px/1.45 Roboto,sans-serif;color:#333}
+.isg-ld-popagent img,.isg-ld-popagent__logo{display:block;flex:0 0 65px;width:65px;height:65px}
+.isg-ld-popagent img{border-radius:50%;object-fit:cover}
+.isg-ld-popagent .isg-ld-popagent__logo{display:flex;align-items:center}
+.isg-ld-popagent__logo svg{display:block;width:100%;height:100%}
+.isg-ld-popagent strong{display:block;font:800 16px/1.3 Manrope,sans-serif;color:#111}
+.isg-ld-popagent span{display:block}
+</style>
+<script id="isg-ld-role">
+(function(){
+  /* work numbers and site mail only, never a personal cell */
+  var PIC="https://assets.agentfire3.com/uploads/sites/2744/2026/12/";
+  var TEAM=[
+    {name:"Alexander Dempsey",phone:"7156812879",mail:"alex@northernwi.realestate",pic:PIC+"alexander-dempsey-headshot-440x440.fit.jpg"},
+    {name:"Dave Shaffer",phone:"7152031828",mail:"dave@northernwi.realestate",pic:PIC+"dave-shaffer-headshot-440x440.fit.jpg"},
+    {name:"Giselle Smith",phone:"7152004392",mail:"giselle@northernwi.realestate",pic:PIC+"giselle-smith-headshot-440x440.fit.jpg"}
+  ];
+  var OFFICE={name:"Inter-State Group",sub:"eXp Realty",phone:"7152009424"};
+  /* This site cannot know a visitor's agent without a sign-in, so it never guesses one (Alex 2026-12-23).
+     Earlier versions kept a guess in this browser: remove it. */
+  try{localStorage.removeItem("isg_agent");}catch(e){}
+  if(location.pathname.indexOf("/listing-detail/")!==0)return;
+  function words(t){
+    var out="",s=String(t||"").toLowerCase(),i,c;
+    for(i=0;i<s.length;i++){c=s.charAt(i);out+=(c>="a"&&c<="z")||c==="'"||c==="-"?c:" ";}
+    return out.split(" ").filter(Boolean);
+  }
+  /* last name, plus the first name or its first three letters (Alex, Alexander) */
+  function match(name,listed){
+    var n=words(name),w=words(listed);
+    if(n.length<2||w.indexOf(n[n.length-1])<0)return false;
+    return w.some(function(x){return x===n[0]||(n[0].length>2&&x.slice(0,3)===n[0].slice(0,3));});
+  }
+  function listedBy(){
+    var a=document.querySelectorAll(".lofty-detail-info .lofty-mls-info"),i,t;
+    for(i=0;i<a.length;i++){
+      if(a[i].closest(".lofty-house-item"))continue;
+      t=a[i].textContent.trim();
+      if(t.toLowerCase().indexOf("listed by")===0)return t.slice(9);
+    }
+    return "";
+  }
+  /* the one of us who lists this property, or null */
+  function lister(){
+    var l=listedBy();
+    return l&&TEAM.filter(function(p){return match(p.name,l);})[0]||null;
+  }
+  function title(before){
+    var p=document.createElement("p");p.className="isg-ld-role";p.textContent="Listing Agent";
+    before.parentNode.insertBefore(p,before);
+  }
+  /* for the tour request form (isg-tour-form): the listing agent on our listings, else the team */
+  window.ISG_tourAgent=function(){
+    var p=lister();
+    return p?{name:p.name,pic:p.pic,phone:p.phone,role:"Listing Agent"}:{team:true,name:OFFICE.name,sub:OFFICE.sub,phone:OFFICE.phone,mark:mark()};
+  };
+  function mark(){return window.ISG&&ISG.mark?ISG.mark(42):null;}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+  function link(href,text){var a=el("a","",text);a.href=href;return a;}
+  function tel(n){return link("tel:+1"+n,"("+n.slice(0,3)+") "+n.slice(3,6)+"-"+n.slice(6));}
+  function draw(card){
+    var p=lister(),m=p?null:mark(),t=el("div","isg-ld-agent__t"),i,s;
+    if(!p&&!m)return false;
+    card.textContent="";
+    card.classList.toggle("isg-ld-agent--team",!p);
+    if(p){
+      i=el("img");i.src=p.pic;i.alt=p.name;
+      t.appendChild(el("strong","",p.name));
+      t.appendChild(el("span","",OFFICE.name));
+      t.appendChild(link("mailto:"+p.mail,p.mail));
+      t.appendChild(tel(p.phone));
+    }else{
+      i=el("span","isg-ld-agent__logo");i.appendChild(m);i.setAttribute("role","img");i.setAttribute("aria-label",OFFICE.name);
+      s=el("strong","isg-ld-agent__team");s.appendChild(el("span","",OFFICE.name));s.appendChild(el("span","",OFFICE.sub));
+      t.appendChild(s);t.appendChild(tel(OFFICE.phone));
+    }
+    card.appendChild(i);card.appendChild(t);
+    if(p)title(card);
+    return true;
+  }
+  /* phones and tablets have no tour card on the page: the same card goes in the tour pop-up */
+  function popup(pop){
+    if(pop.__isgRole||!listedBy())return;
+    var p=lister(),m=p?null:mark(),box=el("div","isg-ld-popagent"),t=el("div"),pic;
+    if(!p&&!m)return;
+    pop.__isgRole=1;
+    if(p){pic=el("img");pic.src=p.pic;pic.alt=p.name;}
+    else{pic=el("div","isg-ld-popagent__logo");pic.appendChild(m);}
+    t.appendChild(el("strong","",p?p.name:OFFICE.name));
+    t.appendChild(el("span","",p?OFFICE.name:OFFICE.sub));
+    t.appendChild(tel(p?p.phone:OFFICE.phone));
+    box.appendChild(pic);box.appendChild(t);pop.appendChild(box);
+    if(p)title(box);
+  }
+  function run(){
+    var c=document.querySelector(".lofty-request-tour .isg-ld-agent");
+    /* a card naming anyone else, a signed-in visitor's included, is redrawn too */
+    if(c&&!c.__isgRole&&listedBy()&&(lister()||!c.classList.contains("isg-ld-agent--team"))&&draw(c))c.__isgRole=1;
+    if(!document.querySelector(".lofty-request-tour"))
+      document.querySelectorAll(".lofty-schedule-pop:not(.is-scheduled)").forEach(popup);
+  }
+  new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",run);
+  run();
+})();
+</script>

@@ -1,0 +1,136 @@
+<style id="isg-ld-role-css">
+/* Agent title on the tour form: Listing Agent or Buyer Agent, as on idx.inter-state.realestate (Alex 2026-12-22) */
+html body .isg-ld-role.isg-ld-role{display:flex;align-items:center;gap:14px;margin:28px 0 0;padding:0;color:#0c0f24;font:500 15px/1 Roboto,sans-serif;letter-spacing:var(--isg-cap-track,.1em);text-transform:uppercase;white-space:nowrap;text-align:left}
+.isg-ld-role::after{content:"";flex:1;height:2px;background:#0c0f24}
+html body .lofty-listing-detail-page .isg-ld-role + .isg-ld-agent{margin-top:16px}
+.isg-ld-popagent{display:flex;align-items:center;gap:14px;margin:16px 0 0;text-align:left;font:400 14px/1.45 Roboto,sans-serif;color:#333}
+.isg-ld-popagent img,.isg-ld-popagent__logo{display:block;flex:0 0 65px;width:65px;height:65px}
+.isg-ld-popagent img{border-radius:50%;object-fit:cover}
+.isg-ld-popagent .isg-ld-popagent__logo{display:flex;align-items:center}
+.isg-ld-popagent__logo svg{display:block;width:100%;height:100%}
+.isg-ld-popagent strong{display:block;font:800 16px/1.3 Manrope,sans-serif;color:#111}
+.isg-ld-popagent span{display:block}
+</style>
+<script id="isg-ld-role">
+(function(){
+  /* work numbers and site mail only, never a personal cell */
+  var PIC="https://assets.agentfire3.com/uploads/sites/2744/2026/12/";
+  var TEAM=[
+    {name:"Alexander Dempsey",phone:"7156812879",mail:"alex@northernwi.realestate",pic:PIC+"alexander-dempsey-headshot-440x440.fit.jpg"},
+    {name:"Dave Shaffer",phone:"7152031828",mail:"dave@northernwi.realestate",pic:PIC+"dave-shaffer-headshot-440x440.fit.jpg"},
+    {name:"Giselle Smith",phone:"7152004392",mail:"giselle@northernwi.realestate",pic:PIC+"giselle-smith-headshot-440x440.fit.jpg"}
+  ];
+  /* The visitor's agent, kept in this browser with no sign-in (Alex 2026-12-22). Set by opening an agent's
+     page or any page with #agent=first-last; the last one opened wins. */
+  var KEY="isg_agent";
+  function slug(p){return p.name.toLowerCase().split(" ").join("-");}
+  function bySlug(v){return v&&TEAM.filter(function(p){return slug(p)===v;})[0]||null;}
+  function linked(){try{return bySlug(localStorage.getItem(KEY));}catch(e){return null;}}
+  function remember(){
+    var h=location.hash,i=h.indexOf("agent="),
+        p=bySlug(i>0?h.slice(i+6).split("&")[0].toLowerCase():"")||bySlug(location.pathname.split("/").join(""));
+    if(p)try{localStorage.setItem(KEY,slug(p));}catch(e){}
+  }
+  remember();
+  if(location.pathname.indexOf("/listing-detail/")!==0)return;
+  function words(t){
+    var out="",s=String(t||"").toLowerCase(),i,c;
+    for(i=0;i<s.length;i++){c=s.charAt(i);out+=(c>="a"&&c<="z")||c==="'"||c==="-"?c:" ";}
+    return out.split(" ").filter(Boolean);
+  }
+  /* last name, plus the first name or its first three letters (Alex, Alexander) */
+  function match(name,listed){
+    var n=words(name),w=words(listed);
+    if(n.length<2||w.indexOf(n[n.length-1])<0)return false;
+    return w.some(function(x){return x===n[0]||(n[0].length>2&&x.slice(0,3)===n[0].slice(0,3));});
+  }
+  function listedBy(){
+    var a=document.querySelectorAll(".lofty-detail-info .lofty-mls-info"),i,t;
+    for(i=0;i<a.length;i++){
+      if(a[i].closest(".lofty-house-item"))continue;
+      t=a[i].textContent.trim();
+      if(t.toLowerCase().indexOf("listed by")===0)return t.slice(9);
+    }
+    return "";
+  }
+  /* the one of us who lists this property, or null */
+  function lister(){
+    var l=listedBy();
+    return l&&TEAM.filter(function(p){return match(p.name,l);})[0]||null;
+  }
+  /* a named agent is the listing agent only on their own listing; the team card covers all of us */
+  function label(name){
+    var l=listedBy();
+    if(!l)return "";
+    return (name?match(name,l):lister())?"Listing Agent":"Buyer Agent";
+  }
+  function title(before,name){
+    var t=label(name),p=before.previousElementSibling;
+    if(!t)return false;
+    if(!p||!p.classList.contains("isg-ld-role")){
+      p=document.createElement("p");p.className="isg-ld-role";
+      before.parentNode.insertBefore(p,before);
+    }
+    if(p.textContent!==t)p.textContent=t;
+    return true;
+  }
+  var who=null;
+  function agent(){
+    if(who)return who;
+    var u=(window.LoftyIdxUtils&&LoftyIdxUtils.ajax_url)||"/wp-admin/admin-ajax.php";
+    who=fetch(u+"?action=lofty_idx&path="+encodeURIComponent("/save-data/common-info"),{credentials:"same-origin"})
+      .then(function(r){return r.json();})
+      .then(function(j){var d=j&&j.data||{},a=d.agentUser;return d.leadUser&&d.leadUser.id&&a&&(a.fullName||a.firstName)?a:null;})
+      .catch(function(){return null;});
+    return who;
+  }
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+  function link(href,text){var a=el("a","",text);a.href=href;return a;}
+  /* the team card becomes the visitor's own agent, else the listing agent on our listings */
+  function person(card){
+    var p=linked()||lister(),t,i,n;
+    if(!p)return;
+    n=p.phone;
+    card.textContent="";
+    card.classList.remove("isg-ld-agent--team");
+    i=el("img");i.src=p.pic;i.alt=p.name;card.appendChild(i);
+    t=el("div","isg-ld-agent__t");
+    t.appendChild(el("strong","",p.name));
+    t.appendChild(el("span","","Inter-State Group"));
+    t.appendChild(link("mailto:"+p.mail,p.mail));
+    t.appendChild(link("tel:+1"+n,"("+n.slice(0,3)+") "+n.slice(3,6)+"-"+n.slice(6)));
+    card.appendChild(t);
+  }
+  /* phones and tablets have no tour card on the page: the agent goes in the tour pop-up */
+  function popup(pop){
+    if(pop.__isgRole)return;pop.__isgRole=1;
+    agent().then(function(a){
+      if(!pop.isConnected||pop.classList.contains("is-scheduled")||pop.querySelector(".isg-ld-popagent"))return;
+      var p=a?null:linked()||lister();
+      if(p)a={fullName:p.name,headUrl:p.pic};
+      var name=a?(a.fullName||((a.firstName||"")+" "+(a.lastName||"")).trim()):"";
+      var box=el("div","isg-ld-popagent"),t=el("div"),pic;
+      if(a&&a.headUrl){pic=el("img");pic.src=a.headUrl;pic.alt=name;box.appendChild(pic);}
+      else if(window.ISG&&ISG.mark){pic=el("div","isg-ld-popagent__logo");pic.appendChild(ISG.mark(42));box.appendChild(pic);}
+      t.appendChild(el("strong","",name||"Inter-State Group"));
+      t.appendChild(el("span","",name?"Inter-State Group":"eXp Realty"));
+      box.appendChild(t);
+      pop.appendChild(box);
+      title(box,name);
+    });
+  }
+  function run(){
+    var c=document.querySelector(".lofty-request-tour .isg-ld-agent"),s;
+    if(c){
+      if(c.classList.contains("isg-ld-agent--team"))person(c);
+      s=c.classList.contains("isg-ld-agent--team")?null:c.querySelector("strong");
+      title(c,s?s.textContent:"");
+    }
+    if(!document.querySelector(".lofty-request-tour"))
+      document.querySelectorAll(".lofty-schedule-pop:not(.is-scheduled)").forEach(popup);
+  }
+  new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",run);
+  run();
+})();
+</script>
