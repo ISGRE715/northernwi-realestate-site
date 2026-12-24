@@ -3,6 +3,7 @@ A condominium building is one shape with its homes listed in u {tax id: unit}, b
 import json,re,sys,collections
 json.dump({'L':json.load(open('cty.json')),'sgp':[]},open('county.json','w'));json.dump(json.load(open('ele.json')),open('elev.json','w'))
 from data import *
+from shapely.geometry import Point
 MLS=json.load(open('mls.json'))
 # Telemark Hills, second phase (plat of 2026): the county has the lots but not yet their lot numbers
 PHASE2=set('39904 39905 39906 39907 39908 39909 39918 39914 39915 39916 39941 39928 39929 39934 39922 39933 39920 39921 39930 39931'.split())
@@ -11,6 +12,8 @@ SHARED={'39134','39242'}
 CFG={
  'telemark-village':dict(key='tm',name='Telemark Village',at=[46.1855,-91.2495],step=20,pad=9,
    plats={'284':'Ski Village North','309':'The Village Kame','340':'Telemark Hills'},part=['642'],condo={'642':'Telemark Condominiums','302':'Valhalla Townhouses'},extra=lambda A:'Telemark Hills' if A['PARCELID'].strip() in PHASE2 else None),
+ 'lakewoods':dict(key='lw',name='Lakewoods',at=[46.1978,-91.1250],step=10,pad=3,lake=1,view=[-735,-395,560,515],
+   plats={'321':'Lake Ridge Road'},condo={'622':'Lakewoods Village','619':'Forest Ridges','629':'Forest Ridges'}),
  'port-superior':dict(key='ps',name='Port Superior',at=[46.7900,-90.8500],step=20,pad=4,lake=1,view=[-640,-560,690,150],
    plats={'257':'Port Superior Shores'},condo={'634':'Port Superior Village','651':'Waterford on the Bay','662':'Brookside Hideaway'}),
 }
@@ -20,6 +23,21 @@ def sales_of(units):
     for pid,unit in units:
         for on,price,mls in MLS.get(pid,[]): o.setdefault(mls,[on,price,mls,unit])
     return sorted(o.values(),reverse=True)
+def lakewater(M,clip):
+    # an inland lake: the traced shore lines close against the edge of the picture; a piece is water where the ground is level with the lake
+    from shapely.ops import polygonize
+    L=[LineString([M.P.f(p) for p in l]) for l in json.load(open('lake.json'))]
+    J=[]
+    for l in L:
+        for k in (0,-1):
+            p=Point(l.coords[k])
+            if l.coords[0]!=l.coords[-1] and clip.exterior.distance(p)<40: J.append(LineString([p,(p.x,clip.bounds[1]-1)]))
+    net=unary_union(L+J+[clip.exterior]);out=[]
+    for q in polygonize(net):
+        c=q.representative_point();h=M.h(c.x,c.y)
+        print('piece',round(q.area),round(c.x),round(c.y),round(h,1))
+        if h<426.3 and q.area>800: out.append(q)
+    return [flat(r.simplify(1.5).exterior.coords[:-1]) for r in parts(unary_union(out)) if r.area>3000]
 def build(slug):
     c=CFG[slug];M=Comm(c['key'],*c['at']);P=M.P;lots=[];polys=[];seen=set();B=collections.defaultdict(list)
     for A,g in json.load(open(c['key']+'.json')):
@@ -37,7 +55,7 @@ def build(slug):
         if ac and abs(ac-ga)>max(.08,ga*.06): print('acres',pid,t,ac,'drawn',round(ga,2))
         if ga>3.5 or ga<.05: print('odd size',pid,t,ad,ac,round(ga,2))
         num=int(t.split('-')[-1]) if t else 0;n=str(num//1000) if num and num%1000==0 and num//1000<89 else ''
-        ce=poly.representative_point();up=round((M.h(ce.x,ce.y)-LAKE)/FT/10)*10
+        ce=poly.representative_point();up=round((M.h(ce.x,ce.y)-(425.8 if slug=='lakewoods' else LAKE))/FT/10)*10
         polys.append(poly);l=dict(n=n,s=s,pid=pid,ac=round(ga if not ac or abs(ac-ga)>max(.08,ga*.2) else ac,2),addr=ad,r=flat(poly.simplify(.35).exterior.coords[:-1]),sales=MLS.get(pid,[]))
         if c.get('lake'): l['up']=up
         lots.append(l)
@@ -63,9 +81,9 @@ def build(slug):
             print(pl,ad,len(mine),round(part.area),[b for _,b in mine][:12])
     U=unary_union(polys);x0,y0,x1,y1=U.bounds;b=M.b;a0=P.f((b[0],b[3]));a1=P.f((b[2],b[1]))
     clip=box(a0[0]+4,a0[1]+4,a1[0]-4,a1[1]-4)
-    con=M.contours(c['step'],clip,2.2,90);wat=M.water(clip) if c.get('lake') else []
-    if c.get('lake'): con=[q for q in con if q[0]*FT>LAKE+1.5]
-    D=dict(slug=slug,name=c['name'],at=M.at,k=[round(P.kx,2),round(P.ky,2)],lots=lots,roads=M.roads(clip),bld=M.blds(U.buffer(200),20),con=con,water=wat,waterName='Lake Superior' if wat else None,box=c.get('view') or [round(v,1) for v in (x0,y0,x1,y1)],heading='Homes and Homesites')
+    con=M.contours(c['step'],clip,2.2,90);wat=lakewater(M,clip) if slug=='lakewoods' else M.water(clip) if c.get('lake') else []
+    if c.get('lake'): con=[q for q in con if q[0]*FT>(426 if slug=='lakewoods' else LAKE)+1.5]
+    D=dict(slug=slug,name=c['name'],at=M.at,k=[round(P.kx,2),round(P.ky,2)],lots=lots,roads=M.roads(clip),bld=M.blds(U.buffer(200),20),con=con,water=wat,waterName=('Lake Namekagon' if slug=='lakewoods' else 'Lake Superior') if wat else None,box=c.get('view') or [round(v,1) for v in (x0,y0,x1,y1)],heading='Homes and Homesites')
     A=[l['ac'] for l in lots if l.get('ac',0)>=.1];n=sum(len(l['u']) for l in lots if l.get('u'));shared=any(l.get('part') for l in lots)
     D['facts']=[['Lots',str(len(lots)-sum('u' in l for l in lots))],['Condominium buildings',str(sum('u' in l for l in lots))] if shared else ['Condominiums',str(n)],['Lot size',f'{min(A):.2f} to {max(A):.2f} acres']]
     json.dump(D,open('/root/northernwi-realestate-site/community/'+slug+'.json','w'),separators=(',',':'),ensure_ascii=False)

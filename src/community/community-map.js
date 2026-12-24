@@ -335,9 +335,12 @@ function isgCommunityMap(host, data, feed, state_sales) {
     if (!open && !draft) key();
     if (!draft) tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
     if (draft) heights(); if (golf) links();
+    function onroad(b) {   // does a road run through this box
+      return (data.roads || []).some(function (r) { var p = pts(r[2]).map(at); for (var i = 1; i < p.length; i++) for (var n = Math.ceil(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) / 6), k = 0; k <= n; k++) { var x = p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k / (n || 1), y = p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k / (n || 1); if (x > b[0] - 3 && x < b[2] + 3 && y > b[1] - 3 && y < b[3] + 3) return true; } return false; });
+    }
     function links() {
       if (open) return; var w = wide(golf.name, '500 12px Roboto') + 8, c = greens.reduce(function (a, g) { return [a[0] + g[0] / greens.length, a[1] + g[1] / greens.length]; }, [0, 0]), m = at(c), best = null;
-      for (var x = -160; x <= 160; x += 16) for (var y = -110; y <= 110; y += 10) { var q = [m[0] + x, m[1] + y], b = [q[0] - w / 2, q[1] - 8, q[0] + w / 2, q[1] + 8], far = Math.hypot(x, y * 1.5); if (b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4 || hits(b) || (best && far >= best[1])) continue; best = [q, far, b]; }
+      for (var x = -160; x <= 160; x += 16) for (var y = -110; y <= 110; y += 10) { var q = [m[0] + x, m[1] + y], b = [q[0] - w / 2, q[1] - 8, q[0] + w / 2, q[1] + 8], far = Math.hypot(x, y * 1.5); if (b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4 || hits(b) || (best && far >= best[1]) || onroad(b)) continue; best = [q, far, b]; }
       if (best) { used.push(best[2]); text(best[0], golf.name, 'isg-cm__course'); }
     }
     (data.roads || []).forEach(function (r) { road(r); });
