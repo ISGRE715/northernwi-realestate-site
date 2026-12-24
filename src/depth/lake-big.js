@@ -13,8 +13,8 @@ function isgLakeBig(svg, o) {
   var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
   var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
   var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
-  /* moving: the map is on its way or its names are being worked out (naming); it can be closed in the second case, and moved once only the road names are missing (loose) */
-  var open = false, moving = 0, naming = false, loose = false, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
+  /* moving: the map is on its way */
+  var open = false, moving = 0, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
   function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
   function nums() { return svg.getAttribute('viewBox').split(' ').map(Number); }
   function write(v) { cur = v; svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 100) / 100; }).join(' ')); }
@@ -54,17 +54,17 @@ function isgLakeBig(svg, o) {
     /* once the map comes to rest, everything on it is placed anew for what is showing */
     o.drop(); clearTimeout(rest); if (!moving) { svg.__isgHold = true; rest = setTimeout(again, 150); }
   }
-  var rest = 0, away = false;
+  var rest = 0, away = false, riding = [];
   function again() {
     if (!open || moving) return;
     if (raf || goal) { rest = setTimeout(again, 60); return; }
     if (cur[2] < full[2] * .995) o.near(cur.slice(), function () { away = true; sizes(cur[2] / full[2]); });
-    else if (away && large) { away = false; o.home(large.k, function () { write(full.slice()); sizes(1); }); }
-    else svg.__isgHold = false;
+    else if (large) { if (away) { away = false; o.home(large.k, function () { write(full.slice()); sizes(1); }); } else svg.__isgHold = false; }
+    else o.near(full.slice(), function () { away = false; sizes(1); }, function () { var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; });
   }
   /* a wheel's steps run together into one glide */
   function glide() {
-    raf = 0; if (!open || moving && !loose || !goal) return;
+    raf = 0; if (!open || moving || !goal) return;
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
     if (near || calm()) goal = null; else raf = requestAnimationFrame(glide);
@@ -99,56 +99,78 @@ function isgLakeBig(svg, o) {
   }
   function unseat() { box.style.cssText = small.css; }
   /* from one look of the map to another in one glide. The map is drawn once, for the large frame, and only moved */
-  function glideBox(from, end, then) {
+  function glideBox(from, end, then, more) {
     var me = ++moving, B = { duration: LONG, easing: EASE, fill: 'both' };
     function map(s) { var k = s.r.w / s.v[2], K = full.w / full[2]; return 'translate(' + (s.r.x + (full[0] - s.v[0]) * k).toFixed(2) + 'px,' + (s.r.y + (full[1] - s.v[1]) * k).toFixed(2) + 'px) scale(' + (k / K).toFixed(5) + ')'; }
     function cut(s) { return 'inset(' + [s.r.y, full.w - s.r.x - s.r.w, full.h - s.r.y - s.r.h, s.r.x].map(function (n) { return n.toFixed(1) + 'px'; }).join(' ') + ')'; }
     svg.style.transformOrigin = '0 0';
     var runs = [svg.animate([{ transform: map(from) }, { transform: map(end) }], B), box.animate([{ clipPath: cut(from) }, { clipPath: cut(end) }], B),
-      panel.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: end.r.big ? 260 : LONG, easing: 'ease', fill: 'both' })], did = false;
+      panel.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: end.r.big ? 260 : LONG, easing: 'ease', fill: 'both' })].concat(more ? more(from) : []), did = false;
     function done() { if (did || me !== moving) return; did = true; runs.forEach(function (a) { a.cancel(); }); then(); }
     runs[0].onfinish = done; setTimeout(done, LONG + 400);
   }
   function names(on) { box.classList.toggle('is-lbmove', !on); }
+  /* The map grew as a bare picture and everything on it then snapped into place (Alex 2026-12-24: "the opening of the map is kind of a hard flash"). So the small map's
+     names, signs and prices ride along at their own size while it grows, and glide to their new places once those are worked out. `s0`: how small the map starts */
+  function ride(from) {
+    var k = from.r.w / from.v[2], K = full.w / full[2], s0 = k / K, tx = from.r.x + (full[0] - from.v[0]) * k, ty = from.r.y + (full[1] - from.v[1]) * k, N = 12, how = { duration: LONG, easing: EASE, fill: 'both' }, runs = [];
+    function at(n) { return 1 / (s0 + (1 - s0) * n / N); }
+    function frames(f) { for (var n = 0, o = []; n <= N; n++) o.push(f(at(n))); return o; }
+    [].forEach.call(svg.querySelectorAll('.isg-wnm text, g.isg-wb, text.isg-wl--zn, text.isg-wl--cn, text.isg-wl--co, text.isg-wdn, g.isg-wcn'), function (e) {
+      if (e.closest('g.isg-wb, g.isg-wcn') !== (e.localName === 'g' ? e : null)) return;
+      var q = e.getBBox(), m = e.transform.baseVal.consolidate(), t = m ? m.matrix : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, x = q.x + q.width / 2, y = q.y + q.height / 2;
+      if (!q.width) return;
+      x = [t.a * x + t.c * y + t.e, t.b * x + t.d * y + t.f]; y = x[1]; x = x[0];
+      runs.push(e.animate(frames(function (c) { return { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + c + ') translate(' + -x + 'px,' + -y + 'px) matrix(' + [t.a, t.b, t.c, t.d, t.e, t.f].join(',') + ')' }; }), how));
+    });
+    /* each line ends where its name is */
+    [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
+      var q = p.__isgtie, zr = cur[2] / o.ref(); if (!q) return;
+      runs.push(p.animate(frames(function (c) { return { d: 'path("M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * zr * c, q.at[1] + (e[1] - q.at[1]) * zr * c] : e; }).map(function (e) { return e[0].toFixed(2) + ' ' + e[1].toFixed(2); }).join('L') + '")' }; }), how));
+    });
+    /* prices lie over the map, not in it: each keeps to its own home */
+    o.prices().forEach(function (s) {
+      if (!s.g) return;
+      var X = (s.h.p[0] - full[0]) * K, Y = (s.h.p[1] - full[1]) * K, off = [{ translate: (tx + X * s0 - X).toFixed(1) + 'px ' + (ty + Y * s0 - Y).toFixed(1) + 'px' }, { translate: '0px 0px' }];
+      runs.push(s.g.animate(off, how), s.el.animate(off, how));
+    });
+    return riding = runs;
+  }
+  /* back on the small map: its names were taken off and put back in one go, so the style sheet's own fade never runs for them */
   function settle() {
-    var me = ++moving; goal = null; svg.__isgHold = false; naming = true; loose = false;
-    var was = null;
+    var me = ++moving; goal = null; svg.__isgHold = false;
     o.relay(function () {
       if (me !== moving) return;
-      moving = 0; naming = loose = false; names(true); box.classList.remove('is-lbsoon');
-      away = false;
-      if (open) { full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; if (was) show(was); }
-    }, function () {
-      if (me !== moving || !open) return;
-      full = Object.assign(nums(), { w: full.w, h: full.h }); show(full.slice()); loose = true; box.classList.add('is-lbsoon'); names(true);
-    }, function () {
-      if (me !== moving || !open) return;
-      was = cur.slice(); write(full.slice()); sizes(1);
+      moving = 0; names(true); if (calm()) return;
+      [].forEach.call(box.querySelectorAll('.isg-wnm, .isg-wdp, .isg-wdn, g.isg-wb, g.isg-wcn, text.isg-wl--zn, text.isg-wl--cn, text.isg-wl--co, .isg-whm'), function (e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); });
     });
   }
+  /* the large map stands: it can be used at once, while the places for its names are worked out */
+  function stand() { o.pin(false); moving = 0; goal = null; names(true); show(full.slice()); clearTimeout(rest); again(); }
   function grow() {
     if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
     var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
     small = { css: box.style.cssText, v: nums(), r: { x: b.left - m.left - at.x, y: b.top - m.top - at.y, w: b.width, h: b.height } };
     small.k = o.keep(); alone(at.alone);
-    open = true; svg.__isgHold = true; svg.__isgBig = true; names(false);
+    open = true; svg.__isgHold = true; svg.__isgBig = true;
     row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
-    full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && large.w === at.w && large.h === at.h) o.back(large.k); else o.fresh();
-    write(full.slice()); sizes(1);
+    full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && (large.w !== at.w || large.h !== at.h)) large = null;
+    write(full.slice()); o.wide(full); sizes(1); away = true;
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
     small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
     if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
-    if (calm()) { settle(); return; }
-    glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, settle);
+    if (calm()) { stand(); return; }
+    o.pin(true);
+    glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, stand, ride);
   }
   function put() {
-    open = naming = loose = false; box.classList.remove('is-lbsoon'); svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
+    open = false; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
     clearTimeout(rest); o.drop(); away = false;
-    if (!open || moving && !naming) { if (open && now) { moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations()).forEach(function (a) { a.cancel(); }); alone(false); put(); } return; }
-    svg.__isgHold = true; goal = null; naming = loose = false; names(false); alone(false);
+    if (!open || moving) { if (open && now) { moving++; o.pin(false); svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), riding).forEach(function (a) { a.cancel(); }); alone(false); put(); } return; }
+    svg.__isgHold = true; goal = null; names(false); alone(false);
     /* the page goes back to where it was, unless the visitor has moved it since */
     if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: now || calm() ? 'auto' : 'smooth' });
     if (now || calm()) return put();
@@ -168,12 +190,12 @@ function isgLakeBig(svg, o) {
   window.addEventListener('resize', function () {
     if (!open) return;
     if (!wide.matches) return close(true);
-    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); sizes(1); settle(); }, 160);
+    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
   });
 
   box.addEventListener('wheel', function (e) {
     if (!open || e.ctrlKey && !e.deltaY) return;
-    e.preventDefault(); if (moving && !loose) return;
+    e.preventDefault(); if (moving) return;
     var b = svg.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
     zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0022)), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
   }, { passive: false });
@@ -183,7 +205,7 @@ function isgLakeBig(svg, o) {
   function grab() { var p = held(); was = p.length ? { v: (goal || cur).slice(), x: p.reduce(function (a, q) { return a + q[0]; }, 0) / p.length, y: p.reduce(function (a, q) { return a + q[1]; }, 0) / p.length, d: p[1] ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1 : 0 } : null; }
   box.addEventListener('pointerdown', function (e) {
     if (!Object.keys(on).length) dragged = false;
-    if (!open || moving && !loose || e.button > 0 || e.target.closest('button')) return;
+    if (!open || moving || e.button > 0 || e.target.closest('button')) return;
     on[e.pointerId] = [e.clientX, e.clientY]; grab();
   });
   window.addEventListener('pointermove', function (e) {

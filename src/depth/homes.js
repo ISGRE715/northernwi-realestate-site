@@ -148,7 +148,10 @@ function isgLakeHomes(svg, map, wtm) {
       s.el.style.transform = 'translate(' + (x + dx - s.w / 2).toFixed(1) + 'px,' + (y + dy - s.t / 2).toFixed(1) + 'px)';
     });
   };
-  new MutationObserver(function () { shut(); me.move(); }).observe(svg, { attributes: true, attributeFilter: ['viewBox', 'preserveAspectRatio'] });
+  /* while the map grows the prices are carried by the large map's own glide (lake-big.js), from the places they have in the finished frame */
+  var pinned = false;
+  me.pin = function (on) { if (on) me.move(); pinned = on; };
+  new MutationObserver(function () { shut(); if (!pinned) me.move(); }).observe(svg, { attributes: true, attributeFilter: ['viewBox', 'preserveAspectRatio'] });
   return me;
 }
 /* The second view of a lake page's map: the Area Map (drive times, schools, stores), the same one subdivision pages have. */
