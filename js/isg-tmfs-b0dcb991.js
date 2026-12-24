@@ -55,7 +55,7 @@ function open(swap,view){
     if(swap&&W.__isgMapFs.area.ground()){was.b=W.__isgMapFs.area.ground()}}
   var cc=map.getCanvasContainer(),blk=['mapboxgl-touch-pan-blocker-override','mapboxgl-scrollable-page'].filter(function(c){return cc.classList.contains(c)});
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
-  var R=W.__isgMapFs,sw=W.isgMapBar(box,{title:name,reset:function(){reset()},close:function(){close()},modes:county&&R&&R.modes?R.modes():null,cur:'list',go:function(w){if(F){R.swapTo(w,sw,st)}}});sw.cur='list';
+  var R=W.__isgMapFs,sw=W.isgMapBar(box,{title:name==='Map'?name:name+', WI',reset:function(){reset()},close:function(){close()},modes:county&&R&&R.modes?R.modes():null,cur:'list',go:function(w){if(F){R.swapTo(w,sw,st)}}});sw.cur='list';
   var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar cmf-legend',box);/* 'legend': the site puts a card away on any tap outside it, except on a legend */card.setAttribute('aria-live','polite');
   D.documentElement.classList.add('isg-mapfs');box.classList.add('is-on');if(swap){box.classList.add('is-swap')}
   F={shut:function(){shut()}};closePops();home.insertBefore(mark,mapEl);st.insertBefore(mapEl,card);

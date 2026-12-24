@@ -194,7 +194,7 @@ function open(startKey,swap,view){
   if(!/County$/.test(name)){name=location.pathname.split('/').filter(Boolean).pop().split('-').map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
   var map=vbOf(svg),X0=map[0],Y0=map[1],MW=map[2],MH=map[3];
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
-  var sw=W.isgMapBar(box,{title:name,reset:function(){reset()},close:function(){close()},modes:REG.modes(),cur:'area',go:function(w){if(F){swapTo(w,sw,st)}}});sw.cur='area';
+  var sw=W.isgMapBar(box,{title:name==='County map'?name:name+', WI',reset:function(){reset()},close:function(){close()},modes:REG.modes(),cur:'area',go:function(w){if(F){swapTo(w,sw,st)}}});sw.cur='area';
   var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar',box);card.setAttribute('aria-live','polite');
   /* the copy: its own clip ids, no names (drawn at screen size above it), no links to follow by accident */
   var s=svg.cloneNode(true),idm=s.querySelectorAll('clipPath');
