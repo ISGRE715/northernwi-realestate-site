@@ -57,5 +57,7 @@ i = s.index(FAN_OLD_START); j = s.index(FAN_OLD_END, i)
 s = once(s, s[i:j + len(FAN_OLD_END)], FAN_NEW)
 s = once(s, OPEN_OLD, OPEN_NEW)
 s = once(s, TAP_OLD, '')
+# facts in the list read like the single card: 15 ac, not 15 AC
+s = once(s, '.isg-glc__row:hover{background:#eeeeee}', '.isg-glc__row:hover{background:#eeeeee}.isg-glc .isg-glc__row .isg-glc__sp{text-transform:none;letter-spacing:0;font-size:12px}')
 out = pathlib.Path(sys.argv[2]) / ('isg-water-%s.min.js' % hashlib.sha256(s.encode()).hexdigest()[:8])
 out.write_text(s, encoding='utf8'); print(out, len(s))
