@@ -29,4 +29,8 @@ if len(sys.argv)>4:
         for s in getattr(q,'geoms',[q]):
             if s.area>20: G.setdefault(k,[]).append(flat(s.exterior.coords[:-1]))
     D['golf']=dict(name=sys.argv[5],**G)
+    h=sys.argv[4][:-4]+'-holes.json'
+    if os.path.exists(h):
+        H=json.load(open(h));D['golf']['n']=[[n]+[round(v,1) for v in P.f((x,y))] for n,x,y in H['n']]
+        c=Point(P.f(H['c']));D['golf']['c']=next((b for b in D['bld']+o if Polygon(list(zip(b[::2],b[1::2]))).buffer(0).contains(c)),None)
 json.dump(D,open(f,'w'),separators=(',',':'),ensure_ascii=False);print(slug,'bld',len(D['bld']),'bld2',len(o),{k:len(v) for k,v in D.get('golf',{}).items() if k!='name'},os.path.getsize(f))

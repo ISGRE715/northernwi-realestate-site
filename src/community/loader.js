@@ -136,12 +136,23 @@
     d.facts.forEach(function (f) { var c = mk('isg-cmfact', g); mk('isg-cm__k', c, f[0]); mk('isg-cm__v', c, f[1]); });
     after.parentNode.insertBefore(sec, after.nextSibling);
   }
+  /* a page whose opening holds a photo beside the words keeps its map full width further down; these get the map in the photo's place, the
+     two columns every other community page has (Alex 2026-12-23 on Apostle Highlands: "regular two column placement it does not need to be full width") */
+  var PAIR = { '/wi/bayfield/apostle-highlands': 1 };
+  function pair() {
+    if (document.querySelector('.isg-sec-hero .isg-heromap .isg-maplist-map')) return true;
+    var map = document.querySelector('.isg-maplist-map'), box = document.querySelector('.isg-sec-hero .cbl__widget--image'), sec = document.getElementById('isg-sec-map'); if (!map || !box) return false;
+    [].forEach.call(box.children, function (e) { e.style.display = 'none'; }); box.classList.add('isg-heromap'); box.appendChild(map); if (sec) sec.style.display = 'none';
+    [].forEach.call(document.querySelectorAll('.isg-jump a[href$="#isg-sec-map"]'), function (a) { a.style.display = 'none'; });
+    window.dispatchEvent(new Event('resize')); return true;
+  }
   function start() {
     var n = 0;
     data.then(function (d) {
       if (!d) return;
       (function look() {
         /* the older pages keep their map in its own section, and phones lift it into the hero */
+        if (PAIR[here] && !pair()) { if (++n < 100) setTimeout(look, 100); return; }
         var hm = document.querySelector('.isg-sec-hero .isg-heromap') || document.querySelector('.isg-sec .isg-maplist-map.mapboxgl-map');
         if (hm) return build(d, hm);
         if (++n < 100) setTimeout(look, 100);

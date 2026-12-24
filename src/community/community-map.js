@@ -291,6 +291,25 @@ function isgCommunityMap(host, data, feed, state_sales) {
     /* where most lots are too small for a number, none shows one and each part of the plat carries its name instead */
     var tight = !open && lots.filter(function (o) { return o.l.n; }).length && lots.filter(function (o) { return o.l.n && Math.min(o.box[2] - o.box[0], o.box[3] - o.box[1]) * k >= 19; }).length < lots.length * .6;
     var tags2 = []; if (draft) { bubbles(); [].forEach.call(pins.children, function (e) { var x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = wide(e.textContent, '700 13px Roboto') / 2 + 9; used.push([x - w, y - 13, x + w, y + 13]); }); } // names keep clear of the bubbles
+    if (golf) flags();
+    /* each hole flies its number on its green, the clubhouse is the one dark building beside its name (Alex 2026-12-23: "Can you number the golf holes?", "Mark the clubhouse"); a course with no numbered source flies plain flags */
+    function flags() {
+      (golf.n || greens.map(function (g) { return ['', g[0], g[1]]; })).forEach(function (h) {
+        var p = at([h[1], h[2]]), t = String(h[0]), w = t ? (t.length > 1 ? 18 : 14) : 8; if (p[0] < 20 || p[1] < 28 || p[0] > W - 20 || p[1] > H - 4) return;
+        var way = [1, -1].filter(function (d) { var x = p[0] + (d < 0 ? -w : 0); return !hits([x - 1, p[1] - 23, x + w + 1, p[1]]); })[0]; if (!way) { if (open || !t) return; way = 1; }
+        var x = p[0] + (way < 0 ? -w : 0), y = p[1] - 22; el('path', { d: 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'V' + y.toFixed(1), 'class': 'isg-cm__pole' }, tags);
+        el('rect', { x: x.toFixed(1), y: y.toFixed(1), width: w, height: t ? 13 : 7, 'class': 'isg-cm__hole-no' }, tags); if (t) text([x + w / 2, y + 6.5], t, 'isg-cm__hole');
+        used.push([x - 2, y - 2, x + w + 2, p[1] + 2]);
+      });
+      if (!golf.c) return; var r = pts(golf.c).map(at), c = heart(r), lo = Math.max.apply(0, r.map(function (q) { return q[1]; })), hi = Math.min.apply(0, r.map(function (q) { return q[1]; })), le = Math.min.apply(0, r.map(function (q) { return q[0]; })), ri = Math.max.apply(0, r.map(function (q) { return q[0]; })), w = wide('Clubhouse', '700 12px Roboto') + 8;
+      el('path', { d: 'M' + r.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z', 'class': 'isg-cm__club' }, tags); used.push([le, hi, ri, lo]);
+      var q = [[c[0], hi - 9], [le - w / 2 - 2, c[1]], [ri + w / 2 + 2, c[1]], [c[0], lo + 9]].filter(clear)[0], tie = false;
+      function clear(q) { var b = [q[0] - w / 2, q[1] - 7, q[0] + w / 2, q[1] + 7]; return b[0] > 2 && b[1] > 2 && b[2] < W - 2 && b[3] < H - 2 && !hits(b); }
+      /* on a phone the flags fill the ground around it, so the name stands off and a thin line ties it to the building */
+      for (var d = 20; !q && d <= 130; d += 10) for (var i = 0; !q && i < 16; i++) { var t = [c[0] + Math.sin(i * Math.PI / 8) * (d + w / 2), c[1] - Math.cos(i * Math.PI / 8) * d]; if (clear(t)) q = t, tie = true; }
+      if (!q) return; used.push([q[0] - w / 2, q[1] - 7, q[0] + w / 2, q[1] + 7]); text(q, 'Clubhouse', 'isg-cm__clubname');
+      if (tie) { var ex = Math.max(q[0] - w / 2 + 2, Math.min(q[0] + w / 2 - 2, c[0])), ey = q[1] + (c[1] > q[1] + 7 ? 8 : c[1] < q[1] - 7 ? -8 : 0); tags.insertBefore(el('path', { d: 'M' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1), 'class': 'isg-cm__tie' }, tags), tags.firstChild); }
+    }
     lots.forEach(function (o) {
       if (open === o) return;
       var p = at(o.mid), a = o.live, st = a && state_of(a);
@@ -317,10 +336,6 @@ function isgCommunityMap(host, data, feed, state_sales) {
     if (!draft) tags2.forEach(price); if (open) zones(open); else if (tight) sections(); if (data.waterName) lake();
     if (draft) heights(); if (golf) links();
     function links() {
-      greens.forEach(function (g) {
-        var p = at(g); if (p[0] < 6 || p[1] < 14 || p[0] > W - 6 || p[1] > H - 4 || hits([p[0] - 2, p[1] - 11, p[0] + 7, p[1]])) return;
-        el('path', { d: 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'v-11l7 3-7 3', 'class': 'isg-cm__pinflag' }, tags); used.push([p[0] - 3, p[1] - 12, p[0] + 8, p[1] + 2]);
-      });
       if (open) return; var w = wide(golf.name, '500 12px Roboto') + 8, c = greens.reduce(function (a, g) { return [a[0] + g[0] / greens.length, a[1] + g[1] / greens.length]; }, [0, 0]), m = at(c), best = null;
       for (var x = -160; x <= 160; x += 16) for (var y = -110; y <= 110; y += 10) { var q = [m[0] + x, m[1] + y], b = [q[0] - w / 2, q[1] - 8, q[0] + w / 2, q[1] + 8], far = Math.hypot(x, y * 1.5); if (b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4 || hits(b) || (best && far >= best[1])) continue; best = [q, far, b]; }
       if (best) { used.push(best[2]); text(best[0], golf.name, 'isg-cm__course'); }
