@@ -7,6 +7,8 @@ s = open(sys.argv[1]).read()
 def r(a, b):
     global s
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
+# 6/26 reads as a day
+r('m.getMonth()+1+"/"+String(m.getFullYear()).slice(2)', '"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[m.getMonth()]+" "+m.getFullYear()')
 # the lake medians: a dash is not a number
 r('if(w==null&&Z.length<2){Z.unshift(["Median, homes","-"])}if(x==null&&Z.length<2){Z.push(["Median, land","-"])}', '')
 r('d.push(["Months supply",c.length?(i.length/(c.length/12)).toFixed(1):"0.0"]);', 'if(c.length>2){d.push(["Months supply",(i.length/(c.length/12)).toFixed(1)])}')

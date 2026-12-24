@@ -38,7 +38,7 @@
     sales.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
     var out = [], n = sales.length, by = sales.map(function (s) { return s.price; }).sort(function (a, b) { return a - b; });
     if (n > 2) out.push(['Sales since 2021', String(n)], ['Median sale', money(n % 2 ? by[(n - 1) / 2] : (by[n / 2 - 1] + by[n / 2]) / 2)]);
-    if (n) out.push(['Last sale', money(sales[0].price)], ['Last sold', +sales[0].on.slice(5, 7) + '/' + sales[0].on.slice(2, 4)]);
+    if (n) out.push(['Last sale', money(sales[0].price)], ['Last sold', 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+sales[0].on.slice(5, 7) - 1] + ' ' + sales[0].on.slice(0, 4)]);
     var count = (d.facts || []).filter(function (f) { return /^[0-9,]+$/.test(f[1]); });
     return { boxes: out.concat(count).slice(0, 6), note: (n ? 'Sales from state transfer records and the MLS since January 2021.' : '') + (count.length ? (n ? ' ' : '') + 'Property counts from county records.' : '') };
   }
