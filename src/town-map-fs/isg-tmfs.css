@@ -8,9 +8,6 @@ html.tmf-on.cmf-fin :is(.isg-heromap,.isg-cmap__lmap)>.tmf-map *:not(.mapboxgl-c
 html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.isg-mapfs .rev_cta_container,html.isg-mapfs .awesome-frontend-nav{display:none !important;}
 .cmf{outline:0;}.cmf *{box-sizing:border-box;}
 .cmf button{border:0;border-radius:0;margin:0;cursor:pointer;touch-action:manipulation;}
-.cmf__top{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 16px;touch-action:none;}
-.cmf__ti{flex:1 1 auto;min-width:0;font:800 18px/1.2 Manrope,sans-serif;}
-.cmf__b{flex:none;background:#0C0F24;color:#fff;font:500 12px/1 Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:16px;}
 .cmf__st{flex:1 1 0;min-height:0;position:relative;overflow:hidden;touch-action:none;}
 .cmf__st>.isg-maplist-map{position:absolute !important;left:0;top:0;width:100% !important;height:100% !important;min-height:0 !important;aspect-ratio:auto !important;margin:0 !important;isolation:isolate;z-index:0;}
 .cmf .mapboxgl-ctrl-top-right{display:none !important;}

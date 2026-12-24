@@ -41,6 +41,7 @@ function fs(){
 
 function open(swap){
   var map=theMap();if(F||!fs()||!map){return}
+  if(!W.isgMapBar){clearTimeout(open.w);open.w=setTimeout(function(){open(swap)},120);return}
   var ISG=W.ISG||{},GL=W.__isgGL||W.mapboxgl,home=mapEl.parentNode,mark=D.createComment('map'),sy=W.pageYOffset,foc=D.activeElement;
   var h1=D.querySelector('.isg-sec-hero h1'),name=((h1&&h1.textContent.trim())||'Map').split(',')[0];
   /* all the page shows, corner to corner: getBounds() leaves out any padding an earlier move left behind */
@@ -52,9 +53,7 @@ function open(swap){
   if(gm&&gm.length){var bb=box4([].concat.apply([],gm.map(function(q){return q[0]}))),mx=(bb[2]-bb[0])*.05,my=(bb[3]-bb[1])*.05;was.b=[[bb[0]-mx,bb[1]-my],[bb[2]+mx,bb[3]+my]]}
   var cc=map.getCanvasContainer(),blk=['mapboxgl-touch-pan-blocker-override','mapboxgl-scrollable-page'].filter(function(c){return cc.classList.contains(c)});
   var box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',name+' map');
-  var top=el('div','cmf__top',box);el('div','cmf__ti',top,name);
-  var bR=el('button','cmf__b',top,'Reset'),bC=el('button','cmf__b',top,'Close');bR.type=bC.type='button';
-  var R=W.__isgMapFs,sw=county&&R&&R.sw?R.sw(top,'list',function(w){if(F){R.swapTo(w,sw,st)}}):null;
+  var R=W.__isgMapFs,sw=W.isgMapBar(box,{title:name,reset:function(){reset()},close:function(){close()},modes:county&&R&&R.modes?R.modes():null,cur:'list',go:function(w){if(F){R.swapTo(w,sw,st)}}});sw.cur='list';
   var st=el('div','cmf__st',box),card=el('div','cmf__card',st),bar=el('div','cmf__bar',box);card.setAttribute('aria-live','polite');
   D.documentElement.classList.add('isg-mapfs');box.classList.add('is-on');
   F={shut:function(){shut()}};closePops();home.insertBefore(mark,mapEl);st.insertBefore(mapEl,card);
@@ -141,11 +140,15 @@ function open(swap){
     hi.innerHTML='<svg viewBox="0 0 28 28"><circle class="isg-pf1" cx="14" cy="14" r="3.5" fill="currentColor"/><circle class="isg-pf2" cx="14" cy="14" r="3.5" fill="currentColor"/></svg><span>Pinch to zoom</span>';
     var me=hi;setTimeout(function(){me.classList.add('is-on')},350);setTimeout(function(){if(hi===me){hint(true)}},4350)}
 
+  /* Reset shows once the map has left its opening view */
+  var home0=null;
+  function eye(){return {q:map.getCenter(),z:map.getZoom()}}
+  function moved(){if(!home0||!F){return}var p=map.project(home0.q),w=st.clientWidth/2,h=st.clientHeight/2;sw.moved(Math.abs(map.getZoom()-home0.z)>.03||Math.hypot(p.x-w,p.y-h)>12)}
   function reset(){tab('');clear();roam();rest(450)}
   function onKey(e){if(e.key==='Escape'){close()}else if(e.key==='Tab'){var f=[].filter.call(box.querySelectorAll('button,a[href],input,[tabindex="0"]'),function(x){return x.offsetParent&&getComputedStyle(x).visibility!=='hidden'}),i=f.indexOf(D.activeElement);if(f.length&&(e.shiftKey?i<=0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}}
-  function onSize(){if(W.innerWidth>=992&&!TCH.matches){close()}}
+  function onSize(){setTimeout(function(){if(F&&home0){var q=map.cameraForBounds(was.b,{padding:NOPAD});if(q){home0={q:q.center,z:q.zoom};if(q.center.lng===undefined){home0=null}else{moved()}}}},300);if(W.innerWidth>=992&&!TCH.matches){close()}}
   function shut(){if(!F){return}
-    tab('');clear();hint(true);map.stop();delete map.fitBounds;
+    tab('');clear();hint(true);map.stop();map.off('move',moved);delete map.fitBounds;
     if(lgMark){lgMark.parentNode.replaceChild(lg,lgMark)}
     mark.parentNode.replaceChild(mapEl,mark);F=null;
     map.setCooperativeGestures(was.co);blk.forEach(function(c){cc.classList.add(c)});
@@ -153,9 +156,8 @@ function open(swap){
     W.removeEventListener('popstate',shut);W.removeEventListener('resize',onSize);D.removeEventListener('keydown',onKey);box.remove();D.documentElement.classList.toggle('isg-mapfs',!!D.querySelector('.cmf.is-on'));fs();
     if(Math.abs(W.pageYOffset-sy)>1){W.scrollTo(0,sy)}if(foc&&foc.focus&&foc!==D.body){foc.focus({preventScroll:true})}}
   function close(){if(!F){return}if(history.state&&history.state.isgMap){history.back();setTimeout(shut,250)}else{shut()}}
-  bR.addEventListener('click',reset);bC.addEventListener('click',close);
   if(!swap){history.pushState({isgMap:1},'')}W.addEventListener('popstate',shut);W.addEventListener('resize',onSize);D.addEventListener('keydown',onKey);
-  map.resize();roam();rest(0);box.tabIndex=-1;box.focus({preventScroll:true});if(!swap){hint()}
+  map.resize();roam();rest(0);home0=eye();map.on('move',moved);box.tabIndex=-1;box.focus({preventScroll:true});if(!swap){hint()}
 }
 
 /* TAPS ON THE PAGE. The finger decides. Caught on window, ahead of the site's own bubbles and the map library. */
