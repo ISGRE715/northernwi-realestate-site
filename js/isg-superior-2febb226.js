@@ -7,7 +7,7 @@ var D={"d":{"20":[[849.4,211.6,842.6,214.6,830.8,218.8,820.6,223.9,818.3,224.8,8
 var ROOM=[['2',[[571,260],[510,251],[447,243.6],[418,251.6]]],['2',[[703,228],[690,228],[760,266]]],['13',[[531,124],[445,157],[401,207],[480,150]]],['13',[[627,209],[640,190],[641,155],[650,275]]],['53',[[336,262],[341,275]]],['63',[[585,285],[585,276]]]];
 var BAY=[['Chequamegon Bay',[[650,205],[645,212],[655,200]]]];
 var LAND=[['Douglas County',[[330,262],[300,258],[395,225],[290,262]]],['Bayfield County',[[545,200],[540,215],[560,185],[520,215]]],['Ashland County',[[705,262],[700,272],[690,255],[715,275]]],['Iron County',[[778,262],[775,285]]]];
-var css='.isg-sx{pointer-events:none}.isg-sx text{font-family:Roboto,sans-serif}.isg-sx .m{font-family:Manrope,sans-serif}'+
+var css='@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif}.isg-sx .m{font-family:Manrope,sans-serif}'+
  '.isg-sx-sg{transition:opacity .15s}.isg-gband svg:has(.isg-grt>*) .isg-sx-sg,.isg-gband svg:has(.isg-gqr>*) .isg-sx-sg{opacity:0}';
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function path(q){var s='M';for(var i=0;i<q.length;i+=2)s+=(i?'L':'')+q[i]+' '+q[i+1];return s}
@@ -27,6 +27,7 @@ function draw(svg){
  var lg=el('linearGradient',{id:'isg-sx-f',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:-40,y2:-24},df);el('stop',{offset:0,'stop-color':'#000'},lg);el('stop',{offset:1,'stop-color':'#fff'},lg);
  var mk=el('mask',{id:'isg-sx-m',maskUnits:'userSpaceOnUse',x:0,y:-300,width:1200,height:900},df);el('rect',{x:0,y:-300,width:1200,height:900,fill:'url(#isg-sx-f)'},mk);
  svg.insertBefore(df,svg.firstChild);
+ band.classList.toggle('isg-sx-in',!draw.n&&!document.documentElement.classList.contains('isg-gwait'));draw.n=1;// drawn late: fades in once
  var g=el('g',{'class':'isg-sx'}),land=el('g',{'class':'isg-sx'}),top=el('g',{'class':'isg-sx'});
  svg.insertBefore(land,cut||sup);svg.insertBefore(g,dot);svg.insertBefore(top,dot);
  D.c.forEach(function(q){el('path',{d:path(q),fill:'none',stroke:'#b9bac2','stroke-width':px(1)},land)});
@@ -55,6 +56,9 @@ function draw(svg){
   return {e:e,n:n,h:h,at:function(x,y){e.setAttribute('x',R(x));e.setAttribute('y',R(y+h*.35));top.appendChild(e)},box:function(x,y,p){p=px(p||2);return[x-n/2-p,y-h*.5-p,x+n/2+p,y+h*.5+p]}}};
  LAND.forEach(function(c){var t=put(c[0].toUpperCase(),0,0,{'font-size':px(12),'font-weight':800,'letter-spacing':'.14em',fill:'#686672','text-anchor':'middle'},'m');
   c[1].some(function(p){var b=t.box(p[0],p[1],5);if(!free(b)||box(b)>0)return false;busy.push(b);t.at(p[0],p[1]);return true})});
+ // how far a name's box is from an island's own land
+ var gap=function(b,u){if(!u[5]){u[5]=[];for(var i=0;i<=10;i++)for(var j=0;j<=10;j++){var x=u[3][0]+(u[3][2]-u[3][0])*i/10,y=u[3][1]+(u[3][3]-u[3][1])*j/10;if(!wet(x,y))u[5].push([x,y])}}
+  return u[5].reduce(function(m,p){return Math.min(m,Math.hypot(Math.max(0,b[0]-p[0],p[0]-b[2]),Math.max(0,b[1]-p[1],p[1]-b[3])))},1e9)};
  var isl=function(i,name,water){var t=put(name,0,0,{'font-size':px(11),'font-weight':400,fill:NAVY,'text-anchor':'middle'}),b,B=i[3],c=[(B[0]+B[2])/2,(B[1]+B[3])/2],m,done=0;
   // on the island, level or along its length, as near its middle as it goes
   if((B[2]-B[0])*(B[2]-B[0])+(B[3]-B[1])*(B[3]-B[1])>t.n*t.n){var best=null;[0,-22,-34,-46,-58,-70].forEach(function(an){if(best&&an<0&&best[0]===0)return;var ca=Math.cos(an*Math.PI/180),sa=Math.sin(an*Math.PI/180),L=t.n/2+px(3),Hh=t.h/2+px(1);
@@ -62,8 +66,9 @@ function draw(svg){
     var d=Math.hypot(x-c[0],y-c[1]);if(ok&&(!best||d<best[1]))best=[an,d,x,y,ca,sa,L,Hh]}});
    if(best){var bw=Math.abs(best[4])*best[6]+Math.abs(best[5])*best[7],bh=Math.abs(best[5])*best[6]+Math.abs(best[4])*best[7];busy.push([best[2]-bw,best[3]-bh,best[2]+bw,best[3]+bh]);t.at(best[2],best[3]);if(best[0])t.e.setAttribute('transform','rotate('+best[0]+' '+R(best[2])+' '+R(best[3])+')');done=1}}
   if(done)return 1;t.e.setAttribute('fill','#fff');t.e.setAttribute('stroke',NAVY);t.e.setAttribute('stroke-width',px(4));t.e.setAttribute('paint-order','stroke');t.e.setAttribute('stroke-linejoin','round');
-  var r=t.n/2+px(5),h=t.h/2+px(4);m=[[B[2]+r,c[1]],[B[0]-r,c[1]],[c[0],B[1]-h],[c[0],B[3]+h],[B[2]+r,B[1]+h],[B[2]+r,B[3]-h],[B[0]-r,B[3]-h],[B[0]-r,B[1]+h],[c[0]+r*.6,B[1]-h],[c[0]-r*.6,B[1]-h],[c[0]+r*.6,B[3]+h],[c[0]-r*.6,B[3]+h]];
-  m.some(function(p){b=t.box(p[0],p[1],1.5);if(!free(b)||box(b)<21)return false;busy.push(b);t.at(p[0],p[1]);return done=1});return done};
+  var r=t.n/2+px(8),h=t.h/2+px(4);m=[[B[2]+r,c[1]],[B[0]-r,c[1]],[c[0],B[1]-h],[c[0],B[3]+h],[B[2]+r,B[1]+h],[B[2]+r,B[3]-h],[B[0]-r,B[3]-h],[B[0]-r,B[1]+h],[c[0]+r*.6,B[1]-h],[c[0]-r*.6,B[1]-h],[c[0]+r*.6,B[3]+h],[c[0]-r*.6,B[3]+h]];
+  m.some(function(p){b=t.box(p[0],p[1],1.5);b[0]-=px(4);b[2]+=px(4);var k=gap(b,i);// never beside another island as close as its own
+   if(!free(b)||box(b)<21||D.i.some(function(u){return u!==i&&gap(b,u)<k+px(3)}))return false;busy.push(b);t.at(p[0],p[1]);return done=1});return done};
  D.i.forEach(function(i){isl(i,i[0],1)||isl(i,i[0].replace(' Island',''),1)});
  BAY.forEach(function(c){var t=put(c[0],0,0,{'font-size':px(12),'font-weight':400,fill:'#fff','text-anchor':'middle'});c[1].some(function(p){var b=t.box(p[0],p[1],3);if(!free(b)||box(b)<21)return false;busy.push(b);t.at(p[0],p[1]);return true})});
  // depths: each in a gap in its own line, spread out, the deep open water first
@@ -84,7 +89,7 @@ function phone(m){if(m.__isgSup)return;try{if(!m.isStyleLoaded())return;m.__isgS
 }catch(e){m.__isgSup=0}}
 function tick(){try{if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
  var s=document.querySelector('.isg-gband:not(.is-mb)>svg');if(s)draw(s);var W=window.ISG&&ISG.water;if(W&&W.__gmm)phone(W.__gmm)}catch(e){window.__isgSupErr=String(e&&e.stack||e)}}
-var n=0,iv=setInterval(function(){tick();if(++n>160)clearInterval(iv)},125);
+var n=0;(function go(){tick();if(++n<240)setTimeout(go,n<160?125:1000)})();
 window.addEventListener('resize',function(){clearTimeout(tick.t);tick.t=setTimeout(function(){tick();setTimeout(tick,900)},300)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){last='';tick()});
 window.__isgSupDraw=function(){last='';tick()};
