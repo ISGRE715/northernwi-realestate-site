@@ -9,7 +9,7 @@ var BAY=[['Chequamegon Bay',[[650,205],[645,212],[655,200]]]];
 var LAND=[['Douglas County',[[330,262],[300,258],[395,225],[290,262]]],['Bayfield County',[[545,200],[540,215],[560,185],[520,215]]],['Ashland County',[[705,262],[700,272],[690,255],[715,275]]],['Iron County',[[778,262],[775,285]]]];
 var css='@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif;letter-spacing:.02em}.isg-sx .m{font-family:Manrope,sans-serif}'+
  '.isg-sx-sg{transition:opacity .15s}.isg-gband svg:has(.isg-grt>*) .isg-sx-sg,.isg-gband svg:has(.isg-gqr>*) .isg-sx-sg{opacity:0}'+
- '.isg-sx-is{transition:opacity .15s;animation:isgsx .15s ease backwards}';
+ 'body .isg-gband .isg-grt>*,body .isg-gband .isg-gqr>*{animation-timing-function:ease}.isg-sx-is{transition:opacity .15s;animation:isgsx .15s ease backwards}';
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function path(q){var s='M';for(var i=0;i<q.length;i+=2)s+=(i?'L':'')+q[i]+' '+q[i+1];return s}
 function hit(b,L){return L.some(function(o){return b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]})}
@@ -70,6 +70,9 @@ function show(u){var k=isle;if(on&&(!u||on.u!==u)){on.g.style.opacity=0;(functio
   k.at[u[0]]=c}
  t.at(c[0],c[1]);g.appendChild(t.e);on={u:u,g:g}}
 function hear(svg){if(svg.__isgIs)return;svg.__isgIs=1;
+ // what a town leaves behind (reservation, roads, labels) goes at the same time and pace as its shade: the shared map file holds it back
+ // 220ms for shared roads, and it was left standing on bare land (Alex 2026-12-24: "why to the reservation boundaries fade out at a different rate")
+ new MutationObserver(function(l){l.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList.contains('isg-fading')&&n.getAnimations)n.getAnimations().forEach(function(a){a.effect.updateTiming({delay:0,duration:250,easing:'ease'})})})})}).observe(svg,{childList:true});
  svg.addEventListener('pointermove',function(e){if(!isle||isle.svg!==svg)return;if(e.target.closest&&e.target.closest('.isg-gpt'))return show(null);
   var r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,x=v.x+(e.clientX-r.left)/isle.o,y=v.y+(e.clientY-r.top)/isle.o,best=null,m=7/isle.o;
   D.i.forEach(function(u){var a=away(u[1],x,y);if(a<m||a===0){m=a;best=u}});show(best)});
