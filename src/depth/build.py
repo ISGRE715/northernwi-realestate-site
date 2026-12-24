@@ -8,5 +8,7 @@ js='(function(){var CSS='+json.dumps(css)+',HOMECSS='+json.dumps(read('src/depth
 f=f"js/isg-depth-{hashlib.sha256(js.encode()).hexdigest()[:8]}.js"; open(f,'w').write(js)
 ix={}
 for p in sorted(glob.glob('depth/[0-9]*.json')):
-    d=json.load(open(p)); q=[x for r in d['shore'] for x in r]; ix[d['wbic']]=[round(d['at'][0]),round(d['at'][1]),max(x[0] for x in q),max(x[1] for x in q)]
+    d=json.load(open(p))
+    if not d['lines']: continue   # no survey: the lake page still gets its roads and buildings, a listing page gets no map
+    q=[x for r in d['shore'] for x in r]; ix[d['wbic']]=[round(d['at'][0]),round(d['at'][1]),max(x[0] for x in q),max(x[1] for x in q)]
 json.dump(ix,open('depth/index.json','w'),separators=(',',':')); print(f,len(js),ix)
