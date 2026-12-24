@@ -165,15 +165,15 @@
       if(t.nodeType===3)t=t.parentNode;
       while(t!==box){var h=t.cloneNode(false);h.appendChild(f);f=h;t=t.parentNode;}
       s.className='isg-jl';s.appendChild(f);s.appendChild(document.createTextNode(' '));
-      imp(s,'display','block');imp(s,'text-align','justify');imp(s,'text-wrap','wrap');imp(s,'letter-spacing',(ls+c[2]*m).toFixed(3)+'px');imp(s,'font-size',(x.fs*m).toFixed(3)+'px');imp(s,'line-height',lh+'px');
+      imp(s,'display','block');imp(s,'text-align','justify');imp(s,'white-space','nowrap');imp(s,'letter-spacing',(ls+c[2]*m).toFixed(3)+'px');imp(s,'font-size',(x.fs*m).toFixed(3)+'px');imp(s,'line-height',lh+'px');
       imp(s,'text-align-last',i<cut.length-1?'justify':'left');
       out.appendChild(s);
     });
     while(box.firstChild)keep.appendChild(box.firstChild);
     p.__jl=keep;p.appendChild(out);
-    /* a line that does not hold in one row means the measure was off: put the browser's own lines back */
+    /* a line that runs over means the measure was off: put the browser's own lines back */
     var L=p.querySelectorAll('.isg-jl');
-    for(var i=0;i<L.length;i++)if(L[i].getBoundingClientRect().height>lh*1.5){restore(p);return;}
+    for(var i=0;i<L.length;i++)if(L[i].getBoundingClientRect().height>lh*1.5||L[i].scrollWidth>L[i].clientWidth+2){restore(p);return;}
   }
   var known=[],busy=0,ro=window.ResizeObserver?new ResizeObserver(function(){run();}):null;
   function plain(){known.forEach(function(o){o.ps.forEach(restore);o.s='';});}
