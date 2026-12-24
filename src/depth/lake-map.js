@@ -444,6 +444,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       var ties = [];
       function tie(l, at) {
         ties.push(l);
+        /* zoomed in, a name a step away from its road or lake needs no line (Alex 2026-12-24) */
+        if (Z && l.reduce(function (n, p, i) { return i ? n + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0; }, 0) < 20) return;
         var on = l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; });
         var t = el('path', { d: 'M' + on.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), stroke: '#686672', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', fill: 'none', 'class': 'isg-wtie' }, names);
         if (!at) return;

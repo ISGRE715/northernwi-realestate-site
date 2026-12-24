@@ -1843,6 +1843,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       var ties = [];
       function tie(l, at) {
         ties.push(l);
+        /* zoomed in, a name a step away from its road or lake needs no line (Alex 2026-12-24) */
+        if (Z && l.reduce(function (n, p, i) { return i ? n + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0; }, 0) < 20) return;
         var on = l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; });
         var t = el('path', { d: 'M' + on.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), stroke: '#686672', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', fill: 'none', 'class': 'isg-wtie' }, names);
         if (!at) return;
@@ -2634,7 +2636,7 @@ function isgLakeHomes(svg, map, wtm) {
       s.can = [];
       for (var k = 0; k < 24; k++) {
         var dx = Math.cos(k * Math.PI / 12), dy = Math.sin(k * Math.PI / 12), reach = Math.min(w / 2 / Math.max(1e-6, Math.abs(dx)), tall / 2 / Math.max(1e-6, Math.abs(dy))), some = [];
-        /* zoomed in there is room to stand right at the home, with no line (Alex 2026-12-24: "If we don't need the lines when zoomed in then let's not keep lines") */
+        /* zoomed in there is room to stand right at the home, with no line, and a price may cover a little water before it goes far (Alex 2026-12-24: "If we don't need the lines when zoomed in then let's not keep lines") */
         for (var far = o.close ? 4 : 9; far <= 84; far += 5) {
           var x = s.a[0] + dx * (far + reach), y = s.a[1] + dy * (far + reach), r = [x - w / 2, y - tall / 2, x + w / 2, y + tall / 2], edge = [s.a[0] + dx * far, s.a[1] + dy * far];
           if (r[0] < 5 || r[2] > W - 5 || r[1] < 5 || r[3] > H - 5) continue;
@@ -2643,7 +2645,7 @@ function isgLakeHomes(svg, map, wtm) {
           var wet = 0, sea = 0;
           for (var i = 0; i <= 4; i++) for (var j = 0; j <= 2; j++) { var X = r[0] - 2 + (w + 4) * i / 4, Y = r[1] - 2 + (tall + 4) * j / 2; wet += o.own(X, Y) ? 5 : o.wet(X, Y) ? 2.5 : 0; }
           for (i = 1; i <= 8; i++) if (o.own(s.a[0] + dx * far * i / 8, s.a[1] + dy * far * i / 8)) sea++;
-          some.push({ h: s.h, a: s.a, e: edge, r: r, w: w, t: tall, size: size, score: far + wet * 6 + sea * far / 2 + (o.paved && o.paved(x, y, w, tall, 1) < 1 ? 14 : 0) + (o.shy ? 2 * Math.max(0, 26 - o.shy(x, y, w, tall, 26)) : 0) });
+          some.push({ h: s.h, a: s.a, e: edge, r: r, w: w, t: tall, size: size, close: o.close, score: far + wet * (o.close ? 1.5 : 6) + sea * far / 2 + (o.paved && o.paved(x, y, w, tall, 1) < 1 ? 14 : 0) + (o.shy ? 2 * Math.max(0, 26 - o.shy(x, y, w, tall, 26)) : 0) });
         }
         s.can = s.can.concat(some.sort(function (a, b) { return a.score - b.score; }).slice(0, seen.length > 30 ? 3 : 8));
       }
@@ -2700,7 +2702,7 @@ function isgLakeHomes(svg, map, wtm) {
     var ties = document.createElementNS(NS, 'svg'); layer.appendChild(ties);
     me.at.forEach(function (s) {
       var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp isg-bub' + (s.h.held ? ' is-held' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
-      if (!s.dot) g.innerHTML = (Math.hypot(s.e[0] - s.a[0], s.e[1] - s.a[1]) < 6 ? '' : '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/>') + '<circle r="3.5"/>';
+      if (!s.dot) g.innerHTML = (Math.hypot(s.e[0] - s.a[0], s.e[1] - s.a[1]) < (s.close ? 15 : 6) ? '' : '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/>') + '<circle r="3.5"/>';
       if (s.h.held) g.setAttribute('class', 'is-held');
       ties.appendChild(g);
       a.href = s.h.l.detailUrl || '/listing-detail/' + s.h.l.id + '/';
