@@ -22,6 +22,9 @@ r('if(d.length<2){return}var C=document.createElement("div");C.className="isg-st
   'var Y=[["Acres",q(/([0-9.]+) acres/)],["Deepest point",q(/([0-9.]+) feet at (?:the|its) deepest/)||q(/deepest water is ([0-9.]+) feet/)],["Average depth",q(/averages ([0-9.]+) feet/)],["Miles of shoreline",q(/([0-9.]+) miles? of shoreline/)]].filter(function(t){return t[1]}).map(function(t){return/epth|eepest/.test(t[0])?[t[0],t[1]+" ft"]:t});'
   'if(d.length+Y.length>1){d=d.concat(Y);F="Lake facts from the Wisconsin DNR."}}'
   'if(d.length<2){return}var C=document.createElement("div");C.className="isg-stats";')
+# a month and year stays on one line on a phone
+r('n.className="isg-stat__v";n.textContent=t[1];L.appendChild(i);', 'n.className="isg-stat__v"+(t[1].length>7?" isg-stat__v--long":"");n.textContent=t[1];L.appendChild(i);')
+r('.isg-stats .isg-stat__v{font-size:28px;letter-spacing:1px;}', '.isg-stats .isg-stat__v{font-size:28px;letter-spacing:1px;}.isg-stats .isg-stat__v--long{font-size:20px;letter-spacing:0;line-height:28px;white-space:nowrap;}')
 r('k.textContent=' + note + ';', 'k.textContent=F;')
 r('if(document.fonts&&document.fonts.ready){document.fonts.ready.then(B)}f()})},500)}function N()',
   'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(B)}f()};'
