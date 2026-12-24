@@ -992,7 +992,7 @@ function isgDepthMap(host, data, home, address, room) {
       var m = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -20, y: -20, width: W + 40, height: L.M + 40 }, g);
       el('path', { d: d, 'fill-rule': 'evenodd', fill: '#fff', stroke: '#fff', 'stroke-width': pen ? pen + .4 : 0, 'stroke-linejoin': 'round' }, m);
       var c = el('g', { mask: 'url(#' + id + ')' }, g);
-      mine.forEach(function (t) { el('path', { d: 'M' + t[1].map(function (p) { return X(p).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L'), fill: 'none', stroke: TONE[t[0]], 'stroke-width': Math.max(11, across * 2 + 8), 'stroke-linejoin': 'round' }, c); });
+      mine.forEach(function (t) { el('path', { d: 'M' + t[1].map(function (p) { return X(p).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L'), fill: 'none', stroke: TONE[t[0]], 'stroke-width': Math.max(11, across * 2 + 8), 'stroke-linejoin': 'round', 'stroke-linecap': 'square' }, c); });
     }
     if (open) data.shore.forEach(function (r, i) {
       if (water.indexOf(r) < 0 && Math.sqrt(area(r)) * s <= 4) return;
