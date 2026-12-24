@@ -18,11 +18,13 @@
     if(own.length){for(var i=0;i<own.length;i++)own[i].parentNode.removeChild(own[i]);while(p.__jl.firstChild)p.appendChild(p.__jl.firstChild);}
     p.__jl=null;
   }
+  /* the popup puts its own class names on the page itself, which don't count */
+  function off(p){var e=p.closest(NOT);return e&&e!==document.documentElement&&e!==document.body;}
   function groups(){
     var out=[],ps=document.querySelectorAll(SEL),H=window.innerHeight;
     for(var i=0;i<ps.length;i++){
       var p=ps[i],r=p.getBoundingClientRect();
-      if(!p.__jg&&(r.top+window.scrollY>H||r.width<200||r.height<30||p.closest(NOT)||p.querySelector('br,img,svg,button,input,iframe')))continue;
+      if(!p.__jg&&(r.top+window.scrollY>H||r.width<200||r.height<30||off(p)||p.querySelector('br,img,svg,button,input,iframe')))continue;
       var c=getComputedStyle(p);
       if(c.textAlign==='center'||c.display==='none'||!r.height)continue;
       var g=p.parentNode,o=null;p.__jg=1;
@@ -191,7 +193,7 @@
     g.__j=1;window[n]=g;
   }
   function run(){
-    ['ISG_AREAFOLD','ISG_WIFOLD','ISG_LAKEFOLD'].forEach(wrap);
+    ['ISG_AREAFOLD','ISG_PAGEFOLD','ISG_WIFOLD','ISG_LAKEFOLD'].forEach(wrap);
     if(busy||!document.documentElement.classList.contains('isg-ready')||(document.fonts&&document.fonts.status==='loading'))return;
     groups().forEach(function(o){
       var k=null;known.forEach(function(x){if(x.g===o.g)k=x;});
