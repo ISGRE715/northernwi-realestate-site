@@ -1,7 +1,7 @@
 /* THE MAP STANDARD: one look for every listing bubble and the card it opens, on northernwi.realestate and idx.inter-state.realestate.
    Alex 2026-12-23: "let's set a standard for these bubbles so we can edit them all uniformly in the future".
    The lake pages' price tags are the model. Change a value in :root, run build.py, and every map on both sites gets it (README.md lists them).
-   No borders (Alex 2026-12-23). For sale is amber with dark text, under contract the darker brand blue with white text, sold Frosted Blue and
+   No borders (Alex 2026-12-23). For sale is amber with dark text, under contract the darker brand blue with white text, sold Moss Grey with white text and
    its tag says Sold ("Nearly disappear is ok. It builds the visual hierarchy"). The status words on listing cards take the same colors. */
 :root {
   --isg-bub: #EF9F27;          /* for sale */
@@ -9,8 +9,8 @@
   --isg-chip-ink: var(--isg-bub-ink);  /* the for sale status word on listing cards */
   --isg-bub-held: #283362;        /* contingent, pending */
   --isg-bub-held-ink: #fff;
-  --isg-bub-sold: #91A3C9;     /* Frosted Blue, eXp 2026 brand guide: Alex 2026-12-24 */
-  --isg-bub-sold-ink: #0c0f24;
+  --isg-bub-sold: #686672;     /* Moss Grey, eXp 2026 brand guide: "moss grey wins", Alex 2026-12-24 */
+  --isg-bub-sold-ink: #fff;
   --isg-bub-on: #0c0f24;       /* under the pointer, or open */
   --isg-bub-corner: 0;
   --isg-bub-size: 12px;        /* price text; 11px on phones */
