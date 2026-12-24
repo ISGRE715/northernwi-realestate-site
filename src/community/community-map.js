@@ -208,7 +208,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
 
   function fit(b, l, t, r, m) { var s = Math.min((W - l - r) / (b[2] - b[0]), (H - t - m) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2 - (l - r) / 2 / s, y: (b[1] + b[3]) / 2 - (t - m) / 2 / s }; }
   function home() {
-    var p = Math.max(12, Math.min(W, H) * .035); return fit(data.box, p, p, p + (draft ? 40 : 0), p + (sw && W < 560 ? 38 : 0)); }
+    var p = Math.max(12, Math.min(W, H) * .035); var r = p + (draft ? 40 : 0), v = fit(data.show || data.box, p, p, r, p + (sw && W < 560 ? 38 : 0));
+    /* a place whose way in matters more than the land behind it: spare width goes to the west, as far as the drawing reaches */
+    if (data.show) v.x = Math.min(v.x, Math.max(data.west + W / 2 / v.s, data.show[2] + r / v.s - W / 2 / v.s));
+    return v; }
   /* the view glides: one zoom about a fixed point, the names wait until it lands */
   var still = true, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function place(v) {
@@ -486,6 +489,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
       for (var i = 1; i < p.length; i++) seg.push(seg[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
       var len = seg[seg.length - 1]; if (len < w) return;
       function on(d) { for (var i = 1; i < seg.length - 1 && seg[i] < d; i++); var f = (d - seg[i - 1]) / (seg[i] - seg[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f]; }
+      /* on a map that is there to show where roads meet, a name keeps off the other roads */
+      var rest = data.show ? data.roads.filter(function (q) { return q !== r; }).map(function (q) { return pts(q[2]).map(at); }) : [];
+      function cross(s) { return s.filter(function (b) { var g = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; return rest.some(function (l) { for (var i = 1; i < l.length; i++) if (away(g, [l[i - 1], l[i]]) < 9) return true; return false; }); }).length; }
       for (var d = w / 2; d <= len - w / 2; d += 8) {
         var a = on(d - w / 2), b = on(d + w / 2), ch = Math.hypot(b[0] - a[0], b[1] - a[1]), turn = Math.atan2(b[1] - a[1], b[0] - a[0]), bow = 0;
         for (var q = 1; q < 6; q++) { var m = on(d - w / 2 + w * q / 6); bow = Math.max(bow, Math.abs(-(m[0] - a[0]) * Math.sin(turn) + (m[1] - a[1]) * Math.cos(turn))); }
@@ -496,7 +502,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
           if (lots.some(function (o) { return o !== open && o.live && s.some(function (b) { return inside([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], o.ring.map(at)); }); })) return;
           var over = s.filter(function (b) { var g = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; return lots.some(function (o) { return inside(g, o.ring.map(at)); }); }).length;
           if (rims.some(function (q) { return s.some(function (b) { return away([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], q) < 9 && brink([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], q) < 8; }); })) return;
-          var cost = bow + over * 6 + more * 5 + Math.abs(d - len / 2) / len * 3; if (!best || cost < best.cost) best = { cost: cost, c: c, deg: deg, s: s };
+          var cost = bow + over * 6 + cross(s) * 8 + more * 5 + Math.abs(d - len / 2) / len * 3; if (!best || cost < best.cost) best = { cost: cost, c: c, deg: deg, s: s };
         });
       }
       if (best && !(best.cost > 14 && (open || tight))) { text(best.c, t, 'isg-cm__r', best.deg); used = used.concat(best.s); }
