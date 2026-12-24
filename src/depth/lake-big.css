@@ -28,3 +28,5 @@ body .isg-sec .is-in .isg-lbzoom button.isg-lbback{display:flex}
 .isg-wmap.is-big .isg-wi__reset{display:none!important}
 @media (min-width:992px){body .isg-sec .isg-wmap button.isg-lbgo{display:flex}.isg-wmap.is-big .isg-lbzoom{display:flex}.isg-wmap:not(.is-big)>svg{cursor:zoom-in}}
 .isg-lbalone .sp-header{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* the page's own letter spacing is in the map's units and would spread the names apart at every zoom */
+.isg-wmap.is-big :is(.isg-wnm text:not(.isg-wnc),.isg-wdn){letter-spacing:.018em}

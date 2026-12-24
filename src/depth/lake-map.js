@@ -464,8 +464,8 @@ function isgLakeMapDepth(get, chain, wtm) {
           var w = Math.max.apply(0, rows.map(function (t) { return t.length; })) * size * .56, h = rows.length * size * 1.1;
           for (var x = x0; x < Math.min(W, x1); x += step) for (var y = y0; y < Math.min(H, y1); y += step) {
             if (!own(x, y) || !free(x, y, w, h) || !edge(x, y, w, h).every(function (p) { return own(p[0], p[1]); })) continue;
-            var room = bank(x, y, w, h, 16) - (Z ? Math.hypot(x - W / 2, y - H / 2) / 400 : 0);
-            if (room >= least && (!best || room - (two ? 3 : 0) > best.room)) best = { rows: rows, x: x, y: y, w: w, h: h, room: room - (two ? 3 : 0) };
+            var room = bank(x, y, w, h, Z ? 40 : 16) - (Z ? Math.hypot(x - W / 2, y - H / 2) / 60 : 0);
+            if ((room >= least || Z && bank(x, y, w, h, 16) >= least) && (!best || room - (two ? 3 : 0) > best.room)) best = { rows: rows, x: x, y: y, w: w, h: h, room: room - (two ? 3 : 0) };
           }
         });
         return best;
