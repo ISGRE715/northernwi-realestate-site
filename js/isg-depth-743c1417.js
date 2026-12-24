@@ -3694,7 +3694,7 @@ function isgRiver(get, P, reach, town) {
     }
     /* asked for at once, beside the lake files, so a river home's map is there when the page shows */
     var river = isgRiver(get, P, NAMED, town()).catch(function () { return null; });
-    index.then(function (ix) {
+    var lake = index.then(function (ix) {
       if (!ix) return null;
       return stretch(Object.keys(ix).filter(function (k) {
         var b = ix[k];
@@ -3704,10 +3704,12 @@ function isgRiver(get, P, reach, town) {
           if (best) return best;
           /* the listing's own words are waited for only when a lake is close enough for them to matter */
           var close = Object.keys(ix).filter(function (k) { var b = ix[k]; return k.length === 7 && P[0] > b[0] - NAMED && P[0] < b[0] + b[2] + NAMED && P[1] < b[1] + NAMED && P[1] > b[1] - b[3] - NAMED; }).concat(keys.filter(function (k) { return k.length > 7; }));
-          return Promise.all(close.map(function (k) { return near([k], NAMED); })).then(function (h) { return h.some(Boolean) ? river.then(function (r) { return r && r.own ? null : named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; }); }) : null; });
+          return Promise.all(close.map(function (k) { return near([k], NAMED); })).then(function (h) { return h.some(Boolean) ? named(ix, keys.filter(function (k) { return k.length > 7; })[0]).then(function (k) { return k ? near([k], NAMED) : null; }) : null; });
         });
       });
-    }).then(function (best) {
+    });
+    /* a home with an approved river map of its own does not wait for the lakes */
+    river.then(function (r) { return r && r.own ? null : lake; }).then(function (best) {
       /* no lake: a home on a named river gets the stretch of river around it */
       return best || river.then(function (r) { return r && (r.m <= ONSHORE || says(r.d.name)) ? r : null; });
     }).then(function (best) {
