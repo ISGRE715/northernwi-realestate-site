@@ -8,7 +8,8 @@ var ROOM=[['2',[[571,260],[510,251],[447,243.6],[418,251.6]]],['2',[[703,228],[6
 var BAY=[['Chequamegon Bay',[[650,205],[645,212],[655,200]]]];
 var LAND=[['Douglas County',[[330,262],[300,258],[395,225],[290,262]]],['Bayfield County',[[545,200],[540,215],[560,185],[520,215]]],['Ashland County',[[705,262],[700,272],[690,255],[715,275]]],['Iron County',[[778,262],[775,285]]]];
 var css='@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif;letter-spacing:.02em}.isg-sx .m{font-family:Manrope,sans-serif}'+
- '.isg-sx-sg{transition:opacity .15s}.isg-gband svg:has(.isg-grt>*) .isg-sx-sg,.isg-gband svg:has(.isg-gqr>*) .isg-sx-sg{opacity:0}';
+ '.isg-sx-sg{transition:opacity .15s}.isg-gband svg:has(.isg-grt>*) .isg-sx-sg,.isg-gband svg:has(.isg-gqr>*) .isg-sx-sg{opacity:0}'+
+ '.isg-sx-is{transition:opacity .15s;animation:isgsx .15s ease backwards}';
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function path(q){var s='M';for(var i=0;i<q.length;i+=2)s+=(i?'L':'')+q[i]+' '+q[i+1];return s}
 function hit(b,L){return L.some(function(o){return b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]})}
@@ -49,26 +50,25 @@ function draw(svg){
   return {e:e,n:n,h:h,at:function(x,y){e.setAttribute('x',R(x));e.setAttribute('y',R(y+h*.35));top.appendChild(e)},box:function(x,y,p){p=px(p||2);return[x-n/2-p,y-h*.5-p,x+n/2+p,y+h*.5+p]}}};
  LAND.forEach(function(c){var t=put(c[0].toUpperCase(),0,0,{'font-size':px(12),'font-weight':800,style:'letter-spacing:.14em',fill:'#686672','text-anchor':'middle'},'m');
   c[1].some(function(p){var b=t.box(p[0],p[1],5);if(!free(b)||box(b)>0)return false;busy.push(b);t.at(p[0],p[1]);return true})});
- // how far a name's box is from an island's own land
- var gap=function(b,u){if(!u[5]){u[5]=[];for(var i=0;i<=10;i++)for(var j=0;j<=10;j++){var x=u[3][0]+(u[3][2]-u[3][0])*i/10,y=u[3][1]+(u[3][3]-u[3][1])*j/10;if(!wet(x,y))u[5].push([x,y])}}
-  return u[5].reduce(function(m,p){return Math.min(m,Math.hypot(Math.max(0,b[0]-p[0],p[0]-b[2]),Math.max(0,b[1]-p[1],p[1]-b[3])))},1e9)};
- var isl=function(i,name,water){var t=put(name,0,0,{'font-size':px(11),'font-weight':400,fill:NAVY,'text-anchor':'middle'}),b,B=i[3],c=[(B[0]+B[2])/2,(B[1]+B[3])/2],m,done=0;
-  // on the island, level or along its length, as near its middle as it goes
-  if((B[2]-B[0])*(B[2]-B[0])+(B[3]-B[1])*(B[3]-B[1])>t.n*t.n){var best=null;[0,-22,-34,-46,-58,-70].forEach(function(an){if(best&&an<0&&best[0]===0)return;var ca=Math.cos(an*Math.PI/180),sa=Math.sin(an*Math.PI/180),L=t.n/2+px(3),Hh=t.h/2+px(1);
-   for(var u=1;u<12;u++)for(var q=1;q<12;q++){var x=B[0]+(B[2]-B[0])*u/12,y=B[1]+(B[3]-B[1])*q/12,ok=1;if(best&&Math.hypot(x-c[0],y-c[1])>=best[1])continue;for(var z=0;z<9&&ok;z++)for(var f=-1;f<=1&&ok;f++){var e=[-4,4,-2,2,0,-3,3,-1,1][z];var X=x+ca*L*e/4-sa*Hh*f,Y=y+sa*L*e/4+ca*Hh*f;if(wet(X,Y)||hit([X-px(2),Y-px(2),X+px(2),Y+px(2)],busy)||X>fr[2])ok=0}
-    var d=Math.hypot(x-c[0],y-c[1]);if(ok&&(!best||d<best[1]))best=[an,d,x,y,ca,sa,L,Hh]}});
-   if(best){var bw=Math.abs(best[4])*best[6]+Math.abs(best[5])*best[7],bh=Math.abs(best[5])*best[6]+Math.abs(best[4])*best[7];busy.push([best[2]-bw,best[3]-bh,best[2]+bw,best[3]+bh]);t.at(best[2],best[3]);if(best[0])t.e.setAttribute('transform','rotate('+best[0]+' '+R(best[2])+' '+R(best[3])+')');done=1}}
-  if(done)return 1;t.e.setAttribute('fill','#fff');t.e.setAttribute('stroke',NAVY);t.e.setAttribute('stroke-width',px(4));t.e.setAttribute('paint-order','stroke');t.e.setAttribute('stroke-linejoin','round');
-  // in the water: the spot all round it that is nearest its own land and farthest from any other island's
-  var r=t.n/2+px(6),h=t.h/2+px(3),W=B[2]-B[0],H=B[3]-B[1],f,cand=[],bs=-1e9,at=null;
-  for(f=0;f<=4;f++){cand.push([B[0]+W*f/4,B[1]-h],[B[0]+W*f/4,B[3]+h],[B[0]-r,B[1]+H*f/4],[B[2]+r,B[1]+H*f/4],[B[0]-r+W*f/4,B[1]-h],[B[2]+r-W*f/4,B[1]-h],[B[0]-r+W*f/4,B[3]+h],[B[2]+r-W*f/4,B[3]+h])}
-  cand.forEach(function(p){b=t.box(p[0],p[1],1.5);b[0]-=px(3);b[2]+=px(3);if(!free(b)||box(b)<21)return;
-   b=t.box(p[0],p[1],0);var k=gap(b,i),near=1e9;if(k>px(14))return;D.i.forEach(function(u){if(u!==i)near=Math.min(near,gap(b,u))});
-   if(near<k+px(4))return;var sc=Math.min(near,px(22))-1.5*k-.08*Math.hypot(p[0]-c[0],p[1]-c[1]);if(sc>bs){bs=sc;at=p}});
-  if(!at)return 0;b=t.box(at[0],at[1],1.5);b[0]-=px(3);b[2]+=px(3);busy.push(b);t.at(at[0],at[1]);return 1};
- D.i.forEach(function(i){isl(i,i[0],1)||isl(i,i[0].replace(' Island',''),1)});
  BAY.forEach(function(c){var t=put(c[0],0,0,{'font-size':px(12),'font-weight':400,fill:'#fff','text-anchor':'middle'});c[1].some(function(p){var b=t.box(p[0],p[1],3);if(!free(b)||box(b)<21)return false;busy.push(b);t.at(p[0],p[1]);return true})});
+ isle={svg:svg,o:o,top:top,put:put,free:free,box:box,at:{}};show(null);hear(svg);
 }
+// island names: only while the pointer is on the island (Alex 2026-12-24: "fuck it just show the names on hover only. eagle isalnd too")
+var isle,on=null;
+function away(q,x,y){var m=1e9,i,j,In=false;for(i=0,j=q.length-2;i<q.length;j=i,i+=2){var a=q[j],b=q[j+1],c=q[i],d=q[i+1],w=c-a,h=d-b,l=w*w+h*h,t=l?Math.max(0,Math.min(1,((x-a)*w+(y-b)*h)/l)):0;
+  m=Math.min(m,Math.hypot(x-a-t*w,y-b-t*h));if((b>y)!==(d>y)&&x<(a-c)*(y-d)/(b-d)+c)In=true!==In}return In?0:m}
+function show(u){var k=isle;if(on&&(!u||on.u!==u)){on.g.style.opacity=0;(function(g){setTimeout(function(){g.remove()},160)})(on.g);on=null}
+ if(!u||on)return;var px=function(n){return n/k.o},g=el('g',{'class':'isg-sx-is'},k.top),t=k.put(u[0],0,0,{'font-size':px(13),'font-weight':500,fill:'#fff',stroke:NAVY,'stroke-width':px(4),'paint-order':'stroke','stroke-linejoin':'round','text-anchor':'middle'});
+ var c=k.at[u[0]];if(!c){var q=u[1],X=q.filter(function(v,i){return i%2===0}),Y=q.filter(function(v,i){return i%2}),B=[Math.min.apply(0,X),Math.min.apply(0,Y),Math.max.apply(0,X),Math.max.apply(0,Y)],mx=(B[0]+B[2])/2,my=(B[1]+B[3])/2,n=t.n/2+px(7),h=t.h/2+px(5);
+  // over, under, right, left; the first with open water, else the first that is on the map
+  var L=[[mx,B[1]-h],[mx,B[3]+h],[B[2]+n,my],[B[0]-n,my],[B[2]+n,B[1]],[B[0]-n,B[1]],[B[2]+n,B[3]],[B[0]-n,B[3]]];
+  c=L.filter(function(p){var b=t.box(p[0],p[1],2);return k.free(b)&&k.box(b)===21})[0]||L.filter(function(p){return k.free(t.box(p[0],p[1],2))})[0]||L[0];k.at[u[0]]=c}
+ t.at(c[0],c[1]);g.appendChild(t.e);on={u:u,g:g}}
+function hear(svg){if(svg.__isgIs)return;svg.__isgIs=1;
+ svg.addEventListener('pointermove',function(e){if(!isle||isle.svg!==svg)return;if(e.target.closest&&e.target.closest('.isg-gpt'))return show(null);
+  var r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,x=v.x+(e.clientX-r.left)/isle.o,y=v.y+(e.clientY-r.top)/isle.o,best=null,m=7/isle.o;
+  D.i.forEach(function(u){var a=away(u[1],x,y);if(a<m||a===0){m=a;best=u}});show(best)});
+ svg.addEventListener('pointerleave',function(){if(isle)show(null)})}
 function tick(){try{if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
  var s=document.querySelector('.isg-gband:not(.is-mb)>svg');if(s)draw(s)}catch(e){window.__isgSupErr=String(e&&e.stack||e)}}
 var n=0;(function go(){tick();if(++n<240)setTimeout(go,n<160?125:1000)})();

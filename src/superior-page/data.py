@@ -56,12 +56,11 @@ S=open(site).read()
 def wix(k):
     i=S.index('t.WIX.'+k+'=');i=S.index('"',i)+1;return S[i:S.index('"',i)]
 rings=[Polygon(r) for r in paths(wix('SUP')) if len(r)>3];rings.sort(key=lambda r:-r.area)
-N=dict(Madeline=(46.80,-90.70),Stockton=(46.93,-90.58),Outer=(47.04,-90.42),Oak=(46.94,-90.73),Sand=(46.98,-90.95),Basswood=(46.85,-90.755),Hermit=(46.885,-90.69),Michigan=(46.875,-90.49),Bear=(47.02,-90.765),Manitou=(46.96,-90.655),Cat=(47.01,-90.565),Ironwood=(47.0,-90.615),Otter=(47.0,-90.69),Rocky=(47.03,-90.68),Devils=(47.07,-90.73),Raspberry=(46.975,-90.80),York=(46.98,-90.86));N['North Twin']=(47.07,-90.59);N['South Twin']=(47.03,-90.65)
+N=dict(Madeline=(46.80,-90.70),Stockton=(46.93,-90.58),Outer=(47.04,-90.42),Oak=(46.94,-90.73),Sand=(46.98,-90.95),Basswood=(46.85,-90.755),Hermit=(46.885,-90.69),Michigan=(46.875,-90.49),Bear=(47.02,-90.765),Manitou=(46.96,-90.655),Cat=(47.01,-90.565),Ironwood=(47.0,-90.615),Otter=(47.0,-90.69),Rocky=(47.03,-90.68),Devils=(47.07,-90.73),Raspberry=(46.975,-90.80),York=(46.98,-90.86));N['North Twin']=(47.07,-90.59);N['South Twin']=(47.03,-90.65);N['Eagle']=(46.9435,-91.037);N['Gull']=(46.907,-90.443)
 isl=[]
 for k,(la,lo) in N.items():
-    p=Point((lo+92.9294)*KX,(47.11-la)*KY);r=min(rings[1:],key=lambda r:r.distance(p));q=r.representative_point();b=r.bounds
-    print(k,round(r.distance(p),1),round(r.area));isl.append([k+' Island',round(q.x,1),round(q.y,1),[round(v,1) for v in b],round(r.area)])
-isl.sort(key=lambda i:-i[4])
+    p=Point((lo+92.9294)*KX,(47.11-la)*KY);r=min(rings[1:],key=lambda r:r.distance(p));
+    print(k,round(r.distance(p),1),round(r.area));isl.append([k+' Island',[round(v,2) for c in r.simplify(.15).exterior.coords for v in c]])
 i=S.index('t.WIX.CO=');j=S.index('}',i);CO=json.loads(S[i+9:j+1]);co=[]
 shp={k:unary_union([Polygon(r).buffer(0) for r in paths(CO[k+'-county'])]) for k in('douglas','bayfield','ashland','iron','washburn','sawyer','burnett','price')}
 seen=[]
