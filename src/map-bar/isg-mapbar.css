@@ -40,7 +40,7 @@
 .cmf.is-desk .cmf__tab[aria-expanded="true"]{background:none;color:#000;}.cmf.is-desk .cmf__tab:after{transform:translateY(-2px) rotate(45deg);}.cmf.is-desk .cmf__tab[aria-expanded="true"]:after{transform:translateY(2px) rotate(-135deg);}
 .cmf.is-desk .cmf__bar.is-5 .cmf__tab{font-size:15px;padding:0 20px;}.cmf.is-desk .cmf__bar.is-5 .cmf__tab:after{display:block;}
 .cmf.is-desk .cmf__pn{position:static;display:none;margin:0;max-height:none !important;flex:1 1 0;min-height:0;background:#fff;clip-path:none;transition:none;}.cmf.is-desk .cmf__pn.is-on{display:block;}
-.cmf.is-desk button.cmf__r{min-height:36px;padding:6px 20px;background:#fff;font-size:15px;border-bottom:1px solid #dedee1;}.cmf.is-desk button.cmf__r:hover{background:#eee;}.cmf.is-desk button.cmf__r.is-on{background:#283362;color:#fff;}
+.cmf.is-desk button.cmf__r{min-height:36px;padding:6px 20px;background:#fff;font-size:15px;border-bottom:1px solid #dedee1;}.cmf.is-desk button.cmf__r:hover{background:#eee;}.cmf.is-desk button.cmf__r.is-on{background:#0C0F24;color:#fff;}
 .cmf.is-desk .cmf__pn .isg-maplegend{background:none !important;padding:6px 20px 14px !important;}
 .cmf.is-desk .cmf__pn{scrollbar-width:thin;scrollbar-color:#b9b9c0 transparent;}
 .cmf__zm{position:absolute;right:8px;top:8px;z-index:24;display:flex;flex-direction:column;background:#fff;}
@@ -63,6 +63,15 @@ body .isg-cmhost>button.isg-mgo{display:flex;}
 @media (min-width:992px){
 .isg-cmin.is-veil>.isg-cmtabs,.isg-cmin.is-veil.is-gone>.isg-cmtabs,.isg-cmin.is-veil.is-gone>.isg-cmtabs *{visibility:visible !important;opacity:1 !important;}
 }
-/* the lists of every full screen map, phones too (Alex 2026-12-25: "lets give the items inside of each category white backgrounds", "make the selected rows our blue", "not navy our brand blue"): brand blue is #283362, and the count of homes on a row matches it */
-.cmf.is-on button.cmf__r.is-on,html body .isg-sec .isg-lc button.isg-lc__r.is-on{background:#283362;color:#fff;}
-.cmf.is-on .cmf__r i:not(.is-0){background:#283362;}.cmf.is-on .cmf__r.is-on i:not(.is-0){background:#fff;color:#283362;}
+/* the lists of every full screen map, phones too (Alex 2026-12-25: "lets give the items inside of each category white backgrounds"; selected rows brand blue, then, as Contingent is that same blue, "lets turn selected rows back to navy"): #0C0F24, and the count of homes on a row matches it */
+.cmf.is-on button.cmf__r.is-on,html body .isg-sec .isg-lc button.isg-lc__r.is-on{background:#0C0F24;color:#fff;}
+.cmf.is-on .cmf__r i:not(.is-0){background:#0C0F24;}.cmf.is-on .cmf__r.is-on i:not(.is-0){background:#fff;color:#0C0F24;}
+/* each home's status, as on a map's own card ("All of these should show status as our status bubbles"): em.isg-st, with is-held or is-sold, straight inside the row. Colors come from the map standard. It stands level with the price, so the address keeps the whole row */
+button:has(>em.isg-st){position:relative;}
+button>em.isg-st.isg-st.isg-st{position:absolute;right:16px;top:8px;padding:6px 8px 5px;background:var(--isg-bub,#EF9F27);color:var(--isg-chip-ink,#0c0f24);font:500 10px/1 var(--isg-f-bub,Roboto,Arial,sans-serif);letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap;}
+button>em.isg-st.isg-st.isg-st.is-held{background:var(--isg-bub-held,#283362);color:var(--isg-bub-held-ink,#fff);}
+button>em.isg-st.isg-st.isg-st.is-sold{background:#eee;color:#0C0F24;}button:not(.is-on):hover>em.isg-st.isg-st.isg-st.is-sold{background:#fff;}
+.cmf.is-on button.cmf__r:has(>em.isg-st){padding-top:8px;padding-bottom:8px;}.cmf.is-on button.cmf__r:has(>em.isg-st) small{margin-top:3px;}.cmf.is-desk button>em.isg-st.isg-st.isg-st{right:20px;}
+/* address, then beds, baths and acres each in a column of their own, one under the other down the list; a home without one leaves its place empty ("lets try to align these bed bath acres counts too so they all align vertically") */
+button small.isg-facts.isg-facts{display:grid;grid-template-columns:minmax(0,1fr) 30px 38px 48px;column-gap:4px;font-variant-numeric:tabular-nums;}
+button small.isg-facts>span{text-align:right;white-space:nowrap;}button small.isg-facts>span:first-child{text-align:left;white-space:normal;}
