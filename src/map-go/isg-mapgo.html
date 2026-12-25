@@ -24,6 +24,9 @@ html.isg-pf.isg-mgdesk body,html.isg-pfo.isg-mgdesk body{opacity:1!important;tra
 html.isg-mgdesk header.page-header{opacity:1!important;transition:none!important;animation:none!important;}
 html.isg-mgdesk.isg-mghead header.page-header,html.isg-mghead .mdp-readabler-trigger-button-box{opacity:0!important;transition:none!important;animation:none!important;}
 html.isg-mgdesk .mdp-readabler-trigger-button-box{transition:none!important;animation:none!important;}
+/* a lake's large map stands over the header, so on the way to one the header steps out with the first fade */
+html.isg-mgtop header.page-header,html.isg-mgtop.isg-mgdesk header.page-header{opacity:0!important;transition:opacity .16s ease!important;}
+html.isg-mgtop.isg-mgdesk header.page-header{transition:none!important;}
 .isg-mg__h{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;}
 .isg-mg__h>*{position:absolute;display:block;margin:0;padding:0;max-width:none;white-space:pre;}
 /* the map takes the focus as it opens; with no mouse press on this page yet the browser would draw its keyboard ring around it */
@@ -82,6 +85,8 @@ function frame(o){
   if(o.t&&Date.now()-o.t>60){e.classList.add('is-late');var by=(Date.now()-o.t)/1000;[].forEach.call(s.querySelectorAll('rect,path'),function(q){q.style.animationDelay=(.2-by).toFixed(2)+'s'})}
   e.addEventListener('wheel',function(v){v.preventDefault()},{passive:false});e.addEventListener('touchmove',function(v){if(v.cancelable){v.preventDefault()}},{passive:false});
   return {e:e,s:s,x:x,t:t}}
+/* the still of the header, or of the accessibility button alone, on a frame */
+function putHead(f,html){if(!html){return null}var h=D.createElement('div');h.className='isg-mg__h';h.innerHTML=html;f.e.appendChild(h);f.h=h;return h}
 function calm(){return W.matchMedia('(prefers-reduced-motion:reduce)').matches||!H.animate}
 
 /* 1. LEAVING */
@@ -91,11 +96,26 @@ function rect(b){
   var r,top;
   if(b.classList.contains('cmf')){r=b.getBoundingClientRect();top=parseFloat(b.style.getPropertyValue('--bar'))||38;return [r.left,r.top+top,r.width,r.height-top,top].map(Math.round)}
   r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height,30].map(Math.round)}
+/* On a computer a lake's large map takes the window's whole height, over the header; every other map stands under the header. So the frame has the shape of the map
+   to come, not of the one left behind. geo: the window it was measured in, the page column's left and width, and the last place of a map under the header */
+function lakes(p){var m=maps(p);return !!m&&m[0]==='Lake map'}
+function store(k,v){try{sessionStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}
+function read(k){try{return JSON.parse(sessionStorage.getItem(KEY+k)||'null')}catch(e){return null}}
+function geo(b){
+  var g=read('Geo'),r;if(g&&(g.w!==W.innerWidth||g.h!==W.innerHeight)){g=null}
+  if(b&&!phone()){g=g||{w:W.innerWidth,h:W.innerHeight};
+    if(b.classList.contains('cmf')){r=rect(b);g.l=r[0];g.wd=r[2];g.low=r}
+    else{var c=b.closest('.isg-heromap');c=c&&c.closest('.cbl__row');if(c){r=c.getBoundingClientRect();g.l=Math.round(r.left);g.wd=Math.round(r.width)}}
+    if(g.l!==undefined){store('Geo',g)}}
+  return g&&g.l!==undefined?g:{l:Math.round(W.innerWidth*.06),wd:Math.round(W.innerWidth*.88)}}
+/* the same sums as the lake map's own (room() in lake-big.js); null where that map leaves the header in place */
+function tall(g){var most=Math.min(W.innerHeight-62,Math.round(g.wd*.9)),h=g.low?g.low[1]-g.low[4]:170;return most-(W.innerHeight-h-50)>50?[g.l,42,g.wd,most,30]:null}
+function low(g){return g.low||[g.l,208,g.wd,W.innerHeight-228,38]}
 /* the header and the accessibility button as they stand now, element by element: boxes, pictures, words */
-function still0(){
+function still0(sel){
   var h=D.querySelector('header.page-header'),out='';if(!h||!h.checkVisibility){return ''}
   function at(q,css,inner,tag){out+='<'+(tag||'div')+' style="left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px;'+css.split('"').join('&quot;')+'"'+(tag?inner+'>':'>'+inner+'</div>')}
-  [].forEach.call(D.querySelectorAll('header.page-header *,.mdp-readabler-trigger-button-box *'),function(e){
+  [].forEach.call(D.querySelectorAll(sel),function(e){
     if(e.ownerSVGElement||!e.checkVisibility({opacityProperty:true,visibilityProperty:true})){return}
     var q=e.getBoundingClientRect(),c=getComputedStyle(e),bg='';if(!q.width||q.left>=W.innerWidth||q.right<=0||h.contains(e)&&q.top>200){return}
     if(e.tagName==='IMG'){at(q,'object-fit:'+c.objectFit,' alt="" src="'+(e.currentSrc||e.src)+'"','img');return}
@@ -113,12 +133,19 @@ function still0(){
 function leave(p){
   var b=large();if(going||!b||!has(p)||p===location.pathname){return}
   var o={p:p,n:title(p),t:Date.now(),r:rect(b)};
-  try{if(o.r){sessionStorage.setItem(KEY+'Head',JSON.stringify([W.innerWidth,Math.round(W.scrollY),still0()]))}sessionStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
-  going=true;S=frame(o);if(!calm()){S.e.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease'})}
+  var was=o.r&&!b.classList.contains('cmf'),g=o.r&&geo(b),hd=null;
+  if(o.r){
+    hd=was?read('Head'):null;if(!hd||hd[0]!==W.innerWidth){hd=[W.innerWidth,0,'']}
+    if(!was){hd=[W.innerWidth,Math.round(W.scrollY),still0('header.page-header *')]}
+    hd[3]=still0('.mdp-readabler-trigger-button-box *');store('Head',hd);
+    var up=lakes(p)&&tall(g);if(up){o.r=up;o.hi=1}else if(was){o.r=low(g)}}
+  store('',o);
+  going=true;S=frame(o);if(o.hi){H.classList.add('isg-mgtop')}else if(was&&!hd[1]){putHead(S,hd[2])}
+  if(!calm()){S.e.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease'})}
   S.x.addEventListener('click',function(){W.stop();back()});
   /* the page never came: the map is still here */
   S.t=setTimeout(back,20000)}
-function back(){if(!going){return}going=false;try{sessionStorage.removeItem(KEY)}catch(e){}if(S){clearTimeout(S.t);S.e.remove();S=null}}
+function back(){if(!going){return}going=false;try{sessionStorage.removeItem(KEY)}catch(e){}H.classList.remove('isg-mgtop');if(S){clearTimeout(S.t);S.e.remove();S=null}}
 function inside(t){return !!(t&&t.closest&&t.closest(LARGE))}
 /* what was pressed, and whether it was in a large map. The mark in the history says "this map was open" when the visitor comes back to it */
 function press(e){
@@ -128,7 +155,7 @@ function press(e){
   mark();setTimeout(mark,1300)}
 /* "this map was open" stays in the history with the page, for when the visitor comes back to it; closing the map takes it out */
 function mark(){
-  if(S||going||A){return}var b=!!large(),st=history.state;if(b===!!(st&&st.isgAgain)){return}
+  if(S||going||A){return}var q=large(),b=!!q,st=history.state;if(b&&!phone()){geo(q)}if(b===!!(st&&st.isgAgain)){return}
   var n=Object.assign({},st);if(b){n.isgAgain=1}else{delete n.isgAgain;delete n.isgIn}try{history.replaceState(n,'')}catch(x){}}
 W.addEventListener('keyup',function(){setTimeout(mark,1300)},true);
 W.addEventListener('pointerup',press,true);W.addEventListener('click',press,true);
@@ -152,11 +179,13 @@ if(came&&(nav!=='navigate'||came.p&&came.p!==me||Date.now()-came.t>30000)){came=
 if(!came&&nav==='back_forward'&&history.state&&history.state.isgAgain){came={n:'',t:0,r:phone()?null:undefined}}
 W.__isgMapGo={leave:leave,came:!!came};
 if(!came||!has(me)||!came.r!==phone()&&came.r!==undefined){return}
-came.p=me;came.n=came.n||title(me);if(came.r===undefined){came.r=[Math.round(W.innerWidth*.06),170,Math.round(W.innerWidth*.88),W.innerHeight-190,38]}
+came.p=me;came.n=came.n||title(me);if(came.r===undefined){var g0=geo();came.r=lakes(me)&&tall(g0);if(came.r){came.hi=1}else{came.r=low(g0)}}
 var A=frame(came),t0=Date.now(),done=false,quick=false,desk=!!came.r,mm=W.matchMedia,ps=history.pushState,hb=history.back;
 var head=null;
-if(desk){H.classList.add('isg-mgdesk');try{head=JSON.parse(sessionStorage.getItem(KEY+'Head')||'null')}catch(e){}
-  if(head&&head[0]===W.innerWidth&&!head[1]&&head[2]){var hd=D.createElement('div');hd.className='isg-mg__h';hd.innerHTML=head[2];A.e.appendChild(hd);A.h=hd;H.classList.add('isg-mghead')}}
+if(desk){H.classList.add('isg-mgdesk');head=read('Head');if(head&&(head[0]!==W.innerWidth||head[1])){head=null}
+  /* no header while a lake's map is on its way, nor where there is no still of it: then it fades in with the map */
+  if(came.hi||!head||!head[2]){H.classList.add('isg-mgtop')}
+  if(putHead(A,head?(came.hi?'':head[2]||'')+(head[3]||''):'')){H.classList.add('isg-mghead')}}
 H.classList.add('isg-mgin');W.addEventListener('keydown',function(){H.classList.remove('isg-mgin')},{capture:true,once:true});
 /* The maps add a step to the history as they open, so that Back closes them. Here the page itself is that step: Back goes to the map before. Only while this
    file opens the map; and their own way out, history.back(), stays on the page */
@@ -166,7 +195,9 @@ history.back=function(){if(history.state&&history.state.isgIn&&!history.state.is
 W.matchMedia=function(q){return quick&&String(q).indexOf('reduced-motion')>0?{matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}}:mm.call(W,q)};
 function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history.pushState=ps;if(desk){
   /* the page's own header takes over from the still in one step: isg-mgdesk, which keeps it from fading in, goes only later */
-  H.classList.remove('isg-mghead');if(A&&A.h){A.h.remove()}setTimeout(function(){H.classList.remove('isg-mgdesk')},700)}}
+  var out=H.classList.contains('isg-mgtop'),hp=D.querySelector('header.page-header');
+  H.classList.remove('isg-mghead');H.classList.remove('isg-mgtop');if(A&&A.h){A.h.remove()}
+  if(out&&!came.hi&&hp&&!calm()){H.classList.remove('isg-mgdesk');hp.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease'})}setTimeout(function(){H.classList.remove('isg-mgdesk')},700)}}
 function off(ms){over();var a=A;A=null;if(!a){return}a.e.style.pointerEvents='none';if(calm()||!ms){a.e.remove();return}
   a.e.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease',fill:'both'});setTimeout(function(){a.e.remove()},ms+20)}
 A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D.querySelector('.isg-mbar .is-close,.isg-lbx');if(x){x.click()}}});
@@ -208,10 +239,10 @@ var seen=0,loaded=0;
   if(n-t0>40000||loaded&&n-loaded>(D.querySelector('.isg-mgo,.isg-lbgo,.isg-cmap,.tmf-map,.isg-lkv')?15000:2500)){off(300);return}
   if(still()){quick=true;try{open()}catch(e){}setTimeout(function(){quick=false},60);setTimeout(look,90);return}
   setTimeout(look,50)})();
-/* on a computer the plain gray eases to this map's own place first; no map is in sight while a size changes */
+/* on a computer the plain gray eases to this map's own place first; no map is in sight while a size changes. A lake's map only fades in: its frame has its height already */
 function reveal(b){
   var r=desk&&rect(b),s=A.s,c=came.r;
-  if(!r||calm()||r.slice(0,4).every(function(v,i){return Math.abs(v-c[i])<3})){off(desk?420:300);return}
+  if(!r||came.hi||calm()||r.slice(0,4).every(function(v,i){return Math.abs(v-c[i])<3})){off(desk?420:300);return}
   s.animate([{left:c[0]+'px',top:c[1]+'px',width:c[2]+'px',height:c[3]+'px'},{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'}],{duration:320,easing:'cubic-bezier(.45,.05,.1,1)',fill:'both'});
   /* its name and X go along */
   var dx=r[0]-c[0],dy=(r[1]-r[4])-(c[1]-c[4]);[A.t,A.x].forEach(function(q){q.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:320,easing:'cubic-bezier(.45,.05,.1,1)',fill:'both'})});
