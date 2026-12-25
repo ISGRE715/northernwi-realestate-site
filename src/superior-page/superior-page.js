@@ -7,7 +7,9 @@ var D=__DATA__,NS='http://www.w3.org/2000/svg',NAVY='#0C0F24',KX=.692773*449.274
 var ROOM=[['2',[[571,260],[510,251],[447,243.6],[418,251.6]]],['2',[[703,228],[690,228],[760,266]]],['13',[[531,124],[445,157],[401,207],[480,150]]],['13',[[627,209],[640,190],[641,155],[650,275]]],['53',[[336,262],[341,275]]],['63',[[585,285],[585,276]]]];
 var BAY=[['Chequamegon Bay',[[650,205],[645,212],[655,200]]]];
 var LAND=[['Douglas County',[[330,262],[300,258],[395,225],[290,262]]],['Bayfield County',[[545,200],[540,215],[560,185],[520,215]]],['Ashland County',[[705,262],[700,272],[690,255],[715,275]]],['Iron County',[[778,262],[775,285]]]];
-var css='@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif;letter-spacing:.02em}.isg-sx .m{font-family:Manrope,sans-serif}'+
+// a lit town's box steps aside while a number is split into dots: it covered one of the dots, and the home card moved over the other to clear it
+var css='.isg-gband:not(.is-stack) .isg-wibox{transition:opacity .12s,display .12s allow-discrete}.isg-gband:not(.is-stack):has(.isg-gcl.is-open) .isg-wibox{opacity:0 !important;display:none !important}'+
+ '@keyframes isgsx{from{opacity:0}}.isg-sx{pointer-events:none}.isg-sx-in .isg-sx{animation:isgsx .3s ease both}.isg-sx text{font-family:Roboto,sans-serif;letter-spacing:.02em}.isg-sx .m{font-family:Manrope,sans-serif}'+
  '.isg-sx-sg{transition:opacity .15s}.isg-gband svg:has(.isg-grt>*) .isg-sx-sg,.isg-gband svg:has(.isg-gqr>*) .isg-sx-sg{opacity:0}'+
  'body .isg-gband .isg-grt>*,body .isg-gband .isg-gqr>*{animation-timing-function:ease}.isg-sx-is{transition:opacity .15s;animation:isgsx .15s ease backwards}';
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
