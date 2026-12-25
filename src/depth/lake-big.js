@@ -219,12 +219,14 @@ function isgLakeBig(svg, o) {
   function spotOf(e) { var a = e.getBoundingClientRect(), r = row.getBoundingClientRect(); return { left: a.left - r.left + 'px', top: a.top - r.top + 'px', width: a.width + 'px', height: a.height + 'px' }; }
   function begin(at, z) { var e = document.createElement('div'); e.className = 'isg-lbsheet'; Object.assign(e.style, at, { right: 'auto', zIndex: z }); row.appendChild(e); busy = { t: [], a: [], sheet: e, next: null }; }
   function finishFade() { if (!busy) return; var b = busy; busy = null; b.t.forEach(clearTimeout); b.a.forEach(function (a) { a.cancel(); }); b.sheet.remove(); if (!open) dim.remove(); if (b.next && open) b.next(); }
+  /* the page's own street map sits under the lake map: it must not show through while the lake map is faded out */
+  function under() { return [].filter.call(hm.children, function (e) { return e !== box; }).map(function (e) { return run(e, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 }); }); }
   function slideSheet(from, to) { Object.assign(busy.sheet.style, to); run(busy.sheet, [from, to], { duration: SHEET, easing: 'cubic-bezier(.45,.05,.1,1)' }); }
   function fadeOpen(lay) {
     var from = spotOf(box); begin(from, 86); row.appendChild(dim);
     run(busy.sheet, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE }); run(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE + 120 });
     later(function () {
-      var hide = [box, panel].map(function (e) { return run(e, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 }); });
+      under(); var hide = [box, panel].map(function (e) { return run(e, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 }); });
       lay(); busy.sheet.style.zIndex = 84; slideSheet(from, spotOf(box)); stand();
       /* its names are worked out behind the sheet, so the map comes in whole */
       var since = Date.now(); later(function look() {
@@ -235,7 +237,7 @@ function isgLakeBig(svg, o) {
     }, FADE);
   }
   function fadeClose(home) {
-    var from = spotOf(box); begin(from, 84);
+    var from = spotOf(box); begin(from, 84); under();
     [box, panel].forEach(function (e) { run(e, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE }); });
     later(function () {
       home(); put(); row.appendChild(dim); busy.sheet.style.zIndex = 86; busy.a.splice(0).forEach(function (a) { a.cancel(); });
