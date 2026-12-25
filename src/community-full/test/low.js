@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),J='/home/claude/northernwi-realestate-site/js/';
+const m=fs.readdirSync(J).filter(f=>/^isg-mapbar-/.test(f)).map(f=>J+f).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs)[0],c='/tmp/cmw/js/'+fs.readdirSync('/tmp/cmw/js').find(f=>/community/.test(f));
+const html=`<!doctype html><body style="margin:0"><div class="sp-header" style="position:fixed;top:0;left:0;right:0;z-index:100010;height:159px"><img style="display:block;margin-top:20px;width:400px;height:139px;background:#ddd"></div><div style="height:180px"></div><div style="height:900px">photo</div><div class="container"><div class="cbl__row isg-sec isg-sec-hero" style="position:relative;width:1410px;margin:0 auto;padding:0 0;display:flex"><div style="width:700px">words<br>words</div><div style="width:693px;position:relative"><div class="isg-heromap" style="position:relative;height:600px;width:693px;margin-top:30px"><div class="isg-maplist-map" style="height:600px;background:#cde"></div></div></div></div></div><div style="height:1500px"></div><script src="/js/map.js"></script><script src="/js/com.js"></script>`;
+http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/js/map.js')return r.end(fs.readFileSync(m));if(u==='/js/com.js')return r.end(fs.readFileSync(c));if(u.startsWith('/community/')){try{return r.end(fs.readFileSync('/tmp/cmw'+u))}catch(e){}}if(u.startsWith('/wi/')){r.setHeader('content-type','text/html');return r.end(html)}r.statusCode=404;r.end()}).listen(8127);
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1707,height:900}});p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));
+await p.goto('http://localhost:8127/wi/bayfield/bolder-pointe/');await p.waitForTimeout(2500);await p.evaluate(()=>scrollTo(0,750));await p.waitForTimeout(300);await p.screenshot({path:'low1.png'});
+console.log(await p.evaluate(()=>[document.querySelectorAll('.isg-mgo').length,!!window.isgMapDesk]));
+await p.click('.isg-mgo');for(let i=0;i<8;i++){await p.waitForTimeout(100)}await p.waitForTimeout(900);await p.screenshot({path:'low2.png'});
+await p.mouse.move(900,500);await p.mouse.wheel(0,-600);await p.waitForTimeout(900);await p.screenshot({path:'low3.png'});
+await p.mouse.down();await p.mouse.move(1000,560,{steps:5});await p.mouse.up();await p.waitForTimeout(300);
+await p.click('.isg-mbar .is-reset');await p.waitForTimeout(1200);await p.keyboard.press('Escape');await p.waitForTimeout(1800);await p.screenshot({path:'low4.png'});
+console.log(await p.evaluate(()=>[!!document.querySelector('.cmf'),!!document.querySelector('.isg-msheet'),isgMapDesk.on,!!document.querySelector('.isg-heromap .isg-cmhost')]));
+await p.click('.isg-mgo');await p.waitForTimeout(1500);await p.click('.isg-mbar__m:nth-child(2)');await p.waitForTimeout(2500);await p.screenshot({path:'low5.png'});
+console.log(await p.evaluate(()=>[!!document.querySelector('.cmf'),!!document.querySelector('.isg-msheet'),isgMapDesk.on,document.querySelector('.isg-cmtabs .is-on').textContent]));
+await b.close();process.exit()})();
