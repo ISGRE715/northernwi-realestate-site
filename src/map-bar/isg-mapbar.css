@@ -73,5 +73,5 @@ button>em.isg-st.isg-st.isg-st.is-held{background:var(--isg-bub-held,#283362);co
 button>em.isg-st.isg-st.isg-st.is-sold{background:#eee;color:#0C0F24;}button:not(.is-on):hover>em.isg-st.isg-st.isg-st.is-sold{background:#fff;}
 .cmf.is-on button.cmf__r:has(>em.isg-st){padding-top:8px;padding-bottom:8px;}.cmf.is-on button.cmf__r:has(>em.isg-st) small{margin-top:3px;}.cmf.is-desk button>em.isg-st.isg-st.isg-st{right:20px;}
 /* address, then beds, baths and acres each in a column of their own, one under the other down the list; a home without one leaves its place empty ("lets try to align these bed bath acres counts too so they all align vertically") */
-button small.isg-facts.isg-facts{display:grid;grid-template-columns:minmax(0,1fr) 34px 40px 54px;column-gap:6px;font-variant-numeric:tabular-nums;}
+button small.isg-facts.isg-facts{display:grid;grid-template-columns:minmax(0,1fr) 30px 38px 48px;column-gap:4px;font-variant-numeric:tabular-nums;}
 button small.isg-facts>span{text-align:right;white-space:nowrap;}button small.isg-facts>span:first-child{text-align:left;white-space:normal;}

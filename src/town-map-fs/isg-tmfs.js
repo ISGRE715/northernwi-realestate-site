@@ -203,7 +203,7 @@ function open(swap,view){
     var a=pins().filter(function(e){return e.style.display!=='none'}).sort(function(x,y){return !!x.__l.__sold-!!y.__l.__sold||price(y.__l)-price(x.__l)});
     if(!a.length){el('div','cmf__no',p,'Nothing matches the filters.')}
     a.forEach(function(e){var l=e.__l,r=line(p,e,function(){home1(e)}),s=el('span','',r),fx,ac=Number(l.lotSize)/43560,t=String(l.listingStatus||'').trim();
-            el('b','',s,price(l)?money(price(l)):'Price not listed');fx=el('small','isg-facts',s);
+      el('b','',s,price(l)?money(price(l)):'Price not listed');fx=el('small','isg-facts',s);
       [l.streetAddress||'',l.bedrooms>0?l.bedrooms+' bd':'',l.bathrooms>0?l.bathrooms+' ba':'',ac>0?(ac>=10?Math.round(ac):Math.round(ac*100)/100)+' ac':''].forEach(function(x){el('span','',fx,x)});
       /* every home wears its status, in the map cards' own label (its look: src/map-bar) */
       if(l.__sold){el('em','isg-st is-sold',r,'Sold')}else if(e.__g&&e.__g!=='ACTIVE'){el('em','isg-st is-held',r,/active/i.test(t)||!t?'Contingent':t)}else{el('em','isg-st',r,/coming/i.test(t)?'Coming Soon':'Active')}})}
