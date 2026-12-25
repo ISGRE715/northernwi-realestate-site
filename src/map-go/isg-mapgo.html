@@ -18,10 +18,13 @@
 .isg-mg.is-desk button.isg-mg__x{right:auto;width:30px;height:30px;justify-content:flex-start;}
 .isg-mg.is-desk .isg-mg__x svg{width:17px;height:17px;stroke-width:2.6;}
 .isg-mg.is-late .isg-wait__in svg{opacity:1;animation:none;}
-/* a computer: the header stays where it was while the next page builds behind the frame, instead of fading in again */
-/* and the page's own hold on everything until its text is fitted (isg-pf) lets the header through; the frame covers the rest */
+/* a computer: a still of the header stands in for it while the next page builds its own, which moves a little until it is done (isg-mgdesk).
+   Without a still the page's own header shows. The page's hold on everything until its text is fitted (isg-pf) is lifted; the frame covers the rest */
 html.isg-pf.isg-mgdesk body,html.isg-pfo.isg-mgdesk body{opacity:1!important;transition:none!important;}
 html.isg-mgdesk header.page-header{opacity:1!important;transition:none!important;animation:none!important;}
+html.isg-mgdesk.isg-mghead header.page-header{opacity:0!important;}
+.isg-mg__h{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;}
+.isg-mg__h>*{position:absolute;display:block;margin:0;padding:0;max-width:none;white-space:pre;}
 /* the map takes the focus as it opens; with no mouse press on this page yet the browser would draw its keyboard ring around it */
 html.isg-mgin .cmf:focus,html.isg-mgin .isg-lbfs:focus,html.isg-mgin .isg-wmap:focus,html.isg-mgin .isg-heromap :focus,html.isg-mgin .cmf :focus{outline:none!important;}
 @media print{.isg-mg{display:none;}}
@@ -87,10 +90,27 @@ function rect(b){
   var r,top;
   if(b.classList.contains('cmf')){r=b.getBoundingClientRect();top=parseFloat(b.style.getPropertyValue('--bar'))||38;return [r.left,r.top+top,r.width,r.height-top,top].map(Math.round)}
   r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height,30].map(Math.round)}
+/* the header as it stands now, element by element: boxes, pictures, words */
+function still0(){
+  var h=D.querySelector('header.page-header'),out='';if(!h||!h.checkVisibility){return ''}
+  function at(q,css,inner,tag){out+='<'+(tag||'div')+' style="left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px;'+css.split('"').join('&quot;')+'"'+(tag?inner+'>':'>'+inner+'</div>')}
+  [].forEach.call(h.querySelectorAll('*'),function(e){
+    if(e.ownerSVGElement||!e.checkVisibility({opacityProperty:true,visibilityProperty:true})){return}
+    var q=e.getBoundingClientRect(),c=getComputedStyle(e),bg='';if(!q.width||q.left>=W.innerWidth||q.right<=0||q.top>200){return}
+    if(e.tagName==='IMG'){at(q,'object-fit:'+c.objectFit,' alt="" src="'+(e.currentSrc||e.src)+'"','img');return}
+    if(e.tagName==='svg'){at(q,'color:'+c.color+';fill:'+c.fill+';stroke:'+c.stroke,e.outerHTML);return}
+    if(c.backgroundColor!=='rgba(0, 0, 0, 0)'){bg+='background-color:'+c.backgroundColor+';'}
+    if(c.backgroundImage!=='none'){bg+='background-image:'+c.backgroundImage+';background-size:'+c.backgroundSize+';background-position:'+c.backgroundPosition+';background-repeat:'+c.backgroundRepeat+';'}
+    if(c.maskImage&&c.maskImage!=='none'){bg+='mask:'+c.mask+';-webkit-mask:'+c.mask+';'}
+    if(bg){at(q,bg,'')}
+    [].forEach.call(e.childNodes,function(t){if(t.nodeType!==3||!t.nodeValue.trim()){return}
+      var g=D.createRange();g.selectNodeContents(t);var b=g.getBoundingClientRect();
+      at({left:b.left,top:b.top,width:b.width+4,height:b.height},'font:'+c.font+';line-height:'+b.height+'px;letter-spacing:'+c.letterSpacing+';text-transform:'+c.textTransform+';color:'+c.color,t.nodeValue.trim().split('&').join('&amp;').split('<').join('&lt;'))})});
+  return out}
 function leave(p){
   var b=large();if(going||!b||!has(p)||p===location.pathname){return}
   var o={p:p,n:title(p),t:Date.now(),r:rect(b)};
-  try{sessionStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  try{if(o.r){sessionStorage.setItem(KEY+'Head',JSON.stringify([W.innerWidth,Math.round(W.scrollY),still0()]))}sessionStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
   going=true;S=frame(o);if(!calm()){S.e.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease'})}
   S.x.addEventListener('click',function(){W.stop();back()});
   /* the page never came: the map is still here */
@@ -131,7 +151,9 @@ W.__isgMapGo={leave:leave,came:!!came};
 if(!came||!has(me)||!came.r!==phone()&&came.r!==undefined){return}
 came.p=me;came.n=came.n||title(me);if(came.r===undefined){came.r=[Math.round(W.innerWidth*.06),170,Math.round(W.innerWidth*.88),W.innerHeight-190,38]}
 var A=frame(came),t0=Date.now(),done=false,quick=false,desk=!!came.r,mm=W.matchMedia,ps=history.pushState,hb=history.back;
-if(desk){H.classList.add('isg-mgdesk')}
+var head=null;
+if(desk){H.classList.add('isg-mgdesk');try{head=JSON.parse(sessionStorage.getItem(KEY+'Head')||'null')}catch(e){}
+  if(head&&head[0]===W.innerWidth&&!head[1]&&head[2]){var hd=D.createElement('div');hd.className='isg-mg__h';hd.innerHTML=head[2];A.e.appendChild(hd);A.h=hd;H.classList.add('isg-mghead')}}
 H.classList.add('isg-mgin');W.addEventListener('keydown',function(){H.classList.remove('isg-mgin')},{capture:true,once:true});
 /* The maps add a step to the history as they open, so that Back closes them. Here the page itself is that step: Back goes to the map before. Only while this
    file opens the map; and their own way out, history.back(), stays on the page */
@@ -139,7 +161,7 @@ history.pushState=function(s){if(!done&&s&&s.isgMap){if(!(history.state&&history
 history.back=function(){if(history.state&&history.state.isgIn&&!history.state.isgMap&&large()){history.replaceState(null,'');return}return hb.apply(history,arguments)};
 /* opened behind the frame, so with none of its own motion */
 W.matchMedia=function(q){return quick&&String(q).indexOf('reduced-motion')>0?{matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}}:mm.call(W,q)};
-function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history.pushState=ps;H.classList.remove('isg-mgdesk')}
+function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history.pushState=ps;H.classList.remove('isg-mgdesk');H.classList.remove('isg-mghead');if(A&&A.h){A.h.remove()}}
 function off(ms){over();var a=A;A=null;if(!a){return}a.e.style.pointerEvents='none';if(calm()||!ms){a.e.remove();return}
   a.e.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease',fill:'both'});setTimeout(function(){a.e.remove()},ms+20)}
 A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D.querySelector('.isg-mbar .is-close,.isg-lbx');if(x){x.click()}}});
