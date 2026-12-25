@@ -8,13 +8,13 @@ await p.goto('http://localhost:8124/wi/bayfield/bolder-pointe/'+(process.env.H||
 const st=()=>p.evaluate(()=>[!!document.querySelector('.cmf.is-phone'),!!document.querySelector('.isg-msheet'),isgMapDesk.on,!!document.querySelector('.isg-heromap .isg-cmhost'),document.documentElement.className,JSON.stringify(history.state),document.querySelector('.isg-cmtabs .is-on').textContent,scrollY,document.documentElement.scrollWidth-innerWidth]);
 const g=()=>p.evaluate(()=>document.querySelector('.isg-cm__svg>g').getAttribute('transform'));
 const q=await p.evaluate(()=>{const r=document.querySelector('.isg-cmhost').getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(r.height/2,130)]});
-await p.touchscreen.tap(...q);for(let i=0;i<4;i++){await p.waitForTimeout(170);await p.screenshot({path:n+'m'+i+'.png'})}await p.waitForTimeout(1000);await p.screenshot({path:n+'2.png'});console.log(n,'open',await st());
+await p.touchscreen.tap(...q);await p.evaluate(()=>{});for(const [i,ms] of [[0,60],[1,150],[2,250],[3,400]]){await p.evaluate(ms=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=ms}),ms);await p.screenshot({path:n+'m'+i+'.png'})}await p.evaluate(()=>document.getAnimations().forEach(a=>a.play()));await p.waitForTimeout(1300);await p.screenshot({path:n+'2.png'});console.log(n,'open',await st());
 const cd=await c.newCDPSession(p),T=(t,pts)=>cd.send('Input.dispatchTouchEvent',{type:t,touchPoints:pts.map((z,i)=>({x:z[0],y:z[1],id:i}))}),cx=w/2,cy=h/2+20;
 const g0=await g();await T('touchStart',[[cx-30,cy],[cx+30,cy]]);for(let i=1;i<8;i++)await T('touchMove',[[cx-30-i*10,cy],[cx+30+i*10,cy]]);await T('touchEnd',[]);await p.waitForTimeout(200);const g1=await g();
 await T('touchStart',[[cx,cy]]);for(let i=1;i<8;i++)await T('touchMove',[[cx-i*8,cy-i*6]]);await T('touchEnd',[]);await p.waitForTimeout(200);const g2=await g();console.log(n,'pinch',g0!==g1,'pan',g1!==g2);await p.screenshot({path:n+'3.png'});
 await p.tap('.isg-mbar .is-reset');await p.waitForTimeout(1200);console.log(n,'reset',(await g())===g0);
 await p.touchscreen.tap(cx,cy);await p.waitForTimeout(1200);await p.screenshot({path:n+'4.png'});
-await p.goBack();await p.waitForTimeout(1500);console.log(n,'back',await st());await p.screenshot({path:n+'5.png'});
+await p.goBack();for(const [i,ms] of [[0,60],[1,150],[2,250],[3,400]]){await p.evaluate(ms=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=ms}),ms);await p.screenshot({path:n+'c'+i+'.png'})}await p.evaluate(()=>document.getAnimations().forEach(a=>a.play()));await p.waitForTimeout(1500);console.log(n,'back',await st());await p.screenshot({path:n+'5.png'});
 await p.tap('.isg-cmhost .isg-mgo');await p.waitForTimeout(1500);await p.tap('.isg-mbar .is-close');await p.waitForTimeout(1600);console.log(n,'x',await st());
 await p.tap('.isg-cmhost .isg-mgo');await p.waitForTimeout(1500);await p.tap('.isg-mbar__m:nth-child(2)');await p.waitForTimeout(2500);console.log(n,'area',await st());await p.screenshot({path:n+'6.png'});await p.click('.isg-cmtabs button:first-child');await p.waitForTimeout(1500);console.log(n,'lots',await st());await c.close()}
 await b.close();process.exit()})();
