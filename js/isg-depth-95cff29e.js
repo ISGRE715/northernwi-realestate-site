@@ -3690,7 +3690,7 @@ function isgRiver(get, P, reach, town) {
       var line = crumbs.querySelector(':scope > .isg-water');
       if (line && line.querySelector('.isg-river')) return;
       /* the site draws its link to the other water a moment later; it is waited for, then the river goes up alone */
-      if (!line && also && Date.now() - began < 5000) return;
+      if (!line && also && Date.now() - began < 2500) return;
       if (!line) { line = document.createElement('div'); line.className = 'isg-water'; crumbs.appendChild(line); }
       if (!also) line.textContent = '';
       var place = [].some.call(crumbs.querySelectorAll('a, span'), function (e) { return !e.closest('.isg-water') && e.textContent.trim().toLowerCase() === name.toLowerCase(); });
