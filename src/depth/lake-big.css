@@ -4,6 +4,8 @@
 body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:44px;height:var(--strip,30px);min-height:0;margin:0;padding:1px 0 0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:flex-start;justify-content:center;box-shadow:none;cursor:pointer}
 .isg-lbx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6}
 .isg-heromap.is-lbig{z-index:85}
+/* a tall lake's large map is narrower than the row: the listings map under it must not show beside it */
+.isg-heromap.is-lbig>.isg-maplist-map{visibility:hidden!important}
 #isg-sec-hero .isg-wtabs.is-over{z-index:90}
 .isg-wmap.is-big{cursor:grab;touch-action:none!important;z-index:60}
 .isg-wmap.is-big>svg{touch-action:none!important}
