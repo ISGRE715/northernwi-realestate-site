@@ -1,4 +1,4 @@
-<script id="isg-lf">/* Lake pages and pages that show several lakes: the page first, then the map (Alex 2026-12-24) */(function(){var p=location.pathname.split("/").filter(Boolean),m=p.length===2&&p[1].match("-([0-9]{5,})$"),c="barnes/eau-claire-chain birchwood/big-chetac-birch-lakes birchwood/red-cedar-chain butternut/butternut-schnur-lakes chetek/chetek-chain hayward/lost-land-teal-lakes hayward/round-little-round-lakes iron-river/pike-chain park-falls/pike-lake-chain phillips/phillips-chain weyerhaeuser/island-chain".split(" ");var k=p[0]!=="wi"?"":m?m[1]:p.length===3&&c.indexOf(p[1]+"/"+p[2])>=0?p[2]:"";if("2903700 2865000 pike-chain".split(" ").indexOf(k)<0){k="";}window.ISG_LF=k;})();</script><style id="isg-wait-css" media="not all">
+<script id="isg-lf">/* Lake pages and pages that show several lakes: the page first, then the map (Alex 2026-12-24) */(function(){var p=location.pathname.split("/").filter(Boolean),m=p.length===2&&p[1].match("-([0-9]{5,})$"),c="barnes/eau-claire-chain birchwood/big-chetac-birch-lakes birchwood/red-cedar-chain butternut/butternut-schnur-lakes chetek/chetek-chain hayward/lost-land-teal-lakes hayward/round-little-round-lakes iron-river/pike-chain park-falls/pike-lake-chain phillips/phillips-chain weyerhaeuser/island-chain".split(" ");var k=p[0]!=="wi"?"":m?m[1]:p.length===3&&c.indexOf(p[1]+"/"+p[2])>=0?p[2]:"";window.ISG_LF=k;})();</script><style id="isg-wait-css" media="not all">
 /* a map or list that is still being made: its space stands at its final size with the ISG grid in it (Alex 2026-12-24) */
 .isg-heromap.isg-lkv>*:not(.isg-wait):not(.isg-wtabs){opacity:0!important;transition:none!important;}
 /* three classes, so the site's own hold on the map box (.isg-hmw > *) does not hide the icon as well */
@@ -32,7 +32,7 @@
     if(!box.classList.contains('isg-lkv'))return;
     var eye=new MutationObserver(function(){if(!box.classList.contains('isg-lkv')){eye.disconnect();off(box);}});
     eye.observe(box,{attributes:true,attributeFilter:['class']});
-    setTimeout(function(){box.classList.remove('isg-lkv');},12000);
+    var n=34;(function late(){setTimeout(function(){if(window.ISG_LAKE_BUSY&&n-->0)return late();box.classList.remove('isg-lkv');},n===34?12000:1000);})();
   }
   window.ISG_WAIT={on:on,off:off};
 })();
