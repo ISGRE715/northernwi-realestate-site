@@ -2268,7 +2268,28 @@ function isgLakeMapDepth(get, chain, wtm) {
         .forEach(function (s) { s.vw = s.vw || home[2]; taken.push(s.r); if (!s.dot) for (var t = 0; t <= 1; t += .25) { var x = s.a[0] + (s.e[0] - s.a[0]) * t, y = s.a[1] + (s.e[1] - s.a[1]) * t; taken.push([x - 4, y - 4, x + 4, y + 4]); } });
       if (Z) { var seated = homes.at; homes.at = shown; Z.then.push(function () { homes.at = seated; }); }
       /* a county the last try had no room for goes in ahead of the roads; the rest take what the other names leave (see the end) */
-      if (window.ISG && ISG.water && ISG.water.labels && lined && !Z) ISG.water.labels();
+      if (window.ISG && ISG.water && ISG.water.labels && !Z) ISG.water.labels();
+      if (!Z) tuck();
+      /* the page places its town names on its whole map, and this one shows a part of it: a name the edge would cut moves just inside. One whose middle is out of
+         the frame, or that would then lie on water or under the full screen button, is left off (Red Cedar Chain 2026-12-25: "Rice Lake" was cut at the left edge) */
+      function tuck() {
+        [].forEach.call(svg.querySelectorAll('text.isg-wl--zn'), function (t) {
+          if (t.dataset.isgx === undefined) t.dataset.isgx = t.getAttribute('x') + ' ' + t.getAttribute('y');
+          var o = t.dataset.isgx.split(' ').map(Number);
+          function to(x, y) { t.setAttribute('x', x); t.setAttribute('y', y); [].forEach.call(t.querySelectorAll('tspan'), function (n) { n.setAttribute('x', x); }); }
+          to(o[0], o[1]); t.removeAttribute('data-isgoff');
+          /* one the page has just hidden for a neighbor can come back: it is measured too */
+          var shown = t.style.display; t.style.display = ''; var q = t.getBBox(), m = 6; t.style.display = shown; if (!q.width) return;
+          var c = px([q.x, q.y]), e = px([q.x + q.width, q.y + q.height]);
+          var dx = c[0] < m ? m - c[0] : e[0] > W - m ? W - m - e[0] : 0, dy = c[1] < m ? m - c[1] : e[1] > H - m ? H - m - e[1] : 0;
+          if (!dx && !dy) return;
+          function hit(ax, ay) { return corners(W, H).some(function (b) { return c[0] + ax < b[2] && e[0] + ax > b[0] && c[1] + ay < b[3] && e[1] + ay > b[1]; }); }
+          function soaked(ax, ay) { for (var i = 0, n = 0; i <= 8; i++) for (var j = 0; j <= 3; j++) if (wet(c[0] + ax + (e[0] - c[0]) * i / 8, c[1] + ay + (e[1] - c[1]) * j / 3)) n++; return n; }
+          var mx = (c[0] + e[0]) / 2, my = (c[1] + e[1]) / 2;
+          if (mx < 0 || mx > W || my < 0 || my > H || hit(dx, dy) || soaked(dx, dy) > soaked(0, 0)) t.setAttribute('data-isgoff', '');
+          else to(o[0] + dx / k, o[1] + dy / k);
+        });
+      }
       if (first.length && !Z) counties(first);
       function counties(only) {
         if (!lined) return [];
