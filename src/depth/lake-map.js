@@ -646,7 +646,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       var got = yield* isgRoadSteps(list, { cut: cut, size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return dots(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
         banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
-      function pens() { list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && !(cut && cut[r.name]) && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; }); }
+      var out = isgLeaveOut(list, got.scraps.filter(function (n) { return !(cut && cut[n]); }));
+      function pens() { list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && out.indexOf(r.name) >= 0 ? 'none' : ''; }); }
       if (Z) Z.then.push(pens); else pens();
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
@@ -857,7 +858,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     if (!rec || !rec.map || !rec.map.pj || !svg || !svg.querySelector('.isg-wmap__mb')) { if (n) setTimeout(function () { wait(n - 1); }, 50); return; }
     if (svg.querySelector('.isg-wdl')) return;
     isgLakeVeil();
-    var whole = null, homes = isgLakeHomes(svg, rec.map, wtm), soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, 2500); })]);
+    var whole = null, homes = isgLakeHomes(svg, rec.map, wtm);
+    /* the loading icon keeps the map's space, so the map waits for late prices: coming in after the map, they dropped in on it and moved a road name (2026-12-24) */
+    var soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, window.ISG_WAIT ? 5000 : 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
     isgLakeArea(svg, rec.map, wtm);
     /* the index lists lakes with depth lines only; a lake with no survey still has a file here, with its roads and buildings (2026-12-24) */
@@ -888,13 +891,13 @@ function isgLakeMapDepth(get, chain, wtm) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
         [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
       }
-      function go() { draw(svg, rec.map, d, whole, homes); setTimeout(isgLakeShow, 1500); }
+      /* the map shows itself once its names stand; the timer is only for a drawing that never gets there */
+      function go() { setTimeout(isgLakeShow, 8000); draw(svg, rec.map, d, whole, homes); }
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
       function held() { return document.documentElement.classList.contains('isg-area-hold'); }
       function soft() { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); }
-      /* computers: a lake with many named roads takes a second or more to lay out (Round Lake), which would keep the words waiting too: the page shows first, then the map */
-      var many = {}; (whole ? [whole] : d).forEach(function (x) { (x.road || []).forEach(function (r) { if (r[1] || r[3] >= 2) many[r[0]] = 1; }); });
-      if (document.hidden || held() && !(svg.closest('.isg-lkv') && Object.keys(many).length > 25)) go();
+      /* the words never wait for the map (Alex 2026-12-24): the page shows first, the loading icon keeps the map's space, then the names are worked out */
+      if (document.hidden) go();
       else (function out(n) { if (held() && n) setTimeout(function () { out(n - 1); }, 50); else soft(); })(80);
     });
   }
@@ -908,6 +911,7 @@ function isgLakeMapDepth(get, chain, wtm) {
 function isgLakeShow() {
   var box = document.querySelector('.isg-sec-hero .isg-heromap'), lake = box && box.querySelector('.isg-wmap');
   if (!lake) return;
+  box.__isgShown = true;
   if ((box.classList.contains('isg-hmw') || box.classList.contains('isg-lkv')) && lake.animate) {
     /* the street map underneath stays out of sight until the lake map covers it, or it shows through the fade */
     box.classList.add('isg-lkf'); setTimeout(function () { box.classList.remove('isg-lkf'); }, 400);
@@ -917,21 +921,24 @@ function isgLakeShow() {
   /* the site's own timer adds the class once, when it first finds the map */
   setTimeout(function () { box.classList.remove('isg-hmw'); }, 200);
 }
-/* Computers: the site's own hold ends as soon as the street map underneath has its homes, which can be before the lake map is finished. The plain map then showed,
+/* The site's own hold (computers) ends as soon as the street map underneath has its homes, which can be before the lake map is finished. The plain map then showed,
    and changed to the finished one with a zoom and a fade (Alex 2026-12-24, Lake Millicent: "looks bad"). So the lake map has its own hold, ended only by isgLakeShow. */
 function isgLakeVeil() {
   var box = document.querySelector('.isg-sec-hero .isg-heromap'), css = document.createElement('style');
   css.id = 'isg-lakeveil-css';
-  css.textContent = '@media (min-width:992px){.isg-heromap.isg-lkv>*{opacity:0!important;transition:none!important}}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
+  css.textContent = '.isg-heromap.isg-lkv>*:not(.isg-wait):not(.isg-wtabs){opacity:0!important;transition:none!important}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
     /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
     '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}' +
     /* nor does the page's own lake, which opens nothing (Alex 2026-12-24: "i see no reason why the subject lake needs to highlight on hover") */
     '@media (min-width:992px){.isg-wmap__svg>path.isg-wmap__mb{pointer-events:none}}';
   document.head.appendChild(css);
-  if (!box || window.innerWidth < 992) return;
-  box.classList.add('isg-lkv');
-  /* if a lake file never arrives, the page's own map is better than none */
-  setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, 8000);
+  if (!box) return;
+  box.classList.add('isg-lkv'); window.ISG_LAKE_BUSY = 1; /* read by the loading icon's own limit as well (src/wait) */
+  /* the box stands at its final size meanwhile, with the ISG grid loading icon in it (Alex 2026-12-24); src/wait */
+  if (window.ISG_WAIT) window.ISG_WAIT.on(box);
+  /* a missing lake file ends the wait at once (above); a slow phone gets the time it needs, up to 40 s,
+     or its half-made map shows and then changes (seen on the Pike Chain on Google's slow phone, 2026-12-24) */
+  setTimeout(function late(n) { if (!box.classList.contains('isg-lkv')) return; if (window.ISG_LAKE_BUSY && n !== 0) return setTimeout(function () { late((n || 30) - 1); }, 1000); isgLakeShow(); }, window.ISG_WAIT ? 12000 : 8000);
 }
 
 /* Phones: two of the site's scripts take turns on the county line over the lake's name, one writing it on one line and one letting it wrap, and the whole page
@@ -970,6 +977,7 @@ function isgChainLink(id) {
     p.appendChild(a);
     box.parentNode.insertBefore(p, box.nextSibling);
   }
-  if (!c) return;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+  /* the page hold (src/area-hold) waits for this line, or its words would show and then move down */
+  function done() { if (c) put(); window.__isgLakeTop = 1; document.dispatchEvent(new Event('isg-lake-top')); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', done); else done();
 }

@@ -777,7 +777,18 @@ function isgDepthMap(host, data, home, address, room) {
     });
     keep[' names'] = names; KEPT[KEY] = held || keep;
     written = [].concat.apply([], names.map(function (t) { return t.cells; }));
-    list.forEach(function (r) { if (r.name && names.scraps.indexOf(r.name) >= 0) r.pen.remove(); });
+    var out = isgLeaveOut(list, names.scraps);
+    list.forEach(function (r) { if (r.name && out.indexOf(r.name) >= 0) r.pen.remove(); });
+    /* a short road kept only because another one hangs on it gets its name last, in the room the other names left; none of them moves */
+    var kept = held ? names.scraps.filter(function (n) { return n && out.indexOf(n) < 0; }) : [];
+    if (kept.length) {
+      var late = isgRoadNames(list.map(function (r) { return Object.assign({}, r, { name: kept.indexOf(r.name) >= 0 ? r.name : '' }); }), {
+        size: 12, least: 12, box: [2, 2, W - 2, L.M - 2], walls: walls.concat(written.map(function (c) { return [c[0] - 5, c[1] - 5, c[0] + 5, c[1] + 5]; })), shore: shore, reach: 0, every: true, max: 99, stretch: [],
+        wet: inLake(X, Y, W, L.M), over: nextWet, banks: rims
+      });
+      late.forEach(function (t) { names.push(t); });
+      written = [].concat.apply([], names.map(function (t) { return t.cells; }));
+    }
     host.setAttribute('data-bare', names.bare.concat(spare, unnamed).join(', '));
     /* a loose stub of a road that is drawn elsewhere says nothing */
     list.forEach(function (r) {
