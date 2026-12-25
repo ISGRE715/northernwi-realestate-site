@@ -3,7 +3,7 @@
 `/wi/` page opens that page with its own map already large: the frame (name, X, gray, loading logo) covers the change, on both pages. No other map file knows about it.
 
 It leans on these names; keep them, or change them here too: `.cmf.is-on`, `.isg-lbfs`, `.isg-wmap.is-big`, `.isg-lbgo`, `.isg-mgo`, `.isg-cmhost`, `.isg-cmap`, `.cmf__card .cmf__ch`,
-`history.state.isgMap`, `html.isg-ready`, `html.isg-area-hold`, `ISG_WAIT.on`, `ISG.water.__rows`, `ISG.water.__map`.
+`history.state.isgMap`, `html.isg-ready`, `html.isg-area-hold`, the `<svg>` inside the `isg-wait` block (its `ISG_WAIT` exists on lake pages only), `ISG.water.__rows`, `ISG.water.__map`.
 
 Left out: `/wi/lake-superior/`, whose map is its own thing.
 

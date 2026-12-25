@@ -68,7 +68,9 @@ function frame(o){
     if(two){var m=D.createElement('div'),up=W.innerWidth<600,gap=up?W.innerWidth<360?14:20:22;m.className='isg-mg__m';two.forEach(function(q){var i=D.createElement('span');i.textContent=q;i.style.marginRight=gap+'px';i.style.display='inline-block';m.appendChild(i)});e.appendChild(m);
       var k=m.getBoundingClientRect().width-gap+15;m.remove();room=up?W.innerWidth-22-12-Math.max(88,k):room-24-k}
     if(w){t.style.fontSize=Math.max(14,Math.min(W.innerHeight<=480?24:30,Math.floor(20*(room-6)/w)))+'px'}}
-  if(W.ISG_WAIT){W.ISG_WAIT.on(s)}
+  /* the loading logo, from the isg-wait block. That block's own ISG_WAIT is there on lake pages only, so the drawing is taken from its text */
+  var wt=(D.getElementById('isg-wait')||{}).textContent||'',w0=wt.indexOf('<svg'),w1=wt.indexOf('</svg>');
+  if(w0>0&&w1>w0){var lg=D.createElement('div');lg.className='isg-wait';lg.setAttribute('aria-hidden','true');lg.innerHTML='<div class="isg-wait__in">'+wt.slice(w0,w1+6)+'</div>';s.appendChild(lg)}
   /* the logo carries on from where it was on the page before */
   if(o.t&&Date.now()-o.t>60){e.classList.add('is-late');var by=(Date.now()-o.t)/1000;[].forEach.call(s.querySelectorAll('rect,path'),function(q){q.style.animationDelay=(.2-by).toFixed(2)+'s'})}
   e.addEventListener('wheel',function(v){v.preventDefault()},{passive:false});e.addEventListener('touchmove',function(v){if(v.cancelable){v.preventDefault()}},{passive:false});
