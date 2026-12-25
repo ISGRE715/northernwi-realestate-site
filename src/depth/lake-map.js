@@ -712,10 +712,11 @@ function isgLakeMapDepth(get, chain, wtm) {
     lakes.forEach(function (d) { d.lines.forEach(function (l) { if (all.indexOf(l[0]) < 0) all.push(l[0]); }); });
     all.sort(function (a, b) { return a - b; });
     var g = el('g', { 'class': 'isg-wdl', 'pointer-events': 'none' }), mask = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -4000, y: -4000, width: 12000, height: 12000 }, g);
-    /* On a computer's page the small map shades its lakes, light at the shore and darker with every line, and the dashed lines and numbers come in on the large
+    /* The map on the page shades its lakes, light at the shore and darker with every line, and the dashed lines and numbers come in on the large
        map (Alex 2026-12-24, on the Pike chain: "the bathymetry just looks bad ... It's all too small"; the same evening, for single lakes too: "I thought you
-       were going to make all area guide lake pages look like this"). A lake with no survey has nothing to shade */
-    var soft = all.length > 0 && window.matchMedia('(min-width: 992px)').matches, tint = null;
+       were going to make all area guide lake pages look like this"), at every screen size (2026-12-25, on his phone: "Totally unupgraded"). On a phone the lines
+       and numbers come in once the map is pinched larger. A lake with no survey has nothing to shade */
+    var soft = all.length > 0, tint = null;
     if (soft) {
       var cp = el('clipPath', { id: id + '-c' }, g);
       map.mb.forEach(function (m) { el('path', { d: m[3], 'clip-rule': 'evenodd' }, cp); });
@@ -778,7 +779,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         return o;
       }
       thin(k);
-      var lite = soft && !svg.__isgBig;
+      var lite = soft && !svg.__isgBig && !(set.ref && +svg.getAttribute('viewBox').split(' ')[2] < set.ref() * .9);
       pens.style.display = lite ? 'none' : '';
       nums.textContent = ''; mask.textContent = '';
       el('rect', { x: -4000, y: -4000, width: 12000, height: 12000, fill: '#fff' }, mask);
@@ -834,7 +835,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       return n.join();
     }
     var due = 0, seen = '';
-    function again() { if (svg.__isgHold || look() === seen) return; place(); seen = look(); }
+    function again() { if (svg.__isgHold || look() === seen) return; if (svg.__isgBig) place(); else softly(place); seen = look(); }
     function soon() { clearTimeout(due); due = setTimeout(again, 150); }
     place(); seen = look();
     /* the page finishes its names and crop a little later; a zoom or a new crop changes the view box */
@@ -929,7 +930,7 @@ function isgLakeVeil() {
     /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
     '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}' +
     /* nor does the page's own lake, which opens nothing (Alex 2026-12-24: "i see no reason why the subject lake needs to highlight on hover") */
-    '@media (min-width:992px){.isg-wmap__svg>path.isg-wmap__mb{pointer-events:none}}';
+    '.isg-wmap__svg>path.isg-wmap__mb{pointer-events:none}';
   document.head.appendChild(css);
   if (!box) return;
   box.classList.add('isg-lkv'); window.ISG_LAKE_BUSY = 1; /* read by the loading icon's own limit as well (src/wait) */
