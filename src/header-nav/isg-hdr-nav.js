@@ -1,26 +1,53 @@
 /* ISG_HDRNAV (2026-12-25, Alex: "Header nav Buttons jerk around"). The header menu sits still. The space before Search equals
    the space between the buttons. Two scripts used to argue over it: the site bundle set the menu column's left margin and this
    header's own fit cleared it, so the buttons moved up to 35px and back on every timed run. The margin now lives in one style
-   rule, which neither can clear, and is worked out before the browser paints. Rollback: remove this block. */
+   rule, which neither can clear, and is worked out before the browser paints. Same day, Alex: About and Join leave the header menu and
+   the ISG logo opens About; both stay in the footer and the phone side menu. Rollback: remove this block. */
 (function(){
   if(window.ISG_HDRNAV){return;}
   window.ISG_HDRNAV=1;
   var st=document.createElement('style'),m=0,ro=null,seen=[];
   st.id='isg-hdr-nav-css';
+  var hide='html body .sp-header .spark-menu--horizontal > li.isg-hdr-out{display:none !important}';
+  st.textContent=hide;
   document.head.appendChild(st);
   function put(v){
     m=v;
-    st.textContent='@media (min-width:992px){html body .sp-header .isg-hdr-navcol{margin-left:'+v.toFixed(2)+'px !important}}';
+    st.textContent=hide+'@media (min-width:992px){html body .sp-header .isg-hdr-navcol{margin-left:'+v.toFixed(2)+'px !important}}';
   }
   function box(el){var r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect();}
   function watch(el){if(ro&&el&&seen.indexOf(el)<0){seen.push(el);ro.observe(el);}}
+  /* the written address, not a.pathname: Search is a # link, and on About that reads as /about.
+     The home page's menu carries full addresses, so the site name is cut off first */
+  function path(a){return (a.getAttribute('href')||'').replace(/^https?:[/][/][^/]+/,'').replace(/[/]+$/,'');}
+  function trim(){
+    [].forEach.call(document.querySelectorAll('.sp-header .spark-menu--horizontal > li'),function(li){
+      var a=li.querySelector('a'),p=a?path(a):'';
+      /* added once only: adding a class again counts as a change, and the watcher below would run without end */
+      if((p==='/about'||p==='/join')&&!li.classList.contains('isg-hdr-out')){li.classList.add('isg-hdr-out');}
+    });
+  }
+  function logo(){
+    var b=document.querySelector('.isg-hdr-mark');
+    if(!b||b.getAttribute('href')==='/about/'){return;}
+    b.setAttribute('href','/about/');
+    b.setAttribute('aria-label','About Inter-State Group');
+    b.removeAttribute('target');
+    b.style.setProperty('cursor','pointer','important');
+  }
+  /* the bundle cancels every click on the logo (it was a button once); this runs first and lets the link work */
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.isg-hdr-mark')){e.stopPropagation();}
+  },true);
   function fit(){
+    trim();logo();
     var menu=document.querySelector('.sp-header .isg-hdr-navcol .spark-menu--horizontal'),
         img=document.querySelector('.sp-header img.cb-image'),
         mark=document.querySelector('.isg-hdr-mark .isg-mark'),a,k,i,off;
     if(!menu||!img||!mark){return false;}
-    a=[].slice.call(menu.querySelectorAll(':scope > li > a'));
-    watch(img);watch(mark);watch(menu.closest('.cbl__row-box'));a.forEach(watch);
+    a=[].slice.call(menu.querySelectorAll(':scope > li:not(.isg-hdr-out) > a'));
+    watch(img);watch(mark);a.forEach(watch);
+    k=menu.closest('.cbl__row-box');watch(k);if(k){[].forEach.call(k.children,watch);}
     if(window.innerWidth<992||a.length<2||!menu.offsetHeight||!img.offsetWidth){return true;}
     for(i=0;i<5;i++){
       k=box(a[0]);
