@@ -15,7 +15,7 @@ function isgCommunityFull(host, hm, map, d, tabs) {
     K.open({ names: true, host: hm, row: hm.closest('.cbl__row') || hm.parentNode, start: function () {
       box = document.createElement('div'); box.className = 'cmf is-on is-alone'; document.body.appendChild(box); K.seat(box, close);
       bar = window.isgMapBar(box, { title: d.name, reset: function () { map.home(); }, close: close, modes: [['lots', 'Community Map'], ['area', 'Area Map']], cur: 'lots', go: function (w) {
-        if (w !== 'area' || !box) return; if (history.state && history.state.isgMap) history.replaceState(null, ''); K.swap(box, function () { home(); tabs.querySelectorAll('button')[1].click(); }); } });
+        if (w !== 'area' || !box) return; if (history.state && history.state.isgMap) history.replaceState(null, ''); K.swap(box, function () { home(); tabs.querySelectorAll('button')[1].click(); return function () { return hm.classList.contains('is-thin'); }; }); } });
       var st = document.createElement('div'); st.className = 'cmf__st'; box.appendChild(st); spot = document.createElement('div'); spot.className = 'isg-cmspot'; host.replaceWith(spot); st.appendChild(host);
       var zm = document.createElement('div'); zm.className = 'cmf__zm'; st.appendChild(zm);
       [['Zoom in', 'M12 5v14M5 12h14', 1.8], ['Zoom out', 'M5 12h14', 1 / 1.8]].forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.title = q[0]; b.setAttribute('aria-label', q[0]); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + q[1] + '"/></svg>'; b.addEventListener('click', function () { map.zoom(q[2]); }); zm.appendChild(b); });

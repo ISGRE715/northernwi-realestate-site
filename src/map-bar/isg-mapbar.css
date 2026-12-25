@@ -43,7 +43,7 @@
 .cmf.is-desk button.cmf__r{min-height:36px;padding:6px 20px;background:none;font-size:15px;border-bottom:1px solid #dedee1;}.cmf.is-desk button.cmf__r:hover{background:#fff;}.cmf.is-desk button.cmf__r.is-on{background:#14304A;color:#fff;}
 .cmf.is-desk .cmf__pn .isg-maplegend{background:none !important;padding:6px 20px 14px !important;}
 .cmf.is-desk .cmf__pn{scrollbar-width:thin;scrollbar-color:#b9b9c0 transparent;}
-.cmf__zm{position:absolute;right:8px;top:8px;z-index:4;display:flex;flex-direction:column;background:#fff;}
+.cmf__zm{position:absolute;right:8px;top:8px;z-index:24;display:flex;flex-direction:column;background:#fff;}
 .cmf .cmf__zm button{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#0C0F24;}.cmf__zm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;}.cmf .cmf__zm button:disabled{color:#b9b9c0;cursor:default;}
 /* the corner button on the small map, the lake maps' own; the map's zoom buttons move down for it */
 @media (min-width:992px) and (hover:hover){:not(.isg-cmap__stage):has(>.isg-mgo) .isg-maplist-map .mapboxgl-ctrl-top-right{top:40px;}}
