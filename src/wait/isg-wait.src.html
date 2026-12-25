@@ -14,7 +14,7 @@
 </style>
 <script id="isg-wait">
 /* ISG_WAIT.on(box): the grid icon fills the box, which must already have its final size; it starts as the full logo, at once.
-   ISG_WAIT.off(box) fades it out. A lake map box (class isg-lkv) lets go by itself when the lake map is finished, or after 8 s. */
+   ISG_WAIT.off(box) fades it out. A lake map box (class isg-lkv) lets go by itself when the lake map is finished, or after 12 s. */
 (function(){
   var SVG=/*SVG*/;
   function off(box){
@@ -31,7 +31,7 @@
     if(!box.classList.contains('isg-lkv'))return;
     var eye=new MutationObserver(function(){if(!box.classList.contains('isg-lkv')){eye.disconnect();off(box);}});
     eye.observe(box,{attributes:true,attributeFilter:['class']});
-    setTimeout(function(){box.classList.remove('isg-lkv');},8000);
+    setTimeout(function(){box.classList.remove('isg-lkv');},12000);
   }
   window.ISG_WAIT={on:on,off:off};
 })();

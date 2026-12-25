@@ -858,9 +858,8 @@ function isgLakeMapDepth(get, chain, wtm) {
     if (svg.querySelector('.isg-wdl')) return;
     isgLakeVeil();
     var whole = null, homes = isgLakeHomes(svg, rec.map, wtm);
-    /* the loading icon keeps the map's space, so a single lake waits for late prices: coming in after the map, they dropped in on it and moved a road name (2026-12-24).
-       A chain page still waits for its map before it shows, so its wait stays short */
-    var soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, !chain && window.ISG_WAIT ? 5000 : 2500); })]);
+    /* the loading icon keeps the map's space, so the map waits for late prices: coming in after the map, they dropped in on it and moved a road name (2026-12-24) */
+    var soon = Promise.race([homes.ready, new Promise(function (go) { setTimeout(go, window.ISG_WAIT ? 5000 : 2500); })]);
     var look = document.createElement('style'); look.id = 'isg-homes-css'; look.textContent = HOMECSS; document.head.appendChild(look);
     isgLakeArea(svg, rec.map, wtm);
     /* the index lists lakes with depth lines only; a lake with no survey still has a file here, with its roads and buildings (2026-12-24) */
@@ -936,7 +935,7 @@ function isgLakeVeil() {
   /* the box stands at its final size meanwhile, with the ISG grid loading icon in it (Alex 2026-12-24); src/wait */
   if (window.ISG_WAIT) window.ISG_WAIT.on(box);
   /* if a lake file never arrives, the page's own map is better than none */
-  setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, 8000);
+  setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, window.ISG_WAIT ? 12000 : 8000);
 }
 
 /* Phones: two of the site's scripts take turns on the county line over the lake's name, one writing it on one line and one letting it wrap, and the whole page
