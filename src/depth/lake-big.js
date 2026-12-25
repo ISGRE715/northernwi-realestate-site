@@ -43,7 +43,7 @@ function isgLakeBig(svg, o) {
   /* a home picked in the list: the map goes to it, close enough for its price to stand, with room over it for its card */
   function find(l) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
-    o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), free = (full.h - (phone ? lists.high() : 0)) * .82 / k;
+    o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), low = full.h - (phone ? lists.high() : 0), free = Math.max(low * .82, Math.min(low - 14, 345)) / k;
     to([h.p[0] - w / 2, h.p[1] - free, w, 0]);
     (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (n && (raf || goal || asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l); })(60);
   }

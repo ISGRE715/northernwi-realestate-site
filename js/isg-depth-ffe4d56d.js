@@ -2825,7 +2825,7 @@ function isgLakeBig(svg, o) {
   /* a home picked in the list: the map goes to it, close enough for its price to stand, with room over it for its card */
   function find(l) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
-    o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), free = (full.h - (phone ? lists.high() : 0)) * .82 / k;
+    o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), low = full.h - (phone ? lists.high() : 0), free = Math.max(low * .82, Math.min(low - 14, 345)) / k;
     to([h.p[0] - w / 2, h.p[1] - free, w, 0]);
     (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (n && (raf || goal || asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l); })(60);
   }
@@ -3264,13 +3264,18 @@ function isgHomeStore(cond) {
       me.all = q[0].filter(function (l) { return !/sold|closed/i.test(l.listingStatus || ''); })
         .concat(q[1].map(function (l) { return Object.assign({}, l, { __sold: true, listingStatus: /sold/i.test(l.listingStatus || '') ? l.listingStatus : 'Sold' }); }))
         .filter(function (l) { if (!+l.latitude || !+l.longitude || had[l.id]) return false; return had[l.id] = true; });
-      var list = window.ISG && ISG.mapTypes ? ISG.mapTypes() : [];
-      me.types = list.filter(function (t) { return t[0] !== 'waterfront' && me.all.some(t[2]); }); me.types.forEach(function (t) { if (S.types[t[0]] === undefined) S.types[t[0]] = true; });
-      me.wet = list.filter(function (t) { return t[0] === 'waterfront' && me.all.some(t[2]); })[0];
+      kinds();
       if (me.short) job = null;   /* a feed that did not answer is asked again the next time the map opens */
       return me.all;
     });
   };
+  function kinds() {
+    var list = window.ISG && ISG.mapTypes ? ISG.mapTypes() : [];
+    me.types = list.filter(function (t) { return t[0] !== 'waterfront' && me.all.some(t[2]); }); me.types.forEach(function (t) { if (S.types[t[0]] === undefined) S.types[t[0]] = true; });
+    me.wet = list.filter(function (t) { return t[0] === 'waterfront' && me.all.some(t[2]); })[0];
+  }
+  /* a map that draws only some of what the search holds (a community's own lots) keeps just those */
+  me.keep = function (f) { me.all = me.all.filter(f); kinds(); };
   function within(q, v, known) { return !q[0] && !q[1] || known && !(q[0] && v < q[0]) && !(q[1] && v > q[1]); }
   /* everything but the status */
   function fits(l) {
@@ -3614,7 +3619,7 @@ function isgMiddle(r, x0, y0, x1, y1) {
 var isgBarFrom = (document.currentScript && document.currentScript.src) || '';
 function isgBarFile() {
   if (window.isgMapBar || document.getElementById('isg-lbbar')) return;
-  var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgBarFrom.replace(/[^/]*$/, 'isg-mapbar-c15b158b.js'); document.head.appendChild(f);
+  var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgBarFrom.replace(/[^/]*$/, 'isg-mapbar-400fa91b.js'); document.head.appendChild(f);
 }
 function isgMapSwitch(o) {
   var hm = o.hm, row = o.row, tabs = o.tabs, on = o.on, big = matchMedia('(min-width: 992px)'), turn = 0, since = 0, ripe = null, me = {};

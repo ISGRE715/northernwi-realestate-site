@@ -60,11 +60,13 @@ K.open=function(o){
   dim=el('div','isg-mdim',D.body);sheet=el('div','isg-msheet',D.body);[dim,sheet].forEach(function(e){e.classList.toggle('is-phone',now.small)});put(sheet,box4(o.host));
   dim.addEventListener('click',function(){if(now&&now.close){now.close()}});dim.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
   run(dim,[{opacity:0},{opacity:1}],{duration:FADE});run(sheet,[{opacity:0},{opacity:1}],{duration:FADE});
+  /* o.quick: no growing, the full screen simply fades in (the Area Map pressed on a phone's page) */
+  if(o.quick){put(sheet,big());K.fresh=true;o.start();return}
   later(function(){var a=box4(o.host),b=big();put(sheet,b);run(sheet,[a,b],{duration:GROW,easing:EASE});K.fresh=true;o.start()},FADE)};
 K.seat=function(box,close){
   if(!K.on){return false}now.close=close;box.classList.add(now.small?'is-phone':'is-desk');var p=now.at;if(!now.small){put(box,{left:p.l+'px',top:p.t+'px',width:p.w+'px',height:p.h+'px'});box.style.setProperty('--bar',p.bar+'px')}
   box.addEventListener('wheel',function(e){if(!e.target.closest('.cmf__bar')){e.preventDefault()}},{passive:false});
-  if(K.fresh){K.fresh=false;if(!calm()){box.style.pointerEvents='none';run(box,[{opacity:0},{opacity:1}],{duration:420,delay:NEAR});later(function(){box.style.pointerEvents=''},NEAR+200)}}
+  if(K.fresh){K.fresh=false;if(!calm()){box.style.pointerEvents='none';run(box,[{opacity:0},{opacity:1}],now.quick?{duration:260}:{duration:420,delay:NEAR});later(function(){box.style.pointerEvents=''},now.quick?60:NEAR+200)}}
   return true};
 /* the window changed size: false when the large map has to go */
 K.fit=function(box){if(!now||now.small===K.can()){return false}now.at=place();var p=now.at;if(!now.small)put(box,{left:p.l+'px',top:p.t+'px',width:p.w+'px',height:p.h+'px'});put(sheet,big());return true};

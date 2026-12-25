@@ -27,13 +27,18 @@ function isgHomeStore(cond) {
       me.all = q[0].filter(function (l) { return !/sold|closed/i.test(l.listingStatus || ''); })
         .concat(q[1].map(function (l) { return Object.assign({}, l, { __sold: true, listingStatus: /sold/i.test(l.listingStatus || '') ? l.listingStatus : 'Sold' }); }))
         .filter(function (l) { if (!+l.latitude || !+l.longitude || had[l.id]) return false; return had[l.id] = true; });
-      var list = window.ISG && ISG.mapTypes ? ISG.mapTypes() : [];
-      me.types = list.filter(function (t) { return t[0] !== 'waterfront' && me.all.some(t[2]); }); me.types.forEach(function (t) { if (S.types[t[0]] === undefined) S.types[t[0]] = true; });
-      me.wet = list.filter(function (t) { return t[0] === 'waterfront' && me.all.some(t[2]); })[0];
+      kinds();
       if (me.short) job = null;   /* a feed that did not answer is asked again the next time the map opens */
       return me.all;
     });
   };
+  function kinds() {
+    var list = window.ISG && ISG.mapTypes ? ISG.mapTypes() : [];
+    me.types = list.filter(function (t) { return t[0] !== 'waterfront' && me.all.some(t[2]); }); me.types.forEach(function (t) { if (S.types[t[0]] === undefined) S.types[t[0]] = true; });
+    me.wet = list.filter(function (t) { return t[0] === 'waterfront' && me.all.some(t[2]); })[0];
+  }
+  /* a map that draws only some of what the search holds (a community's own lots) keeps just those */
+  me.keep = function (f) { me.all = me.all.filter(f); kinds(); };
   function within(q, v, known) { return !q[0] && !q[1] || known && !(q[0] && v < q[0]) && !(q[1] && v > q[1]); }
   /* everything but the status */
   function fits(l) {
