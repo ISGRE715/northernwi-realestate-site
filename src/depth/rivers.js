@@ -133,17 +133,17 @@ function isgRiver(get, P, reach, town) {
       function span(l) { for (var i = 1, n = 0; i < l.length; i++) n += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return n; }
       var x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; shore.forEach(function (r) { r.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
       trout = trout.filter(function (t) { return trim(t[1], [x0 - 40, y0 - 40, x1 + 40, y1 + 40]).reduce(function (n, l) { return n + span(l); }, 0) >= 120; });
-      /* color is a highlight: a river that is trout water from end to end stays plain and only a stretch of another class is colored; streams of the plain class stay plain too; the Fish row names the class (Alex 2026-12-24) */
+      /* one class from end to end: the line stays plain and the class goes under the river's name (grade); streams of that same class stay plain too. More than one stretch in view: every one is drawn (Alex 2026-12-24) */
       var sums = [0, 0, 0, 0]; trout.forEach(function (t) { if (t[2]) sums[t[0]] += span(t[1]); });
       var most = [1, 2, 3].reduce(function (a, b) { return sums[b] > sums[a] ? b : a; }), long = 0;
       flow.forEach(function (p, i) { var q = flow[i - 1], d = q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 0; if (d < 120) long += d; });
-      var whole = sums[most] && sums[1] + sums[2] + sums[3] >= .85 * long ? most : 0;
+      var whole = sums[most] && sums[most] >= .85 * Math.max(long, sums[1] + sums[2] + sums[3]) ? most : 0;
       if (whole) trout = trout.filter(function (t) { return !(t[2] && t[0] === whole); }).map(function (t) { return t[0] === whole ? [0].concat(t.slice(1)) : t; });
       var ways = {}, wide = [x0 - 900, y0 - 900, x1 + 900, y1 + 900], road = [];
       rows('r', function (r, o) { var k = r[0] + '|' + r[1]; ways[k] = ways[k] || { n: 0, l: [] }; ways[k].n += r[2]; trim(pairs(r[3], o), wide).forEach(function (l) { ways[k].l.push(l); }); });
       Object.keys(ways).forEach(function (k) {
         var q = k.split('|');
-        join(ways[k].l, 1.9).forEach(function (l) { if (+q[1] || ways[k].n > 1 || l.some(function (p) { return shoreAway(p) < 500; })) road.push([q[0], +q[1], flat(l), ways[k].n]); });
+        join(ways[k].l, 1.9).forEach(function (l) { if (+q[1] || l.some(function (p) { return shoreAway(p) < 550; })) road.push([q[0], +q[1], flat(l), ways[k].n]); });
       });
       road.sort(function (a, b) { return b[1] - a[1] || b[3] - a[3]; });
       var next = [], bld = [], land = [], lots = null, ld = 1e9;
@@ -163,6 +163,11 @@ function isgRiver(get, P, reach, town) {
       if (wd > 30) riv.push(['Width here', 'About ' + num(wd < 300 ? Math.round(wd / 10) * 10 : Math.round(wd / 50) * 50) + ' ft']);
       if (A[0] >= 1) riv.push(['Avg flow', num(A[0]) + ' cubic ft a second']);
       if (V[1] >= 1) riv.push(['Length', (V[1] >= 10 ? Math.round(V[1]) : V[1].toFixed(1)) + ' miles']);
+      if (flow.length && !dl.length) {
+        var c = flow.reduce(function (a, p, i) { return Math.hypot(p[0] - home[0], p[1] - home[1]) < Math.hypot(flow[a][0] - home[0], flow[a][1] - home[1]) ? i : a; }, 0), e = [0, 0];
+        for (var z = Math.max(0, c - 9); z <= Math.min(flow.length - 1, c + 9); z++) { e[0] += flow[z][2]; e[1] += flow[z][3]; }
+        riv.push(['Flows', ['East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast'][(Math.round(Math.atan2(e[1], e[0]) / Math.PI * 4) + 8) % 8]]);
+      }
       if (V[2]) riv.push(['Flows into', V[2]]);
       if (A[1] >= 1 || w === 2843800) riv.push(['Drains', num(A[1] || 3634) + ' sq miles']);
       var kind = { 'Coldwater': 'Coldwater stream', 'Cool-Cold Headwater': 'Cool to cold headwater', 'Cool-Warm Headwater': 'Cool to warm headwater', 'Warm Headwater': 'Warm headwater', 'Cool-Cold Mainstem': 'Cool to cold river', 'Cool-Warm Mainstem': 'Cool to warm river', 'Warm Mainstem': 'Warmwater river', 'Large River': 'Large river' }[A[2]];
@@ -192,7 +197,7 @@ function isgRiver(get, P, reach, town) {
           info.push(['Ownership here', ['Owner Occupant', 'Elsewhere in ' + (town || 'town'), 'Elsewhere in Wisconsin', 'Out of State'].map(function (t, i) { return [pc[i] + '%', t]; }).filter(function (r) { return r[0] !== '0%'; }), 1]);
         }
       }
-      return { m: best.m, h: home, d: { name: V[0], wbic: 'river', at: at, shore: shore, lines: dl, max: 0, land: land, open: open, page: '', next: next, river: 1, trout: trout, flow: flow, road: road, bld: bld, info: info } };
+      return { m: best.m, h: home, d: { name: V[0], wbic: 'river', at: at, shore: shore, lines: dl, max: 0, land: land, open: open, page: '', grade: whole, next: next, river: 1, size: 2 * R, trout: trout, flow: flow, road: road, bld: bld, info: info } };
     });
   });
 }
