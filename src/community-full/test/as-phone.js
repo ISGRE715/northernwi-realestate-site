@@ -15,7 +15,7 @@
   /* a phone's own style rules, taken out of their width question */
   function phoned(e) { e.textContent = e.textContent.replace(/@media ([^{]+)[{]/g, function (all, q) { return /width|hover|height/.test(q) ? '@media ' + (W.matchMedia(q).matches ? 'all' : 'not all') + '{' : all; }); }
   new MutationObserver(function (l) { l.forEach(function (m) { m.addedNodes.forEach(function (e) { if (/^isg-(community|mapbar)-css$/.test(e.id)) phoned(e); }); }); }).observe(D.head, { childList: true });
-  var r = hm.getBoundingClientRect(), st = D.createElement('style'); st.textContent = '.cmf.is-on.is-phone{left:' + (r.left - 15) + 'px;width:' + w + 'px;height:' + h + 'px}'; D.head.appendChild(st);
+  var r = hm.getBoundingClientRect(), st = D.createElement('style'); st.textContent = '.cmf.is-on.is-phone{left:' + (r.left - 15) + 'px!important;width:' + w + 'px!important;height:' + h + 'px!important}'; D.head.appendChild(st);
   function put(name) { var s = D.createElement('script'); s.src = root + name; D.head.appendChild(s); return s; }
   put(me.dataset.bar).onload = function () { put(me.dataset.map); };
 })();
