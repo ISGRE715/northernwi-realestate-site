@@ -4,14 +4,14 @@
    ever in view while a size changes. On a phone nothing changes size and one map fades into the other.
    The two words never move; one line glides from word to word.
    o: hm the map's box, row the row it opens across, tabs and on the two words, area what isgAreaMap needs, and what differs by page:
-   face (the element whose contents are the page's map; it carries the ground color itself), large (the page's map grown over the top, when it can: see isgLakeBig),
+   face (the element whose contents are the page's map; it carries the ground color itself), large (gives the page's map grown over the top, once there is one: see isgLakeBig),
    ground (the color the page's map stands on), grow (ease the page below down when the row is short), marks (false when the page marks its own words on phones),
    enter and leave (what else a phone page does when the area map comes and when it has gone) */
 function isgMapSwitch(o) {
   var hm = o.hm, row = o.row, tabs = o.tabs, on = o.on, big = matchMedia('(min-width: 992px)'), turn = 0, since = 0, ripe = null, me = {};
   function mark(i) { [].forEach.call(on, function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); slide(); }
   function slide() { var b = tabs.querySelector('.is-on') || on[0]; if (!b.offsetWidth) return; tabs.style.setProperty('--x', b.offsetLeft + 'px'); tabs.style.setProperty('--w', b.offsetWidth + 'px'); tabs.classList.add('is-slide'); }
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, face = o.face || hm, FADE = calm ? 0 : 200, GROW = calm ? 0 : 420, late = 0;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, face = o.face || hm, FADE = calm ? 0 : 200, GROW = calm ? 0 : 420, late = 0, large = null;
   function swap(out) { hm.classList.toggle('is-thin', out); row.classList.toggle('is-area', out); }
   function thin(t) { if (t === turn) swap(true); }
   function flat(yes) { face.classList.add('isg-mease'); face.classList.toggle('isg-mflat', yes); }
@@ -25,14 +25,14 @@ function isgMapSwitch(o) {
   }
   function out() { hm.classList.remove('isg-cmarea'); if (o.leave) o.leave(); bare(); }
   var area = isgAreaMap(hm, Object.assign({ tabs: tabs, ground: o.ground, grow: o.grow, drawn: drawn, gone: home, fade: FADE, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } }, o.area),
-    function () { if (hm.classList.contains('isg-cmarea')) { mark(0); return out(); } turn++; if (o.large) o.large.finish(); swap(false); mark(0); on[0].focus({ preventScroll: true }); });
+    function () { if (hm.classList.contains('isg-cmarea')) { mark(0); return out(); } turn++; if (large) large.finish(); swap(false); mark(0); on[0].focus({ preventScroll: true }); });
   on[1].addEventListener('click', function (e) {
     /* on a computer it opens across the row; on a phone the two trade places in one box */
     if (big.matches) {
       e.stopImmediatePropagation(); if (on[1].classList.contains('is-on')) return; veil(); flat(true); mark(1);
-      var t = turn, large = o.large && o.large.open();
-      area.open(large);
-      if (large) o.large.leave(FADE, GROW, function () { if (t === turn) hm.classList.add('is-gone'); });
+      var t = turn, tall = (large = o.large && o.large()) && large.open();
+      area.open(tall);
+      if (tall) large.leave(FADE, GROW, function () { if (t === turn) hm.classList.add('is-gone'); });
       else setTimeout(function () { if (t === turn) hm.classList.add('is-gone'); }, FADE);
     }
     else if (!hm.classList.contains('isg-cmarea')) { veil(); var t = turn; if (o.marks !== false) mark(1); setTimeout(function () { if (t !== turn) return; if (o.enter) o.enter(); area.open(); slide(); }, 60); }

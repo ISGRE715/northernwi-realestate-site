@@ -187,7 +187,7 @@ function isgLakeArea(svg, map, wtm) {
       hold.eye.disconnect(); s.setProperty('min-height', held[0], held[1]); if (m) m.setProperty('height', held[2], held[3]); held = null;
     }
   }
-  isgMapSwitch({ hm: hm, row: hm.closest('.cbl__row'), tabs: tabs, on: on, face: svg.parentNode, large: svg.__isgLarge, ground: '#eee', marks: false,
+  isgMapSwitch({ hm: hm, row: hm.closest('.cbl__row'), tabs: tabs, on: on, face: svg.parentNode, large: function () { return svg.__isgLarge; }, ground: '#eee', marks: false,
     enter: function () { hold(true); }, leave: function () { hold(false); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] } });
 }
 function isgRings(d) {
