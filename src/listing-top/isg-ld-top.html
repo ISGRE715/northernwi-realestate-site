@@ -1,0 +1,89 @@
+<style id="isg-ld-top-css">
+/* Listing and sold pages on phones: the lines under the photo use both sides (Alex 2026-12-25: "Everything is left side and it's just all stacked up",
+   "a bunch of white space on the right"; "keep those don't get rid of anything ... or perhaps add more information"). Same order as on a computer:
+   status left, Save and Share right; address left, price right; the facts in one full-width grid; breadcrumb; agents.
+   Grid lines are the site's own (black, 2.4px, only between the cells). Under 768px only. Rollback: delete isg-ld-top-css and isg-ld-top. */
+@media (max-width:767.98px){
+html body .lofty-detail-info-content.isg-ld-head.isg-ld-head{grid-template-columns:minmax(0,1fr) auto !important;column-gap:16px !important;grid-template-areas:"status btns" "addr price" "base base" "crumbs crumbs" "mls mls" "upd upd" !important}
+html body .isg-ld-head.isg-ld-head > .isg-ld-status{align-self:center !important;margin:0 0 8px !important}
+html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{align-self:center !important;justify-self:end !important;margin:0 0 8px !important}
+html body .isg-ld-head.isg-ld-head > :is(.lofty-price-box,.lofty-mls-price){justify-self:end !important;align-items:flex-end !important;text-align:right !important;margin-top:0 !important}
+html body .isg-ld-head.isg-ld-head .lofty-mls-price{font-size:26px !important;line-height:1.15 !important;white-space:nowrap}
+html body .isg-ld-head.isg-ld-head .lofty-address-text{font-size:26px !important}
+html body .isg-ld-head.isg-ld-head .lofty-initial-price{justify-content:flex-end !important;margin-top:4px !important;white-space:nowrap}
+html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.lofty-baseinfo-detail{display:grid !important;grid-template-columns:repeat(var(--isg-fc,3),minmax(0,1fr)) !important;gap:0 !important;margin:14px 0 !important}
+html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-cnt{justify-content:center !important;padding:12px 4px !important;border:0 solid #000 !important;border-left-width:2.4px !important}
+html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-c1{border-left-width:0 !important}
+html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-r2{border-top-width:2.4px !important}
+html body .isg-ld-head .lofty-baseinfo-detail .isg-cnt-t.isg-cnt-t{flex-direction:column !important;align-items:center !important;gap:4px !important}
+html body .isg-ld-head .lofty-baseinfo-detail .isg-cnt-t b{font:800 20px/1.1 Manrope,sans-serif !important;white-space:nowrap}
+html body .isg-ld-head .lofty-baseinfo-detail .isg-cnt-t small{font:400 13px/1.2 Roboto,sans-serif !important}
+html body .isg-ld-head.isg-ld-head > .isg-crumbs{margin-bottom:16px !important}
+html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.isg-f1{display:flex !important}
+html body .isg-ld-head .lofty-baseinfo-detail.isg-f1 > .isg-cnt.isg-cnt.isg-cnt{padding:0 !important}
+html body .isg-ld-head .lofty-baseinfo-detail.isg-f1 .isg-cnt-t.isg-cnt-t{flex-direction:row !important;align-items:baseline !important}
+/* short phones: every fact in one row, so the grid ends above the bottom bar */
+html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{margin:8px 0 !important}
+html.isg-lds body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-cnt{padding:4px 2px !important}
+html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t b{font-size:15px !important}
+html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t small{font-size:11px !important}
+}
+@media (max-width:479.98px){
+/* a long status such as Price Dropped by $20K stays on one line beside Save and Share */
+html body .lofty-detail-info-content.isg-ld-head.isg-ld-head{column-gap:10px !important}
+html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{gap:6px !important}
+html body .isg-ld-head.isg-ld-head > .lofty-detail-btns .lofty-btn-item.lofty-btn-item{padding:0 9px !important;gap:6px !important}
+html body .isg-ld-head.isg-ld-head > .isg-ld-status .lofty-status-tag{padding:5px 8px !important;letter-spacing:.06em !important}
+}
+@media (max-width:399.98px){
+html body .isg-ld-head.isg-ld-head .lofty-mls-price,html body .isg-ld-head.isg-ld-head .lofty-address-text{font-size:22px !important}
+html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t b{font-size:18px !important}
+}
+/* the side menu tab sits clear of the facts grid when there is room under it (place worked out below; isg-ld-tab still sets it otherwise) */
+@media (max-width:767.98px){html.isg-ldtabm body:not(#isg-x):not(#isg-y) .sp-header .af-header-menu-button.isg-ham{top:var(--isg-tabtop2) !important}}
+/* the closed side menu casts no shadow onto the page's right edge, as on /buyers/ */
+html.isg-menushut .sp-menu-mobile{box-shadow:none !important}
+@media (min-width:768px){.isg-ld-head .isg-cnt.isg-more{display:none !important}}
+</style>
+<script id="isg-ld-top">
+/* Fills the phone facts grid of isg-ld-top-css: Acres, Year Built and Price per SqFt are copied word for word from the page's own Key Details,
+   never worked out here (rule 126); a value the MLS did not send is left out. Backslash-free. */
+(function(){
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  var ADD = [['Acres','Acres'],['Year Built','Built'],['Price per Sqft','Per SqFt']], n = 0, short = window.innerHeight < 600 && window.innerWidth < 768;
+  if (short) document.documentElement.classList.add('isg-lds');
+  function val(k){ var o = ''; [].forEach.call(document.querySelectorAll('.lofty-key-detail .lofty-key'), function(e){ var v = e.nextElementSibling; if (!o && v && e.textContent.trim().toLowerCase() === k.toLowerCase()) o = v.textContent.trim(); }); return o; }
+  function tab(row){
+    var H = document.documentElement, bar = document.querySelector('.lofty-request-tour-mobile'), b = bar && bar.getBoundingClientRect(), g = row.getBoundingClientRect();
+    var t = parseFloat(H.style.getPropertyValue('--isg-tabtop')), end = b && b.height ? b.top : window.innerHeight, room = end - g.bottom;
+    var hit = t < g.bottom + 12 && t + 52 > g.top - 12 && room >= 76, v = Math.round(g.bottom + (room - 52) / 2) + 'px';
+    if (H.classList.contains('isg-ldtabm') !== hit) H.classList.toggle('isg-ldtabm', hit);
+    if (hit && H.style.getPropertyValue('--isg-tabtop2') !== v) H.style.setProperty('--isg-tabtop2', v);
+  }
+  function run(){
+    var head = document.querySelector('.isg-ld-head'), row = head && head.querySelector(':scope > .lofty-baseinfo-detail'); if (!head) return;
+    if (row ? !row.querySelector('.isg-cnt') : !val('Acres')) return;
+    if (!row) { row = document.createElement('p'); row.className = 'lofty-baseinfo-detail'; var ad = head.querySelector(':scope > .lofty-detail-address'); if (!ad) return; ad.after(row); }
+    var have = [].map.call(row.querySelectorAll('.isg-cnt small'), function(e){ return e.textContent.trim().toLowerCase(); });
+    ADD.forEach(function(a){
+      if (have.indexOf(a[1].toLowerCase()) >= 0) return;
+      var v = val(a[0]); if (!v || v === '0' || v.length > 10) return;
+      var c = document.createElement('span'), t = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
+      c.className = 'isg-cnt isg-more'; t.className = 'isg-cnt-t'; b.textContent = v; s.textContent = a[1]; t.appendChild(b); t.appendChild(s); c.appendChild(t); row.appendChild(c);
+    });
+    var cs = row.querySelectorAll('.isg-cnt'), k = cs.length, cols = short || k < 5 ? k : 3;
+    if (row.style.getPropertyValue('--isg-fc') !== String(cols)) row.style.setProperty('--isg-fc', cols);
+    [].forEach.call(cs, function(c, i){ c.classList.toggle('isg-c1', i % cols === 0); c.classList.toggle('isg-r2', i >= cols); });
+    row.classList.toggle('isg-f1', k === 1);
+    if (window.pageYOffset < 5) tab(row);
+  }
+  function start(){
+  var mt = setInterval(function(){ var mm = document.querySelector('.sp-menu-mobile'); if (!mm || !window.IntersectionObserver) return; clearInterval(mt);
+    new IntersectionObserver(function(es){ document.documentElement.classList.toggle('isg-menushut', !(es[es.length - 1].intersectionRatio > 0)); }, { threshold: [0, 0.01] }).observe(mm); }, 100);
+  (function loop(){ if (document.body) run(); if (++n < 160) setTimeout(loop, n < 100 ? 50 : 250); })();
+  }
+  /* opened wide (a phone held sideways), then turned: start once the page is phone width */
+  function turn(){ if (window.innerWidth > 767) return; window.removeEventListener('resize', turn); start(); }
+  if (window.innerWidth > 767) window.addEventListener('resize', turn); else start();
+})();
+</script>
