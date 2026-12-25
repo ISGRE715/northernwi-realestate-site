@@ -1,0 +1,69 @@
+<script id="isg-ld-page">
+/* ISG listing photo mosaic paging (2026-12-22e). The page module removes the old photos at once and fades the new ones
+   in from nothing, so the background flashes through on every page turn. Here the next photos are loaded and decoded
+   first and then swapped in all together, in one step, with no fade and no slide. The old photos stay until then. */
+(function () {
+  if (window.__isgLdPage) return; window.__isgLdPage = 1;
+  function el(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
+  function shots(m) {
+    return Array.prototype.slice.call(m.parentElement.querySelectorAll('swiper-slide img')).map(function (i) {
+      return { img: i, src: i.currentSrc || i.src || i.getAttribute('data-src') || '' };
+    });
+  }
+  var kept = {};
+  function warm(list) { list.forEach(function (s) { if (!s.src || kept[s.src]) return; var i = new Image(); i.decoding = 'async'; i.src = s.src; kept[s.src] = i; }); }
+  function shown(m) {
+    var c = m.querySelector('.isg-ld-count'), x = /^([0-9]+)-/.exec(c ? c.textContent : '');
+    return x ? Math.ceil((parseInt(x[1], 10) - 1) / 5) : 0;
+  }
+  function tile(s, ims) {
+    var t = el('div', 'isg-ld-tile'), im = el('img'); im.alt = ''; im.decoding = 'sync'; im.src = s.src;
+    t.appendChild(im); t.addEventListener('click', function () { s.img.click(); }); ims.push(im); return t;
+  }
+  function turn(m, dir) {
+    var list = shots(m), last = Math.ceil(list.length / 5) - 1;
+    var from = m.__isgTo == null ? shown(m) : m.__isgTo, to = from + dir;
+    if (to < 0 || to > last) return;
+    m.__isgTo = to;
+    var a = Math.max(0, Math.min(to * 5, list.length - 5)), n = Math.min(5, list.length - a), /* the last page backs up so it is always full */
+        ims = [], first = tile(list[a], ims), right = null;
+    if (n > 1) { right = el('div', 'isg-ld-right'); for (var k = 1; k < n; k++) right.appendChild(tile(list[a + k], ims)); }
+    var ready = Promise.all(ims.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }));
+    var cap = new Promise(function (r) { setTimeout(r, 5000); });
+    Promise.race([ready, cap]).then(function () {
+      if (m.__isgTo !== to) return;
+      Array.prototype.slice.call(m.children).forEach(function (c) { if (c.classList.contains('isg-ld-tile') || c.classList.contains('isg-ld-right')) m.removeChild(c); });
+      m.className = 'isg-ld-mosaic isg-n' + n;
+      m.insertBefore(first, m.firstChild);
+      if (right) m.insertBefore(right, first.nextSibling);
+      var nb = m.querySelector('.isg-ld-all:not(.isg-ld-prev)'), pb = m.querySelector('.isg-ld-prev'), cnt = m.querySelector('.isg-ld-count');
+      if (nb) nb.hidden = to >= last;
+      if (pb) pb.hidden = to <= 0;
+      if (cnt) cnt.textContent = to > 0 ? (a + 1) + '-' + (a + n) + ' of ' + list.length + ' photos' : list.length + ' photos';
+      m.__isgTo = null;
+      warm(list.slice(a + 5, a + 10).concat(list.slice(Math.max(0, a - 5), a)));
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.isg-ld-mosaic .isg-ld-all');
+    if (!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    turn(b.closest('.isg-ld-mosaic'), b.classList.contains('isg-ld-prev') ? -1 : 1);
+  }, true);
+  /* tablets: a sideways swipe turns the page too; up and down still scrolls (Alex 2026-12-22) */
+  var ts = document.createElement('style'); ts.textContent = '.isg-ld-mosaic{touch-action:pan-y pinch-zoom}'; document.head.appendChild(ts);
+  var sx = 0, sy = 0, on = null;
+  document.addEventListener('touchstart', function (e) { var m = e.target.closest && e.target.closest('.isg-ld-mosaic'); on = m && e.touches.length === 1 ? m : null; if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!on || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy, m = on; on = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(m, dx < 0 ? 1 : -1);
+  }, { passive: true });
+  /* load the next five photos early, so the first page turn has nothing to wait for */
+  var tries = 0, iv = setInterval(function () {
+    var m = document.querySelector('.isg-ld-mosaic'); tries++;
+    if (m) { clearInterval(iv); warm(shots(m).slice(5, 10)); }
+    else if (tries > 60) clearInterval(iv);
+  }, 250);
+})();
+</script>
