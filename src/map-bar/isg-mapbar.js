@@ -48,9 +48,13 @@ K.button=function(host,label,f){var b=el('button','isg-mgo',host);b.title=label;
   ['mousedown','pointerdown','dblclick'].forEach(function(n){b.addEventListener(n,function(e){e.stopPropagation()})});
   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f()});return b};
 /* its place on the screen: the page's column wide, its map level with where the small one's top stands with the page scrolled up, down to the bottom of the screen */
+/* where the small map's top stands. Town and county maps are the page's own map, moved into the large box while it is open, so then it is read from
+   the place they left: read from the map itself, every resize event moved the large map 48px down (Iron River, 2026-12-25) */
+function stand(){var h=now.host;if(!now.spot){now.spot=h.parentNode;now.off=h.getBoundingClientRect().top-now.spot.getBoundingClientRect().top}
+  return h.parentNode===now.spot?h.getBoundingClientRect().top:now.spot.getBoundingClientRect().top+now.off}
 function place(){var r=now.row.getBoundingClientRect(),cs=getComputedStyle(now.row),l=r.left+parseFloat(cs.paddingLeft),w=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
   /* a map with names above it: the bar takes their line. One without: the bar starts where the small map does */
-  t=now.host.getBoundingClientRect().top+W.pageYOffset-(now.names?38:-10),bar=38,i,b;
+  t=stand()+W.pageYOffset-(now.names?38:-10),bar=38,i,b;
   /* a map further down its page (Brickyard Creek, below a photo): right under the header, or it would open below the window */
   if(t>W.innerHeight*.4){i=D.querySelector('.sp-header img');b=i?i.getBoundingClientRect().bottom:0;t=Math.min(t,(b>0&&b<260?b:158)+10)}return {l:l,t:t,w:w,h:Math.max(360,W.innerHeight-t-20),bar:bar}}
 function box4(e){var r=e.getBoundingClientRect();return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}}
