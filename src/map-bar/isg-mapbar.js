@@ -73,6 +73,9 @@ K.leave=function(box,done){
   later(function(){box.style.visibility='hidden';done();var a=big(),b=box4(now.host);put(sheet,b);run(sheet,[a,b],{duration:GROW,easing:EASE});
     run(sheet,[{opacity:1},{opacity:0}],{duration:420,delay:NEAR});run(dim,[{opacity:1},{opacity:0}],{duration:340,delay:540-FADE});
     later(function(){sheet.remove();dim.remove();sheet=dim=now=null;K.on=K.off=false},FADE+GROW+260)},FADE)};
+/* on to another map of the page that is large itself: the plain sheet stays while that one opens under it, then clears */
+K.swap=function(box,done){if(!K.on||K.off){return}K.off=true;tm.forEach(clearTimeout);tm=[];put(sheet,big());box.style.pointerEvents='none';run(box,[{opacity:1},{opacity:0}],{duration:FADE});
+  later(function(){done();later(function(){run(sheet,[{opacity:1},{opacity:0}],{duration:420});run(dim,[{opacity:1},{opacity:0}],{duration:420});later(function(){sheet.remove();dim.remove();sheet=dim=now=null;K.on=K.off=false},430)},900)},FADE)};
 /* taken down with no motion */
 K.drop=function(){tm.forEach(clearTimeout);tm=[];if(sheet){sheet.remove();dim.remove()}sheet=dim=now=null;K.on=K.off=K.fresh=false};
 W.dispatchEvent(new Event('isg-mapdesk'));
