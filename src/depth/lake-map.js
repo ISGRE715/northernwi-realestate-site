@@ -433,7 +433,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       [].forEach.call(svg.parentNode.querySelectorAll('.isg-whm'), function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' }); });
     }
     /* the map's own buttons (lake-big.js) keep their corners */
-    function corners(W, H) { return svg.__isgBig && !window.matchMedia('(min-width: 992px)').matches ? [] : [[W - 46, 0, W, svg.__isgBig ? 162 : 46]]; }
+    function corners(W, H) { return svg.__isgBig && !window.matchMedia('(min-width: 992px)').matches ? [] : [[W - 46, 0, W, svg.__isgBig ? 162 : 46]].concat(svg.__isgBig ? [[0, H - 42, 300, H]] : []); }
     /* Z: the view the large map is zoomed to (see near); nothing on show changes until that layout is whole */
     function* lay(b, out, type, Z) {
       /* `into`: zoomed in. The large map's whole view is worked out beside the names on show too, by the rules of a map at rest */
@@ -996,7 +996,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     if (set.view) isgLakeBig(svg, {
       keep: function () { var k = set.keep(); if (k) k.seen = seen; return k; }, back: function (k) { set.back(k); seen = k.seen; }, fresh: set.fresh, ref: set.ref, drop: set.drop,
       near: function (v, then, whole) { set.near(v, then, whole); }, numbers: function (first) { softly(number, first); seen = look(); }, home: function (k, then) { var hid = pens.style.display === 'none'; set.home(k, function (old) { then(old); if (hid) come(); seen = k.seen; }); },
-      pin: homes.pin, shut: homes.shut,
+      pin: homes.pin, shut: homes.shut, homes: homes,
       name: ((document.querySelector('#isg-sec-hero h1') || {}).textContent || map.mb[0][0]).trim(), view: set.view, wide: set.wide, prices: function () { return homes.at; }, relay: function (done) { set(function () { if (look() !== seen) { number(); seen = look(); } done(); }); } });
     new MutationObserver(soon).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
     if (window.ResizeObserver) new ResizeObserver(soon).observe(box);

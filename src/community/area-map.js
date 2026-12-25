@@ -1,6 +1,6 @@
 /* The Area Map: what is around a community. On a computer it opens across the whole row, over the text, with a list and a search box
-   beside the map, the same look as What's Nearby on listing pages; the X at its top left closes it. On a phone it is the page's own
-   map in place, with the choices under it. Places, drive times and schools are read live with the same tables and rules as
+   beside the map, the same look as What's Nearby on listing pages; the X at its top left closes it. On a phone it is only ever full
+   screen (Alex 2026-12-25), inside a full screen map's frame: into(stage) puts it there, the map on top and the choices under it. Places, drive times and schools are read live with the same tables and rules as
    src/listing-more/area.js: change a rule in both. */
 function isgAreaMap(hm, d, back) {
   /* name, lng, lat, 1 = a city of 25,000 or more */
@@ -48,7 +48,7 @@ function isgAreaMap(hm, d, back) {
   /* phones and upright tablets: the map, one row of names under it, and the lists as pages the thumb swipes through, all in one screen
      (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list"). The look is the one he approved on What's Nearby:
      arrows, names, a dot a category, cards */
-  var foot = mk('div', 'isg-areafoot', hm), head = mk('div', 'isg-areahead', foot); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
+  var shell = mk('div', 'isg-cmarea isg-areafs'), board = mk('div', 'isg-areafs__map', shell), foot = mk('div', 'isg-areafoot', shell), head = mk('div', 'isg-areahead', foot); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
   var bar = mk('div', 'isg-areabar', head); arrow('Next category', 'M9 5l7 7-7 7', 1);
   var dots = mk('div', 'isg-areadots', foot), side = mk('div', 'isg-areapages', foot), pages = []; dots.setAttribute('aria-hidden', 'true'); KINDS.forEach(function () { mk('i', '', dots); }); choices(bar);
   function arrow(say, d, by) {
@@ -199,27 +199,9 @@ function isgAreaMap(hm, d, back) {
   side.addEventListener('scroll', function () { if (!wide && side.clientWidth) follow(Math.max(0, Math.min(KINDS.length - 1, side.scrollLeft / step()))); clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / step()); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
   side.addEventListener('click', function (e) { if (e.target === side) choose(Math.max(0, Math.min(KINDS.length - 1, now + (e.clientX > innerWidth / 2 ? 1 : -1)))); });
   side.addEventListener('touchstart', function () { load(now + 1); load(now - 1); }, { passive: true });
-  /* what the site keeps fixed over the top and bottom of the screen: its header, and the Get in Touch bar */
-  function covered(top) {
-    var most = 0; [40, innerWidth / 2].forEach(function (x) {
-      document.elementsFromPoint(x, top ? 3 : innerHeight - 3).forEach(function (e) {
-        for (; e && e !== document.body && !hm.contains(e); e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) { [e].concat([].slice.call(e.querySelectorAll('img,a,div'), 0, 60)).forEach(function (c) { var q = c.getBoundingClientRect(), h = top ? q.bottom : innerHeight - q.top; if (q.width && q.height && h < innerHeight * .3) most = Math.max(most, h); }); }
-      });
-    }); return Math.round(most);
-  }
-  function fit(go) {
-    if (wide || !hm.classList.contains('isg-cmarea')) return; var row = hm.querySelector('.isg-wtabs'), top = covered(true) + (row && row.getBoundingClientRect().top >= hm.getBoundingClientRect().top ? 8 : 44);
-    hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
-    var b = hm.getBoundingClientRect(), left = Math.round(b.left), right = Math.round(document.documentElement.clientWidth - b.right);
-    /* the cards run to both edges of the screen where the map fills its width */
-    foot.style.setProperty('--out', (Math.abs(left - right) < 6 && left > 0 && left < 60 ? left : 0) + 'px'); if (now > 0) side.scrollLeft = now * step(); follow(Math.max(0, now)); if (map) map.resize();
-    if (go !== true) return;
-    /* the page can still be settling and cut the first scroll short; one more try, unless a finger is already moving things */
-    var from = window.pageYOffset, hand = 0; function to() { window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' }); }
-    window.addEventListener('touchstart', function () { hand = 1; }, { passive: true, once: true });
-    to(); setTimeout(function () { if (!hand && !wide && hm.classList.contains('isg-cmarea') && Math.abs(window.pageYOffset - from) < 4) to(); }, 700);
-  }
+  /* a turned phone keeps its page */
   var turned = 0, was = innerWidth; window.addEventListener('resize', function () { if (innerWidth === was) return; was = innerWidth; clearTimeout(turned); turned = setTimeout(fit, 200); });
+  function fit() { if (wide || !shell.isConnected) return; side.scrollLeft = Math.max(0, now) * step(); follow(Math.max(0, now)); if (map) map.resize(); }
 
   /* any place, store or address, nearest drive first */
   function find(q) {
@@ -247,9 +229,9 @@ function isgAreaMap(hm, d, back) {
   }
   var seen = [];
   function frame(L) {
-    seen = L; if (!wide && map.getMaxBounds()) { map.setMaxBounds(null); map.setMinZoom(3); }
+    seen = L;
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: foot.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion || (d.veiled && d.veiled()) ? 0 : 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 56, bottom: 34, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion || (wide ? d.veiled && d.veiled() : !shell.classList.contains('is-in')) ? 0 : 700 });
   }
   function paint(still) {
     if (!map) return;
@@ -257,7 +239,7 @@ function isgAreaMap(hm, d, back) {
     set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
     /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
     var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
-    if (!still && shown.length) { frame(near.length ? near : shown); if (d.drawn) { map.once('idle', d.drawn); map.triggerRepaint(); } }
+    if (!still && shown.length) { frame(near.length ? near : shown); if (wide ? d.drawn : drawn) { map.once('idle', wide ? d.drawn : drawn); map.triggerRepaint(); } }
   }
   function pin() {
     var c = document.createElement('canvas'), k = 3 * 1.25, g; c.width = Math.round(28 * k); c.height = Math.round(38 * k); g = c.getContext('2d');
@@ -285,28 +267,29 @@ function isgAreaMap(hm, d, back) {
       m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; });
     });
   }
-  /* the page's own map is made inside the page's code; it answers a window resize, and that is where it can be picked up */
-  function own() {
-    if (!window.mapboxgl) return null;
-    var box = hm.classList.contains('mapboxgl-map') ? hm : hm.querySelector('.mapboxgl-map') || hm, got = null, P = mapboxgl.Map.prototype, was = P.resize;
-    P.resize = function () { if (this.getContainer() === box) got = this; return was.apply(this, arguments); };
-    window.dispatchEvent(new Event('resize')); P.resize = was; if (!got) return null;
-    /* the page's code fences its map to the community after the first move and whenever its outline or listings arrive; in Area Map the fence comes off again */
-    function free() { got.setMaxBounds(null); got.setMinZoom(3); }
-    got.on('moveend', function () { setTimeout(function () { if (wide || !hm.classList.contains('isg-cmarea') || !got.getMaxBounds()) return; free(); if (seen.length) frame(seen); }, 0); });
-    free(); return got;
-  }
   function full() {
     if (!window.mapboxgl || !window.ISG || !ISG.MAP_STYLE) return null; mapboxgl.accessToken = token;
-    var m = new mapboxgl.Map({ container: ui.map, style: ISG.MAP_STYLE, center: home, zoom: 9, projection: 'mercator', cooperativeGestures: true, pitchWithRotate: false, dragRotate: false });
-    m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right'); return m;
+    var m = new mapboxgl.Map({ container: wide ? ui.map : board, style: ISG.MAP_STYLE, center: home, zoom: 9, projection: 'mercator', cooperativeGestures: wide, pitchWithRotate: false, dragRotate: false, touchPitch: false });
+    if (wide) m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+    else { m.touchZoomRotate.disableRotation(); m.on('moveend', function (e) { if (moved && !wide) moved(!!e.originalEvent || strayed && !e.isgFit); strayed = !!e.originalEvent; }); }
+    return m;
   }
+  /* ---- a phone: in a full screen frame. on(b): the visitor has moved the map ---- */
+  var moved = null, strayed = false, slow = 0;
+  function drawn() { clearTimeout(slow); if (wide || !shell.isConnected || shell.classList.contains('is-in')) return; shell.classList.add('is-in'); }
+  function into(stage, on) {
+    wide = false; moved = on; strayed = false; shell.classList.remove('is-in', 'is-going'); stage.appendChild(shell); shell.offsetWidth; shell.classList.add('is-here'); ready(); fit();
+    /* it shows once its places are on it, or after a while without them */
+    clearTimeout(slow); slow = setTimeout(drawn, 1600); if (map && seen.length) { map.once('idle', drawn); map.triggerRepaint(); }
+  }
+  function hide(ms) { shell.style.setProperty('--fade', ms + 'ms'); shell.classList.add('is-going'); }
+  function out() { shell.remove(); shell.classList.remove('is-in', 'is-here', 'is-going'); moved = null; }
   function ready() {
     /* a layer can only be added once the style is in; asking the map whether it is ready also says no while tiles load */
     var id = wide ? 'full' : 'own', tries = 0; map = null;
     (function go() {
       if (id !== (wide ? 'full' : 'own')) return;
-      try { if (!maps[id]) maps[id] = wide ? full() : own(); if (!maps[id]) throw 0; layers(maps[id]); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; }
+      try { if (!maps[id]) maps[id] = full(); if (!maps[id]) throw 0; layers(maps[id]); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; }
       map = maps[id]; el = map.getContainer(); map.resize(); paint();
     })();
     /* each size keeps lists of its own, so a turned tablet fills the one it now shows */
@@ -351,10 +334,11 @@ function isgAreaMap(hm, d, back) {
     setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.transition = row.style.minHeight = row.style.justifyContent = ''; hold(false); if (d.gone) d.gone(); }, quick ? 0 : wait + 580);
   }
   var big = matchMedia('(min-width: 992px)'); (big.addEventListener ? big.addEventListener('change', flip) : big.addListener(flip));
-  function flip() { if (wide && !big.matches) close(true); else if (big.matches && hm.classList.contains('isg-cmarea')) back(); }
+  function flip() { if (wide && !big.matches) close(true); }
   return {
-    /* true when it opened over the row, so the lots stay where they are underneath */
-    open: function (large) { if (big.matches) { open(large); return true; } wide = false; hm.classList.add('isg-cmarea'); ready(); fit(true); return false; },
+    /* a computer: across the row, over the text */
+    open: function (large) { open(large); },
+    into: into, hide: hide, out: out, reset: function () { if (map && seen.length) { if (moved) moved(false); strayed = false; frame(seen); } },
     close: function () { close(); }
   };
 }

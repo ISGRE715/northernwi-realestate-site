@@ -1,6 +1,15 @@
 /* phones: arrows, names, dots and cards, as on What's Nearby (Alex 2026-12-23: "Perfect. Good job") */
-.isg-areafoot{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:60;background:#fff;flex-direction:column}
-.isg-cmarea > .isg-areafoot{display:flex}
+.isg-areafs{--list-h:54%;position:absolute;inset:0;background:var(--ground,#eee);overflow:hidden;touch-action:auto}
+.isg-areafs__map{position:absolute!important;left:0;right:0;top:0;bottom:var(--list-h)}
+.isg-areafoot{position:absolute;left:0;right:0;bottom:0;height:var(--list-h);background:#fff;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+/* the lists come in as the gray stands, the map once its places are on it */
+.isg-areafoot,.isg-areafs__map{opacity:0}
+.isg-areafs.is-here .isg-areafoot,.isg-areafs.is-in .isg-areafs__map{opacity:1;transition:opacity .42s}
+.isg-areafs.is-going.is-going>*{opacity:0;transition:opacity var(--fade,160ms)}
+.isg-lbfs__area{position:absolute;left:0;right:0;bottom:0;z-index:80;background:#eee}
+/* a page whose own map has no full screen ready */
+.isg-areafull{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;margin:0;padding:0;display:flex;flex-direction:column;background:#fff;color:#0C0F24;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.isg-areafull__map{position:relative;flex:1 1 0;min-height:0;background:#eee}
 .isg-areahead{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0 0}
 body .isg-sec .isg-areahead button.isg-areaarrow{position:relative;display:flex;flex:0 0 30px;width:30px;height:52px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#eee;color:#0C0F24;box-shadow:none;cursor:pointer}
 body .isg-sec .isg-areahead button.isg-areaarrow:after{content:"";position:absolute;inset:0 -9px}
@@ -13,10 +22,7 @@ body .isg-sec .isg-areabar button.is-on{color:#000}
 .isg-areadots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;margin-top:-8px;padding:0 0 10px;pointer-events:none}
 .isg-areadots i{width:6px;height:6px;border-radius:50%;background:#b9b9c0}
 .isg-areadots i.is-on{background:#0C0F24}
-/* map, names and list are one screen; --area-h is set in fit(). The page's own phone fit writes a height on the box itself, so the least and the most are what hold it */
-.isg-cmarea{--list-h:calc(var(--area-h,560px)*.6);overflow:visible!important;min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important}
-.isg-cmarea > .isg-maplist-map{height:100%!important}
-.isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 calc(var(--out,0px)*-1);color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif}
+.isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 0;color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif}
 .isg-areapages:before,.isg-areapages:after{content:"";flex:0 0 calc(var(--in) - var(--gap))}
 .isg-areapages::-webkit-scrollbar{display:none}
 .isg-areapage{position:relative;flex:0 0 calc(100% - var(--in) - var(--in));box-sizing:border-box;height:100%;background:#eee;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always}
@@ -25,13 +31,6 @@ body .isg-sec .isg-areabar button.is-on{color:#000}
 @media (max-width:479px){.isg-areapages{--in:26px}}
 .isg-areapage .isg-amap__list{overflow:visible;padding:0 18px 14px}
 .isg-areapage .isg-amap__find{padding:16px 18px 0}
-/* two fingers zoom a phone's map, so it carries no buttons */
-.isg-cmarea .mapboxgl-ctrl-group{display:none!important}
-/* the site's Pinch to zoom prompt belongs to the map, not the list */
-.isg-cmarea .isg-pinch{top:calc((100% - var(--list-h))/2)!important}
-.isg-cmarea .isg-maplegend{display:none!important}
-.isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 2px)}
-.isg-cmarea .isg-maplist-pin{display:none!important}
 /* the page's two map buttons stay above the open panel (80). The one rule for lake and subdivision pages: other blocks place these buttons
    with an id in the selector (isg-lake-fold), which outranked a plain class and let the panel cover them (Alex 2026-12-23) */
 .isg-wtabs.is-over{z-index:90!important}
@@ -94,5 +93,3 @@ body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none}
 @media (min-width:992px){.is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{transition:opacity .42s .4s}}
 @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
 @media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *,.isg-mease > *,.isg-mwords{transition:none!important}}
-/* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */
-@media (max-width:991px){html:has(.isg-cmarea) body .sp-header .af-header-menu-button.isg-ham{top:68%!important}}
