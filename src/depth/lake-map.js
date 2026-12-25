@@ -28,6 +28,9 @@ function isgLakeMapDepth(get, chain, wtm) {
     });
     if (!all.length) return [];
     var line = isgSpots(all.map(function (c) { return c.seen; }));
+    /* fair: off rivers, creeks and other lakes. Only a county with no such spot anywhere may stand on one (Minong: "Washburn County" lay on the Totagatic River) */
+    var fair = true, flow = isgSpots([[].concat.apply([], (o.map.st || []).map(function (s) { return [].concat.apply([], rings(s[1]).map(function (l) { return fine(l.map(o.px), step, true); })); })).filter(function (p) { return p[0] > -9 && p[0] < W + 9 && p[1] > -9 && p[1] < H + 9; })]);
+    function wet(x, y, w, h) { return fair && (flow(x, y, w, h, 4) < 3 || over(x, y, w, h, o.near)); }
     /* tight: a county that is only a strip at the edge of the view may stand closer to the frame and the line */
     function open(x, y, w, h, tight) {
       var rim = tight ? 2 : 6;
@@ -61,7 +64,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           var score = 0, spots = names.map(function (n) {
             var side = (n.mid[0] - cx) * -uy + (n.mid[1] - cy) * ux > 0 ? 1 : -1, x = cx - uy * side * (tight ? 10 : off), y = cy + ux * side * (tight ? 10 : off), l = n.name.length * wide;
             var w = l * Math.abs(ux) + 12 * Math.abs(uy), h = l * Math.abs(uy) + 12 * Math.abs(ux);
-            if (!open(x, y, w, h, tight) || over(x, y, w, h, o.own)) return null;
+            if (!open(x, y, w, h, tight) || over(x, y, w, h, o.own) || wet(x, y, w, h)) return null;
             score += rate(x, y, w, h);
             return { rows: [n.name], x: x, y: y, w: w, h: h, turn: turn };
           });
@@ -84,7 +87,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           if (unsure(c, p[0], p[1], nx, ny)) return;
           (tight ? [3, 50, 70, 95, 125] : [5, 12, 22, 34]).forEach(function (gap) {
             var far = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + gap, x = p[0] + nx * far, y = p[1] + ny * far;
-            if (!open(x, y, w, h, tight) || line(x, y, w, h, 4) < (tight ? 2.5 : 4) || over(x, y, w, h, o.own)) return;
+            if (!open(x, y, w, h, tight) || line(x, y, w, h, 4) < (tight ? 2.5 : 4) || over(x, y, w, h, o.own) || wet(x, y, w, h)) return;
             for (var s = 8; s < gap; s += 3) if (line(p[0] + nx * s, p[1] + ny * s, 0, 0, 4) < 4) return;
             var score = rate(x, y, w, h) - gap - two * 4;
             if (!best || score > best.score) best = { spots: [{ rows: rows, x: x, y: y, w: w, h: h, turn: 0 }], score: score };
@@ -105,7 +108,10 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (W < 600 ? named[a.name] || named[b.name] : named[a.name] && named[b.name] && a.seen.length + b.seen.length < 300) return;
       set(along(a, [a, b]), [a, b]);
     }); });
-    all.forEach(function (c) { if (!named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0)) set(along(c, [c]) || level(c) || along(c, [c], true) || level(c, true), [c]); });
+    [true, false].forEach(function (f) {
+      fair = f;
+      all.forEach(function (c) { if (!named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0)) set(along(c, [c]) || level(c) || along(c, [c], true) || level(c, true), [c]); });
+    });
     return all.filter(function (c) { return !named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0) && c.seen.length * step > 60; }).map(function (c) { return c.name; });
   }
   function pen(i) {
@@ -565,7 +571,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       });
       var missed = [], lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return dots(l.map(px), 5, true); })), paved = isgSpots([lines]);
       /* rivers and creeks are drawn as thin lines: a name lies across one, its own aside, only when it has no other place */
-      var flows = (map.st || []).map(function (s) { return { name: s[0], pts: [].concat.apply([], rings(s[1]).map(function (l) { return dots(l.map(px), 4, true); })) }; });
+      var flows = (map.st || []).concat((map.cl || []).filter(function (c) { return c[1]; }).map(function (c) { return ['', c[1]]; })).map(function (s) { return { name: s[0], pts: [].concat.apply([], rings(s[1]).map(function (l) { return dots(l.map(px), 4, true); })) }; });
       function dry(name) { return isgSpots([[].concat.apply([], flows.filter(function (s) { return s.name !== name; }).map(function (s) { return s.pts; }))]); }
       /* other lakes: inside when it fits, else right beside their own shore and far from any other */
       var named = many ? crew.map(function (m) { return { name: m.name, rings: all(m.rings), own: true }; }) : [], every = named.concat(near);
@@ -706,23 +712,27 @@ function isgLakeMapDepth(get, chain, wtm) {
     lakes.forEach(function (d) { d.lines.forEach(function (l) { if (all.indexOf(l[0]) < 0) all.push(l[0]); }); });
     all.sort(function (a, b) { return a - b; });
     var g = el('g', { 'class': 'isg-wdl', 'pointer-events': 'none' }), mask = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -4000, y: -4000, width: 12000, height: 12000 }, g);
-    /* Several lakes at once stand small on a computer's page, and their dashed lines and numbers ran together there (Alex 2026-12-24, on the Pike chain:
-       "the bathymetry just looks bad ... It's all too small"). There each lake is shaded instead, light at the shore and darker with every line, and the lines
-       and numbers come in on the large map */
-    var soft = !!chain && window.matchMedia('(min-width: 992px)').matches, tint = null;
+    /* On a computer's page the small map shades its lakes, light at the shore and darker with every line, and the dashed lines and numbers come in on the large
+       map (Alex 2026-12-24, on the Pike chain: "the bathymetry just looks bad ... It's all too small"; the same evening, for single lakes too: "I thought you
+       were going to make all area guide lake pages look like this"). A lake with no survey has nothing to shade */
+    var soft = all.length > 0 && window.matchMedia('(min-width: 992px)').matches, tint = null;
     if (soft) {
       var cp = el('clipPath', { id: id + '-c' }, g);
       map.mb.forEach(function (m) { el('path', { d: m[3], 'clip-rule': 'evenodd' }, cp); });
       tint = el('g', { 'class': 'isg-wds', 'clip-path': 'url(#' + id + '-c)' }, g);
-      map.mb.forEach(function (m) { el('path', { d: m[3], fill: '#8fa6e8', 'fill-opacity': .42, 'fill-rule': 'evenodd' }, tint); });
+      /* every lake's deepest water is the site's own navy, #0C0F24, and each step toward the shore is lighter (Alex 2026-12-24: "make sure that the starting color for
+         the lake is 0c0f24"). Each band lies over the lake's own shape, which keeps its color, so a lake that opens a page still lights up under the mouse */
+      map.mb.forEach(function (m) {
+        var d = lakes.filter(function (d) { return String(d.wbic) === String(m[1]); })[0]; if (!d) return;
+        var steps = all.filter(function (v) { return d.lines.some(function (l) { return l[0] === v; }); }), edge = [m[3]].concat(steps.map(function (v) {
+          return d.lines.filter(function (l) { return l[0] === v; }).map(function (l) { return 'M' + ring(d, l[1], pj).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }).join('');
+        }));
+        steps.forEach(function (v, i) { el('path', { d: edge[i] + edge[i + 1], fill: '#8fa6e8', 'fill-opacity': +(.42 * (1 - i / steps.length)).toFixed(3), 'fill-rule': 'evenodd' }, tint); });
+      });
     }
     var pens = el('g', { mask: 'url(#' + id + ')', 'class': 'isg-wdp' }, g), nums = el('g', {}, g);
     lakes.forEach(function (d, lake) {
       d.shore.forEach(function (r) { walls.push({ lake: lake, ring: ring(d, r, pj) }); });
-      if (tint) all.forEach(function (v) {
-        var same = d.lines.filter(function (l) { return l[0] === v; });
-        if (same.length) el('path', { fill: '#0C0F24', 'fill-opacity': .36, 'fill-rule': 'evenodd', d: same.map(function (l) { return 'M' + ring(d, l[1], pj).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }).join('') }, tint);
-      });
       d.lines.forEach(function (l) {
         var r = ring(d, l[1], pj);
         lines.push({ lake: lake, depth: l[0], ring: r, pen: el('path', Object.assign({ d: 'M' + r.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z' }, pen(all.indexOf(l[0]))), pens) });
@@ -873,6 +883,7 @@ function isgLakeMapDepth(get, chain, wtm) {
     }).then(function (d) {
       d = d.filter(Boolean);
       if (svg.querySelector('.isg-wdl')) return;
+      isgCleanBase(svg, rec.map, whole ? [whole].concat(d) : d);
       if (!d.length || (chain && !whole)) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
         [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
@@ -913,7 +924,9 @@ function isgLakeVeil() {
   css.id = 'isg-lakeveil-css';
   css.textContent = '@media (min-width:992px){.isg-heromap.isg-lkv>*{opacity:0!important;transition:none!important}}.isg-heromap.isg-lkf>.isg-maplist-map{opacity:0!important;transition:none!important}' +
     /* a lake answers the mouse only when it opens a page (Alex 2026-12-24: "why the Lost Lake and Pike Lake tint when I hover over them when they're not clickable"); linked lakes sit inside an <a> */
-    '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}';
+    '.isg-wmap__svg>path.isg-wmap__ow{pointer-events:none}' +
+    /* nor does the page's own lake, which opens nothing (Alex 2026-12-24: "i see no reason why the subject lake needs to highlight on hover") */
+    '@media (min-width:992px){.isg-wmap__svg>path.isg-wmap__mb{pointer-events:none}}';
   document.head.appendChild(css);
   if (!box || window.innerWidth < 992) return;
   box.classList.add('isg-lkv');
