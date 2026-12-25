@@ -48,7 +48,10 @@ function isgLakeHomes(svg, map, wtm) {
     function near(a, b, p) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); }
     function clash(p, q) { return hit(p.r, q.r, 4) || over(q.a, q.e, p.r) || over(p.a, p.e, q.r) || meet(p.a, p.e, q.a, q.e); }
     /* every place a price could stand, the best few in each direction */
+    /* on the large map a price that still stands well keeps its place */
+    (o.stay || []).forEach(function (q) { seen.forEach(function (s) { if (s.h === q.h) { s.at = q; s.fix = true; } }); });
     seen.forEach(function (s) {
+      if (s.fix) return;
       var w = Math.round(s.h.text.length * size * .6 + 13);
       s.can = [];
       for (var k = 0; k < 24; k++) {
@@ -73,14 +76,15 @@ function isgLakeHomes(svg, map, wtm) {
     seen.sort(function (a, b) { return b.n - a.n || a.a[1] - b.a[1]; });
     function free(s, but) { for (var i = 0; i < s.can.length; i++) if (!seen.some(function (t) { return t !== s && t !== but && t.at && clash(s.can[i], t.at); })) return s.can[i]; return null; }
     function cost(s) { return s.at ? s.at.score : NONE; }
-    seen.forEach(function (s) { s.at = free(s); });
+    seen.forEach(function (s) { if (!s.fix) s.at = free(s); });
     /* then each may move a neighbor along when the two do better together */
     for (var turn = 0, moved = true; moved && turn < 4; turn++) {
       moved = false;
       seen.forEach(function (s) {
+        if (s.fix) return;
         for (var i = 0; i < s.can.length && s.can[i].score < cost(s) - 1; i++) {
           var c = s.can[i], foes = seen.filter(function (t) { return t !== s && t.at && clash(c, t.at); });
-          if (foes.length > 1) continue;
+          if (foes.length > 1 || foes[0] && foes[0].fix) continue;
           var f = foes[0], was = s.at, old = f && f.at, before = cost(s) + (f ? cost(f) : 0);
           s.at = c;
           if (f) { f.at = null; f.at = free(f); }
@@ -108,18 +112,27 @@ function isgLakeHomes(svg, map, wtm) {
     card.style.left = x + scrollX + 'px'; card.style.top = y + scrollY + 'px';
     card.addEventListener('mouseenter', function () { clearTimeout(off); }); card.addEventListener('mouseleave', shut);
   }
-  me.draw = function () {
+  /* soft: on the large map a price that has not moved is left as it is, the others fade in and out where they stand */
+  var out = [], drawn = [];
+  me.draw = function (soft) {
+    soft = (soft === true || me.soft) && box.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!layer) {
       layer = el('div', 'isg-whm', box); if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
       document.addEventListener('pointerdown', function (e) { if (card && !card.contains(e.target) && !layer.contains(e.target)) shut(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
       window.addEventListener('resize', shut);
     }
-    shut(); layer.textContent = '';
-    var ties = document.createElementNS(NS, 'svg'); layer.appendChild(ties);
+    var ties = layer.querySelector('svg'), was = soft ? drawn : [], left = was.slice();
+    if (!soft) { shut(); layer.textContent = ''; out = []; ties = document.createElementNS(NS, 'svg'); layer.appendChild(ties); }
+    function shape(s) { return [s.dot ? 1 : 0, s.w, lined(s) ? 1 : 0].concat([s.r[0] - s.a[0], s.r[1] - s.a[1], s.e[0] - s.a[0], s.e[1] - s.a[1]].map(function (n) { return Math.round(n); })).join(); }
+    function lined(s) { return !s.dot && Math.hypot(s.e[0] - s.a[0], s.e[1] - s.a[1]) >= (s.close ? 15 : 6); }
+    function fade(q, on) { [q.g, q.el].forEach(function (e) { var a = e.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: on ? 260 : 200, easing: 'ease', fill: on ? 'none' : 'forwards' }); if (!on) a.onfinish = function () { e.remove(); out = out.filter(function (o) { return o !== q; }); }; }); }
+    var fresh = [];
     me.at.forEach(function (s) {
+      var b = was.filter(function (q) { return q.h === s.h; })[0], key = shape(s);
+      if (b && b.key === key) { s.g = b.g; s.el = b.el; left.splice(left.indexOf(b), 1); fresh.push({ h: s.h, key: key, g: s.g, el: s.el, s: s }); return; }
       var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp isg-bub' + (s.h.held ? ' is-held' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
-      if (!s.dot) g.innerHTML = (Math.hypot(s.e[0] - s.a[0], s.e[1] - s.a[1]) < (s.close ? 15 : 6) ? '' : '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/>') + '<circle r="3.5"/>';
+      if (!s.dot) g.innerHTML = (!lined(s) ? '' : '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/>') + '<circle r="3.5"/>';
       if (s.h.held) g.setAttribute('class', 'is-held');
       ties.appendChild(g);
       a.href = s.h.l.detailUrl || '/listing-detail/' + s.h.l.id + '/';
@@ -132,18 +145,21 @@ function isgLakeHomes(svg, map, wtm) {
       a.addEventListener('focus', function () { if (!tap) open(a, s); });
       /* a finger sees the card first, and the card opens the listing */
       a.addEventListener('click', function (e) { if (tap || s.h.all.length > 1) { e.preventDefault(); open(a, s, true); } });
+      var q = { h: s.h, key: key, g: g, el: a, s: s }; fresh.push(q); if (soft) fade(q, true);
     });
+    left.forEach(function (q) { q.el.style.pointerEvents = 'none'; if (q.el.classList.contains('is-on')) shut(); out.push(Object.assign({}, q.s, { g: q.g, el: q.el })); fade(out[out.length - 1], false); });
+    drawn = fresh;
     me.move();
   };
   /* a zoom or a new crop carries the prices along at their own size */
   me.move = function () {
     var m = svg.getScreenCTM(), b = box.getBoundingClientRect();
     if (!m || !layer) return;
-    me.at.forEach(function (s) {
+    me.at.concat(out).forEach(function (s) {
       if (!s.g) return;   /* placed but not drawn yet: the map moved while it was still being laid out */
       var x = s.h.p[0] * m.a + m.e - b.left, y = s.h.p[1] * m.d + m.f - b.top, dx = (s.r[0] + s.r[2]) / 2 - s.a[0], dy = (s.r[1] + s.r[3]) / 2 - s.a[1];
-      var out = x < 0 || y < 0 || x > b.width || y > b.height;
-      s.g.style.display = s.el.style.display = out ? 'none' : '';
+      var past = x < 0 || y < 0 || x > b.width || y > b.height;
+      s.g.style.display = s.el.style.display = past ? 'none' : '';
       s.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
       s.el.style.transform = 'translate(' + (x + dx - s.w / 2).toFixed(1) + 'px,' + (y + dy - s.t / 2).toFixed(1) + 'px)';
     });

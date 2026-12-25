@@ -33,7 +33,7 @@ body .isg-sec .is-in .isg-lbzoom button.isg-lbback{display:flex}
 @media (min-width:992px){body .isg-sec .isg-wmap button.isg-lbgo{display:flex}.isg-wmap.is-big .isg-lbzoom{display:flex}.isg-wmap:not(.is-big)>svg{cursor:pointer}}
 .isg-lbalone .sp-header{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 /* the page's own letter spacing is in the map's units and would spread the names apart at every zoom */
-.isg-wmap.is-big :is(.isg-wnm text:not(.isg-wnc),.isg-wdn){letter-spacing:.018em}
+.isg-wmap.is-big :is(.isg-wnm text:not(.isg-wnc),.isg-wnew text:not(.isg-wnc),.isg-wgone text:not(.isg-wnc),.isg-wdn){letter-spacing:.018em}
 /* rivers and boundary lines keep the small map's weight: in the map's own units they grew thick on the large one and thicker with every zoom */
 .isg-wmap.is-big>svg>path[stroke-width="5"]:not([class]){vector-effect:non-scaling-stroke;stroke-width:2.2px}
 .isg-wmap.is-big>svg>path[stroke-width="5"][stroke-dasharray]:not([class]){stroke-dasharray:1.5 8}

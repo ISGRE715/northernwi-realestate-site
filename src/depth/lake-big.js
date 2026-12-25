@@ -28,7 +28,9 @@ function isgLakeBig(svg, o) {
   function by() { return open ? cur[2] / o.ref() * fit : 1; }
   function sizes(z) {
     /* names stand at the size of the view they were laid out for, which may be a zoomed one (o.near) or, until the large map's own names are in, one in the small frame (fit) */
-    var zr = by(), own = svg.querySelector('g.isg-wnm');
+    var z1 = by(), own = svg.querySelector('g.isg-wnm');
+    /* names on their way out keep their size too, from the view they were made for */
+    function of(e) { var g = e.closest('.isg-wgone'); return !g ? z1 : g.__ref ? cur[2] / g.__ref * (g.__fit || 1) : 0; }
     [].forEach.call(svg.querySelectorAll('g.isg-wb'), function (g) {
       var x = g.getAttribute('data-x'), y = g.getAttribute('data-y'), t = g.getAttribute('transform') || '';
       if (g.__lbz === undefined || t !== g.__lbz) g.__lbt = t;
@@ -36,15 +38,20 @@ function isgLakeBig(svg, o) {
       if (t !== g.__lbz) g.setAttribute('transform', g.__lbz);
     });
     [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
-      var q = p.__isgtie; if (!q || p.closest('.isg-wgone')) return;
+      var q = p.__isgtie, zr = of(p); if (!q || !zr || p.closest('.isg-wnew')) return;
+      if (q.a) { p.setAttribute('d', 'M' + q.l.map(function (e) { return (q.a[0] + (e[0] - q.a[0]) * zr).toFixed(1) + ' ' + (q.a[1] + (e[1] - q.a[1]) * zr).toFixed(1); }).join('L')); return; }
       p.setAttribute('d', 'M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * zr, q.at[1] + (e[1] - q.at[1]) * zr] : e; }).map(function (e) { return e[0].toFixed(1) + ' ' + e[1].toFixed(1); }).join('L'));
     });
     [].forEach.call(svg.querySelectorAll('text'), function (t) {
-      if (t.parentNode.getAttribute('class') === 'isg-wb' || t.closest('.isg-wgone')) return;   /* names on their way out stay as they were */
+      if (/^isg-wb/.test(t.parentNode.getAttribute('class')) || t.closest('.isg-wnew')) return;
+      var out = t.closest('.isg-wgone'), zr = of(t); if (out && !zr) return;
       /* a depth's number is written for the zoom it was placed at */
       if (t.classList.contains('isg-wdn')) { if (!t.__lbk) t.__lbk = [parseFloat(t.getAttribute('font-size')), +t.getAttribute('data-w')]; t.style.fontSize = t.__lbk[0] * cur[2] / t.__lbk[1] * fit + 'px'; return; }
       if (!t.__isgb) { var c = getComputedStyle(t); t.__isgb = [parseFloat(c.fontSize) || 0, parseFloat(c.strokeWidth) || 0]; }
-      var b = t.__isgb, s = own && own.contains(t) ? zr : z;
+      var b = t.__isgb, s = out || own && own.contains(t) ? zr : z;
+      /* each stands off its own spot on the ground by the same distance on screen, at every zoom */
+      if (t.__pin) t.style.translate = Math.abs(zr - 1) > .002 && (t.__pin.shift[0] || t.__pin.shift[1]) ? (t.__pin.shift[0] * (zr - 1)).toFixed(2) + 'px ' + (t.__pin.shift[1] * (zr - 1)).toFixed(2) + 'px' : '';
+      if (t.__curve && t.__curve[1]) { var c1 = t.__curve[1]; t.__curve[0].setAttribute('transform', Math.abs(zr - 1) > .002 ? 'translate(' + c1[0] + ' ' + c1[1] + ') scale(' + zr.toFixed(4) + ') translate(' + -c1[0] + ' ' + -c1[1] + ')' : ''); }
       if (Math.abs(s - 1) > .005) { if (b[0]) t.style.fontSize = b[0] * s + 'px'; if (b[1]) t.style.strokeWidth = b[1] * s + 'px'; }
       else { t.style.fontSize = ''; t.style.strokeWidth = ''; if (s === z) t.__isgb = null; }
     });
@@ -56,23 +63,35 @@ function isgLakeBig(svg, o) {
   function show(v) {
     write(v); var z = v[2] / full[2]; sizes(z);
     box.classList.toggle('is-in', z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
-    /* once the map comes to rest, everything on it is placed anew for what is showing */
-    o.drop(); clearTimeout(rest); if (!moving) { svg.__isgHold = true; rest = setTimeout(again, 150); }
+    if (!moving) { svg.__isgHold = true; stir(); }
   }
-  var rest = 0, away = false, riding = [];
-  function again() {
-    if (!open || moving) return;
-    if (raf || goal) { rest = setTimeout(again, 60); return; }
-    if (cur[2] < full[2] * .995) o.near(cur.slice(), function () { away = true; fit = 1; sizes(cur[2] / full[2]); });
-    else if (large) { if (away) { away = false; o.home(large.k, function () { fit = 1; write(full.slice()); sizes(1); }); } else svg.__isgHold = false; }
-    else o.near(full.slice(), function () { away = false; fit = 1; sizes(1); }, function () { var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; });
+  /* While the map moves, the names for where it is going are already being worked out, one view after another; each set fades in as soon as it is ready.
+     asked: the view being worked out, laid: the one the names on show were made for, counted: the one the depth numbers were */
+  var rest = 0, riding = [], asked = null, laid = null, counted = null;
+  function same(a, b) { return !!a && !!b && Math.abs(a[2] - b[2]) + Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < full[2] * .0008; }
+  function stir() {
+    if (!open || moving || asked) return;
+    clearTimeout(rest);
+    var want = (goal || cur).slice(0, 4), whole = want[2] > full[2] * .995;
+    if (same(want, laid)) {
+      if (goal || same(cur, counted)) return;
+      /* at rest */
+      counted = cur.slice(0, 4);
+      if (!whole || !large) o.numbers(!large);
+      if (whole && !large) { var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; }
+      return;
+    }
+    asked = want;
+    function on(old) { if (old) old.__fit = fit; fit = 1; asked = null; laid = want; write(at); sizes(cur[2] / full[2]); rest = setTimeout(stir, 50); }
+    var at = cur;
+    if (whole && large) o.home(large.k, on); else o.near(want, function (old) { at = cur; on(old); }, whole);
   }
   /* a wheel's steps run together into one glide */
   function glide() {
     raf = 0; if (!open || moving || !goal) return;
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
-    if (near || calm()) goal = null; else raf = requestAnimationFrame(glide);
+    if (near || calm()) { goal = null; stir(); } else raf = requestAnimationFrame(glide);
   }
   function to(v) { goal = clamp(v); if (!raf) raf = requestAnimationFrame(glide); }
   /* by: how many times closer; fx, fy: the spot that stays put, as a share of the frame */
@@ -163,7 +182,7 @@ function isgLakeBig(svg, o) {
     });
   }
   /* the large map stands: it can be used at once, while the places for its names are worked out */
-  function stand() { o.pin(false); moving = 0; goal = null; names(true); show(full.slice()); clearTimeout(rest); again(); }
+  function stand() { o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
   function grow() {
     if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
     var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
@@ -172,7 +191,7 @@ function isgLakeBig(svg, o) {
     open = true; svg.__isgHold = true; svg.__isgBig = true;
     row.appendChild(dim); row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
     full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && (large.w !== at.w || large.h !== at.h)) large = null;
-    fit = b.width / at.w; write(full.slice()); o.wide(full); sizes(1); away = true;
+    fit = b.width / at.w; write(full.slice()); o.wide(full); sizes(1);
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
     small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
     if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
@@ -185,7 +204,7 @@ function isgLakeBig(svg, o) {
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
-    clearTimeout(rest); o.drop(); away = false;
+    clearTimeout(rest); o.drop(); asked = null;
     if (!open || moving) { if (open && now) { moving++; o.pin(false); svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), dim.getAnimations(), riding).forEach(function (a) { a.cancel(); }); alone(false); if (small.y) window.scrollTo({ top: small.y[0], behavior: 'auto' }); put(); } return; }
     svg.__isgHold = true; goal = null; names(false); alone(false);
     /* the page goes back to where it was, unless the visitor has moved it since */

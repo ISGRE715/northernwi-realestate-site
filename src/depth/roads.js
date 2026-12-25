@@ -24,13 +24,13 @@ function isgOwnRoad(road, address) {
 /* the work comes in steps, one road at a time, so a page that is already in use can take them between frames (isgSteps); isgRoadNames does it in one go */
 function isgRoadNames(list, o) { return isgSteps(isgRoadSteps(list, o)); }
 /* runs a stepped job: in one go and returns its result, or, with `then`, in slices of about 40 ms with the page free in between. `still` false drops the job */
-function isgSteps(job, then, still) {
+function isgSteps(job, then, still, slice) {
   var s;
   if (!then) { do s = job.next(); while (!s.done); return s.value; }
   (function on() {
     if (still && !still()) return;
     var t = performance.now();
-    do s = job.next(); while (!s.done && performance.now() - t < 40);
+    do s = job.next(); while (!s.done && performance.now() - t < (slice || 40));
     if (s.done) then(s.value); else setTimeout(on, 0);
   })();
 }
