@@ -147,13 +147,13 @@
   if(!mv()){ var n=0, iv=setInterval(function(){ if(mv()||++n>40) clearInterval(iv); },150); }
 })();
 ;(function(){
-  /* Send a message: land the form title just under the fixed header, so title to submit fits the window */
+  /* Send a message: land the form title just under the fixed header (instant, no motion), so title to submit fits the window */
   function hdr(){ var b=0; document.querySelectorAll('header, .sp-header, .cbl-header, [class*="header"]').forEach(function(h){ var cs=getComputedStyle(h); if((cs.position==='fixed'||cs.position==='sticky')&&h.getBoundingClientRect().top<=0){ b=Math.max(b,h.getBoundingClientRect().bottom); } }); return b; }
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href="#send-message"]'); if(!a) return;
     var el=document.getElementById('send-message'); if(!el) return;
     e.preventDefault();
     var t=el.querySelector('h2')||el, y=t.getBoundingClientRect().top+window.scrollY-hdr()-18;
-    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    window.scrollTo({top:Math.max(0,y),behavior:'auto'});
   },true);
 })();
