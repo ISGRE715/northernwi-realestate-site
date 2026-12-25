@@ -89,7 +89,7 @@ body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none}
 .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s}
 .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s}
 /* the page's words step out before the sheet passes over them, so its edge never cuts through a line, and come back as it leaves (Alex 2026-12-25: "crude but better") */
-@media (min-width:992px){.isg-mwords{transition:opacity .36s .42s!important}.isg-mwords.is-out{opacity:0!important;transition:opacity .2s!important}}
+@media (min-width:992px){.isg-mwords{transition:opacity .34s .54s!important}.isg-mwords.is-out{opacity:0!important;transition:opacity .2s!important}}
 /* on a computer the list comes in with the map, as the sheet settles */
 @media (min-width:992px){.is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{transition:opacity .42s .4s}}
 @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
