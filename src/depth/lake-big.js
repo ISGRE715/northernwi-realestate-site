@@ -132,7 +132,9 @@ function isgLakeBig(svg, o) {
        header steps out while the map is open, so the map has the whole window and all of it is in view (Alex 2026-12-24: "consider whether or not that aspect ratio is actually going to fit on most monitors") */
     if (alone) under = 12;
     if (r.top < under || alone) { shift = r.top - under; tall = innerHeight - under - strip - 20; }
-    return { x: r.left - m.left, y: r.top - m.top + strip, w: r.width, h: Math.round(Math.max(360, Math.min(tall, r.width * .9))), strip: strip, all: r.height, shift: shift, alone: alone };
+    /* a tall lake gets a slightly narrower map, in the middle, so the map runs solid to its sides */
+    var h = Math.round(Math.max(360, Math.min(tall, r.width * .9))), w = o.span(r.width, h);
+    return { x: r.left - m.left + (r.width - w) / 2, y: r.top - m.top + strip, w: w, h: h, strip: strip, all: r.height, shift: shift, alone: alone };
   }
   /* the header is out of the way only while the map is what the visitor is looking at */
   var solo = false, gone = false;
