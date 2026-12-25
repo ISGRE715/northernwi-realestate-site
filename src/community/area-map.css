@@ -88,6 +88,8 @@ body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none}
 .is-steady .isg-amap__bar button.is-on:after{transform:none}
 .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s}
 .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s}
+/* on a computer the list comes in with the map, once the sheet stands */
+@media (min-width:992px){.is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{transition:opacity .34s .4s}}
 @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
 @media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *,.isg-mease > *{transition:none!important}}
 /* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */
