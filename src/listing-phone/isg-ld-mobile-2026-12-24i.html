@@ -1,0 +1,146 @@
+<script id="isg-ld-mobile">
+/* Listing and sold detail pages on phones and tablets (Alex 2026-12-15: buttons, first screen and header were inconsistent on phones and tablets;
+   he also asked to remove the white band under the logo on the phone header).
+   1. Touch tablets get the phone layout. The plugin shows its bottom bar (.lofty-request-tour-mobile) on any touch device,
+      but our phone styles stopped at 767px, so tablets got raw plugin buttons, circles and an empty right column.
+      This copies every phone rule of isg-listing-detail-css (gallery rules excepted, tablets keep the photo mosaic)
+      under html.isg-ldm, set only when that bar is on the page at 768px and wider.
+   2. Phones: the photo starts at the bottom of the header's grey bar (the logo square overlaps it, as on home and area guides);
+      no white band under the logo.
+   3. First screen ends on a clean break above the bottom bar: the photo height is fitted so the first screen ends after the
+      beds/baths row, else after Save/Share, else after the breadcrumb. Photo bounds: phones 2:3 to square, tablets 300px to 62% of width.
+      Short screens (iPhone SE, landscape tablets) end on the price; nothing fits: normal layout. Refits only when the width changes.
+   4. (Alex 2026-12-15 1 PM: photos loaded at one size, then expanded.) The page stays hidden until the photo has its final size
+      (phones and tablets: the fit holds still; desktop: the photo mosaic is built and holds still), then fades in once. Failsafe 4 s.
+   5. (Alex 2026-12-21.) Phones: the photo fills the width and is never cut at the sides: its height is the widest photo's own
+      height at full width, at most a square; a taller photo is trimmed top and bottom only. This replaces the photo-height fit on phones.
+   6. (Alex 2026-12-21, tablet: looked bad; header alignment to content area too.) Touch tablets: photos, text and buttons sit on
+      the header's content edges (right edge of the ISG logo, same inset on the left); the price sits at the right of the address
+      and Save/Share at the right of beds/baths; the bottom bar grey band runs full height with the buttons inside it;
+      the accessibility button sits small at the right end of the bar.
+   Backslash-free. Rollback: delete this block and isg-ld-tall-css stays as before. */
+(function(){
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  var H = document.documentElement, built = false, lastW = 0, tries = 0, hdTop = 0;
+  /* the bottom bar: its grey band runs full height and the buttons sit inside it */
+  var s0 = document.createElement('style'); s0.id = 'isg-ld-mobile-css'; s0.textContent = 'html body .lofty-mobile-fix-bottom.lofty-request-tour-mobile.lofty-request-tour-mobile{padding-top:10px !important}html body .lofty-mobile-fix-bottom.lofty-request-tour-mobile.lofty-request-tour-mobile::before{inset:0 !important}html.isg-ldh body{opacity:0 !important}html.isg-ldo body{transition:opacity .15s ease-out}'; document.head.appendChild(s0);
+  /* 4. hold the page until the photo has its final size */
+  H.classList.add('isg-ldh'); var held = true, t0 = Date.now();
+  function rel(){ if (!held) return; held = false; H.classList.add('isg-ldo'); H.classList.remove('isg-ldh'); setTimeout(function(){ H.classList.remove('isg-ldo'); }, 400); }
+  setTimeout(rel, 4000); window.addEventListener('scroll', function(){ if (window.scrollY > 40) rel(); }, { passive: true });
+  var dsig = '', dsince = 0;
+  (function watch(){ if (!held) return; var bar = document.querySelector('.lofty-request-tour-mobile'); var pics = document.getElementById('lofty-listing-pictures'); var det = document.querySelector('.lofty-listing-detail');
+    if (!bar && pics && det) { var s = Math.round(pics.getBoundingClientRect().height) + ',' + Math.round(det.getBoundingClientRect().top) + ',' + (pics.querySelector('.isg-ld-mosaic') ? 1 : 0); var now = Date.now(); if (s !== dsig) { dsig = s; dsince = now; } else if (now - dsince >= 300 && (pics.querySelector('.isg-ld-mosaic') || now - t0 > 2500)) { rel(); return; } }
+    setTimeout(watch, 50); })();
+  function splitSel(s){ var out=[], depth=0, cur=''; for (var i=0;i<s.length;i++){ var c=s.charAt(i); if(c==='(')depth++; if(c===')')depth--; if(c===','&&depth===0){out.push(cur);cur='';} else cur+=c; } out.push(cur); return out; }
+  function build(){
+    if (built) return; var src = document.getElementById('isg-listing-detail-css'); if (!src || !src.sheet) return;
+    var out = [];
+    [].forEach.call(src.sheet.cssRules, function(r){
+      if (!r.media || r.media.mediaText.indexOf('max-width') < 0 || r.media.mediaText.indexOf('min-width') >= 0) return;
+      [].forEach.call(r.cssRules, function(x){
+        if (!x.selectorText || /swiper|listing-pictures|mosaic/.test(x.selectorText)) return;
+        out.push(splitSel(x.selectorText).map(function(s){ return 'html.isg-ldm ' + s.trim(); }).join(', ') + '{' + x.style.cssText + '}');
+      });
+    });
+    var st = document.createElement('style'); st.id = 'isg-ld-mobile-gen';
+    st.textContent = '@media (min-width: 768px){' + out.join('') +
+      'html.isg-ldm .lofty-listing-detail-page .lofty-detail-info.lofty-flex > div:not(.lofty-detail-info-content){flex:0 0 0px !important;width:0 !important;min-width:0 !important;margin:0 !important;padding:0 !important}' +
+      'html.isg-ldm .lofty-listing-detail-page .lofty-detail-info-content{flex:1 1 100% !important;max-width:100% !important;width:100% !important}' +
+      'html.isg-ldm .lofty-listing-detail-page #lofty-listing-pictures{margin-left:var(--isg-cm,0px) !important;margin-right:var(--isg-cm,0px) !important;width:auto !important}' +
+      'html.isg-ldm body .lofty-mobile-fix-bottom.lofty-request-tour-mobile.lofty-request-tour-mobile{padding-left:var(--isg-cm,15px) !important;padding-right:calc(var(--isg-cm,15px) + var(--isg-abw,0px)) !important}' +
+      'html.isg-ldm .isg-ld-head{grid-template-columns:minmax(0,1fr) auto !important;grid-template-areas:"status status" "addr price" "base btns" "crumbs crumbs" "mls mls" "upd upd" !important;column-gap:24px !important}' +
+      'html.isg-ldm .isg-ld-head > .lofty-mls-price,html.isg-ldm .isg-ld-head > .lofty-price-box{justify-self:end !important;align-self:start !important;text-align:right !important}' +
+      'html.isg-ldm .isg-ld-head > .lofty-detail-btns{justify-self:end !important;align-self:center !important}' +
+      'html.isg-ldm .lofty-listing-detail-page > .lofty-detail-info:not(.lofty-flex){margin-left:var(--isg-cm,15px) !important;margin-right:var(--isg-cm,15px) !important;width:auto !important;max-width:none !important}}';
+    document.head.appendChild(st); built = true;
+  }
+  function px(n){ return Math.round(n) + 'px'; }
+  function setH(el, h){ if (el) el.style.setProperty('height', px(h), 'important'); }
+  function clearH(el){ if (el) el.style.removeProperty('height'); }
+  function fit(){
+    var bar = document.querySelector('.lofty-request-tour-mobile');
+    var w = window.innerWidth;
+    H.classList.toggle('isg-ldm', !!bar && w >= 768);
+    if (!bar) return false;
+    if (w >= 768) build();
+    var phone = w < 768;
+    var pics = document.getElementById('lofty-listing-pictures');
+    var det = document.querySelector('.lofty-listing-detail-page .lofty-listing-detail');
+    var head = document.querySelector('.isg-ld-head');
+    if (!pics || !det || !head) return false;
+    var sy = window.scrollY;
+    /* 6. tablets: content edges from the header, price and Save/Share to the right, accessibility button in the bar */
+    if (!phone) {
+      var dw = document.documentElement.clientWidth, mr = 0;
+      [].forEach.call(document.querySelectorAll('.sp-header a, .sp-header img'), function(e){ var r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.right < dw - 4 && r.right > mr) mr = r.right; });
+      /* 7. (Alex 2026-12-21, no compromising) under 992px the navy square's left edge is the margin; isg-ld-align holds the same edge at every width */
+      var lkp = document.querySelector('.sp-header img[src*="Lockup"]'), lkr = lkp && lkp.getBoundingClientRect();
+      var cm = w >= 992 && mr > dw / 2 ? Math.max(16, Math.min(120, dw - mr)) : (lkr && lkr.width > 100 ? lkr.left + lkr.width * 300 / 9600 : 32);
+      H.style.setProperty('--isg-cm', cm.toFixed(2) + 'px');
+      var hr = head.getBoundingClientRect(), hcs = getComputedStyle(head);
+      head.style.setProperty('margin-left', ((parseFloat(hcs.marginLeft) || 0) + cm - hr.left).toFixed(2) + 'px', 'important');
+      head.style.setProperty('margin-right', ((parseFloat(hcs.marginRight) || 0) + cm - (dw - hr.right)).toFixed(2) + 'px', 'important');
+      /* the accessibility button sits inside the bottom bar at the content's right edge, 48px, and the buttons stop short of it */
+      var ab = document.querySelector('.mdp-readabler-trigger-button-box');
+      if (ab) { ab.style.setProperty('transform', 'none', 'important'); var arr = ab.getBoundingClientRect();
+        if (arr.height > 10) { var br = bar.getBoundingClientRect(), sc = 48 / arr.height, dx = Math.round(dw - cm - (arr.left + arr.right) / 2 - 24), dy = Math.round((br.top + 10 + 24) - (arr.top + arr.bottom) / 2);
+          ab.style.setProperty('transform-origin', 'center center', 'important'); ab.style.setProperty('transform', 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc.toFixed(3) + ')', 'important'); H.style.setProperty('--isg-abw', Math.round(br.right - dw + 58) + 'px'); } }
+    }
+    /* 2. phones: photo top on the header grey bar's bottom (lockup svg: grey 300 to 1500 of 1800) */
+    if (phone) {
+      var lk = document.querySelector('.sp-header img[src*="Lockup"]');
+      if (lk && lk.getBoundingClientRect().height > 20) {
+        /* 8. (Alex 2026-12-24: the top of the page moved after scrolling down and back up.) The header stays put while the page scrolls under it,
+           so both places are taken as they are at the top of the page: the grey bar from the header's own top, the photo with the scroll added.
+           Before this, a fit during the first scroll left the scrolled distance as a white band above the photo. */
+        var lr = lk.getBoundingClientRect(), hb = lk.closest('.sp-header').getBoundingClientRect().top;
+        if (sy < 1) hdTop = hb;
+        var greyB = lr.top - hb + hdTop + lr.height * 1500 / 1800;
+        var cur = parseFloat(getComputedStyle(det).marginTop) || 0;
+        var pt = pics.getBoundingClientRect().top + sy;
+        det.style.setProperty('margin-top', px(cur + greyB - pt), 'important');
+      }
+    } else det.style.removeProperty('margin-top');
+    /* 3. fit the photo */
+    var g = phone ? pics.querySelector(':scope > swiper-container') : pics.querySelector('.isg-ld-mosaic');
+    if (!g) return false;
+    var slides = phone ? g.querySelectorAll('swiper-slide') : [];
+    var gw = g.getBoundingClientRect().width, gh = g.getBoundingClientRect().height;
+    if (gw < 100) return false;
+    /* 5. phones: full width, never cut at the sides; height = the widest photo's own height, at most a square */
+    if (phone) {
+      var asp = 0; [].forEach.call(g.querySelectorAll('img'), function(im){ if (im.__isgAsp > asp) asp = im.__isgAsp; if (im.naturalWidth > 0 && im.naturalHeight > 0) { var a = im.naturalWidth / im.naturalHeight; if (a > asp) asp = a; } });
+      var ph = Math.min(gw, gw / (asp || 1.5));
+      setH(g, ph); [].forEach.call(slides, function(s){ setH(s, ph); }); H.classList.add('isg-ldfit');
+      return Math.round(ph) + (window.__isgAspWait > 0 && tries < 20 ? 0.5 + tries / 100 : asp ? 0 : 0.5);
+    }
+    var lo = phone ? gw * 2 / 3 : 300, hi = phone ? gw : gw * 0.62;
+    var barTop = bar.getBoundingClientRect().top + sy;
+    var gap = 28; /* the next item starts below the bar's grey band, so nothing shows between its buttons */
+    /* the space above the bar equals the page's own space between the end item and the next one, so the next item starts exactly at the bar */
+    function need(sel){ var e = head.querySelector(':scope > ' + sel); if (!e || e.getBoundingClientRect().height < 4) return null; var eb = e.getBoundingClientRect().bottom, nt = 1e9; [].forEach.call(head.children, function(c){ var r = c.getBoundingClientRect(); if (r.height > 2 && r.top >= eb - 1 && r.top < nt) nt = r.top; }); var gp = nt < 1e9 ? Math.min(40, Math.max(12, nt - eb)) : gap; return gh + (barTop - gp) - (eb + sy); }
+    var ends = ['.lofty-baseinfo-detail', '.lofty-detail-btns', '.isg-crumbs'];
+    var pick = 0, nh = null;
+    for (var i = 0; i < ends.length; i++) {
+      nh = need(ends[i]); if (nh === null) continue;
+      if (nh >= lo && nh <= hi) { pick = nh; break; }
+      if (nh < lo) { if (i > 0) pick = hi; break; } /* the end above needed more than the tallest photo: tallest photo */
+    }
+    if (!pick && nh !== null && nh > hi) pick = hi; /* very tall screen: tallest photo, room to spare below */
+    if (!pick) { nh = need('.lofty-price-box'); if (nh === null) nh = need('.lofty-mls-price'); if (nh !== null && nh >= (phone ? gw * 0.55 : 300) && nh <= hi) pick = nh; } /* short screens (iPhone SE, landscape tablets): end on the price */
+    if (!pick) { nh = need('.lofty-detail-address'); if (nh !== null && nh >= (phone ? gw * 0.55 : 300) && nh <= hi) pick = nh; } /* shortest phones with a long sold price block: end on the address */
+    if (!pick) { var gb = g.getBoundingClientRect().bottom, m = Math.max(12, head.getBoundingClientRect().top - gb); nh = gh + (barTop - m) - (gb + sy); if (nh >= (phone ? gw * 0.55 : 300) && nh <= hi) pick = nh; } /* short wide screens: the photos alone fill the first screen down to the bar */
+    if (pick) { setH(g, pick); [].forEach.call(slides, function(s){ setH(s, pick); }); H.classList.add('isg-ldfit'); }
+    else { clearH(g); [].forEach.call(slides, clearH); H.classList.remove('isg-ldfit'); }
+    return Math.round(pick);
+    /* end */
+  }
+  /* refit until the result holds still 4 times or the visitor scrolls; then only on a width change (never on the address bar hiding) */
+  var lastPick = -2, stable = 0;
+  function run(){ var p = fit(); tries++; if (p !== false && p === lastPick) stable++; else stable = 0; lastPick = p; if (stable >= 2) rel(); if (stable >= 4 || tries >= 80 || (p !== false && window.scrollY > 40)) return; setTimeout(run, p === false ? 150 : (held ? 120 : 250)); }
+  setTimeout(run, 0);
+  window.addEventListener('resize', function(){ if (window.innerWidth !== lastW) { lastW = window.innerWidth; fit(); } });
+  lastW = window.innerWidth;
+})();
+</script>

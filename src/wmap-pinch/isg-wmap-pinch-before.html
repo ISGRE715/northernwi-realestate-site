@@ -1,0 +1,91 @@
+<style id="isg-wmap-pinch-css">
+.isg-wmap.isg-wmap--pz{overflow:hidden;}
+.isg-wmap.isg-wmap--pz .isg-wi__reset{position:absolute;top:10px;right:10px;left:auto;bottom:auto;z-index:7;background:#0C0F24;color:#fff;border:0;border-radius:0;font:500 12px/1 Roboto,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;margin:0;}
+</style>
+
+<script id="isg-wmap-pinch">
+(function(){
+  function nums(s){return (s.getAttribute('viewBox')||'').split(' ').map(Number);}
+  function dist(e){return Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)||1;}
+  function setup(svg){
+    if(svg.__isgwp){return;}
+    var F=nums(svg);if(F.length<4||!F[2]||!F[3]){return;}
+    svg.__isgwp=1;
+    var box=svg.closest('.isg-wmap')||svg.parentNode;box.classList.add('isg-wmap--pz');
+    var cur=F.slice(),g=null;
+    svg.__isgSetF=function(v){F=v.slice();set(F.slice());};
+    var bt=document.createElement('button');bt.type='button';bt.className='isg-wi__reset';bt.textContent='Reset';bt.style.display='none';box.appendChild(bt);
+    function lab(z){
+      [].forEach.call(svg.querySelectorAll('text'),function(t){
+        if(!t.__isgb){var cs=getComputedStyle(t);t.__isgb=[parseFloat(cs.fontSize)||0,parseFloat(cs.strokeWidth)||0];}
+        var b=t.__isgb;
+        if(z<0.995){if(b[0]){t.style.fontSize=(b[0]*z)+'px';}if(b[1]){t.style.strokeWidth=(b[1]*z)+'px';}}
+        else{t.style.fontSize='';t.style.strokeWidth='';}
+      });
+    }
+    function set(v){
+      cur=v;
+      svg.setAttribute('viewBox',v.map(function(q){return Math.round(q*10)/10;}).join(' '));
+      var z=v[2]/F[2];lab(z);bt.style.display=z<0.995?'':'none';
+    }
+    bt.addEventListener('click',function(){set(F.slice());});
+    svg.style.touchAction='pan-x pan-y';
+    function pt(t,r){return [(t.clientX-r.left)/r.width,(t.clientY-r.top)/r.height];}
+    svg.addEventListener('touchstart',function(e){
+      if(e.touches.length!==2){return;}
+      var r=svg.getBoundingClientRect(),a=pt(e.touches[0],r),b=pt(e.touches[1],r);
+      g={r:r,vb:cur.slice(),c:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:dist(e),nv:null,raf:0};
+    },{passive:true});
+    svg.addEventListener('touchmove',function(e){
+      if(!g||e.touches.length!==2){return;}
+      e.preventDefault();
+      var a=pt(e.touches[0],g.r),b=pt(e.touches[1],g.r),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      var w=Math.max(F[2]/8,Math.min(F[2],g.vb[2]*g.d/dist(e))),h=w*F[3]/F[2];
+      var px=g.vb[0]+g.c[0]*g.vb[2],py=g.vb[1]+g.c[1]*g.vb[3];
+      g.nv=[Math.max(F[0],Math.min(F[0]+F[2]-w,px-m[0]*w)),Math.max(F[1],Math.min(F[1]+F[3]-h,py-m[1]*h)),w,h];
+      if(!g.raf){var gg=g;g.raf=requestAnimationFrame(function(){gg.raf=0;if(gg.nv){set(gg.nv);}});}
+    },{passive:false});
+    svg.addEventListener('touchend',function(e){
+      if(g&&e.touches.length<2){if(g.raf){cancelAnimationFrame(g.raf);}if(g.nv){set(g.nv);}g=null;}
+    },{passive:true});
+  }
+  var k=0,iv=setInterval(function(){
+    if(window.matchMedia&&window.matchMedia('(hover: none)').matches){
+      [].forEach.call(document.querySelectorAll('.isg-wmap > svg'),function(s){if(s.getAttribute('viewBox')){setup(s);}});
+    }
+    if(++k>60){clearInterval(iv);}
+  },500);
+})();
+(function(){
+  /* Version c 2026-12-13 (Alex: "I can't tap to dismiss the banner for other lakes or unhighlight the pages lake once tapped"). Lake maps on touch screens: a tap anywhere on the map that is not a linked lake hides the Open banner and disarms the lake; a tap on the page's own lake toggles its highlight; a tap off the lake or on another lake clears the highlight. Taps only: a drag or a two-finger touch does nothing here. */
+  var BASE='#0C0F24',ON='#2B4C9B',dn=null;
+  function disarm(m){
+    var a=m.querySelector('a.is-arm');if(a){a.classList.remove('is-arm');}
+    var g=m.querySelector('.isg-wgo.is-on');if(g){g.classList.remove('is-on');}
+    if(window.ISG&&ISG.water&&ISG.water.__arm){ISG.water.__arm=null;}
+  }
+  function unlight(){
+    [].forEach.call(document.querySelectorAll('.isg-wmap__mb[data-wb]'),function(p){if(String(p.getAttribute('fill')).toUpperCase()===ON){p.setAttribute('fill',BASE);}});
+    [].forEach.call(document.querySelectorAll('.isg-wtab tr.is-on[data-wb]'),function(r){r.classList.remove('is-on');});
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='touch'){return;}
+    if(!e.isPrimary){if(dn){dn.multi=1;}return;}
+    var m=e.target.closest&&e.target.closest('.isg-wmap');
+    dn=m?{x:e.clientX,y:e.clientY,m:m}:null;
+  },true);
+  document.addEventListener('pointerup',function(e){
+    if(e.pointerType!=='touch'||!e.isPrimary||!dn){return;}
+    var d=dn;dn=null;
+    if(d.multi||Math.abs(e.clientX-d.x)>10||Math.abs(e.clientY-d.y)>10){return;}
+    var tg=e.target;if(!tg||!tg.closest||!d.m.contains(tg)){return;}
+    if(tg.closest('.isg-wgo,.isg-wi__reset,.isg-wtabs')){return;}
+    var a=tg.closest('a');
+    if(a&&d.m.contains(a)&&a.querySelector('path')){setTimeout(unlight,0);return;}
+    var mb=tg.closest('.isg-wmap__mb[data-wb]');
+    var was=mb&&String(mb.getAttribute('fill')).toUpperCase()===ON;
+    disarm(d.m);
+    if(!mb||was){setTimeout(unlight,0);}
+  },true);
+})();
+</script>
