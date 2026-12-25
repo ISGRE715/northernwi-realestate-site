@@ -88,14 +88,15 @@ function open(swap,view){
     var p=map.project(pop.getLngLat()),w=b.offsetWidth/2+8,x=Math.max(w,Math.min(st.clientWidth-w,p.x)),y=Math.min(st.clientHeight-n-18,Math.max(p.y,b.offsetHeight+34));
     if(Math.abs(p.x-x)>1||Math.abs(p.y-y)>1){roam();map.panBy([p.x-x,p.y-y],{duration:reduced()?0:300})}}
   /* a card has opened: its row in the list lights up with it, and goes out with it */
-  function carded(pop){var q=pop.getLngLat(),e=pins().filter(function(e){return e.__ll[0]===q.lng&&e.__ll[1]===q.lat});if(e.indexOf(sel)<0&&e.length===1){light(e[0]);show()}
+  /* only one card at a time: a home's card puts a lake's away */
+  function carded(pop){hideCard();var q=pop.getLngLat(),e=pins().filter(function(e){return e.__ll[0]===q.lng&&e.__ll[1]===q.lat});if(e.indexOf(sel)<0&&e.length===1){light(e[0]);show()}
     var on=sel;pop.once('close',function(){if(F&&sel===on){light(null)}});above(pop)}
   function show(){var p=tabs.h&&tabs.h.p,r=p&&p.querySelector('.cmf__r.is-on');if(!r||openTab!=='h'){return}
     var a=r.offsetTop,b=a+r.offsetHeight;if(a<p.scrollTop||b>p.scrollTop+p.clientHeight){p.scrollTop=a-(p.clientHeight-r.offsetHeight)/2}}
   var fit0=ISG.popFit,seenPop=null;
   ISG.popFit=function(m,pop){if(m!==map){return fit0&&fit0.apply(this,arguments)}seenPop=pop;carded(pop);if(!(openTab==='h'&&low())&&fit0){fit0.apply(this,arguments)}};
   /* a number of homes at one spot opens its own list without asking popFit */
-  st.addEventListener('pointerup',function(){setTimeout(function(){var p=F&&popNow();if(p&&p!==seenPop){seenPop=p;above(p)}},120)},true);
+  st.addEventListener('pointerup',function(){setTimeout(function(){var p=F&&popNow();if(p&&p!==seenPop){seenPop=p;hideCard();above(p)}},120)},true);
 
   /* a home: the map glides to it, then its own bubble is pressed, so the card is the site's own. Pressed as a finger (touchend), never as a click: some
      Android phones say they can hover, and there a click leaves for the listing page */
