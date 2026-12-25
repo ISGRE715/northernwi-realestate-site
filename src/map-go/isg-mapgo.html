@@ -222,20 +222,25 @@ A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D
    view is wide enough for the lakes, and it has stood still for a moment.
    The page starts this map late on purpose, since most visitors read first. Here the map is what they came for: it starts as soon as the page knows its place, and
    the widening for the lakes, which the page does a second after their list, is done at once. */
-var noneAt=0,town=parts(me).length===2&&!maps(me),begun=false,rowsWas,rowsAt=0,pinsAt=0,stillAt=0,view='',wide=false;
-if(town){var u0='https://api.mapbox.com/mapbox-gl-js/v3.27.0/mapbox-gl.',l0=D.createElement('link'),l1=D.createElement('link');l0.rel='preload';l0.as='script';l0.href=u0+'js';
-  /* the page looks for this sheet by its address and adds none when it is there, so it is the sheet itself, not a preload */
-  l1.rel='stylesheet';l1.href=u0+'css';l1.media='print';l1.onload=function(){l1.media='all'};(D.head||H).appendChild(l0);(D.head||H).appendChild(l1)}
+var noneAt=0,town=parts(me).length===2&&!maps(me),begun=false,rowsWas,rowsAt=0,pinsAt=0,stillAt=0,view='',wide=0;
+/* While the frame is up every move of that map is made in one step, and the page's own widening is left out once this file has done it */
+function steps(P){
+  var was=P.fitBounds,mine=P.fitBounds=function(q,o){
+    if(wide&&Date.now()-wide<2500&&o&&o.duration===350&&o.padding&&o.padding.top===50&&o.padding.bottom===20){return this}
+    return was.call(this,q,!done&&o&&o.duration?Object.assign({},o,{duration:0}):o)};
+  (function end(){if(!done||Date.now()-wide<2600){setTimeout(end,500)}else if(P.fitBounds===mine){P.fitBounds=was}})()}
+if(town){var u0='https://api.mapbox.com/mapbox-gl-js/v3.27.0/mapbox-gl.',l0=D.createElement('script'),l1=D.createElement('link');
+  /* the page looks for both files by address and adds none when they are there; __isgGL is where it keeps the map library */
+  l0.async=true;l0.src=u0+'js';l0.onload=function(){var g=W.mapboxgl;if(g&&g.Map&&!W.__isgGL){W.__isgGL=g;steps(g.Map.prototype)}};
+  l1.rel='stylesheet';l1.href=u0+'css';l1.media='print';l1.onload=function(){l1.media='all'};(D.head||H).appendChild(l1);(D.head||H).appendChild(l0)}
 function begin(){if(begun||!town||!W.ISG_MAPLIST_CFG||typeof W.ISG_MAP!=='function'||!D.querySelector('.isg-maplist-map')){return}begun=true;try{W.ISG_MAP()}catch(e){}}
 /* the same sums as the water file's own widening; that one is then left out, once */
 function box(ll){var b=[180,90,-180,-90];(function go(q){if(typeof q[0]==='number'){b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])]}else{q.forEach(go)}})(ll);return b}
 function widen(m,rows){
-  var v=m.getBounds(),w=v.getWest(),s=v.getSouth(),e=v.getEast(),n=v.getNorth(),u=(e-w)*.14,c=(n-s)*.14,b=[w,s,e,n],out=false,P=Object.getPrototypeOf(m),was=P.fitBounds;
+  var v=m.getBounds(),w=v.getWest(),s=v.getSouth(),e=v.getEast(),n=v.getNorth(),u=(e-w)*.14,c=(n-s)*.14,b=[w,s,e,n],out=false;
   rows.forEach(function(r){if(!r.page||!r.ll){return}var q=box(r.ll),x=(q[0]+q[2])/2,y=(q[1]+q[3])/2;if(r.at){x=r.at[0];y=r.at[1]}
     if(x<w+u||x>e-u||y<s+c*.4||y>n-c*1.6){out=true;b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}});
-  if(out){m.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top:50,bottom:20,left:60,right:60},duration:0})}
-  var mine=P.fitBounds=function(q,o){if(o&&o.duration===350&&o.padding&&o.padding.top===50&&o.padding.bottom===20){return this}return was.apply(this,arguments)};
-  setTimeout(function(){if(P.fitBounds===mine){P.fitBounds=was}},2500)}
+  if(out){m.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top:50,bottom:20,left:60,right:60},duration:0})}}
 function townMap(){
   var G=W.ISG&&W.ISG.water||{},e=D.querySelector('.isg-maplist-map'),pin=e&&e.querySelector('.isg-maplist-pin'),m=pin&&pin.__map||G.__map,n=Date.now();if(!m){return false}
   try{var c=m.getCenter(),v=[c.lng,c.lat,m.getZoom()].join(' ');if(v!==view||m.isMoving()){view=v;stillAt=n}
@@ -243,7 +248,7 @@ function townMap(){
     if(n-pinsAt>12000){return true}
     /* the list is written twice, first from the page, then with the homes counted in */
     var counted=rowsWas&&rowsWas.some(function(r){return r.fs!==undefined});
-    if(counted&&!wide&&!m.isMoving()&&m.isStyleLoaded()){wide=true;widen(m,rowsWas);view='';return false}
+    if(counted&&!wide&&!m.isMoving()&&m.isStyleLoaded()){wide=n;widen(m,rowsWas);view='';return false}
     return m.isStyleLoaded()&&n-stillAt>120&&(wide||(rowsAt?n-rowsAt>1200:n-pinsAt>3000))}catch(x){return true}}
 /* the press that opens each kind */
 function open(){
