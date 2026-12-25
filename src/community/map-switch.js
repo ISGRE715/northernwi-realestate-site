@@ -37,7 +37,7 @@ function isgMapSwitch(o) {
     if (!hm.classList.contains('is-gone') && !face.classList.contains('isg-mflat')) return bare();
     var t = back = ++turn; hm.classList.remove('is-gone'); face.offsetWidth; flat(false); late = setTimeout(function () { if (t === turn) bare(); }, calm ? 0 : 420);
   }
-  var area = isgAreaMap(hm, Object.assign({ tabs: tabs, ground: o.ground, grow: o.grow, drawn: drawn, gone: home, near: home, fade: FADE, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } }, o.area),
+  var area = isgAreaMap(hm, Object.assign({ tabs: tabs, ground: o.ground, grow: o.grow, drawn: drawn, gone: home, fade: FADE, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } }, o.area, { near: home /* last: a community's own data also has a "near", its neighbors' lots */ }),
     function () { turn++; if (large) large.finish(); swap(false); words(false); mark(0); on[0].focus({ preventScroll: true }); });
   on[1].addEventListener('click', function (e) {
     /* on a computer it opens across the row; on a phone it is always full screen (Alex 2026-12-25), in the page's own full screen map where that is ready (o.full), else in one of its own */

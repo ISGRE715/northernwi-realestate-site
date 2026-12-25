@@ -59,3 +59,7 @@ body .isg-cmhost>button.isg-mgo{display:flex;}
 .isg-mgo path:nth-child(1){--x:-4px;--y:-4px}.isg-mgo path:nth-child(2){--x:4px;--y:-4px}.isg-mgo path:nth-child(3){--x:-4px;--y:4px}.isg-mgo path:nth-child(4){--x:4px;--y:4px}
 @keyframes isg-mgout{45%{transform:translate(var(--x),var(--y))}}
 @media (prefers-reduced-motion:reduce){.isg-mgo path{animation:none !important;}}
+/* a page with its map in a section of its own keeps the two map names inside the map: they stay in sight while the Area Map is up, as they do beside a map in the opening */
+@media (min-width:992px){
+.isg-cmin.is-veil>.isg-cmtabs,.isg-cmin.is-veil.is-gone>.isg-cmtabs,.isg-cmin.is-veil.is-gone>.isg-cmtabs *{visibility:visible !important;opacity:1 !important;}
+}

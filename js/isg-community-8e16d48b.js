@@ -1,4 +1,148 @@
-(function(){var CSS=".isg-cm{position:relative;overflow:hidden;background:#fff;font-family:Roboto,Arial,sans-serif;color:#0C0F24} .isg-cm .isg-cm__svg{position:absolute;inset:0;width:100%;height:100%!important;display:block;float:none} .isg-cm__svg *{vector-effect:non-scaling-stroke} .isg-cm__con path.isg-cm__water{fill:#0C0F24;stroke:none} /* the lake maps' own lines: see STYLE in src/depth/depth-map.js */ .isg-cm__road path{fill:none;stroke:#eee;stroke-width:var(--road,4px);stroke-linejoin:round;stroke-linecap:round;pointer-events:none} .isg-cm__road .is-hwy{stroke-width:calc(var(--road,4px) + 1px)} .isg-cm__near path,.isg-cm__edge{fill:none;stroke:#a3a3aa;stroke-width:1.2;stroke-linejoin:round;pointer-events:none} .isg-cm__out{fill:none;stroke:#000;stroke-width:2.2;stroke-linejoin:round;pointer-events:none} .is-many .isg-cm__out{stroke-width:1.6} .isg-cm__out.is-pick{stroke-width:3} .isg-cm__build,.isg-cm__keep,.isg-cm__ease{fill:none;stroke:#111;pointer-events:none} .isg-cm__build{stroke-width:1.2;stroke-dasharray:5 3} .isg-cm__keep{stroke-width:1.4;stroke-dasharray:2 2.5} .isg-cm__ease{stroke-width:1.1;stroke-dasharray:11 4} .isg-cm:not(.has-build) .isg-cm__lines:not(.is-on) .isg-cm__build,.isg-cm:not(.has-keep) .isg-cm__keep.is-all,.isg-cm.is-open .isg-cm__keep.is-all,.isg-cm__lines:not(.is-on) .isg-cm__keep,.isg-cm__lines:not(.is-on) .isg-cm__ease{display:none} .isg-cm:not(.has-size) .isg-cm__ac{display:none} .isg-cm__tags{transition:opacity .25s} .is-fly .isg-cm__tags,.is-fly .isg-cm__pins{opacity:0;transition:opacity .1s} .isg-cm__zone,.isg-cm__wave,.isg-cm__pipe{transition:opacity .25s}.is-fly .isg-cm__zone,.is-fly .isg-cm__wave,.is-fly .isg-cm__pipe{opacity:0;transition:none} .isg-cm__card.is-on{animation:isg-cm-up .55s cubic-bezier(.3,.7,.2,1)} @keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}} @media (prefers-reduced-motion:reduce){.isg-cm__card.is-on{animation:none}} .isg-cm__bar{fill:none;stroke:#111;stroke-width:1.2} .isg-cm__bar.is-wet{stroke:#fff} .isg-cm__face{fill:#fff;fill-opacity:0;transition:fill .12s,fill-opacity .12s} .isg-cm__lot.is-live .isg-cm__face{fill:#283362;fill-opacity:1} .isg-cm__lot.is-over .isg-cm__face{fill:#2f4b62;fill-opacity:1} .isg-cm__lines.is-live .isg-cm__build,.isg-cm__lines.is-live .isg-cm__keep{display:none} .isg-cm__lines.is-over .isg-cm__build,.isg-cm__lines.is-over .isg-cm__keep{stroke:#fff} .isg-cm__bld path{fill:#8b8b95;stroke:none;pointer-events:none} .isg-cm__hit{fill:transparent;stroke:transparent;cursor:pointer;outline:none} .isg-cm__hit:focus-visible{stroke:#283362;stroke-width:4} .isg-cm__sw{position:absolute;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:6px} body .isg-cm .isg-cm__sw button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:auto;height:auto;margin:0;border:0;border-radius:0;background:#eee;color:#14304A;font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:9px 12px;cursor:pointer;box-shadow:none;transition:background-color .15s ease-in-out,color .15s ease-in-out} body .isg-cm .isg-cm__sw button:hover{background:#d9d9d9} body .isg-cm .isg-cm__sw button.is-on{background:#14304A;color:#fff} body .isg-cm .isg-cm__sw button.is-on:hover{background:#2b4a68} .isg-cm__sw svg,.isg-cm__sw i{display:block;flex:none;width:24px!important;height:4px!important} .isg-cm__sw svg path{display:inline!important;stroke:currentColor} .isg-cm.is-open .isg-cm__sw{display:none} .is-slim .isg-cm__sw{left:0;flex-direction:row} body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap:6px;height:38px;padding:0 4px;font-size:12px;white-space:nowrap} .is-slim .isg-cm__sw svg{width:16px!important}.is-slim .isg-cm__sw i{display:none} .isg-cm__tags{pointer-events:none} .isg-cm__tags text{font:400 12px Roboto,Arial,sans-serif;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round} .isg-cm__tags .isg-cm__r{fill:#686672} .isg-cm__tags .isg-cm__n{font:700 12px Manrope,Arial,sans-serif;stroke:#fff;stroke-width:2.5px} .isg-cm__tags .isg-cm__n.is-live,.isg-cm__tags .isg-cm__n.is-tag,.isg-cm__tags .isg-cm__n.is-part{font-weight:800;font-size:13px} .isg-cm__tags .isg-cm__n.is-live{fill:#fff;stroke:#283362} .isg-cm__tags .isg-cm__ac{transition:fill .12s} .isg-cm__tags .is-over{fill:#fff;stroke:#2f4b62} .isg-cm__tags .isg-cm__z{stroke:#fff} .isg-cm__tags .isg-cm__n.is-tag{fill:#fff;stroke:none} .isg-cm__tag{fill:#283362;stroke:none} .isg-cm__tags .isg-cm__n.is-part{stroke:#fff;stroke-width:5px} .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none;font-weight:500;font-size:13px;letter-spacing:.06em} .isg-cm__tags .isg-cm__key.is-wet{fill:#fff;stroke:none} .isg-cm__flag{position:absolute;left:0;top:0;padding:9px 13px;background:#0C0F24;color:#fff;font:400 13px/1.35 Roboto,Arial,sans-serif;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:3} .isg-cm__flag.is-on{visibility:visible} .isg-cm__flag b{display:block;font:800 14px/1.3 Manrope,Arial,sans-serif} .isg-cm__card{position:absolute;left:0;right:0;bottom:0;background:#fff;display:none;z-index:4;padding:14px 0 0} .isg-cm__card.is-on{display:block} .isg-cm__top{display:flex;align-items:baseline;gap:12px;padding:0 48px 12px 16px;position:relative} .isg-cm__name{font:800 20px/1.2 Manrope,Arial,sans-serif;white-space:nowrap} .isg-cm__addr{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .isg-cm__x{position:absolute;right:4px;top:-10px;width:44px;height:44px;padding:0;border:0;background:none;color:#0C0F24;cursor:pointer;display:flex;align-items:center;justify-content:center} .isg-cm__grid{display:flex;border-top:1.5px solid #dcdce0} .isg-cm__cell{flex:1 1 0;min-width:0;padding:10px 8px 11px 16px;border-left:1.5px solid #dcdce0} .isg-cm__cell:first-child{border-left:0} .isg-cm__k{font:400 12px/1.3 Roboto,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em} .isg-cm__v{font:800 17px/1.3 Manrope,Arial,sans-serif;margin-top:2px} .isg-cm__row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:1.35} .isg-cm__row.is-live .isg-cm__say{font:800 16px/1.3 Manrope,Arial,sans-serif} .isg-cm__past{overflow-y:auto;overscroll-behavior:contain} .isg-cm__go{color:#0C0F24!important;font-weight:500;text-decoration:underline!important;text-underline-offset:3px;white-space:nowrap} .isg-cm.is-low .isg-cm__card{padding-top:9px} .isg-cm.is-low .isg-cm__top{padding-bottom:7px} .isg-cm.is-low .isg-cm__name{font-size:17px} .isg-cm.is-low .isg-cm__cell{padding:6px 6px 7px 12px} .isg-cm.is-low .isg-cm__k{font-size:12px;letter-spacing:.02em;white-space:nowrap} .isg-cm.is-low .isg-cm__v{font-size:15px;margin-top:0} .isg-cm.is-low .isg-cm__row{padding:7px 12px} /* a plat drawn as the clickable map on every lake page (b() in the water module, src/depth/lake-map.js): grey land, white roads, grey buildings, the same lettering. Lots are light and navy stays with the water (Alex 2026-12-23); height lines run over land and lots alike, each hundred feet written in its own line as a lake's depths are */ /* white ground, lots #eeeeee: the map has no box of its own, it ends where its lines are cut off (Alex 2026-12-23) */ .isg-cm.is-sheet{background:#fff} .is-sheet .isg-cm__face{fill:#eeeeee;fill-opacity:1;transition:fill .3s,fill-opacity .3s} /* a lot with a listing is one soft blue whatever its status; the bubble alone says active or contingent (Alex 2026-12-23: no shades of the amber on the lot) */ .is-sheet .isg-cm__lot.is-live .isg-cm__face,.is-sheet .isg-cm__lot.is-hold .isg-cm__face{fill:#94a6cd} .is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#dcdce1} .is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1} .is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face,.is-sheet .isg-cm__lot.is-hold.is-over .isg-cm__face{fill:#506caa} .is-sheet .isg-cm__edge{stroke:#fff;stroke-width:var(--gap,5);stroke-linejoin:round} .is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#fff;stroke-width:6} .isg-cm__full{display:none}.is-sheet .isg-cm__full{display:inline;fill:#fff;stroke:#fff;stroke-width:12;paint-order:stroke;pointer-events:none} .is-sheet .isg-cm__out.is-pick{fill:none;stroke:#31303f;stroke-width:2.5} .is-sheet .isg-cm__high path{fill:none;stroke:#e3e3e7;stroke-width:1;stroke-linejoin:round;pointer-events:none} .is-sheet .isg-cm__high .is-hundred{stroke:#d6d6db;stroke-width:1.75} .is-sheet .isg-cm__road path{stroke:#31303f} .is-sheet .isg-cm__near,.is-sheet .isg-cm__out:not(.is-pick),.is-sheet .isg-cm__build,.is-sheet .isg-cm__keep,.is-sheet .isg-cm__ease{display:none!important} .is-sheet .isg-cm__bld path{fill:#a2a2ab;transition:fill .3s}.is-sheet.is-open .isg-cm__bld path{fill:#686672} .isg-cm__golf path{stroke:none;pointer-events:none}.isg-cm .is-mow{fill:#c3cbc6}.isg-cm .is-mown{fill:#b7c0ba}.isg-cm__golf .is-g{fill:#9ca8a0}.isg-cm:not(.is-open) .is-again{display:none}.isg-cm__golf .is-b{fill:#fff}.isg-cm__golf .is-w{fill:#0c0f24} .isg-cm__tags .isg-cm__pole{fill:none;stroke:#55645b;stroke-width:1.5}.isg-cm__tags .isg-cm__hole-no{fill:#55645b;stroke:#fff;stroke-width:1;paint-order:stroke} .is-sheet .isg-cm__tags .isg-cm__hole{font:700 10.5px Roboto,Arial,sans-serif;fill:#fff;stroke:none} .isg-cm__tags .isg-cm__tie{fill:none;stroke:#31303f;stroke-width:1}.isg-cm__tags .isg-cm__club{fill:#31303f;stroke:#fff;stroke-width:1.5;paint-order:stroke}.is-sheet .isg-cm__tags .isg-cm__clubname{font:700 12px Roboto,Arial,sans-serif;fill:#31303f} .is-sheet .isg-cm__tags .isg-cm__course{font:500 12px Roboto,Arial,sans-serif;letter-spacing:.3px} .isg-cm__osm{position:absolute;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;left:8px;bottom:5px;font:400 10px/1.2 Roboto,Arial,sans-serif;color:#686672;pointer-events:none}.isg-cm__osm a{color:inherit;text-decoration:none;pointer-events:auto}.is-open .isg-cm__osm{display:none} .is-sheet .isg-cm__zone path,.is-sheet .isg-cm__wave path{fill:none;stroke:#31303f;stroke-width:1.2;pointer-events:none} .is-sheet .isg-cm__zone .is-rim{stroke-dasharray:9 3} .is-sheet .isg-cm__zone .is-ease{stroke-dasharray:8 2.5 1.5 2.5} .is-sheet .isg-cm__wave path{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round} .is-sheet:not(.is-open) .isg-cm__zone,.is-sheet .isg-cm__wave path:not(.is-on),.is-sheet:not(.is-open) .isg-cm__pipe{display:none} .is-sheet .isg-cm__tags text{stroke:#fff;stroke-width:4px;fill:#31303f} .is-sheet .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none} .is-sheet .isg-cm__tags .isg-cm__lotn{font:800 13px Manrope,Arial,sans-serif;fill:#31303f;stroke:none} .is-sheet .isg-cm__tags .isg-cm__lotn.is-live{fill:#fff;stroke:#31303f;stroke-width:6px} .is-sheet .isg-cm__tags .isg-cm__z,.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#31303f;stroke:#fff} .is-sheet .isg-cm__tags .isg-cm__d{fill:#31303f;stroke:none} .is-sheet .isg-cm__tags .isg-cm__ht{font:400 11px Roboto,Arial,sans-serif;fill:#31303f;stroke:#fff;stroke-width:5px}.is-sheet .isg-cm__tags .isg-cm__ht.is-hundred{font-weight:700;fill:#31303f}  /* a well: a ring with a dot, only while a lot is open */ .isg-cm .is-well,.isg-cm .is-wellin,.isg-cm .is-wellhole{fill:none;stroke-linecap:round;pointer-events:none} .isg-cm path.is-well{stroke:#fff;stroke-width:13}.isg-cm path.is-wellin{stroke:#33343f;stroke-width:10}.isg-cm path.is-wellhole{stroke:#fff;stroke-width:4} .isg-cm__keys{display:flex;flex-wrap:wrap;gap:4px 22px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:20px} .isg-cm__line{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-cm__line svg{flex:none;width:30px!important;height:14px!important} .isg-cm__line path{fill:none;stroke:#111;stroke-width:1.2} .isg-cm__line .is-zone{stroke-dasharray:9 3}.isg-cm__line .is-cut{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round}.isg-cm__line .is-ease{stroke-dasharray:8 2.5 1.5 2.5} .is-slim .isg-cm__keys{gap:4px 12px;padding:7px 12px;font-size:12px}.is-slim .isg-cm__line{gap:5px}.is-slim .isg-cm__line svg{width:20px!important} /* the two names over the map's right corner, as on the lake pages */ body .isg-sec .isg-cmtabs{position:absolute;right:0;left:auto;top:0;bottom:auto;z-index:70;display:flex;justify-content:flex-end;gap:22px;margin:0;width:auto} body .isg-sec .isg-cmtabs button,body .isg-sec .isg-cmtabs button+button{flex:0 0 auto;width:auto;height:auto;padding:0 0 5px;border:0;background:none;color:#686672;font:400 13px/1.2 Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;box-shadow:none;cursor:pointer} body .isg-sec .isg-cmtabs button.is-on{background:none;color:#000;box-shadow:inset 0 -2px 0 #000} @media (min-width:768px){body .isg-sec-hero .isg-heromap:has(+ .isg-cmtabs){margin-top:30px!important}} .isg-cmhost.isg-cm{margin:0;padding:0;position:absolute;inset:0;z-index:20} .isg-cmin > .isg-cmhost{top:28px} body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important} /* the site's section spacing skips anything hidden or set absolute, so the frame needs a background picture of its own to count (white is fine); without it the next section slides up under the map */ .isg-cmin.isg-maplist-map{background:linear-gradient(#fff,#fff) 0 28px no-repeat!important;overflow:hidden} .isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{position:relative!important;top:28px} .isg-cmin.isg-maplist-map > .mapboxgl-control-container{position:absolute;inset:28px 0 0 0;pointer-events:none} .isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important} .isg-cmon .isg-maplist-map *{visibility:hidden!important} .isg-cmlots{padding:25px 0;color:#0C0F24;font-family:Roboto,Arial,sans-serif} .isg-cmlots h2.cb-title{margin-bottom:14px!important} .isg-cmfacts{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 28px} .isg-cmfact{padding:16px 16px 16px 20px;border-left:1.5px solid #dcdce0;border-top:1.5px solid #dcdce0} .isg-cmfact:nth-child(3n+1){border-left:0;padding-left:0} .isg-cmfact:nth-child(-n+3){border-top:0} @media (max-width:767px){ .isg-cmfacts{grid-template-columns:repeat(2,1fr);margin-bottom:20px} .isg-cmfact,.isg-cmfact:nth-child(3n+1){padding:12px 8px 12px 14px;border-left:1.5px solid #dcdce0} .isg-cmfact:nth-child(-n+3){border-top:1.5px solid #dcdce0} .isg-cmfact:nth-child(-n+2){border-top:0} .isg-cmfact:nth-child(odd){border-left:0;padding-left:0} .isg-cmfact .isg-cm__k{letter-spacing:.03em} .isg-cmfact .isg-cm__v{font-size:15px} .isg-cmfacts.is-rows{grid-template-columns:1fr} .isg-cmfacts.is-rows .isg-cmfact{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-left:0;border-top:1.5px solid #dcdce0} .isg-cmfacts.is-rows .isg-cmfact:first-child{border-top:0} } /* the listing maps' price bubble and hover card */ .isg-cm__pins{position:absolute;left:0;top:0;width:0;height:0;z-index:2} /* the bubble's look belongs to the shared map standard (.isg-bub): colors, corners and size are never set here */ .isg-cm__pins a.isg-cm__pin{position:absolute;transform:translate(-50%,-50%)} .isg-cm__pins a.isg-cm__pin:after{content:\"\";position:absolute;inset:-9px} .isg-cm__pop{position:absolute;left:0;top:0;transform-origin:0 0;z-index:5;visibility:hidden} .isg-cm__pop.is-on{visibility:visible} /* the site holds the street map back until it has finished; the lots do not wait for it */ .isg-heromap.isg-hmw:not(.is-thin) > .isg-cmhost{opacity:1!important} /* the lots and the area map trade places as on the lake pages: neither is cut away, and the two words above them hold still */ body .isg-sec .isg-cmtabs:after{content:\"\";position:absolute;left:0;bottom:0;width:var(--w,0);height:2px;background:#000;transform:translateX(var(--x,0));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)} body .isg-sec .isg-cmtabs button{transition:color .2s} body .isg-sec .isg-cmtabs button.is-on{box-shadow:none} .is-veil > .isg-cmhost{transition:opacity .34s;pointer-events:none} .is-veil.is-thin > .isg-cmhost{opacity:0!important} .isg-cmarea.is-veil > .isg-cmhost{z-index:58} .isg-cmarea > .isg-areafoot{animation:isg-areain .32s .06s both} .isg-cmarea.is-back > .isg-areafoot{animation:none;opacity:0;transition:opacity .2s} @keyframes isg-areain{from{opacity:0}} .cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff} @media (min-width:992px){.isg-heromap.is-veil,.isg-cmin.is-veil{z-index:85;pointer-events:none}.is-veil > .isg-cmtabs{pointer-events:auto}.isg-heromap.is-veil{transition:opacity .34s}.isg-heromap.is-veil.is-thin{opacity:0}.isg-cmin.is-veil.is-thin{background:linear-gradient(transparent,transparent) 0 28px no-repeat!important}} @media (prefers-reduced-motion:reduce){.isg-cmtabs:after,.isg-cmhost,.isg-heromap,.isg-areafoot{transition:none!important;animation:none!important}} /* phones: arrows, names, dots and cards, as on What's Nearby (Alex 2026-12-23: \"Perfect. Good job\") */ .isg-areafoot{display:none;position:absolute;left:0;right:0;bottom:0;height:var(--list-h);z-index:60;background:#fff;flex-direction:column} .isg-cmarea > .isg-areafoot{display:flex} .isg-areahead{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0 0} body .isg-sec .isg-areahead button.isg-areaarrow{position:relative;display:flex;flex:0 0 30px;width:30px;height:52px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#eee;color:#0C0F24;box-shadow:none;cursor:pointer} body .isg-sec .isg-areahead button.isg-areaarrow:after{content:\"\";position:absolute;inset:0 -9px} .isg-areaarrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9} .isg-areabar{position:relative;flex:1 1 0;display:flex;gap:0 28px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)} .isg-areabar:before,.isg-areabar:after{content:\"\";flex:0 0 50%} .isg-areabar::-webkit-scrollbar{display:none} body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;min-height:46px;margin:0;padding:0;border:0;background:none;color:#686672;font:500 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer} body .isg-sec .isg-areabar button.is-on{color:#000} .isg-areadots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;margin-top:-8px;padding:0 0 10px;pointer-events:none} .isg-areadots i{width:6px;height:6px;border-radius:50%;background:#b9b9c0} .isg-areadots i.is-on{background:#0C0F24} /* map, names and list are one screen; --area-h is set in fit(). The page's own phone fit writes a height on the box itself, so the least and the most are what hold it */ .isg-cmarea{--list-h:calc(var(--area-h,560px)*.6);overflow:visible!important;min-height:var(--area-h,560px)!important;max-height:var(--area-h,560px)!important} .isg-cmarea > .isg-maplist-map{height:100%!important} .isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 calc(var(--out,0px)*-1);color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif} .isg-areapages:before,.isg-areapages:after{content:\"\";flex:0 0 calc(var(--in) - var(--gap))} .isg-areapages::-webkit-scrollbar{display:none} .isg-areapage{position:relative;flex:0 0 calc(100% - var(--in) - var(--in));box-sizing:border-box;height:100%;background:#eee;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always} .isg-areapage h4.is-same{display:none} .isg-areapage h4.is-same+.isg-amap__row{margin-top:6px!important} @media (max-width:479px){.isg-areapages{--in:26px}} .isg-areapage .isg-amap__list{overflow:visible;padding:0 18px 14px} .isg-areapage .isg-amap__find{padding:16px 18px 0} /* two fingers zoom a phone's map, so it carries no buttons */ .isg-cmarea .mapboxgl-ctrl-group{display:none!important} /* the site's Pinch to zoom prompt belongs to the map, not the list */ .isg-cmarea .isg-pinch{top:calc((100% - var(--list-h))/2)!important} .isg-cmarea .isg-maplegend{display:none!important} .isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 2px)} .isg-cmarea .isg-maplist-pin{display:none!important} /* the page's two map buttons stay above the open panel (80). The one rule for lake and subdivision pages: other blocks place these buttons with an id in the selector (isg-lake-fold), which outranked a plain class and let the panel cover them (Alex 2026-12-23) */ .isg-wtabs.is-over{z-index:90!important} .isg-amap{display:none;position:absolute;inset:0;z-index:80;background:#fff;color:#0C0F24;font-family:Roboto,Arial,sans-serif;grid-template:var(--top,56px) minmax(0,1fr)/380px minmax(0,1fr);transition:clip-path .42s cubic-bezier(.3,.7,.2,1)} .isg-amap.is-on{display:grid} .isg-amap__top{grid-column:1/3;display:flex;align-items:center;gap:22px;min-width:0} body .isg-sec .isg-amap__top button.isg-amap__x{flex:0 0 auto;width:44px;height:44px;min-height:0;margin:0 0 0 -13px;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} .isg-amap__bar{display:flex;flex-wrap:nowrap;gap:clamp(14px,1.9vw,26px);min-width:0;overflow-x:auto;scrollbar-width:none} body .isg-sec .isg-amap__bar button{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer} body .isg-sec .isg-amap__bar button:hover{color:#000;background:none} body .isg-sec .isg-amap__bar button.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000} .isg-amap__side{background:#eee;display:flex;flex-direction:column;min-height:0} .isg-amap__find{margin:0;padding:16px 22px 6px} body .isg-sec .isg-amap__find input{width:100%;height:44px;margin:0;padding:0 12px;box-sizing:border-box;border:0;border-radius:0;background:#fff;color:#0C0F24;font:400 16px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;box-shadow:none;-webkit-appearance:none;appearance:none} body .isg-sec .isg-amap .isg-amap__find input:focus,body .isg-sec .isg-amap__find input:focus{outline:0!important;box-shadow:inset 0 -2px 0 #0C0F24} .isg-amap__list{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 22px 14px} .isg-amap__map{position:relative;min-width:0;background:#e4e4e8} .isg-amap__map .mapboxgl-map{position:absolute;inset:0} body .isg-sec .isg-amap__list h4{margin:18px 0 2px!important;padding:0;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24} .isg-amap__list p{margin:16px 0 6px;font:400 14px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left} .isg-amap__list p.isg-amap__src{margin:12px 0 0;font-size:12px;color:#686672} body .isg-sec .isg-amap__list button.isg-amap__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none} body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0} .isg-amap__row span{display:block;min-width:0} .isg-amap__row span+span{flex:0 0 auto;text-align:right} .isg-amap__row b{display:block;font:500 15px/1.3 Roboto,Arial,sans-serif} .isg-amap__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444} .isg-amap__row:hover b,.isg-amap__row.is-on b{text-decoration:underline;text-underline-offset:3px} .isg-amap__row b.isg-amap__min{font-weight:700;text-decoration:none!important} /* Drive Times never scrolls: one line a row (Alex 2026-12-23) */ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padding:6px 0} .is-short .isg-amap__row b{white-space:nowrap} .is-short .isg-amap__row span+span{display:flex;align-items:baseline;gap:10px} .is-short .isg-amap__row span+span i{width:62px} body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px} /* lake pages: Lake Map / Area Map never move, so the names sit on their line in their type, and fade in once the panel is open (Alex 2026-12-23) */ .is-steady .isg-amap__top{align-items:flex-start;padding-right:var(--keep,200px)} .is-steady .isg-amap__map{background:var(--ground,#eee)} /* the panel opens in the page's own map ground, so that map never sits on it like a pasted box; the list's gray comes in with the area map */ .is-steady .isg-amap__side{background:var(--ground,#eee);transition:background-color .34s} .is-area .is-steady .isg-amap__side{background:#eee} .is-steady .isg-amap__map > div{opacity:0;transition:opacity .34s} .is-area .is-steady .isg-amap__map > div{opacity:1} body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0} .is-steady .isg-amap__x svg{width:16px;height:16px} body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:flex;align-items:flex-start;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s} body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none} .is-steady .isg-amap__bar button:after{content:\"\";position:absolute;left:0;right:0;top:19px;height:2px;background:#000;transform:scaleX(0);transition:transform .22s} .is-steady .isg-amap__bar button.is-on:after{transform:none} .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s} .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s} @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}} @media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *{transition:none!important}} /* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */ @media (max-width:991px){html:has(.isg-cmarea) body .sp-header .af-header-menu-button.isg-ham{top:68%!important}}";
+(function(){var CSS=".isg-cm{position:relative;overflow:hidden;background:#fff;font-family:Roboto,Arial,sans-serif;color:#0C0F24} .isg-cm .isg-cm__svg{position:absolute;inset:0;width:100%;height:100%!important;display:block;float:none} .isg-cm__svg *{vector-effect:non-scaling-stroke} .isg-cm__con path.isg-cm__water{fill:#0C0F24;stroke:none} /* the lake maps' own lines: see STYLE in src/depth/depth-map.js */ .isg-cm__road path{fill:none;stroke:#eee;stroke-width:var(--road,4px);stroke-linejoin:round;stroke-linecap:round;pointer-events:none} .isg-cm__road .is-hwy{stroke-width:calc(var(--road,4px) + 1px)} .isg-cm__near path,.isg-cm__edge{fill:none;stroke:#a3a3aa;stroke-width:1.2;stroke-linejoin:round;pointer-events:none} .isg-cm__out{fill:none;stroke:#000;stroke-width:2.2;stroke-linejoin:round;pointer-events:none} .is-many .isg-cm__out{stroke-width:1.6} .isg-cm__out.is-pick{stroke-width:3} .isg-cm__build,.isg-cm__keep,.isg-cm__ease{fill:none;stroke:#111;pointer-events:none} .isg-cm__build{stroke-width:1.2;stroke-dasharray:5 3} .isg-cm__keep{stroke-width:1.4;stroke-dasharray:2 2.5} .isg-cm__ease{stroke-width:1.1;stroke-dasharray:11 4} .isg-cm:not(.has-build) .isg-cm__lines:not(.is-on) .isg-cm__build,.isg-cm:not(.has-keep) .isg-cm__keep.is-all,.isg-cm.is-open .isg-cm__keep.is-all,.isg-cm__lines:not(.is-on) .isg-cm__keep,.isg-cm__lines:not(.is-on) .isg-cm__ease{display:none} .isg-cm:not(.has-size) .isg-cm__ac{display:none} .isg-cm__tags{transition:opacity .25s} .is-fly .isg-cm__tags,.is-fly .isg-cm__pins{opacity:0;transition:opacity .1s} .isg-cm__zone,.isg-cm__wave,.isg-cm__pipe{transition:opacity .25s}.is-fly .isg-cm__zone,.is-fly .isg-cm__wave,.is-fly .isg-cm__pipe{opacity:0;transition:none} .isg-cm__card.is-on{animation:isg-cm-up .55s cubic-bezier(.3,.7,.2,1)} @keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}} @media (prefers-reduced-motion:reduce){.isg-cm__card.is-on{animation:none}} .isg-cm__bar{fill:none;stroke:#111;stroke-width:1.2} .isg-cm__bar.is-wet{stroke:#fff} .isg-cm__face{fill:#fff;fill-opacity:0;transition:fill .12s,fill-opacity .12s} .isg-cm__lot.is-live .isg-cm__face{fill:#283362;fill-opacity:1} .isg-cm__lot.is-over .isg-cm__face{fill:#2f4b62;fill-opacity:1} .isg-cm__lines.is-live .isg-cm__build,.isg-cm__lines.is-live .isg-cm__keep{display:none} .isg-cm__lines.is-over .isg-cm__build,.isg-cm__lines.is-over .isg-cm__keep{stroke:#fff} .isg-cm__bld path{fill:#8b8b95;stroke:none;pointer-events:none} .isg-cm__hit{fill:transparent;stroke:transparent;cursor:pointer;outline:none} .isg-cm__hit:focus-visible{stroke:#283362;stroke-width:4} .isg-cm__sw{position:absolute;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:6px} body .isg-cm .isg-cm__sw button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:auto;height:auto;margin:0;border:0;border-radius:0;background:#eee;color:#14304A;font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:9px 12px;cursor:pointer;box-shadow:none;transition:background-color .15s ease-in-out,color .15s ease-in-out} body .isg-cm .isg-cm__sw button:hover{background:#d9d9d9} body .isg-cm .isg-cm__sw button.is-on{background:#14304A;color:#fff} body .isg-cm .isg-cm__sw button.is-on:hover{background:#2b4a68} .isg-cm__sw svg,.isg-cm__sw i{display:block;flex:none;width:24px!important;height:4px!important} .isg-cm__sw svg path{display:inline!important;stroke:currentColor} .isg-cm.is-open .isg-cm__sw{display:none} .is-slim .isg-cm__sw{left:0;flex-direction:row} body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap:6px;height:38px;padding:0 4px;font-size:12px;white-space:nowrap} .is-slim .isg-cm__sw svg{width:16px!important}.is-slim .isg-cm__sw i{display:none} .isg-cm__tags{pointer-events:none} .isg-cm__tags text{font:400 12px Roboto,Arial,sans-serif;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round} .isg-cm__tags .isg-cm__r{fill:#686672} .isg-cm__tags .isg-cm__n{font:700 12px Manrope,Arial,sans-serif;stroke:#fff;stroke-width:2.5px} .isg-cm__tags .isg-cm__n.is-live,.isg-cm__tags .isg-cm__n.is-tag,.isg-cm__tags .isg-cm__n.is-part{font-weight:800;font-size:13px} .isg-cm__tags .isg-cm__n.is-live{fill:#fff;stroke:#283362} .isg-cm__tags .isg-cm__ac{transition:fill .12s} .isg-cm__tags .is-over{fill:#fff;stroke:#2f4b62} .isg-cm__tags .isg-cm__z{stroke:#fff} .isg-cm__tags .isg-cm__n.is-tag{fill:#fff;stroke:none} .isg-cm__tag{fill:#283362;stroke:none} .isg-cm__tags .isg-cm__n.is-part{stroke:#fff;stroke-width:5px} .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none;font-weight:500;font-size:13px;letter-spacing:.06em} .isg-cm__tags .isg-cm__key.is-wet{fill:#fff;stroke:none} .isg-cm__flag{position:absolute;left:0;top:0;padding:9px 13px;background:#0C0F24;color:#fff;font:400 13px/1.35 Roboto,Arial,sans-serif;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:3} .isg-cm__flag.is-on{visibility:visible} .isg-cm__flag b{display:block;font:800 14px/1.3 Manrope,Arial,sans-serif} .isg-cm__card{position:absolute;left:0;right:0;bottom:0;background:#fff;display:none;z-index:4;padding:14px 0 0} .isg-cm__card.is-on{display:block} .isg-cm__top{display:flex;align-items:baseline;gap:12px;padding:0 48px 12px 16px;position:relative} .isg-cm__name{font:800 20px/1.2 Manrope,Arial,sans-serif;white-space:nowrap} .isg-cm__addr{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .isg-cm__x{position:absolute;right:4px;top:-10px;width:44px;height:44px;padding:0;border:0;background:none;color:#0C0F24;cursor:pointer;display:flex;align-items:center;justify-content:center} .isg-cm__grid{display:flex;border-top:1.5px solid #dcdce0} .isg-cm__cell{flex:1 1 0;min-width:0;padding:10px 8px 11px 16px;border-left:1.5px solid #dcdce0} .isg-cm__cell:first-child{border-left:0} .isg-cm__k{font:400 12px/1.3 Roboto,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em} .isg-cm__v{font:800 17px/1.3 Manrope,Arial,sans-serif;margin-top:2px} .isg-cm__row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:1.35} .isg-cm__row.is-live .isg-cm__say{font:800 16px/1.3 Manrope,Arial,sans-serif} .isg-cm__past{overflow-y:auto;overscroll-behavior:contain} .isg-cm__go{color:#0C0F24!important;font-weight:500;text-decoration:underline!important;text-underline-offset:3px;white-space:nowrap} .isg-cm.is-low .isg-cm__card{padding-top:9px} .isg-cm.is-low .isg-cm__top{padding-bottom:7px} .isg-cm.is-low .isg-cm__name{font-size:17px} .isg-cm.is-low .isg-cm__cell{padding:6px 6px 7px 12px} .isg-cm.is-low .isg-cm__k{font-size:12px;letter-spacing:.02em;white-space:nowrap} .isg-cm.is-low .isg-cm__v{font-size:15px;margin-top:0} .isg-cm.is-low .isg-cm__row{padding:7px 12px} /* a plat drawn as the clickable map on every lake page (b() in the water module, src/depth/lake-map.js): grey land, white roads, grey buildings, the same lettering. Lots are light and navy stays with the water (Alex 2026-12-23); height lines run over land and lots alike, each hundred feet written in its own line as a lake's depths are */ /* white ground, lots #eeeeee: the map has no box of its own, it ends where its lines are cut off (Alex 2026-12-23) */ .isg-cm.is-sheet{background:#fff} .is-sheet .isg-cm__face{fill:#eeeeee;fill-opacity:1;transition:fill .3s,fill-opacity .3s} /* a lot with a listing is one soft blue whatever its status; the bubble alone says active or contingent (Alex 2026-12-23: no shades of the amber on the lot) */ .is-sheet .isg-cm__lot.is-live .isg-cm__face,.is-sheet .isg-cm__lot.is-hold .isg-cm__face{fill:#94a6cd} .is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#dcdce1} .is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1} .is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face,.is-sheet .isg-cm__lot.is-hold.is-over .isg-cm__face{fill:#506caa} .is-sheet .isg-cm__edge{stroke:#fff;stroke-width:var(--gap,5);stroke-linejoin:round} .is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#fff;stroke-width:6} .isg-cm__full{display:none}.is-sheet .isg-cm__full{display:inline;fill:#fff;stroke:#fff;stroke-width:12;paint-order:stroke;pointer-events:none} .is-sheet .isg-cm__out.is-pick{fill:none;stroke:#31303f;stroke-width:2.5} .is-sheet .isg-cm__high path{fill:none;stroke:#e3e3e7;stroke-width:1;stroke-linejoin:round;pointer-events:none} .is-sheet .isg-cm__high .is-hundred{stroke:#d6d6db;stroke-width:1.75} .is-sheet .isg-cm__road path{stroke:#31303f} .is-sheet .isg-cm__near,.is-sheet .isg-cm__out:not(.is-pick),.is-sheet .isg-cm__build,.is-sheet .isg-cm__keep,.is-sheet .isg-cm__ease{display:none!important} .is-sheet .isg-cm__bld path{fill:#a2a2ab;transition:fill .3s}.is-sheet.is-open .isg-cm__bld path{fill:#686672} .isg-cm__golf path{stroke:none;pointer-events:none}.isg-cm .is-mow{fill:#c3cbc6}.isg-cm .is-mown{fill:#b7c0ba}.isg-cm__golf .is-g{fill:#9ca8a0}.isg-cm:not(.is-open) .is-again{display:none}.isg-cm__golf .is-b{fill:#fff}.isg-cm__golf .is-w{fill:#0c0f24} .isg-cm__tags .isg-cm__pole{fill:none;stroke:#55645b;stroke-width:1.5}.isg-cm__tags .isg-cm__hole-no{fill:#55645b;stroke:#fff;stroke-width:1;paint-order:stroke} .is-sheet .isg-cm__tags .isg-cm__hole{font:700 10.5px Roboto,Arial,sans-serif;fill:#fff;stroke:none} .isg-cm__tags .isg-cm__tie{fill:none;stroke:#31303f;stroke-width:1}.isg-cm__tags .isg-cm__club{fill:#31303f;stroke:#fff;stroke-width:1.5;paint-order:stroke}.is-sheet .isg-cm__tags .isg-cm__clubname{font:700 12px Roboto,Arial,sans-serif;fill:#31303f} .is-sheet .isg-cm__tags .isg-cm__course{font:500 12px Roboto,Arial,sans-serif;letter-spacing:.3px} .isg-cm__osm{position:absolute;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;left:8px;bottom:5px;font:400 10px/1.2 Roboto,Arial,sans-serif;color:#686672;pointer-events:none}.isg-cm__osm a{color:inherit;text-decoration:none;pointer-events:auto}.is-open .isg-cm__osm{display:none} .is-sheet .isg-cm__zone path,.is-sheet .isg-cm__wave path{fill:none;stroke:#31303f;stroke-width:1.2;pointer-events:none} .is-sheet .isg-cm__zone .is-rim{stroke-dasharray:9 3} .is-sheet .isg-cm__zone .is-ease{stroke-dasharray:8 2.5 1.5 2.5} .is-sheet .isg-cm__wave path{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round} .is-sheet:not(.is-open) .isg-cm__zone,.is-sheet .isg-cm__wave path:not(.is-on),.is-sheet:not(.is-open) .isg-cm__pipe{display:none} .is-sheet .isg-cm__tags text{stroke:#fff;stroke-width:4px;fill:#31303f} .is-sheet .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none} .is-sheet .isg-cm__tags .isg-cm__lotn{font:800 13px Manrope,Arial,sans-serif;fill:#31303f;stroke:none} .is-sheet .isg-cm__tags .isg-cm__lotn.is-live{fill:#fff;stroke:#31303f;stroke-width:6px} .is-sheet .isg-cm__tags .isg-cm__z,.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#31303f;stroke:#fff} .is-sheet .isg-cm__tags .isg-cm__d{fill:#31303f;stroke:none} .is-sheet .isg-cm__tags .isg-cm__ht{font:400 11px Roboto,Arial,sans-serif;fill:#31303f;stroke:#fff;stroke-width:5px}.is-sheet .isg-cm__tags .isg-cm__ht.is-hundred{font-weight:700;fill:#31303f}  /* a well: a ring with a dot, only while a lot is open */ .isg-cm .is-well,.isg-cm .is-wellin,.isg-cm .is-wellhole{fill:none;stroke-linecap:round;pointer-events:none} .isg-cm path.is-well{stroke:#fff;stroke-width:13}.isg-cm path.is-wellin{stroke:#33343f;stroke-width:10}.isg-cm path.is-wellhole{stroke:#fff;stroke-width:4} .isg-cm__keys{display:flex;flex-wrap:wrap;gap:4px 22px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:20px} .isg-cm__line{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-cm__line svg{flex:none;width:30px!important;height:14px!important} .isg-cm__line path{fill:none;stroke:#111;stroke-width:1.2} .isg-cm__line .is-zone{stroke-dasharray:9 3}.isg-cm__line .is-cut{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round}.isg-cm__line .is-ease{stroke-dasharray:8 2.5 1.5 2.5} .is-slim .isg-cm__keys{gap:4px 12px;padding:7px 12px;font-size:12px}.is-slim .isg-cm__line{gap:5px}.is-slim .isg-cm__line svg{width:20px!important} /* the two names over the map's right corner, as on the lake pages */ body .isg-sec .isg-cmtabs{position:absolute;right:0;left:auto;top:0;bottom:auto;z-index:70;display:flex;justify-content:flex-end;gap:22px;margin:0;width:auto} body .isg-sec .isg-cmtabs button,body .isg-sec .isg-cmtabs button+button{flex:0 0 auto;width:auto;height:auto;padding:0 0 5px;border:0;background:none;color:#686672;font:400 13px/1.2 Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;box-shadow:none;cursor:pointer} body .isg-sec .isg-cmtabs button.is-on{background:none;color:#000;box-shadow:inset 0 -2px 0 #000} @media (min-width:768px){body .isg-sec-hero .isg-heromap:has(+ .isg-cmtabs){margin-top:30px!important}} .isg-cmhost.isg-cm{margin:0;padding:0;position:absolute;inset:0;z-index:20} .isg-cmin > .isg-cmhost{top:28px} body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important} /* the site's section spacing skips anything hidden or set absolute, so the frame needs a background picture of its own to count (white is fine); without it the next section slides up under the map */ .isg-cmin.isg-maplist-map{background:linear-gradient(#fff,#fff) 0 28px no-repeat!important;overflow:hidden} .isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{position:relative!important;top:28px} .isg-cmin.isg-maplist-map > .mapboxgl-control-container{position:absolute;inset:28px 0 0 0;pointer-events:none} .isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important} .isg-cmon .isg-maplist-map *{visibility:hidden!important} .isg-cmlots{padding:25px 0;color:#0C0F24;font-family:Roboto,Arial,sans-serif} .isg-cmlots h2.cb-title{margin-bottom:14px!important} .isg-cmfacts{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 28px} .isg-cmfact{padding:16px 16px 16px 20px;border-left:1.5px solid #dcdce0;border-top:1.5px solid #dcdce0} .isg-cmfact:nth-child(3n+1){border-left:0;padding-left:0} .isg-cmfact:nth-child(-n+3){border-top:0} @media (max-width:767px){ .isg-cmfacts{grid-template-columns:repeat(2,1fr);margin-bottom:20px} .isg-cmfact,.isg-cmfact:nth-child(3n+1){padding:12px 8px 12px 14px;border-left:1.5px solid #dcdce0} .isg-cmfact:nth-child(-n+3){border-top:1.5px solid #dcdce0} .isg-cmfact:nth-child(-n+2){border-top:0} .isg-cmfact:nth-child(odd){border-left:0;padding-left:0} .isg-cmfact .isg-cm__k{letter-spacing:.03em} .isg-cmfact .isg-cm__v{font-size:15px} .isg-cmfacts.is-rows{grid-template-columns:1fr} .isg-cmfacts.is-rows .isg-cmfact{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-left:0;border-top:1.5px solid #dcdce0} .isg-cmfacts.is-rows .isg-cmfact:first-child{border-top:0} } /* the listing maps' price bubble and hover card */ .isg-cm__pins{position:absolute;left:0;top:0;width:0;height:0;z-index:2} /* the bubble's look belongs to the shared map standard (.isg-bub): colors, corners and size are never set here */ .isg-cm__pins a.isg-cm__pin{position:absolute;transform:translate(-50%,-50%)} .isg-cm__pins a.isg-cm__pin:after{content:\"\";position:absolute;inset:-9px} .isg-cm__pop{position:absolute;left:0;top:0;transform-origin:0 0;z-index:5;visibility:hidden} .isg-cm__pop.is-on{visibility:visible} /* the site holds the street map back until it has finished; the lots do not wait for it */ .isg-heromap.isg-hmw:not(.is-thin) > .isg-cmhost{opacity:1!important} /* the lots and the area map trade places as on the lake pages: neither is cut away, and the two words above them hold still */ body .isg-sec .isg-cmtabs:after{content:\"\";position:absolute;left:0;bottom:0;width:var(--w,0);height:2px;background:#000;transform:translateX(var(--x,0));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)} body .isg-sec .isg-cmtabs button{transition:color .2s} body .isg-sec .isg-cmtabs button.is-on{box-shadow:none} .is-veil > .isg-cmhost{transition:opacity .34s;pointer-events:none} .is-veil.is-thin > .isg-cmhost{opacity:0!important} .isg-cmarea.is-veil > .isg-cmhost{z-index:58} .isg-cmarea > .isg-areafoot{animation:isg-areain .32s .06s both} .isg-cmarea.is-back > .isg-areafoot{animation:none;opacity:0;transition:opacity .2s} @keyframes isg-areain{from{opacity:0}} .cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff} @media (min-width:992px){.isg-heromap.is-veil,.isg-cmin.is-veil{z-index:85;pointer-events:none}.is-veil > .isg-cmtabs{pointer-events:auto}.isg-heromap.is-veil{transition:opacity .34s}.isg-heromap.is-veil.is-thin{opacity:0}.isg-cmin.is-veil.is-thin{background:linear-gradient(transparent,transparent) 0 28px no-repeat!important}} @media (prefers-reduced-motion:reduce){.isg-cmtabs:after,.isg-cmhost,.isg-heromap,.isg-areafoot{transition:none!important;animation:none!important}} /* phones: arrows, names, dots and cards, as on What's Nearby (Alex 2026-12-23: \"Perfect. Good job\") */ .isg-areafs{--list-h:54%;position:absolute;inset:0;background:var(--ground,#eee);overflow:hidden;touch-action:auto} .isg-areafs__map{position:absolute!important;left:0;right:0;top:0;bottom:var(--list-h)} .isg-areafoot{position:absolute;left:0;right:0;bottom:0;height:var(--list-h);background:#fff;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)} /* the lists come in as the gray stands, the map once its places are on it */ .isg-areafoot,.isg-areafs__map{opacity:0} .isg-areafs.is-here .isg-areafoot,.isg-areafs.is-in .isg-areafs__map{opacity:1;transition:opacity .42s} .isg-areafs.is-going.is-going>*{opacity:0;transition:opacity var(--fade,160ms)} .isg-lbfs__area{position:absolute;left:0;right:0;bottom:0;z-index:80;background:#eee} /* a page whose own map has no full screen ready */ .isg-areafull{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;margin:0;padding:0;display:flex;flex-direction:column;background:#fff;color:#0C0F24;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none} .isg-areafull__map{position:relative;flex:1 1 0;min-height:0;background:#eee} .isg-areahead{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0 0} body .isg-sec .isg-areahead button.isg-areaarrow{position:relative;display:flex;flex:0 0 30px;width:30px;height:52px;min-height:0;margin:0;padding:0;align-items:center;justify-content:center;border:0;border-radius:0;background:#eee;color:#0C0F24;box-shadow:none;cursor:pointer} body .isg-sec .isg-areahead button.isg-areaarrow:after{content:\"\";position:absolute;inset:0 -9px} .isg-areaarrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9} .isg-areabar{position:relative;flex:1 1 0;display:flex;gap:0 28px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)} .isg-areabar:before,.isg-areabar:after{content:\"\";flex:0 0 50%} .isg-areabar::-webkit-scrollbar{display:none} body .isg-sec .isg-areabar button,body .isg-sec .isg-areabar button+button{flex:0 0 auto;width:auto;min-height:46px;margin:0;padding:0;border:0;background:none;color:#686672;font:500 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;box-shadow:none;cursor:pointer} body .isg-sec .isg-areabar button.is-on{color:#000} .isg-areadots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:20px;margin-top:-8px;padding:0 0 10px;pointer-events:none} .isg-areadots i{width:6px;height:6px;border-radius:50%;background:#b9b9c0} .isg-areadots i.is-on{background:#0C0F24} .isg-areapages{--in:30px;--gap:10px;flex:1 1 auto;min-height:0;display:flex;gap:var(--gap);margin:0 0;color:#0C0F24;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-family:Roboto,Arial,sans-serif} .isg-areapages:before,.isg-areapages:after{content:\"\";flex:0 0 calc(var(--in) - var(--gap))} .isg-areapages::-webkit-scrollbar{display:none} .isg-areapage{position:relative;flex:0 0 calc(100% - var(--in) - var(--in));box-sizing:border-box;height:100%;background:#eee;overflow-x:hidden;overflow-y:auto;scroll-snap-align:center;scroll-snap-stop:always} .isg-areapage h4.is-same{display:none} .isg-areapage h4.is-same+.isg-amap__row{margin-top:6px!important} @media (max-width:479px){.isg-areapages{--in:26px}} .isg-areapage .isg-amap__list{overflow:visible;padding:0 18px 14px} .isg-areapage .isg-amap__find{padding:16px 18px 0} /* the page's two map buttons stay above the open panel (80). The one rule for lake and subdivision pages: other blocks place these buttons with an id in the selector (isg-lake-fold), which outranked a plain class and let the panel cover them (Alex 2026-12-23) */ .isg-wtabs.is-over{z-index:90!important} .isg-amap{display:none;position:absolute;inset:0;z-index:80;background:#fff;color:#0C0F24;font-family:Roboto,Arial,sans-serif;grid-template:var(--top,56px) minmax(0,1fr)/380px minmax(0,1fr);transition:clip-path .56s cubic-bezier(.45,.05,.1,1)} .isg-amap.is-on{display:grid} .isg-amap__top{grid-column:1/3;display:flex;align-items:center;gap:22px;min-width:0} body .isg-sec .isg-amap__top button.isg-amap__x{flex:0 0 auto;width:44px;height:44px;min-height:0;margin:0 0 0 -13px;padding:0;border:0;border-radius:0;background:none;color:#0C0F24;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer} .isg-amap__bar{display:flex;flex-wrap:nowrap;gap:clamp(14px,1.9vw,26px);min-width:0;overflow-x:auto;scrollbar-width:none} body .isg-sec .isg-amap__bar button{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:6px 0 7px;border:0;border-radius:0;background:none;color:#686672;font:400 14px/1.2 Roboto,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:none;cursor:pointer} body .isg-sec .isg-amap__bar button:hover{color:#000;background:none} body .isg-sec .isg-amap__bar button.is-on{color:#000;background:none;box-shadow:inset 0 -2px 0 #000} .isg-amap__side{background:#eee;display:flex;flex-direction:column;min-height:0} .isg-amap__find{margin:0;padding:16px 22px 6px} body .isg-sec .isg-amap__find input{width:100%;height:44px;margin:0;padding:0 12px;box-sizing:border-box;border:0;border-radius:0;background:#fff;color:#0C0F24;font:400 16px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;box-shadow:none;-webkit-appearance:none;appearance:none} body .isg-sec .isg-amap .isg-amap__find input:focus,body .isg-sec .isg-amap__find input:focus{outline:0!important;box-shadow:inset 0 -2px 0 #0C0F24} .isg-amap__list{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 22px 14px} .isg-amap__map{position:relative;min-width:0;background:#e4e4e8} .isg-amap__map .mapboxgl-map{position:absolute;inset:0} body .isg-sec .isg-amap__list h4{margin:18px 0 2px!important;padding:0;font:800 16px/1.3 Manrope,Arial,sans-serif;letter-spacing:0;color:#0C0F24} .isg-amap__list p{margin:16px 0 6px;font:400 14px/1.45 Roboto,Arial,sans-serif;letter-spacing:0;color:#333;text-align:left} .isg-amap__list p.isg-amap__src{margin:12px 0 0;font-size:12px;color:#686672} body .isg-sec .isg-amap__list button.isg-amap__row{display:flex;width:100%;height:auto;min-height:48px;margin:0;padding:9px 0;gap:14px;align-items:center;justify-content:space-between;border:0;border-top:1.5px solid #dcdce0;border-radius:0;background:none;color:#0C0F24;text-align:left;box-shadow:none;cursor:pointer;letter-spacing:0;text-transform:none} body .isg-sec .isg-amap__list button.isg-amap__row.is-first{border-top:0} .isg-amap__row span{display:block;min-width:0} .isg-amap__row span+span{flex:0 0 auto;text-align:right} .isg-amap__row b{display:block;font:500 15px/1.3 Roboto,Arial,sans-serif} .isg-amap__row i{display:block;font:400 13px/1.35 Roboto,Arial,sans-serif;color:#444} .isg-amap__row:hover b,.isg-amap__row.is-on b{text-decoration:underline;text-underline-offset:3px} .isg-amap__row b.isg-amap__min{font-weight:700;text-decoration:none!important} /* Drive Times never scrolls: one line a row (Alex 2026-12-23) */ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padding:6px 0} .is-short .isg-amap__row b{white-space:nowrap} .is-short .isg-amap__row span+span{display:flex;align-items:baseline;gap:10px} .is-short .isg-amap__row span+span i{width:62px} body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px} /* lake pages: Lake Map / Area Map never move, so the names sit on their line in their type, and fade in once the panel is open (Alex 2026-12-23) */ .is-steady .isg-amap__top{align-items:flex-start;padding-right:var(--keep,200px)} .is-steady .isg-amap__map{background:var(--ground,#eee)} /* the panel opens in the page's own map ground, so that map never sits on it like a pasted box; the list's gray comes in with the area map */ .is-steady .isg-amap__side{background:var(--ground,#eee);transition:background-color .42s} .is-area .is-steady .isg-amap__side{background:#eee} .is-steady .isg-amap__map > div{opacity:0;transition:opacity .2s} .is-area .is-steady .isg-amap__map > div{opacity:1;transition:opacity .42s} /* map-switch.js: the page's map fades to its plain ground and back; once the panel has taken its place it is not there at all, its price links included */ .isg-mease > *{transition:opacity .36s!important} .isg-mflat{background:var(--ground,#eee)!important} .isg-mflat > *{opacity:0!important;transition:opacity .2s!important} @media (min-width:992px){.isg-heromap.is-veil{z-index:85;pointer-events:none}.is-veil.is-gone,.is-veil.is-gone *{visibility:hidden!important}} body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0} .is-steady .isg-amap__x svg{width:16px;height:16px} body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:flex;align-items:flex-start;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s} body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none} .is-steady .isg-amap__bar button:after{content:\"\";position:absolute;left:0;right:0;top:19px;height:2px;background:#000;transform:scaleX(0);transition:transform .22s} .is-steady .isg-amap__bar button.is-on:after{transform:none} .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s} .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s} /* the page's words step out before the sheet passes over them, so its edge never cuts through a line, and come back as it leaves (Alex 2026-12-25: \"crude but better\") */ @media (min-width:992px){.isg-mwords{transition:opacity .34s .54s!important}.isg-mwords.is-out{opacity:0!important;transition:opacity .2s!important}} /* on a computer the list comes in with the map, as the sheet settles */ @media (min-width:992px){.is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{transition:opacity .42s .4s}} @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}} @media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *,.isg-mease > *,.isg-mwords{transition:none!important}} /* the lot map in the large frame, with the listing controls (full.js) */ .cmf.is-desk .isg-cm__osm{left:312px} /* an open lot's card takes the whole foot of a computer's map */ .cmf.is-desk .cmf__st:has(.isg-cm.is-open) > .isg-lc{visibility:hidden}",LISTCSS="/* the listing controls of every clickable map (list-controls.js): on a phone the two menus along the bottom, as on the town maps; on a computer the same two in the map's lower left corner */ .isg-lc,.isg-lc *{box-sizing:border-box} .isg-lc{position:absolute;left:0;right:0;bottom:0;z-index:70;display:flex;background:#fff;border-top:1px solid #d6d6d6;padding-bottom:env(safe-area-inset-bottom,0px);color:#0C0F24;touch-action:none;cursor:default} body .isg-sec .isg-lc button{margin:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;touch-action:manipulation} body .isg-sec .isg-lc button.isg-lc__tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;width:auto;height:54px;min-height:0;padding:0 6px;background:#fff;color:#000;font:600 13px/1 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap} body .isg-sec .isg-lc button.isg-lc__tab~button.isg-lc__tab{border-left:1px solid #d6d6d6} .isg-lc__tab:after{content:\"\";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(2px) rotate(-135deg);transition:transform .25s ease} body .isg-sec .isg-lc button.isg-lc__tab[aria-expanded=\"true\"]{background:#0C0F24;color:#fff} .isg-lc__tab[aria-expanded=\"true\"]:after{transform:translateY(-2px) rotate(45deg)} .isg-lc__pn{position:absolute;left:0;right:0;bottom:100%;max-height:46vh;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#fff;visibility:hidden;opacity:.999;clip-path:inset(100% 0 0 0);transition:clip-path .25s ease,visibility 0s linear .25s} .isg-lc__pn.is-on{visibility:visible;clip-path:inset(0);transition:clip-path .25s ease,visibility 0s} /* the list keeps to the lower third, so a home's card has room over it */ .isg-lc__tab:first-child+.isg-lc__pn{max-height:33vh;max-height:33dvh} body .isg-sec .isg-lc button.isg-lc__r{display:flex;width:100%;height:auto;min-height:46px;align-items:center;gap:10px;padding:7px 16px;background:#fff;color:#000;border-bottom:1px solid #eee;font:400 16px/1.3 Roboto,Arial,sans-serif;letter-spacing:0;text-align:left;text-transform:none;touch-action:pan-y} .isg-lc__r span{flex:1 1 auto;min-width:0} .isg-lc__r b{display:block;font:600 16px/1.3 Manrope,sans-serif} .isg-lc__r small{display:block;font-size:13px;line-height:1.35;color:#686672} .isg-lc__r em{flex:none;font-style:normal;font-size:13px;color:#686672} body .isg-sec .isg-lc button.isg-lc__r.is-on{background:#14304A;color:#fff} .isg-lc__r.is-on small,.isg-lc__r.is-on em{color:#fff} .isg-lc__no{padding:16px 16px 14px;font:400 16px/1.4 Roboto,Arial,sans-serif} body .isg-sec .isg-lc button.isg-lc__go{display:block;width:calc(100% - 32px);height:46px;margin:0 16px 16px;padding:0 14px;background:#0C0F24;color:#fff;font:600 13px/1.2 Manrope,sans-serif;letter-spacing:.08em;text-align:center;text-transform:uppercase} .isg-lc__pn h5{margin:0!important;padding:14px 16px 2px;font:700 14px/1.3 Manrope,sans-serif;letter-spacing:0;color:#0C0F24;text-transform:none} body .isg-sec .isg-lc button.isg-lc__ck{display:flex;width:100%;height:40px;min-height:0;align-items:center;gap:11px;padding:0 16px;background:none;color:#0C0F24;font:400 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;text-align:left;text-transform:none;touch-action:pan-y} .isg-lc__ck i{display:block;flex:none;width:14px;height:14px;background:#d6d6da} .isg-lc__ck i.is-dot{border-radius:50%} .isg-lc__ck span{flex:1 1 auto} .isg-lc__ck em{flex:none;font-style:normal;font-size:13px;color:#686672} .isg-lc__ck[aria-checked=\"true\"] i{background:#0C0F24 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.8 2.8L11 4.4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E\") center/14px no-repeat} /* a status carries its bubble's color on the map; off, it is an empty gray square like the others */ .isg-lc__ck[aria-checked=\"true\"] i.is-dot{background-color:var(--isg-bub,#EF9F27);background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.8 2.8L11 4.4' fill='none' stroke='%230C0F24' stroke-width='2'/%3E%3C/svg%3E\")} .isg-lc__ck[aria-checked=\"true\"] i.is-dot:is(.is-held,.is-sold){background-color:var(--isg-bub-held,#283362);background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.8 2.8L11 4.4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E\")} .isg-lc__ck[aria-checked=\"true\"] i.is-dot.is-sold{background-color:var(--isg-bub-sold,#686672)} .isg-lc__rg{position:relative;height:34px;margin:0 26px} .isg-lc__rg:before,.isg-lc__rg span{content:\"\";position:absolute;top:16px;height:2px} .isg-lc__rg:before{left:0;right:0;background:#d0d0d0} .isg-lc__rg span{background:#0C0F24} body .isg-sec .isg-lc .isg-lc__rg input{position:absolute;left:-10px;top:0;width:calc(100% + 20px);height:34px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;-webkit-appearance:none;appearance:none} .isg-lc__rg input::-webkit-slider-runnable-track{height:34px;background:none} .isg-lc__rg input::-moz-range-track{background:none} .isg-lc__rg input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:20px;height:20px;margin-top:7px;border:0;border-radius:0;background:#0C0F24;cursor:pointer} .isg-lc__rg input::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border:0;border-radius:0;background:#0C0F24;cursor:pointer} .isg-lc__tx{display:flex;align-items:center;gap:10px;padding:0 16px 8px;font:500 14px/1 Roboto,Arial,sans-serif} body .isg-sec .isg-lc .isg-lc__tx input{flex:1 1 0;width:100%;min-width:0;height:40px;min-height:0;margin:0;padding:0 11px;border:0;border-radius:0;background:#eee;color:#0C0F24;font:400 16px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;box-shadow:none;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text} body .isg-sec .isg-lc :focus-visible{outline:2px solid #3d6a9e!important;outline-offset:-3px} /* a computer: the two names in the corner, the open menu over them */ .isg-lc.is-desk{right:auto;width:300px;border:0;padding:0} body .isg-sec .isg-lc.is-desk button.isg-lc__tab{height:42px;font-size:12px} .isg-lc.is-desk .isg-lc__pn.isg-lc__pn{max-height:min(480px,calc(var(--lc-room,560px) - 60px));scrollbar-width:thin;scrollbar-color:#b9b9c0 transparent} body .isg-sec .isg-lc.is-desk button:is(.isg-lc__r,.isg-lc__ck):not(.is-on):hover{background:#eee} body .isg-sec .isg-lc.is-desk button.isg-lc__ck{height:34px;font-size:14px} body .isg-sec .isg-lc.is-desk .isg-lc__tx input{height:34px;font-size:14px} @media (prefers-reduced-motion:reduce){.isg-lc *{transition:none!important}}";
+/* THE LISTING CONTROLS of every clickable map: lakes, communities, and counties when they come (Alex 2026-12-25: "So lake map should have all the listing filters including
+   for one like this where there are no active listings", "The rules for a community and the rules for a lake map should be basically identical when it comes to their display").
+   The Area Map never has them: it shows what is around the place. Change a control here and every map gets it.
+   isgHomeStore(cond)   the homes for sale and sold in one place, and the filters; the page's own two feeds, so nothing is asked for twice
+     load()             reads both feeds once and gives back a promise
+     all                every listing; a sold one has __sold
+     pass(l)            is it on the map with the filters as they stand
+     changed            called after every change
+   isgListControls(parent, store, o)   the two menus along the bottom of a full screen map, or its lower left corner on a computer (o.desk)
+     o.name, o.pick(l) a home was picked in the list, o.moved() a menu opened or closed
+     gives back { el, close(), high() how much of the map an open menu covers, fill() } */
+function isgHomeStore(cond) {
+  var F = window.__afFeedCache = window.__afFeedCache || {}, me = { all: [], changed: function () {} }, job = null;
+  var S = me.state = { active: true, held: true, sold: false, water: false, types: {}, price: [0, 0], beds: [0, 0], baths: [0, 0] };
+  function feed(type) {
+    var key = type + JSON.stringify(cond);
+    if (!F[key]) F[key] = fetch('/wp-admin/admin-ajax.php?action=lofty_idx_api&path=' + encodeURIComponent('/search/realTimeListings') + '&condition=' + encodeURIComponent(JSON.stringify(cond)) +
+      '&pageSize=100&page=1&currPage=1&listingSort=RELEVANCE&listingType=' + type + '&timezone=GMT-0500', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+    return Promise.resolve(F[key]).then(function (j) { return j && j.data && j.data.listings || []; }).catch(function () { delete F[key]; me.short = true; return []; });
+  }
+  me.price = function (l) { return +(l.__sold && +l.soldPrice > 0 ? l.soldPrice : l.price) || 0; };
+  me.kind = function (l) { return l.__sold ? 'sold' : /contingent|pending|contract|bump/i.test(l.listingStatus || '') ? 'held' : 'active'; };
+  me.load = function () {
+    if (job) return job; me.short = false;
+    return job = Promise.all([feed('all-listing'), feed('sold-listing')]).then(function (q) {
+      var had = {};
+      me.all = q[0].filter(function (l) { return !/sold|closed/i.test(l.listingStatus || ''); })
+        .concat(q[1].map(function (l) { return Object.assign({}, l, { __sold: true, listingStatus: /sold/i.test(l.listingStatus || '') ? l.listingStatus : 'Sold' }); }))
+        .filter(function (l) { if (!+l.latitude || !+l.longitude || had[l.id]) return false; return had[l.id] = true; });
+      kinds();
+      if (me.short) job = null;   /* a feed that did not answer is asked again the next time the map opens */
+      return me.all;
+    });
+  };
+  function kinds() {
+    var list = window.ISG && ISG.mapTypes ? ISG.mapTypes() : [];
+    me.types = list.filter(function (t) { return t[0] !== 'waterfront' && me.all.some(t[2]); }); me.types.forEach(function (t) { if (S.types[t[0]] === undefined) S.types[t[0]] = true; });
+    me.wet = list.filter(function (t) { return t[0] === 'waterfront' && me.all.some(t[2]); })[0];
+  }
+  /* a map that draws only some of what the search holds (a community's own lots) keeps just those */
+  me.keep = function (f) { me.all = me.all.filter(f); kinds(); };
+  function within(q, v, known) { return !q[0] && !q[1] || known && !(q[0] && v < q[0]) && !(q[1] && v > q[1]); }
+  /* everything but the status */
+  function fits(l) {
+    if (me.types && me.types.length && !me.types.every(function (t) { return S.types[t[0]]; }) && !me.types.some(function (t) { return S.types[t[0]] && t[2](l); })) return false;
+    if (S.water && me.wet && !me.wet[2](l)) return false;
+    var p = me.price(l), b = +l.bedrooms, a = +l.bathrooms;
+    return within(S.price, p, p > 0) && within(S.beds, b, b >= 0) && within(S.baths, a, a >= 0);
+  }
+  me.pass = function (l) { return S[me.kind(l)] && fits(l); };
+  me.count = function (kind) { return me.all.filter(function (l) { return me.kind(l) === kind && fits(l); }).length; };
+  /* how the map opens: homes for sale and under contract, sold ones off, nothing filtered */
+  me.plain = function () { return S.active && S.held && !S.sold && !S.water && Object.keys(S.types).every(function (k) { return S.types[k]; }) && !S.price.concat(S.beds, S.baths).some(Boolean); };
+  return me;
+}
+function isgListControls(parent, store, o) {
+  var S = store.state, tabs = {}, now = '', rows = [], on = null, me = {};
+  if (!document.getElementById('isg-lc-css')) { var st = document.createElement('style'); st.id = 'isg-lc-css'; st.textContent = LISTCSS; document.head.appendChild(st); }
+  function el(tag, cls, p, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (p) p.appendChild(e); if (tag === 'button') e.type = 'button'; return e; }
+  function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+  function brief(n) { return '$' + (n >= 1e6 ? Math.round(n / 1e5) / 10 + 'M' : Math.round(n / 1e3) + 'K'); }
+  var bar = me.el = el('div', 'isg-lc' + (o.desk ? ' is-desk' : ''), parent); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Homes on the map');
+  function add(k, name) {
+    var b = el('button', 'isg-lc__tab', bar, name), p = el('div', 'isg-lc__pn', bar); b.setAttribute('aria-expanded', 'false'); p.inert = true;
+    b.addEventListener('click', function () { open(now === k ? '' : k); }); tabs[k] = { b: b, p: p };
+  }
+  add('list', 'For Sale'); add('filter', 'Filter');
+  function open(k) {
+    if (k === now) return; var a = document.activeElement; if (!k && a && a.tagName === 'INPUT' && bar.contains(a)) a.blur();
+    now = k; Object.keys(tabs).forEach(function (q) { var t = tabs[q]; t.b.setAttribute('aria-expanded', q === k); t.p.classList.toggle('is-on', q === k); t.p.inert = q !== k; }); if (o.moved) o.moved(k);
+  }
+  me.close = function () { open(''); };
+  me.open = function () { return now; };
+  me.high = function () { return now ? tabs[now].p.offsetHeight : 0; };
+  /* the first menu is named for what is on the map */
+  function title() { tabs.list.b.textContent = S.sold ? S.active || S.held ? 'For Sale & Sold' : 'Sold' : 'For Sale'; bar.classList.toggle('is-set', !store.plain()); }
+  function changed() { title(); fill(); marks(); store.changed(); }
+
+  /* ---- the homes ---- */
+  function fill() {
+    var p = tabs.list.p, L = store.all.filter(store.pass).sort(function (a, b) { return !!a.__sold - !!b.__sold || (a.__sold ? String(b.soldDateStr || '').localeCompare(String(a.soldDateStr || '')) : store.price(b) - store.price(a)); });
+    p.textContent = ''; rows = [];
+    if (!L.length) {
+      /* a place with nothing for sale still has its sold homes, one tap away */
+      var none = !store.all.some(function (l) { return !l.__sold; }), sold = store.count('sold');
+      el('div', 'isg-lc__no', p, !store.ready ? 'Loading' : none && !S.sold ? 'Nothing is for sale here right now.' : 'Nothing matches the filters.');
+      if (store.ready && !S.sold && sold) { var go = el('button', 'isg-lc__go', p, 'Show sold homes (' + sold + ')'); go.addEventListener('click', function () { S.sold = true; changed(); }); }
+      return;
+    }
+    L.forEach(function (l) {
+      var b = el('button', 'isg-lc__r', p), s = el('span', '', b), f = [], ac = +l.lotSize / 43560, t = String(l.listingStatus || '').trim(), day = l.__sold && /^(\d{4})-(\d\d)/.exec(l.soldDateStr || '');
+      if (l.bedrooms > 0) f.push(l.bedrooms + ' bd'); if (l.bathrooms > 0) f.push(l.bathrooms + ' ba'); if (ac > 0) f.push((ac >= 10 ? Math.round(ac) : Math.round(ac * 100) / 100) + ' ac');
+      el('b', '', s, store.price(l) ? money(store.price(l)) : 'Price not listed'); el('small', '', s, [l.streetAddress].concat(f.join(', ')).filter(Boolean).join(' \u00b7 '));
+      if (l.__sold) el('em', '', b, 'Sold' + (day ? ' ' + +day[2] + '/' + day[1] : '')); else if (store.kind(l) === 'held') el('em', '', b, /active/i.test(t) || !t ? 'Contingent' : t);
+      if (on && on === l.id) b.classList.add('is-on');
+      b.addEventListener('click', function () { me.light(l); o.pick(l); }); rows.push([l, b]);
+    });
+  }
+  me.light = function (l) { on = l && l.id; rows.forEach(function (r) { r[1].classList.toggle('is-on', !!l && r[0].id === l.id); }); };
+
+  /* ---- the filters: the same ones, steps and words as the listings map has ---- */
+  var checks = [], RANGE = { price: ['Price', [0, 25e3, 5e4, 75e3, 1e5, 15e4, 2e5, 25e4, 3e5, 4e5, 5e5, 75e4, 1e6, 15e5, 2e6, 0], brief], beds: ['Beds', [0, 1, 2, 3, 4, 5, 6, 0], String], baths: ['Baths', [0, 1, 2, 3, 4, 5, 0], String] };
+  function read(k, t) {
+    t = String(t || '').toLowerCase().replace(/[$, ]/g, ''); if (k !== 'price') return Math.max(0, parseInt(t, 10) || 0);
+    var by = /k$/.test(t) ? 1e3 : /m$/.test(t) ? 1e6 : 1, n = parseFloat(t); return n > 0 ? Math.round(n * by) : 0;
+  }
+  function check(p, name, get, set, dot, kind) {
+    var b = el('button', 'isg-lc__ck', p), i = el('i', dot ? 'is-dot ' + dot : '', b); b.setAttribute('role', 'checkbox'); i.setAttribute('aria-hidden', 'true'); el('span', '', b, name); var n = kind && el('em', '', b);
+    b.addEventListener('click', function () { set(); changed(); }); checks.push(function () { b.setAttribute('aria-checked', !!get()); if (n) n.textContent = store.count(kind); });
+  }
+  function marks() { checks.forEach(function (f) { f(); }); }
+  function range(p, k) {
+    var R = RANGE[k], v = R[1], T = v.length - 1, low = R[0].toLowerCase(); el('h5', '', p, R[0]);
+    var r = el('div', 'isg-lc__rg', p), fillIn = el('span', '', r), line = el('div', 'isg-lc__tx', p), ends = [0, 1].map(function (e) {
+      var q = el('input', '', r); q.type = 'range'; q.min = 0; q.max = T; q.step = 1; q.value = e ? T : 0; q.setAttribute('aria-label', (e ? 'Maximum ' : 'Minimum ') + low); return q;
+    }), text = [0, 1].map(function (e) { if (e) el('span', '', line, 'to'); var q = el('input', '', line); q.type = 'text'; if (k !== 'price') q.inputMode = 'numeric'; q.placeholder = e ? 'No max' : 'No min'; q.setAttribute('aria-label', (e ? 'Maximum ' : 'Minimum ') + low); return q; });
+    function near(n, e) { if (!n) return e ? T : 0; var b = 1; for (var a = 1; a < T; a++) if (Math.abs(v[a] - n) < Math.abs(v[b] - n)) b = a; return b; }
+    function show() { var a = +ends[0].value, b = +ends[1].value; fillIn.style.left = a / T * 100 + '%'; fillIn.style.width = (b - a) / T * 100 + '%'; [0, 1].forEach(function (e) { text[e].value = S[k][e] ? R[2](S[k][e]) : ''; }); }
+    checks.push(function () { [0, 1].forEach(function (e) { if (ends[e] !== document.activeElement) ends[e].value = near(S[k][e], e); }); show(); });
+    ends.forEach(function (q, e) {
+      function slid() { if (+ends[1].value < 1) ends[1].value = 1; if (+ends[0].value > +ends[1].value) q.value = ends[1 - e].value; S[k] = [+ends[0].value ? v[+ends[0].value] : 0, +ends[1].value < T ? v[+ends[1].value] : 0]; show(); }
+      q.addEventListener('input', slid); q.addEventListener('change', function () { slid(); changed(); });
+    });
+    text.forEach(function (q, e) {
+      q.addEventListener('change', function () { S[k][e] = read(k, q.value); if (S[k][0] && S[k][1] && S[k][0] > S[k][1]) S[k].reverse(); ends[0].value = near(S[k][0], 0); ends[1].value = near(S[k][1], 1); changed(); });
+      q.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); q.blur(); } });
+    });
+  }
+  function build() {
+    var p = tabs.filter.p; p.textContent = ''; checks = []; el('h5', '', p, 'Status');
+    [['active', 'For sale', 'is-for'], ['held', 'Contingent or pending', 'is-held'], ['sold', 'Sold', 'is-sold']].forEach(function (q) { check(p, q[1], function () { return S[q[0]]; }, function () { S[q[0]] = !S[q[0]]; }, q[2], q[0]); });
+    var types = store.types || [];
+    if (types.length > 1 || store.wet) el('h5', '', p, 'Property type');
+    if (types.length > 1) types.forEach(function (t) { check(p, t[1], function () { return S.types[t[0]]; }, function () { /* the last one stays on */ if (S.types[t[0]] && types.filter(function (q) { return S.types[q[0]]; }).length === 1) return; S.types[t[0]] = !S.types[t[0]]; }); });
+    if (store.wet) check(p, 'Waterfront only', function () { return S.water; }, function () { S.water = !S.water; });
+    ['price', 'beds', 'baths'].forEach(function (k) { range(p, k); }); marks();
+  }
+  me.fill = function () { title(); fill(); build(); };
+  bar.addEventListener('keydown', function (e) { if (e.key === 'Escape' && now) { e.stopPropagation(); var b = tabs[now].b; open(''); b.focus(); } });
+  /* a slide in a menu is the menu's own; the map under it never hears of it */
+  ['pointerdown', 'wheel', 'touchstart', 'click', 'dblclick'].forEach(function (n) { bar.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+  me.fill(); store.load().then(function () { store.ready = true; me.fill(); });
+  return me;
+}
 /* The community map: a subdivision's own lots, drawn from its recorded surveys and the county's parcels.
    isgCommunityMap(host, data, feed) draws it into host and keeps it fitted to host's size.
    data is community/{slug}.json (metres from data.at, y down). feed is a promise of the page's listings.
@@ -10,7 +154,7 @@
    Zones differ by pattern and label, never by color alone. Names keep their size at every zoom. */
 function isgCommunityMap(host, data, feed, state_sales) {
   var NS = 'http://www.w3.org/2000/svg', FT = 0.3048, uid = 'cm' + Math.random().toString(36).slice(2, 7);
-  var W = 0, H = 0, view = null, full = null, open = null, lots = data.lots.map(function (l) { return { l: l, live: null, sold: [] }; });
+  var W = 0, H = 0, view = null, full = null, open = null, lots = data.lots.map(function (l) { return { l: l, live: null, now: null, sold: [], all: [], then: [] }; });
   var css = getComputedStyle(document.documentElement), meas = document.createElement('canvas').getContext('2d');
   function el(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
   function div(cls, parent, text) { var e = document.createElement('div'); e.className = cls; if (text) e.textContent = text; if (parent) parent.appendChild(e); return e; }
@@ -177,26 +321,38 @@ function isgCommunityMap(host, data, feed, state_sales) {
   var held = null, bye = 0, mouse = matchMedia('(hover: hover)').matches;
   function peek(b) {
     clearTimeout(bye); if (b === held) return; held = b; pop.classList.toggle('is-on', !!b); if (!b) return;
-    flag(null); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b.x) : ''; if (!pop.firstChild) { held = null; return pop.classList.remove('is-on'); }
+    flag(null); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b.all.length > 1 ? b.all : b.x) : ''; if (!pop.firstChild) { held = null; return pop.classList.remove('is-on'); }
     /* a map shorter than the card (small phones) shows the whole card a little smaller, never cut off */
-    var k = Math.min(1, (H - 8) / pop.offsetHeight), edge = k < 1 ? 4 : 8;
-    var w = pop.offsetWidth * k, h = pop.offsetHeight * k, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= H - 8 ? down : null, x = b.at[0] - w / 2;
-    if (y === null) { y = Math.max(edge, Math.min(H - h - edge, b.at[1] - h / 2)); x = b.at[0] + (b.at[0] < W / 2 ? 38 : -38 - w); }
+    var low = large && large.floor ? large.floor() : H, k = Math.min(1, (low - 8) / pop.offsetHeight), edge = k < 1 ? 4 : 8;
+    var w = pop.offsetWidth * k, h = pop.offsetHeight * k, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= low - 8 ? down : null, x = b.at[0] - w / 2;
+    if (y === null) { y = Math.max(edge, Math.min(low - h - edge, b.at[1] - h / 2)); x = b.at[0] + (b.at[0] < W / 2 ? 38 : -38 - w); }
     pop.style.transform = 'translate(' + Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px,' + Math.round(y) + 'px)' + (k < 1 ? ' scale(' + k.toFixed(3) + ')' : '');
   }
   /* the card has its own View Listing button, so the pointer gets time to cross to it and the card stays while the pointer is on it */
   function leave() { clearTimeout(bye); bye = setTimeout(function () { peek(null); }, 300); }
   if (mouse) { pop.addEventListener('mouseenter', function () { clearTimeout(bye); }); pop.addEventListener('mouseleave', leave); }
   pop.addEventListener('focusout', function (v) { if (mouse && !pop.contains(v.relatedTarget)) leave(); });
+  /* what a lot shows: small, the home for sale on it; large, what the listing controls let through (src/list-controls), its sold ones included */
+  var large = null, seen = [];
+  function sift() {
+    lots.forEach(function (o) {
+      var L = large ? o.all.filter(large.pass) : []; o.now = large ? L.filter(function (x) { return state_of(x) === 'For sale'; }).pop() || L[0] || null : o.live;
+      o.then = large && !o.now ? o.sold.filter(function (s) { return s.x && large.pass(s.x); }).map(function (s) { return s.x; }) : [];
+    });
+  }
   function bubbles() {
-    var by = []; peek(null); pins.innerHTML = ''; if (open) return;
-    lots.forEach(function (o) { if (!o.live) return; var b = by.filter(function (q) { return q.x === o.live; })[0]; if (b) b.lots.push(o); else by.push({ x: o.live, lots: [o] }); });
+    var by = [], stand = []; seen = []; peek(null); pins.innerHTML = ''; if (open) return;
+    lots.forEach(function (o) { var x = o.now || o.then[0]; if (!x) return; var b = by.filter(function (q) { return q.x === x; })[0]; if (b) b.lots.push(o); else by.push({ x: x, sold: !o.now, all: o.now ? [x] : o.then, lots: [o] }); });
+    by.sort(function (a, b) { return a.sold - b.sold || (a.sold ? String(b.x.soldDateStr || '').localeCompare(String(a.x.soldDateStr || '')) : 0); });
     by.forEach(function (b) {
       var c = b.lots.map(function (o) { return at(heart(o.ring)); }), n = c.length, e = document.createElement('a');
       b.at = [c.reduce(function (t, q) { return t + q[0]; }, 0) / n, c.reduce(function (t, q) { return t + q[1]; }, 0) / n];
       if (b.at[0] < 20 || b.at[1] < 10 || b.at[0] > W - 20 || b.at[1] > H - 10) return;
-      e.className = 'isg-cm__pin isg-bub' + (/Pending|Contingent/.test(state_of(b.x)) ? ' is-held' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = short(b.x.price);
-      e.setAttribute('aria-label', state_of(b.x) + ', $' + comma(b.x.price) + ', ' + b.lots.map(function (o) { return o.name; }).join(' and ')); e.style.left = b.at[0].toFixed(1) + 'px'; e.style.top = b.at[1].toFixed(1) + 'px';
+      var cost = b.sold && +b.x.soldPrice > 0 ? +b.x.soldPrice : +b.x.price, say = (b.sold ? 'Sold ' : '') + short(cost), half = wide(say, '700 13px Roboto') / 2 + 9;
+      /* a sold price with no room is a dot until the map is closer; it opens the same card */
+      var full = b.sold && stand.some(function (q) { return Math.abs(q[0] - b.at[0]) < q[2] + half + 2 && Math.abs(q[1] - b.at[1]) < 24; }); stand.push([b.at[0], b.at[1], full ? 6 : half]); seen.push(b);
+      e.className = 'isg-cm__pin isg-bub' + (/Pending|Contingent/.test(state_of(b.x)) ? ' is-held' : '') + (b.sold ? ' is-sold' : '') + (full ? ' is-dot' : ''); e.href = b.x.detailUrl || '/listing-detail/' + b.x.id + '/'; e.textContent = full ? '' : say;
+      e.setAttribute('aria-label', (b.sold ? 'Sold' : state_of(b.x)) + ', $' + comma(cost) + ', ' + b.lots.map(function (o) { return o.name; }).join(' and ')); e.style.left = b.at[0].toFixed(1) + 'px'; e.style.top = b.at[1].toFixed(1) + 'px';
       if (mouse) { e.addEventListener('mouseenter', function () { peek(b); }); e.addEventListener('mouseleave', leave); }
       e.addEventListener('focus', function () { if (mouse) peek(b); }); e.addEventListener('blur', function (v) { if (mouse && !pop.contains(v.relatedTarget)) peek(null); });
       e.addEventListener('click', function (v) { v.stopPropagation(); if (!mouse) { v.preventDefault(); peek(held === b ? null : b); } });
@@ -244,7 +400,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var near = open && o && !still && view; open = o; [pickd, full].forEach(function (e) { e.setAttribute('d', o ? path(o.l.f || o.l.r, 1) : ''); }); if (draft && o) shape.setAttribute('d', path(o.l.f || o.l.r, 1)); tip.classList.remove('is-on');
     host.classList.toggle('is-open', !!o);
     lots.forEach(function (q) { q.g.classList.toggle('is-on', q === o); q.lines.classList.toggle('is-on', q === o); if (q.wave) q.wave.classList.toggle('is-on', q === o); (q.pipe || []).forEach(function (e) { e.style.display = q === o ? '' : 'none'; }); q.hit.setAttribute('aria-pressed', q === o); });
-    fill(o);
+    fill(o); if (o && large && large.opened) large.opened();
     if (!o) return glide(home());
     var c = card.offsetHeight, m = Math.min(W, H) < 460 ? 26 : 44;
     var to = fit(o.box, m, m, m, c + m);
@@ -289,7 +445,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     svg.style.setProperty('--road', roadw(k) + 'px'); svg.style.setProperty('--gap', gap(k) + 'px'); host.classList.toggle('is-far', k < .65);
     var roadside = draft ? (data.roads || []).map(function (r) { return pts(r[2]).map(at); }) : [];
     if (draft) lots.forEach(function (o) { o.face = pts(o.l.f || o.l.r).map(at); });
-    tags.innerHTML = ''; lots.forEach(function (o) { o.tag = null; }); var used = sw && !open ? [[W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : [], built = host.classList.contains('has-build'), rims = (data.out || []).map(function (q) { return pts(q[0]).map(at); });
+    tags.innerHTML = ''; lots.forEach(function (o) { o.tag = null; }); var used = sw && !open ? [[W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : large && large.corner ? [[0, H - large.corner[1], large.corner[0], H]] : [], built = host.classList.contains('has-build'), rims = (data.out || []).map(function (q) { return pts(q[0]).map(at); });
     function hits(b) { return used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }); }
     function text(p, t, cls, turn) { var e = el('text', { x: p[0].toFixed(1), y: p[1].toFixed(1), 'class': cls, 'text-anchor': 'middle', dy: '.35em' }, tags); if (turn) e.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')'); e.textContent = t; return e; }
     function spans(p, w, h, turn) { var a = turn * Math.PI / 180, n = Math.max(1, Math.round(w / h)), o = []; for (var i = 0; i < n; i++) { var f = (i + .5) / n * w - w / 2, x = p[0] + f * Math.cos(a), y = p[1] + f * Math.sin(a); o.push([x - h / 2, y - h / 2, x + h / 2, y + h / 2]); } return o; }
@@ -318,7 +474,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     }
     lots.forEach(function (o) {
       if (open === o) return;
-      var p = at(o.mid), a = o.live, st = a && state_of(a);
+      var p = at(o.mid), a = o.now, st = a && state_of(a);
       if (draft) (a && st === 'For sale' ? gSale : gLot).appendChild(o.g); // height lines stop at a lot for sale
       o.g.classList.toggle('is-live', !!a && st === 'For sale'); o.lines.classList.toggle('is-live', !!a && st === 'For sale'); o.g.classList.toggle('is-hold', !!a && st !== 'For sale');
       if (p[0] < 8 || p[1] < 8 || p[0] > W - 8 || p[1] > H - 8) return;
@@ -580,16 +736,26 @@ function isgCommunityMap(host, data, feed, state_sales) {
       });
       o.sold.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
     });
-    draw(); if (open) pick(open);
+    sift(); draw(); if (open) pick(open);
     host.dispatchEvent(new CustomEvent('isg-cm-ready', { bubbles: true }));
   }
+  /* a home picked in the list: the map goes to it, with room over it for its card */
+  function find(l) {
+    var o = holds(l)[0], n = 0, me = ++find.n; if (!o) return; if (open) pick(null); peek(null);
+    var c = heart(o.ring), h = home(), low = large && large.floor ? large.floor() : H, s = Math.max(aim ? aim.s : view.s, h.s * 2.4); aim = null; glide({ s: s, x: c[0], y: c[1] - (Math.max(low * .82, Math.min(low - 14, 345)) - H / 2) / s });
+    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b); })();
+  }
+  find.n = 0;
+  function holds(l) { return lots.filter(function (o) { return o.all.concat(o.sold.map(function (s) { return s.x || {}; })).some(function (x) { return x.id === l.id; }); }); }
   take([]);
   var ready = Promise.all([Promise.resolve(feed).catch(function () { return []; }), Promise.resolve(state_sales).catch(function () { return {}; })]).then(function (q) { take(q[0], q[1]); });
-  return { lots: lots, ready: ready, pick: function (i) { pick(i == null ? null : lots[i]); }, size: size, status: status, zoom: zoom, home: function () { aim = null; if (open) pick(null); else glide(home()); } };
+  return { lots: lots, ready: ready, pick: function (i) { pick(i == null ? null : lots[i]); }, size: size, status: status, zoom: zoom, find: find, has: function (l) { return holds(l).length > 0; }, shut: function () { peek(null); },
+    /* q: {pass(l), floor(), corner [w, h], opened()} while the map is large, null when it is small again */
+    large: function (q) { large = q; sift(); }, sift: function () { sift(); draw(); }, home: function () { aim = null; if (open) pick(null); else glide(home()); } };
 }
 /* The Area Map: what is around a community. On a computer it opens across the whole row, over the text, with a list and a search box
-   beside the map, the same look as What's Nearby on listing pages; the X at its top left closes it. On a phone it is the page's own
-   map in place, with the choices under it. Places, drive times and schools are read live with the same tables and rules as
+   beside the map, the same look as What's Nearby on listing pages; the X at its top left closes it. On a phone it is only ever full
+   screen (Alex 2026-12-25), inside a full screen map's frame: into(stage) puts it there, the map on top and the choices under it. Places, drive times and schools are read live with the same tables and rules as
    src/listing-more/area.js: change a rule in both. */
 function isgAreaMap(hm, d, back) {
   /* name, lng, lat, 1 = a city of 25,000 or more */
@@ -637,7 +803,7 @@ function isgAreaMap(hm, d, back) {
   /* phones and upright tablets: the map, one row of names under it, and the lists as pages the thumb swipes through, all in one screen
      (Alex 2026-12-23: "Make the list of places under the map swipable ... like a carousel", "make map + list 1 viewport or it gets a scroll on the list"). The look is the one he approved on What's Nearby:
      arrows, names, a dot a category, cards */
-  var foot = mk('div', 'isg-areafoot', hm), head = mk('div', 'isg-areahead', foot); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
+  var shell = mk('div', 'isg-cmarea isg-areafs'), board = mk('div', 'isg-areafs__map', shell), foot = mk('div', 'isg-areafoot', shell), head = mk('div', 'isg-areahead', foot); arrow('Previous category', 'M15 5l-7 7 7 7', -1);
   var bar = mk('div', 'isg-areabar', head); arrow('Next category', 'M9 5l7 7-7 7', 1);
   var dots = mk('div', 'isg-areadots', foot), side = mk('div', 'isg-areapages', foot), pages = []; dots.setAttribute('aria-hidden', 'true'); KINDS.forEach(function () { mk('i', '', dots); }); choices(bar);
   function arrow(say, d, by) {
@@ -788,27 +954,9 @@ function isgAreaMap(hm, d, back) {
   side.addEventListener('scroll', function () { if (!wide && side.clientWidth) follow(Math.max(0, Math.min(KINDS.length - 1, side.scrollLeft / step()))); clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / step()); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
   side.addEventListener('click', function (e) { if (e.target === side) choose(Math.max(0, Math.min(KINDS.length - 1, now + (e.clientX > innerWidth / 2 ? 1 : -1)))); });
   side.addEventListener('touchstart', function () { load(now + 1); load(now - 1); }, { passive: true });
-  /* what the site keeps fixed over the top and bottom of the screen: its header, and the Get in Touch bar */
-  function covered(top) {
-    var most = 0; [40, innerWidth / 2].forEach(function (x) {
-      document.elementsFromPoint(x, top ? 3 : innerHeight - 3).forEach(function (e) {
-        for (; e && e !== document.body && !hm.contains(e); e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) { [e].concat([].slice.call(e.querySelectorAll('img,a,div'), 0, 60)).forEach(function (c) { var q = c.getBoundingClientRect(), h = top ? q.bottom : innerHeight - q.top; if (q.width && q.height && h < innerHeight * .3) most = Math.max(most, h); }); }
-      });
-    }); return Math.round(most);
-  }
-  function fit(go) {
-    if (wide || !hm.classList.contains('isg-cmarea')) return; var row = hm.querySelector('.isg-wtabs'), top = covered(true) + (row && row.getBoundingClientRect().top >= hm.getBoundingClientRect().top ? 8 : 44);
-    hm.style.setProperty('--area-h', 'clamp(420px,calc(100svh - ' + (top + covered(false) + 8) + 'px),860px)');
-    var b = hm.getBoundingClientRect(), left = Math.round(b.left), right = Math.round(document.documentElement.clientWidth - b.right);
-    /* the cards run to both edges of the screen where the map fills its width */
-    foot.style.setProperty('--out', (Math.abs(left - right) < 6 && left > 0 && left < 60 ? left : 0) + 'px'); if (now > 0) side.scrollLeft = now * step(); follow(Math.max(0, now)); if (map) map.resize();
-    if (go !== true) return;
-    /* the page can still be settling and cut the first scroll short; one more try, unless a finger is already moving things */
-    var from = window.pageYOffset, hand = 0; function to() { window.scrollTo({ top: Math.max(0, hm.getBoundingClientRect().top + window.pageYOffset - top), behavior: calmMotion ? 'auto' : 'smooth' }); }
-    window.addEventListener('touchstart', function () { hand = 1; }, { passive: true, once: true });
-    to(); setTimeout(function () { if (!hand && !wide && hm.classList.contains('isg-cmarea') && Math.abs(window.pageYOffset - from) < 4) to(); }, 700);
-  }
+  /* a turned phone keeps its page */
   var turned = 0, was = innerWidth; window.addEventListener('resize', function () { if (innerWidth === was) return; was = innerWidth; clearTimeout(turned); turned = setTimeout(fit, 200); });
+  function fit() { if (wide || !shell.isConnected) return; side.scrollLeft = Math.max(0, now) * step(); follow(Math.max(0, now)); if (map) map.resize(); }
 
   /* any place, store or address, nearest drive first */
   function find(q) {
@@ -836,9 +984,9 @@ function isgAreaMap(hm, d, back) {
   }
   var seen = [];
   function frame(L) {
-    seen = L; if (!wide && map.getMaxBounds()) { map.setMaxBounds(null); map.setMinZoom(3); }
+    seen = L;
     var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
-    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 48, bottom: foot.offsetHeight + 26, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion || (d.veiled && d.veiled()) ? 0 : 700 });
+    var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 56, bottom: 34, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion || (wide ? d.veiled && d.veiled() : !shell.classList.contains('is-in')) ? 0 : 700 });
   }
   function paint(still) {
     if (!map) return;
@@ -846,7 +994,7 @@ function isgAreaMap(hm, d, back) {
     set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
     /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
     var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
-    if (!still && shown.length) { frame(near.length ? near : shown); if (d.drawn) { map.once('idle', d.drawn); map.triggerRepaint(); } }
+    if (!still && shown.length) { frame(near.length ? near : shown); if (wide ? d.drawn : drawn) { map.once('idle', wide ? d.drawn : drawn); map.triggerRepaint(); } }
   }
   function pin() {
     var c = document.createElement('canvas'), k = 3 * 1.25, g; c.width = Math.round(28 * k); c.height = Math.round(38 * k); g = c.getContext('2d');
@@ -874,28 +1022,29 @@ function isgAreaMap(hm, d, back) {
       m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; });
     });
   }
-  /* the page's own map is made inside the page's code; it answers a window resize, and that is where it can be picked up */
-  function own() {
-    if (!window.mapboxgl) return null;
-    var box = hm.classList.contains('mapboxgl-map') ? hm : hm.querySelector('.mapboxgl-map') || hm, got = null, P = mapboxgl.Map.prototype, was = P.resize;
-    P.resize = function () { if (this.getContainer() === box) got = this; return was.apply(this, arguments); };
-    window.dispatchEvent(new Event('resize')); P.resize = was; if (!got) return null;
-    /* the page's code fences its map to the community after the first move and whenever its outline or listings arrive; in Area Map the fence comes off again */
-    function free() { got.setMaxBounds(null); got.setMinZoom(3); }
-    got.on('moveend', function () { setTimeout(function () { if (wide || !hm.classList.contains('isg-cmarea') || !got.getMaxBounds()) return; free(); if (seen.length) frame(seen); }, 0); });
-    free(); return got;
-  }
   function full() {
     if (!window.mapboxgl || !window.ISG || !ISG.MAP_STYLE) return null; mapboxgl.accessToken = token;
-    var m = new mapboxgl.Map({ container: ui.map, style: ISG.MAP_STYLE, center: home, zoom: 9, projection: 'mercator', cooperativeGestures: true, pitchWithRotate: false, dragRotate: false });
-    m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right'); return m;
+    var m = new mapboxgl.Map({ container: wide ? ui.map : board, style: ISG.MAP_STYLE, center: home, zoom: 9, projection: 'mercator', cooperativeGestures: wide, pitchWithRotate: false, dragRotate: false, touchPitch: false });
+    if (wide) m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+    else { m.touchZoomRotate.disableRotation(); m.on('moveend', function (e) { if (moved && !wide) moved(!!e.originalEvent || strayed && !e.isgFit); strayed = !!e.originalEvent; }); }
+    return m;
   }
+  /* ---- a phone: in a full screen frame. on(b): the visitor has moved the map ---- */
+  var moved = null, strayed = false, slow = 0;
+  function drawn() { clearTimeout(slow); if (wide || !shell.isConnected || shell.classList.contains('is-in')) return; shell.classList.add('is-in'); }
+  function into(stage, on) {
+    wide = false; moved = on; strayed = false; shell.classList.remove('is-in', 'is-going'); stage.appendChild(shell); shell.offsetWidth; shell.classList.add('is-here'); ready(); fit();
+    /* it shows once its places are on it, or after a while without them */
+    clearTimeout(slow); slow = setTimeout(drawn, 1600); if (map && seen.length) { map.once('idle', drawn); map.triggerRepaint(); }
+  }
+  function hide(ms) { shell.style.setProperty('--fade', ms + 'ms'); shell.classList.add('is-going'); }
+  function out() { shell.remove(); shell.classList.remove('is-in', 'is-here', 'is-going'); moved = null; }
   function ready() {
     /* a layer can only be added once the style is in; asking the map whether it is ready also says no while tiles load */
     var id = wide ? 'full' : 'own', tries = 0; map = null;
     (function go() {
       if (id !== (wide ? 'full' : 'own')) return;
-      try { if (!maps[id]) maps[id] = wide ? full() : own(); if (!maps[id]) throw 0; layers(maps[id]); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; }
+      try { if (!maps[id]) maps[id] = full(); if (!maps[id]) throw 0; layers(maps[id]); } catch (e) { if (++tries < 80) setTimeout(go, 150); return; }
       map = maps[id]; el = map.getContainer(); map.resize(); paint();
     })();
     /* each size keeps lists of its own, so a turned tablet fills the one it now shows */
@@ -915,99 +1064,244 @@ function isgAreaMap(hm, d, back) {
   /* it grows out of the map's own place, and goes back into it */
   function seat() { var a = row.getBoundingClientRect(), b = hm.getBoundingClientRect(), h = ui.box.offsetHeight; return 'inset(' + [b.top - a.top, a.right - b.right, a.top + h - b.bottom, b.left - a.left].map(function (v) { return Math.max(0, Math.round(v)) + 'px'; }).join(' ') + ')'; }
   /* a row shorter than the panel grows with it, and the page below rides down and up instead of hopping; the panel keeps its full height meanwhile, so its map is sized once */
-  var rise = 0, held = 0, EASE = 'min-height .42s cubic-bezier(.3,.7,.2,1)';
+  var rise = 0, held = 0, EASE = 'min-height .56s cubic-bezier(.45,.05,.1,1)';
   function hold(yes) { ui.box.style.height = yes && rise ? row.clientHeight + 'px' : ''; ui.box.style.bottom = yes && rise ? 'auto' : ''; }
-  function open() {
+  /* large: the height of the page's own map when that is open across the top already; the panel then starts as tall as that and takes over from it */
+  var unfold = 0;
+  function open(large) {
     if (!ui) panel(); wide = true; if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
     /* where the page has its own two map buttons, they stay where they are: the names share their line and the map starts where the page's map starts */
     if (d.tabs) { var t = Math.round(hm.getBoundingClientRect().top - row.getBoundingClientRect().top) + (d.inset || 0); ui.box.style.setProperty('--top', (t >= 28 && t <= 70 ? t : 56) + 'px'); ui.box.style.setProperty('--keep', d.tabs.offsetWidth + 28 + 'px'); }
     var kid = hm; while (kid.parentElement && kid.parentElement !== row) kid = kid.parentElement; if (row.clientHeight - kid.offsetHeight < 2) row.style.justifyContent = 'flex-start'; /* the row centers its content: without this a short opening hops down when the row grows */
     if (d.ground) ui.box.style.setProperty('--ground', d.ground);
     row.style.transition = 'none'; row.style.minHeight = ''; var low = row.offsetHeight; row.style.minHeight = '600px'; rise = d.grow && !calmMotion ? Math.max(0, row.offsetHeight - low) : 0;
-    ui.box.classList.add('is-on'); hold(true); ui.box.style.transition = 'none'; ui.box.style.clipPath = seat(); ui.box.offsetWidth;
-    if (rise) { row.style.minHeight = 600 - rise + 'px'; row.offsetHeight; row.style.transition = EASE; row.style.minHeight = '600px'; clearTimeout(held); held = setTimeout(function () { if (wide) hold(false); }, 460); }
-    ui.box.style.transition = ''; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); ready(); ui.x.focus({ preventScroll: true });
+    var midway = ui.box.classList.contains('is-on'); ui.box.classList.add('is-on'); hold(true);
+    if (!midway) { ui.box.style.transition = 'none'; ui.box.style.clipPath = large ? 'inset(0px 0px ' + Math.max(0, Math.round(ui.box.offsetHeight - large)) + 'px -20px)' : seat(); ui.box.offsetWidth; ui.box.style.transition = ''; }
+    if (rise && !midway) { row.style.minHeight = 600 - rise + 'px'; row.offsetHeight; row.style.transition = EASE; row.style.minHeight = '600px'; clearTimeout(held); held = setTimeout(function () { if (wide) hold(false); }, 600); }
+    clearTimeout(unfold); unfold = setTimeout(function () { if (!wide) return; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); }, midway ? 0 : d.fade || 0); ready(); ui.x.focus({ preventScroll: true });
   }
   function close(now) {
-    if (!wide) return; wide = false; map = null; var quick = calmMotion || now === true, wait = d.tabs && !quick ? 200 : 0; ui.box.classList.remove('is-open'); back();
-    /* with the page's own buttons the page's map comes back first, then the panel draws in behind it */
+    if (!wide) return; wide = false; map = null; clearTimeout(unfold); var quick = calmMotion || now === true, wait = d.tabs && !quick ? 160 : 0; ui.box.classList.remove('is-open'); back();
+    /* with the page's own buttons the area map fades to the plain ground first, then the plain panel draws in */
     function shrink() { if (wide) return; if (rise && !quick) { hold(true); ui.box.style.clipPath = seat(); row.style.transition = EASE; row.style.minHeight = 600 - rise + 'px'; } else ui.box.style.clipPath = seat(); } if (wait) setTimeout(shrink, wait); else shrink();
-    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.transition = row.style.minHeight = row.style.justifyContent = ''; hold(false); if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
+    /* the page's own map stands over the panel's last few pixels, so it can start to come back while they settle */
+    if (d.near && !quick) setTimeout(function () { if (!wide) d.near(); }, wait + 400);
+    setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.transition = row.style.minHeight = row.style.justifyContent = ''; hold(false); if (d.gone) d.gone(); }, quick ? 0 : wait + 580);
   }
   var big = matchMedia('(min-width: 992px)'); (big.addEventListener ? big.addEventListener('change', flip) : big.addListener(flip));
-  function flip() { if (wide && !big.matches) close(true); else if (big.matches && hm.classList.contains('isg-cmarea')) back(); }
+  function flip() { if (wide && !big.matches) close(true); }
   return {
-    /* true when it opened over the row, so the lots stay where they are underneath */
-    open: function () { if (big.matches) { open(); return true; } wide = false; hm.classList.add('isg-cmarea'); ready(); fit(true); return false; },
+    /* a computer: across the row, over the text */
+    open: function (large) { open(large); },
+    into: into, hide: hide, out: out, reset: function () { if (map && seen.length) { if (moved) moved(false); strayed = false; frame(seen); } },
     close: function () { close(); }
   };
 }
-/* The one switch between a page's own map and its Area Map, for lake and subdivision pages alike. The look and timing are the lake pages'
-   (Alex 2026-12-23: "again why is this not 1:1 with lake map/area map?"), so change them here and nowhere else.
-   The page's map is never cut away: it lies over the area map until that one has drawn, then one fades into the other, and back before
-   the area map closes. The two words never move; one line glides from word to word.
+/* The one switch between a page's own map and its Area Map, for lake and subdivision pages alike, so change the look and timing here and nowhere else.
+   On a computer (Alex 2026-12-24: "can we begin by fading to or from eeeeee so the map element doesnt hand out off to the side while the rest shirinks and grows?"):
+   the open map first fades to its plain ground, the plain sheet then grows or shrinks by itself, and the other map fades in as the sheet settles. The steps run into
+   each other with no pause between them, and the page's words step out before the sheet passes over them. No map is in view while a size visibly changes. On a phone the Area Map only exists full screen.
+   The two words never move; one line glides from word to word.
    o: hm the map's box, row the row it opens across, tabs and on the two words, area what isgAreaMap needs, and what differs by page:
-   ground (the color the page's map stands on), grow (ease the page below down when the row is short), marks (false when the page marks its own words on phones),
-   enter and leave (what else a phone page does when the area map comes and when it has gone) */
+   face (the element whose contents are the page's map; it carries the ground color itself), large (gives the page's map grown over the top, once there is one: see isgLakeBig),
+   ground (the color the page's map stands on), grow (ease the page below down when the row is short), title (the place, for the full screen bar),
+   full (a phone: opens the Area Map inside the page's own full screen map; false when that is not ready), page (a phone: opens that map from the Area Map's own full screen; false while it is not ready) */
+/* the shared top bar (src/map-bar), fetched from beside this file the first time a phone needs it */
+var isgBarFrom = (document.currentScript && document.currentScript.src) || '';
+function isgBarFile() {
+  if (window.isgMapBar || document.getElementById('isg-lbbar')) return;
+  var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgBarFrom.replace(/[^/]*$/, 'isg-mapbar-7a8ac85a.js'); document.head.appendChild(f);
+}
 function isgMapSwitch(o) {
   var hm = o.hm, row = o.row, tabs = o.tabs, on = o.on, big = matchMedia('(min-width: 992px)'), turn = 0, since = 0, ripe = null, me = {};
   function mark(i) { [].forEach.call(on, function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); slide(); }
   function slide() { var b = tabs.querySelector('.is-on') || on[0]; if (!b.offsetWidth) return; tabs.style.setProperty('--x', b.offsetLeft + 'px'); tabs.style.setProperty('--w', b.offsetWidth + 'px'); tabs.classList.add('is-slide'); }
-  /* the page's map goes out and the whole area map comes in together, never one half beside the other */
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, face = o.face || hm, FADE = calm ? 0 : 160, GROW = calm ? 0 : 560, NEAR = calm ? 0 : 400, late = 0, large = null, back = -1;
   function swap(out) { hm.classList.toggle('is-thin', out); row.classList.toggle('is-area', out); }
+  /* everything else that stands in the row */
+  function words(out) {
+    for (var n = hm; n && n !== row; n = n.parentElement) [].forEach.call(n.parentElement.children, function (k) {
+      if (k === n || k.contains(tabs) || k.localName === 'style' || /(^| )isg-(amap|lb)/.test(k.className)) return;
+      k.classList.add('isg-mwords'); k.classList.toggle('is-out', out);
+    });
+  }
   function thin(t) { if (t === turn) swap(true); }
-  function veil() { var t = ++turn; since = Date.now(); ripe = null; swap(false); hm.classList.remove('is-back'); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, 1400); }
-  function drawn() { if (ripe === turn || !hm.classList.contains('is-veil')) return; var t = ripe = turn; setTimeout(function () { thin(t); }, Math.max(0, 480 - (Date.now() - since))); }
-  function bare() { turn++; swap(false); hm.classList.remove('is-veil', 'is-back'); tabs.classList.remove('is-over'); }
-  function out() { hm.classList.remove('isg-cmarea'); if (o.leave) o.leave(); bare(); }
-  var area = isgAreaMap(hm, Object.assign({ tabs: tabs, ground: o.ground, grow: o.grow, drawn: drawn, gone: bare, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } }, o.area),
-    function () { if (hm.classList.contains('isg-cmarea')) { mark(0); return out(); } turn++; swap(false); mark(0); on[0].focus({ preventScroll: true }); });
+  function flat(yes) { face.classList.add('isg-mease'); face.classList.toggle('isg-mflat', yes); }
+  function veil() { var t = ++turn; clearTimeout(late); since = Date.now(); ripe = null; swap(false); hm.classList.remove('is-back'); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, 1600); }
+  function drawn() { if (ripe === turn || !hm.classList.contains('is-veil')) return; var t = ripe = turn; setTimeout(function () { thin(t); }, Math.max(0, (FADE + NEAR) - (Date.now() - since))); }
+  function bare() { turn++; words(false); swap(false); hm.classList.remove('is-veil', 'is-back', 'is-gone'); face.classList.remove('isg-mease', 'isg-mflat'); tabs.classList.remove('is-over'); }
+  /* the panel is back on the map's own place, plain on plain: the page's map takes over there and fades in */
+  function home() {
+    if (back === turn) return;
+    if (!hm.classList.contains('is-gone') && !face.classList.contains('isg-mflat')) return bare();
+    var t = back = ++turn; hm.classList.remove('is-gone'); face.offsetWidth; flat(false); late = setTimeout(function () { if (t === turn) bare(); }, calm ? 0 : 420);
+  }
+  var area = isgAreaMap(hm, Object.assign({ tabs: tabs, ground: o.ground, grow: o.grow, drawn: drawn, gone: home, fade: FADE, veiled: function () { return hm.classList.contains('is-veil') && !hm.classList.contains('is-thin'); } }, o.area, { near: home /* last: a community's own data also has a "near", its neighbors' lots */ }),
+    function () { turn++; if (large) large.finish(); swap(false); words(false); mark(0); on[0].focus({ preventScroll: true }); });
   on[1].addEventListener('click', function (e) {
-    /* on a computer it opens across the row and the page's map stays where it is; on a phone the two trade places in one box */
-    if (big.matches) { e.stopImmediatePropagation(); if (on[1].classList.contains('is-on')) return; veil(); area.open(); mark(1); }
-    else if (!hm.classList.contains('isg-cmarea')) { veil(); var t = turn; if (o.marks !== false) mark(1); setTimeout(function () { if (t !== turn) return; if (o.enter) o.enter(); area.open(); slide(); }, 60); }
+    /* on a computer it opens across the row; on a phone it is always full screen (Alex 2026-12-25), in the page's own full screen map where that is ready (o.full), else in one of its own */
+    if (big.matches) {
+      e.stopImmediatePropagation(); if (on[1].classList.contains('is-on')) return; veil(); flat(true); words(true); mark(1);
+      var t = turn, tall = (large = o.large && o.large()) && large.open();
+      area.open(tall);
+      if (tall) large.leave(FADE, GROW, function () { if (t === turn) hm.classList.add('is-gone'); });
+      else setTimeout(function () { if (t === turn) hm.classList.add('is-gone'); }, FADE + 70);
+    }
+    else { e.stopImmediatePropagation(); if (!o.full || !o.full()) alone(); }
   }, true);
-  on[0].addEventListener('click', function () {
-    area.close(); if (big.matches) return;
-    if (!hm.classList.contains('isg-cmarea')) { if (o.marks !== false && hm.classList.contains('is-veil')) { mark(0); bare(); } return; }
-    var t = ++turn; if (o.marks !== false) mark(0); hm.classList.add('is-veil', 'is-thin', 'is-back'); hm.offsetWidth; hm.classList.remove('is-thin'); setTimeout(slide, 0);
-    setTimeout(function () { hm.classList.remove('is-back'); if (t === turn) out(); }, 260);
-  });
+  on[0].addEventListener('click', function () { area.close(); });
+  /* the Area Map in a full screen of its own */
+  var layer = null, said = false;
+  function alone() {
+    if (layer) return; if (!window.isgMapBar) { isgBarFile(); if (!alone.n) alone.n = 100; if (--alone.n) setTimeout(alone, 60); return; } alone.n = 0;
+    layer = document.createElement('div'); layer.className = 'isg-sec isg-areafull'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Area map of ' + o.title);
+    document.body.appendChild(layer); var stage = document.createElement('div'); stage.className = 'isg-areafull__map';
+    var bar = window.isgMapBar(layer, { title: o.title, reset: area.reset, close: function () { shut(); }, cur: 'area', modes: [['page', on[0].textContent.trim()], ['area', on[1].textContent.trim()]],
+      go: function (k) { if (k === 'page') { shut(); if (o.page) onward(); } } });
+    layer.appendChild(stage); document.documentElement.classList.add('isg-mapfs'); history.pushState({ isgMap: 1 }, ''); said = true;
+    layer.addEventListener('touchmove', function (e) { if (e.cancelable && !e.target.closest('.isg-areafs')) e.preventDefault(); }, { passive: false });
+    area.into(stage, function (b) { bar.moved(b); }); if (!calm) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease' });
+  }
+  /* on to the page's own map, full screen too: once this one's step back is done, or that step would close the new one; the map may still be getting ready */
+  function onward() {
+    var n = 0, off = false; function go() { if (off) return; off = true; window.removeEventListener('popstate', go); setTimeout(look, 0); }
+    function look() { if (layer || big.matches || o.page() || n++ > 40) return; setTimeout(look, 100); }
+    window.addEventListener('popstate', go); setTimeout(go, 350);
+  }
+  function shut() {
+    if (!layer) return; var l = layer; layer = null; if (said) { said = false; history.back(); }
+    document.documentElement.classList.remove('isg-mapfs'); l.style.pointerEvents = 'none'; function end() { if (!layer) area.out(); l.remove(); }
+    if (calm) return end(); l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', fill: 'both' }); setTimeout(end, 270);
+  }
+  window.addEventListener('popstate', function () { if (layer) { said = false; shut(); } }); big.addEventListener('change', function () { shut(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
   slide(); if (window.ResizeObserver) new ResizeObserver(slide).observe(tabs);
-  me.slide = slide; me.mark = mark; return me;
+  me.slide = slide; me.mark = mark; me.area = area; return me;
 }
-
 /* Subdivision lots, full screen: in place on a computer, the whole screen on a phone or tablet (Alex 2026-12-25: "let all clickable maps go fullscreen like this";
    "The rules for a community and the rules for a lake map should be basically identical when it comes to their display"). The page's own lot map is moved
-   into the large frame and back: src/map-bar holds the frame, its motion, the corner button and the top line. */
-function isgCommunityFull(host, hm, map, d, tabs) {
-  var K = window.isgMapDesk, box = null, spot = null, bar = null;
-  if (!K) { if (!isgCommunityFull.wait) { isgCommunityFull.wait = 1; window.addEventListener('isg-mapdesk', function () { isgCommunityFull(host, hm, map, d, tabs); }); } return; }
-  if (host.querySelector('.isg-mgo')) return;
-  function home() { if (!box) return; document.documentElement.classList.remove('isg-mapfs'); box.removeEventListener('wheel', wheel); spot.replaceWith(host); map.pick(null); map.size(); box.remove(); box = spot = null; window.removeEventListener('popstate', bye); window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); }
+   into the large frame and back: src/map-bar holds the frame, its motion, the corner button and the top line. As on the lake maps the homes and their filters
+   (src/list-controls) stand on the large lot map, never on the Area Map, and on a phone the Area Map takes the lot map's place under the same bar.
+   store: the homes, null for a place with no search of its own; A: the page's Area Map (area-map.js). Gives back { area() } for a press on Area Map on a phone's page */
+function isgCommunityFull(host, hm, map, d, tabs, store, A) {
+  var K = window.isgMapDesk, box = null, st = null, spot = null, bar = null, lists = null, face = 'lots', ground = null, flip = 0, FADE = 160, me = { area: function () { return false; }, lots: function () { return false; } }, hand = null;
+  function set() { K = window.isgMapDesk; if (host.querySelector('.isg-mgo')) return; hand = phones(); K.button(host, 'Full screen', function () { if (K.can()) grow(); else hand.open(); }); me.area = function () { return !K.can() && hand.open(true); }; me.lots = function () { return !K.can() && hand.open(); }; }
+  function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate; }
+  /* what both large maps put away on leaving */
+  function small() { flip++; if (face === 'area') A.out(); face = 'lots'; ground = lists = null; if (store) store.changed = function () {}; map.large(null); }
+  function home() {
+    if (!box) return; small();
+    box.removeEventListener('wheel', wheel); spot.replaceWith(host); map.pick(null); map.size(); map.sift(); box.remove(); box = spot = st = null;
+    window.removeEventListener('popstate', bye); window.removeEventListener('resize', fit); document.removeEventListener('keydown', key);
+  }
   function bye() { if (box) K.leave(box, home); }
   function close() { if (!box) return; if (history.state && history.state.isgMap) { history.back(); setTimeout(bye, 250); } else bye(); }
   function key(e) { if (e.key === 'Escape') close(); }
-  function fit() { if (box && !K.fit(box)) { home(); K.drop(); } }
-  function wheel(e) { if (e.target.closest('.isg-cm__card')) return; e.preventDefault(); var r = host.getBoundingClientRect(), n = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); map.zoom(Math.exp(-Math.max(-240, Math.min(240, n)) * (e.ctrlKey ? .01 : .0022)), e.clientX - r.left, e.clientY - r.top); }
+  function fit() { if (box && !K.fit(box)) { home(); K.drop(); } else if (box) room(); }
+  function room() { if (st) st.style.setProperty('--lc-room', st.clientHeight + 'px'); }
+  function wheel(e) { if (e.target.closest('.isg-cm__card,.isg-lc,.isg-areafs')) return; e.preventDefault(); var r = host.getBoundingClientRect(), n = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); map.zoom(Math.exp(-Math.max(-240, Math.min(240, n)) * (e.ctrlKey ? .01 : .0022)), e.clientX - r.left, e.clientY - r.top); }
+  /* the homes and their filters, along the bottom on a phone, in the lower left corner on a computer */
+  function controls(phone) {
+    if (!store) return;
+    lists = isgListControls(phone ? box : st, store, { desk: !phone, name: d.name, pick: function (l) { map.find(l); }, moved: function () { map.shut(); } });
+    if (phone) st.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + ' + lists.el.offsetHeight + 'px)'; room();
+    map.large({ pass: store.pass, corner: phone ? null : [300, 42], opened: function () { lists.close(); }, floor: function () { return host.clientHeight - (phone ? lists.high() : 0); } });
+    store.changed = function () { if (box) map.sift(); };
+  }
+  /* the same fades as on the lake maps (src/depth/lake-big.js) */
+  function fadeTo(e, v, ms) { var from = getComputedStyle(e).opacity; e.style.opacity = v; if (!calm() && ms) e.animate([{ opacity: from }, { opacity: v }], { duration: ms, easing: 'ease' }); }
+  function toArea(now) {
+    if (!box || face === 'area') return; var t = ++flip; face = 'area'; bar.mark('area', now); bar.moved(false); map.shut(); if (lists) { lists.close(); lists.el.inert = true; }
+    if (!ground) { ground = document.createElement('div'); ground.className = 'isg-lbfs__area'; ground.style.top = bar.el.offsetHeight + 'px'; ground.style.opacity = 0; box.appendChild(ground); }
+    fadeTo(ground, 1, now ? 0 : FADE); setTimeout(function () { if (t === flip && box) A.into(ground, function (b) { if (bar && face === 'area') bar.moved(b); }); }, now || calm() ? 0 : FADE);
+  }
+  function toLots() {
+    if (!box || face !== 'area') return; var t = ++flip; face = 'lots'; bar.mark('lots'); bar.moved(true); if (lists) lists.el.inert = false; A.hide(calm() ? 0 : FADE);
+    setTimeout(function () { if (t !== flip || !box) return; A.out(); fadeTo(ground, 0, 420); setTimeout(function () { if (t === flip && ground) { ground.remove(); ground = null; } }, calm() ? 0 : 430); }, calm() ? 0 : FADE);
+  }
+  /* on a computer the Area Map opens across the page's row instead */
+  function across() { var step = history.state && history.state.isgMap; K.swap(box, function () { home(); tabs.querySelectorAll('button')[1].click(); return function () { return hm.classList.contains('is-thin'); }; }); if (step) history.back(); }
   function grow() {
-    K.open({ names: true, phone: true, host: hm, row: hm.closest('.cbl__row') || hm.parentNode, start: function () {
-      box = document.createElement('div'); box.className = 'cmf is-on is-alone'; document.body.appendChild(box); K.seat(box, close); if (box.classList.contains('is-phone')) document.documentElement.classList.add('isg-mapfs');
-      bar = window.isgMapBar(box, { title: d.name, reset: function () { map.home(); }, close: close, modes: [['lots', 'Community Map'], ['area', 'Area Map']], cur: 'lots', go: function (w) {
-        if (w !== 'area' || !box) return; var step = history.state && history.state.isgMap; K.swap(box, function () { home(); tabs.querySelectorAll('button')[1].click(); return function () { return hm.classList.contains('is-thin'); }; }); if (step) history.back(); } });
-      var st = document.createElement('div'); st.className = 'cmf__st'; box.appendChild(st); spot = document.createElement('div'); spot.className = 'isg-cmspot'; host.replaceWith(spot); st.appendChild(host);
+    K.open({ names: true, host: hm, row: hm.closest('.cbl__row') || hm.parentNode, start: function () {
+      box = document.createElement('div'); box.className = 'cmf isg-sec is-on is-alone'; document.body.appendChild(box); K.seat(box, close);
+      bar = window.isgMapBar(box, { title: d.name, reset: function () { map.home(); }, close: close, modes: [['lots', 'Community Map'], ['area', 'Area Map']], cur: 'lots', go: function (w) { if (box && w === 'area') across(); } });
+      st = document.createElement('div'); st.className = 'cmf__st'; box.appendChild(st); spot = document.createElement('div'); spot.className = 'isg-cmspot'; host.replaceWith(spot); st.appendChild(host);
       var zm = document.createElement('div'); zm.className = 'cmf__zm'; st.appendChild(zm);
       [['Zoom in', 'M12 5v14M5 12h14', 1.8], ['Zoom out', 'M5 12h14', 1 / 1.8]].forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.title = q[0]; b.setAttribute('aria-label', q[0]); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + q[1] + '"/></svg>'; b.addEventListener('click', function () { map.zoom(q[2]); }); zm.appendChild(b); });
-      map.size(); bar.moved && bar.moved(true); box.addEventListener('wheel', wheel, { passive: false });
+      controls(false); map.size(); map.sift(); bar.moved(true); box.addEventListener('wheel', wheel, { passive: false });
       history.pushState({ isgMap: 1 }, ''); window.addEventListener('popstate', bye); window.addEventListener('resize', fit); document.addEventListener('keydown', key);
     } });
   }
-  K.button(host, 'Full screen', grow);
+
+  /* PHONES AND TABLETS. The map grows from its place on the page to the whole screen in one glide and back, with the lake maps' own times (src/depth/lake-big.js).
+     Built in "Speed up page loading site-wide"; the look of the box is src/map-bar. open(true) opens it with the Area Map in front, which simply fades in */
+  function phones() {
+    var LONG = 460, EASE = 'cubic-bezier(.3,.7,.2,1)', back = null, gap = null, was = null, busy = false, queued = false, step = false;
+    /* where the drawing stands in its box: across, down, size */
+    function pose() { var m = host.querySelector('.isg-cm__svg > g').transform.baseVal.consolidate().matrix; return [m.e, m.f, m.a]; }
+    function rect() { var a = gap.getBoundingClientRect(), b = st.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height, W: b.width, H: b.height }; }
+    /* the large drawing laid over the small one, and cut to the small one's box */
+    function over(r) { var n = pose(), k = was.p[2] / n[2]; return { move: 'translate(' + (r.x + was.p[0] - n[0] * k).toFixed(2) + 'px,' + (r.y + was.p[1] - n[1] * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')',
+      cut: 'inset(' + [r.y, r.W - r.x - r.w, r.H - r.y - r.h, r.x].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ') + ')' }; }
+    function glide(out, then) {
+      if (calm()) return then();
+      busy = true; var o = over(rect()), far = out && Math.abs(was.p[2] / pose()[2] - 1) > .2, how = { duration: LONG, easing: EASE, fill: 'both' }, runs = [], end = false;
+      function run(e, f, h) { if (e) runs.push(e.animate(out ? f.slice().reverse() : f, h || how)); }
+      [].forEach.call(host.querySelectorAll('.isg-cm__svg, .isg-cm__pins'), function (e) { e.style.transformOrigin = '0 0'; e.style.overflow = 'visible'; run(e, [{ transform: o.move }, { transform: 'none' }]); });
+      run(host, [{ clipPath: o.cut }, { clipPath: 'inset(0px 0px 0px 0px)' }]);
+      run(back, [{ opacity: 0 }, { opacity: 1 }], { duration: out ? LONG : 260, easing: 'ease', fill: 'both' });
+      if (lists) run(lists.el, [{ opacity: 0 }, { opacity: 1 }], { duration: out ? 160 : 260, easing: 'ease', fill: 'both' });
+      /* (overflow: what a zoomed in map has off its edges is there again as it shrinks) the names are laid out anew for the large map: they come in as it settles, and step out first on the way back */
+      [].forEach.call(host.querySelectorAll('.isg-cm__tags, .isg-cm__card' + (far ? ', .isg-cm__pins' : '')), function (e) { run(e, [{ opacity: 0 }, { opacity: 1 }], out ? { duration: 140, easing: 'ease', fill: 'both' } : { duration: 260, delay: 180, easing: 'ease', fill: 'both' }); });
+      function done() { if (end) return; end = true; busy = false; then(); runs.forEach(function (a) { a.cancel(); }); [].forEach.call(host.querySelectorAll('.isg-cm__svg, .isg-cm__pins'), function (e) { e.style.overflow = ''; }); }
+      runs[0].onfinish = done; setTimeout(done, LONG + 400);
+    }
+    function top() { st.style.top = bar.el.offsetHeight + 'px'; if (ground) ground.style.top = bar.el.offsetHeight + 'px'; if (lists) st.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + ' + lists.el.offsetHeight + 'px)'; room(); }
+    function open(area) {
+      if (box || !window.isgMapBar || hm.classList.contains('is-veil') || !hm.classList.contains('isg-cmon')) return false;
+      map.pick(null); map.size(); was = { p: pose(), across: hm.clientWidth };
+      box = document.createElement('div'); box.className = 'cmf isg-sec is-on is-phone'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Map of ' + d.name);
+      back = document.createElement('div'); back.className = 'cmf__bg'; st = document.createElement('div'); st.className = 'cmf__st'; box.appendChild(back); box.appendChild(st); document.body.appendChild(box);
+      bar = window.isgMapBar(back, { title: d.name, reset: function () { if (face === 'area') A.reset(); else map.home(); }, close: close, modes: [['lots', 'Community Map'], ['area', 'Area Map']], cur: 'lots', go: function (w) { if (!box || busy) return; if (w === 'area') toArea(); else toLots(); } });
+      gap = document.createElement('div'); gap.className = 'isg-cmspot'; gap.style.cssText = 'position:absolute;left:' + host.offsetLeft + 'px;top:' + host.offsetTop + 'px;width:' + host.offsetWidth + 'px;height:' + host.offsetHeight + 'px';
+      host.replaceWith(gap); st.appendChild(host); document.documentElement.classList.add('isg-mapfs'); controls(true); top(); map.size(); map.sift(); bar.moved(true);
+      ['touchmove', 'wheel'].forEach(function (n) { box.addEventListener(n, function (e) { if (e.cancelable && !e.target.closest('.isg-cm__past,.isg-lc,.isg-areafs')) e.preventDefault(); }, { passive: false }); });
+      history.pushState({ isgMap: 1 }, ''); step = true; window.addEventListener('popstate', pop); window.addEventListener('resize', turn); document.addEventListener('keydown', esc);
+      if (area) { toArea(true); fade(false); } else glide(false, function () { if (queued) { queued = false; setTimeout(close, 0); } });
+      return true;
+    }
+    /* the whole screen at once: the way in and out with the Area Map in front */
+    function fade(out, then) { if (calm()) return then && then(); box.animate([{ opacity: out ? 1 : 0 }, { opacity: out ? 0 : 1 }], { duration: 260, easing: 'ease', fill: out ? 'both' : 'none' }); if (then) { busy = true; setTimeout(function () { busy = false; then(); }, 260); } }
+    function home() {
+      if (!box) return; var leave = step; step = busy = queued = false; small();
+      window.removeEventListener('popstate', pop); window.removeEventListener('resize', turn); document.removeEventListener('keydown', esc);
+      gap.replaceWith(host); document.documentElement.classList.remove('isg-mapfs'); map.pick(null); map.size(); map.sift(); box.remove(); box = st = back = gap = bar = null;
+      if (leave) history.back();
+    }
+    function close() {
+      if (!box) return; if (busy) { queued = true; return; }
+      if (step) { step = false; history.back(); } map.shut(); if (lists) lists.close();
+      if (face === 'area') return fade(true, home);
+      /* turned since it was opened: the small map is laid out for another width, so there is nothing to glide to */
+      if (Math.abs(hm.clientWidth - was.across) > 2) return home();
+      /* the small map's own prices, for the way back */
+      if (store) store.changed = function () {}; map.large(null); map.sift();
+      /* zoomed in, the prices would shrink to specks: they step out with the names and come back with them */
+      var far = Math.abs(was.p[2] / pose()[2] - 1) > .2;
+      glide(true, function () { home(); if (!calm()) { [].forEach.call(host.querySelectorAll('.isg-cm__tags' + (far ? ', .isg-cm__pins' : '')), function (e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }); } });
+    }
+    function pop() { step = false; close(); }
+    function turn() { if (!box) return; if (K.can()) return home(); top(); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    return { open: open };
+  }
+  if (K) set(); else { window.addEventListener('isg-mapdesk', set, { once: true }); if (matchMedia('(hover: none), (any-pointer: coarse), (max-width: 991px)').matches) isgBarFile(); }
   /* a finger's tap on the small map opens it large, as on a lake map; a price keeps its own card and link */
   host.addEventListener('click', function (e) {
-    if (box || K.can() || e.target.closest('a,button,.isg-cm__pop,.isg-cm__card')) return;
-    e.preventDefault(); e.stopPropagation(); grow();
+    if (!hand || box || K.can() || e.target.closest('a,button,.isg-cm__pop,.isg-cm__card')) return;
+    e.preventDefault(); e.stopPropagation(); hand.open();
   }, true);
+  return me;
 }
 /* Subdivision pages: the hero map gets two views, Community Map (the lots) and Area Map (the page's own Mapbox map).
    PAGES names the pages that have a lot file in community/. LIVE names the ones visitors see; the rest show only in browsers
@@ -1055,19 +1349,18 @@ function isgCommunityFull(host, hm, map, d, tabs) {
     return { boxes: out.concat(count).slice(0, 6), note: (n ? 'Sales in the last 5 years, from state transfer records and the MLS.' : '') + (count.length ? (n ? ' ' : '') + 'Property counts from county records.' : '') };
   }
 
+  /* the homes and their filters are the lake maps' own (src/list-controls) */
+  var store = null;
   function listings() {
     var place = ((window.ISG && ISG.PLACES) || {})[here + '/'];
     if (!place || !place.ring) return Promise.resolve([]);
-    var q = '&condition=' + encodeURIComponent(JSON.stringify({ location: { mapPath: place.ring } })) + '&pageSize=100&page=1&currPage=1&listingSort=RELEVANCE&timezone=GMT-0500&listingType=';
-    return Promise.all(['all-listing', 'sold-listing'].map(function (t) {
-      return fetch('/wp-admin/admin-ajax.php?action=lofty_idx_api&path=/search/realTimeListings' + q + t).then(function (r) { return r.json(); }).then(function (r) { var d = r.data || r; return (d.data || d).listings || []; }).catch(function () { return []; });
-    })).then(function (a) { return a[0].concat(a[1]); });
+    store = isgHomeStore({ location: { mapPath: place.ring } }); return store.load();
   }
 
   function build(d, hm) {
     var st = document.createElement('style'); st.id = 'isg-community-css'; st.textContent = CSS; document.head.appendChild(st);
     /* a section, because the page stays hidden until its sections, headings and images hold still */
-    var host = document.createElement('section'); host.className = 'isg-cmhost'; hm.appendChild(host);
+    var grown = null, host = document.createElement('section'); host.className = 'isg-cmhost'; hm.appendChild(host);
     var tabs = document.createElement('div'); tabs.className = 'isg-wtabs isg-cmtabs is-slide'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Map view');
     var bare = !hm.classList.contains('isg-heromap'), row = hm.closest('.cbl__row') || hm.parentNode;
     /* the live map's pins and key sit above anything laid over them, so they are out of sight while the lots show */
@@ -1077,6 +1370,7 @@ function isgCommunityFull(host, hm, map, d, tabs) {
     });
     /* the switch itself is the lake pages' own, one file for both: map-switch.js */
     var turn = isgMapSwitch({
+      title: d.name, full: function () { return !!grown && grown.area(); }, page: function () { return !!grown && grown.lots(); },
       hm: hm, row: row, tabs: tabs, on: on, ground: '#fff', grow: 1, area: Object.assign({}, d, { inset: bare ? 28 : 0, town: here.split('/')[2] }),
       enter: function () { host.style.height = host.offsetHeight + 'px'; host.style.bottom = 'auto'; hm.classList.remove('isg-cmon'); }, // the box grows for the lists; the lots keep their size
       leave: function () { host.style.height = host.style.bottom = ''; hm.classList.add('isg-cmon'); if (window.ISG_COMMUNITY) ISG_COMMUNITY.size(); }
@@ -1091,7 +1385,10 @@ function isgCommunityFull(host, hm, map, d, tabs) {
     new MutationObserver(seat).observe(hm.parentNode, { childList: true });
     hm.classList.add('isg-cmon'); turn.mark(0);
     /* the aerial comes in whole, then the map opens on it; without it the flat drawing stands in */
-    var feed = listings(), go = function () { var map = window.ISG_COMMUNITY = isgCommunityMap(host, d, feed, sold); isgCommunityFull(host, hm, map, d, tabs); map.ready.then(function () { tell(numbers(d, map)); }, function () { tell(null); }); }; facts(d);
+    var feed = listings(), go = function () { var map = window.ISG_COMMUNITY = isgCommunityMap(host, d, feed, sold); 
+      /* only homes on one of the lots drawn here are listed and counted */
+      if (store) { var got = map.ready.then(function () { store.keep(map.has); return store.all; }); store.load = function () { return got; }; }
+      grown = isgCommunityFull(host, hm, map, d, tabs, store, turn.area); map.ready.then(function () { tell(numbers(d, map)); }, function () { tell(null); }); }; facts(d);
     go();
   }
   /* the server can keep an old copy of a town's page list that has no photo for a new community; its card then gets the photo here */
