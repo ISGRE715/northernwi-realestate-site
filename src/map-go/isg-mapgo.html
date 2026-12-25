@@ -22,7 +22,8 @@
    Without a still the page's own header shows. The page's hold on everything until its text is fitted (isg-pf) is lifted; the frame covers the rest */
 html.isg-pf.isg-mgdesk body,html.isg-pfo.isg-mgdesk body{opacity:1!important;transition:none!important;}
 html.isg-mgdesk header.page-header{opacity:1!important;transition:none!important;animation:none!important;}
-html.isg-mgdesk.isg-mghead header.page-header{opacity:0!important;}
+html.isg-mgdesk.isg-mghead header.page-header,html.isg-mghead .mdp-readabler-trigger-button-box{opacity:0!important;transition:none!important;animation:none!important;}
+html.isg-mgdesk .mdp-readabler-trigger-button-box{transition:none!important;animation:none!important;}
 .isg-mg__h{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;}
 .isg-mg__h>*{position:absolute;display:block;margin:0;padding:0;max-width:none;white-space:pre;}
 /* the map takes the focus as it opens; with no mouse press on this page yet the browser would draw its keyboard ring around it */
@@ -90,13 +91,13 @@ function rect(b){
   var r,top;
   if(b.classList.contains('cmf')){r=b.getBoundingClientRect();top=parseFloat(b.style.getPropertyValue('--bar'))||38;return [r.left,r.top+top,r.width,r.height-top,top].map(Math.round)}
   r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height,30].map(Math.round)}
-/* the header as it stands now, element by element: boxes, pictures, words */
+/* the header and the accessibility button as they stand now, element by element: boxes, pictures, words */
 function still0(){
   var h=D.querySelector('header.page-header'),out='';if(!h||!h.checkVisibility){return ''}
   function at(q,css,inner,tag){out+='<'+(tag||'div')+' style="left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px;'+css.split('"').join('&quot;')+'"'+(tag?inner+'>':'>'+inner+'</div>')}
-  [].forEach.call(h.querySelectorAll('*'),function(e){
+  [].forEach.call(D.querySelectorAll('header.page-header *,.mdp-readabler-trigger-button-box *'),function(e){
     if(e.ownerSVGElement||!e.checkVisibility({opacityProperty:true,visibilityProperty:true})){return}
-    var q=e.getBoundingClientRect(),c=getComputedStyle(e),bg='';if(!q.width||q.left>=W.innerWidth||q.right<=0||q.top>200){return}
+    var q=e.getBoundingClientRect(),c=getComputedStyle(e),bg='';if(!q.width||q.left>=W.innerWidth||q.right<=0||h.contains(e)&&q.top>200){return}
     if(e.tagName==='IMG'){at(q,'object-fit:'+c.objectFit,' alt="" src="'+(e.currentSrc||e.src)+'"','img');return}
     if(e.tagName==='svg'){at(q,'color:'+c.color+';fill:'+c.fill+';stroke:'+c.stroke,e.outerHTML);return}
     /* the little arrow is a letter of an icon font the next page may not have yet, so it is drawn */
@@ -104,7 +105,7 @@ function still0(){
     if(c.backgroundColor!=='rgba(0, 0, 0, 0)'){bg+='background-color:'+c.backgroundColor+';'}
     if(c.backgroundImage!=='none'){bg+='background-image:'+c.backgroundImage+';background-size:'+c.backgroundSize+';background-position:'+c.backgroundPosition+';background-repeat:'+c.backgroundRepeat+';'}
     if(c.maskImage&&c.maskImage!=='none'){bg+='mask:'+c.mask+';-webkit-mask:'+c.mask+';'}
-    if(bg){at(q,bg,'')}
+    if(bg){at(q,bg+'border-radius:'+c.borderRadius+';box-shadow:'+c.boxShadow,'')}
     [].forEach.call(e.childNodes,function(t){if(t.nodeType!==3||!t.nodeValue.trim()){return}
       var g=D.createRange();g.selectNodeContents(t);var b=g.getBoundingClientRect();
       at({left:b.left,top:b.top,width:b.width+4,height:b.height},'font:'+c.font+';line-height:'+b.height+'px;letter-spacing:'+c.letterSpacing+';text-transform:'+c.textTransform+';color:'+c.color,t.nodeValue.trim().split('&').join('&amp;').split('<').join('&lt;'))})});
@@ -163,7 +164,9 @@ history.pushState=function(s){if(!done&&s&&s.isgMap){if(!(history.state&&history
 history.back=function(){if(history.state&&history.state.isgIn&&!history.state.isgMap&&large()){history.replaceState(null,'');return}return hb.apply(history,arguments)};
 /* opened behind the frame, so with none of its own motion */
 W.matchMedia=function(q){return quick&&String(q).indexOf('reduced-motion')>0?{matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}}:mm.call(W,q)};
-function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history.pushState=ps;H.classList.remove('isg-mgdesk');H.classList.remove('isg-mghead');if(A&&A.h){A.h.remove()}}
+function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history.pushState=ps;if(desk){
+  /* the page's own header takes over from the still in one step: isg-mgdesk, which keeps it from fading in, goes only later */
+  H.classList.remove('isg-mghead');if(A&&A.h){A.h.remove()}setTimeout(function(){H.classList.remove('isg-mgdesk')},700)}}
 function off(ms){over();var a=A;A=null;if(!a){return}a.e.style.pointerEvents='none';if(calm()||!ms){a.e.remove();return}
   a.e.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease',fill:'both'});setTimeout(function(){a.e.remove()},ms+20)}
 A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D.querySelector('.isg-mbar .is-close,.isg-lbx');if(x){x.click()}}});
