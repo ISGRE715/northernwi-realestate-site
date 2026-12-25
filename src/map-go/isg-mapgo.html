@@ -99,6 +99,8 @@ function still0(){
     var q=e.getBoundingClientRect(),c=getComputedStyle(e),bg='';if(!q.width||q.left>=W.innerWidth||q.right<=0||q.top>200){return}
     if(e.tagName==='IMG'){at(q,'object-fit:'+c.objectFit,' alt="" src="'+(e.currentSrc||e.src)+'"','img');return}
     if(e.tagName==='svg'){at(q,'color:'+c.color+';fill:'+c.fill+';stroke:'+c.stroke,e.outerHTML);return}
+    /* the little arrow is a letter of an icon font the next page may not have yet, so it is drawn */
+    if(e.classList.contains('fa-angle-down')){at(q,'','<svg viewBox="0 0 11 15" style="display:block;width:100%;height:100%;fill:none;stroke:'+c.color+';stroke-width:1.2"><path d="M1.9 5.8 5.2 9.1 8.5 5.8"/></svg>');return}
     if(c.backgroundColor!=='rgba(0, 0, 0, 0)'){bg+='background-color:'+c.backgroundColor+';'}
     if(c.backgroundImage!=='none'){bg+='background-image:'+c.backgroundImage+';background-size:'+c.backgroundSize+';background-position:'+c.backgroundPosition+';background-repeat:'+c.backgroundRepeat+';'}
     if(c.maskImage&&c.maskImage!=='none'){bg+='mask:'+c.mask+';-webkit-mask:'+c.mask+';'}
