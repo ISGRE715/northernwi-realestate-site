@@ -49,7 +49,8 @@ K.button=function(host,label,f){var b=el('button','isg-mgo',host);b.title=label;
   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f()});return b};
 /* its place on the screen: the page's column wide, its map level with where the small one's top stands with the page scrolled up, down to the bottom of the screen */
 function place(){var r=now.row.getBoundingClientRect(),cs=getComputedStyle(now.row),l=r.left+parseFloat(cs.paddingLeft),w=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
-  t=now.host.getBoundingClientRect().top+W.pageYOffset,bar=38;return {l:l,t:t-bar,w:w,h:Math.max(360,W.innerHeight-t+bar-20),bar:bar}}
+  /* a map with names above it: the bar takes their line. One without: the bar starts where the small map does */
+  t=now.host.getBoundingClientRect().top+W.pageYOffset-(now.names?38:-10),bar=38;return {l:l,t:t,w:w,h:Math.max(360,W.innerHeight-t-20),bar:bar}}
 function box4(e){var r=e.getBoundingClientRect();return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}}
 function big(){var p=now.at;return {left:p.l+'px',top:p.t+p.bar+'px',width:p.w+'px',height:p.h-p.bar+'px'}}
 function put(e,m){Object.keys(m).forEach(function(k){e.style[k]=m[k]})}

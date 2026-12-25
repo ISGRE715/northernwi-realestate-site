@@ -371,7 +371,7 @@ function toLL(x,y){var q=PJ(),c=q[3]/111320;return [q[0]+(x+q[4]*c)/(q[2]*q[3]),
 /* the corner button on a computer: the open map, Area or Listings, grows in place */
 function corner(){if(corner.on||!W.isgMapDesk||!stage){return}corner.on=1;
   W.isgMapDesk.button(stage,'Full screen',function(){if(F){return}var list=stage.classList.contains('is-lmap');if(list&&!(REG.list&&REG.list.ready())){return}
-    W.isgMapDesk.open({host:stage,row:wrap.closest('.cbl__row')||wrap,start:function(){history.pushState({isgMap:1},'');REG[list?'list':'area'].open()}})})}
+    W.isgMapDesk.open({names:true,host:stage,row:wrap.closest('.cbl__row')||wrap,start:function(){history.pushState({isgMap:1},'');REG[list?'list':'area'].open()}})})}
 W.addEventListener('isg-mapdesk',corner);
 REG.modes=function(){return both()?[['area','Area'],['list','Listings']]:null};
 function modes(){var a=stage?stage.querySelectorAll('.isg-cmap__mode button'):[];return a.length===2?{area:a[0],list:a[1]}:null}
