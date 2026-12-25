@@ -150,6 +150,55 @@
     var t = (document.querySelector(ISG ? '#main, main, body' : 'main, body') || document.body).textContent;
     return new RegExp('\\b' + n.replace(/^(St[.]|East|West|North|South)( Fork)? /, '').replace(/[.*+?^$(){}|]/g, '.') + '\\b(?! *(?:Rd|Road|Dr|Drive|Ln|Lane|Trl|Trail|St|Street|Ave|Avenue|Ct|Way|Cir|Pl)\\b)', 'i').test(t);
   }
+  /* The river under the breadcrumb comes from the river section itself, on both sites, so a page never has one without the other (Alex 2026-12-24: "address
+     the root cause"). The sites' own line reads the MLS Body of Water, which is often blank, and stays away when no other home shares it. If the MLS names a
+     different water, such as a lake the river runs into, the site's link to it stays beside the river */
+  function riverLine(name) {
+    var raw = null, link = '', asked = 0, began = Date.now(), sold = /^[/]sold-listing/.test(location.pathname);
+    function row(k) {
+      var v = '';
+      [].forEach.call(document.querySelectorAll(ISG ? '.info-content' : '.lofty-detail-key-detail-item'), function (e) {
+        var t = e.querySelector(ISG ? '.info-title' : '.lofty-key'), d = e.querySelector(ISG ? '.info-data' : '.lofty-value');
+        if (!v && t && d && t.textContent.trim().toLowerCase() === k) v = d.textContent.trim();
+      });
+      return v;
+    }
+    function words(t) { return t.toLowerCase().replace(/[^a-z]+/g, ' ').split(' ').filter(function (w) { return w.length > 1 && !/^(river|creek|brook|stream|fork|frk|fk|br|branch|north|south|east|west|middle|upper|lower|little|big|st|saint|the|of)$/.test(w); }); }
+    var mine = words(name);
+    function same(t) { var w = words(t); return !/\b(lake|flowage|pond|bay)\b/i.test(t) && (t.trim().toLowerCase() === name.toLowerCase() || w.some(function (x) { return mine.indexOf(x) >= 0; }) || !mine.length && !w.length && t.trim().toLowerCase().split(' ')[0] === name.toLowerCase().split(' ')[0]); }
+    function put() {
+      var crumbs = document.querySelector('.isg-crumbs:not(.isg-scrumbs)'), county = row('county').replace(/ +county$/i, '');
+      if (!crumbs || !county && Date.now() - began < 6000) return;
+      if (raw === null) raw = row('body of water');
+      var parts = raw.split(','), also = raw && !parts.some(same) && !/^(other|named|unnamed|none|unknown|no|n[/]?a|not applicable|river|creek|lake|pond)\b *([(-]|river|creek|lake|or\b|see\b|$)/i.test(raw.trim());
+      var line = crumbs.querySelector(':scope > .isg-water');
+      if (line && line.querySelector('.isg-river')) return;
+      /* the site draws its link to the other water a moment later; it is waited for, then the river goes up alone */
+      if (!line && also && Date.now() - began < 5000) return;
+      if (!line) { line = document.createElement('div'); line.className = 'isg-water'; crumbs.appendChild(line); }
+      if (!also) line.textContent = '';
+      var place = [].some.call(crumbs.querySelectorAll('a, span'), function (e) { return !e.closest('.isg-water') && e.textContent.trim().toLowerCase() === name.toLowerCase(); });
+      var a = document.createElement(link ? 'a' : 'span'); a.className = 'isg-river'; a.textContent = place ? name + ' (Waterfront)' : name; if (link) a.href = link;
+      if (line.firstChild) { var sep = document.createElement('span'); sep.textContent = '/'; sep.style.margin = '0 8px'; line.insertBefore(sep, line.firstChild); }
+      line.insertBefore(a, line.firstChild);
+      if (!asked && county) { asked = 1; others(county, also ? [name] : [name].concat(raw && raw.toLowerCase() !== name.toLowerCase() ? [raw] : []), raw && !also && !sold ? 1 : 0); }
+    }
+    /* the name links to the other homes the MLS puts on this river, when there are any */
+    function others(county, waters, own) {
+      var c = { location: { county: [county + ', WI', county + ' County, WI'] } }; c[ISG ? 'waterbody' : 'waterBody'] = waters;
+      var q = encodeURIComponent(JSON.stringify(c));
+      fetch(ISG ? '/api-site/search/realTimeListings?page=1&pageSize=1&listingSource=all%20listings&condition=' + q
+        : '/wp-admin/admin-ajax.php?action=lofty_idx_api&path=' + encodeURIComponent('/search/realTimeListings') + '&condition=' + q + '&pageSize=1&page=1&currPage=1&listingSort=RELEVANCE&listingType=all-listing', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          j = j && j.data && !Array.isArray(j.data) ? j.data : j;
+          if (!j || (Number(j.counts) || 0) - own < 1) return;
+          link = ISG ? '/listing?listingSource=all%20listings&condition=' + q + '&page=1' : '/listing/?condition=' + q;
+          var e = document.querySelector('.isg-crumbs .isg-river'); if (!e || e.href) return;
+          var a = document.createElement('a'); a.className = 'isg-river'; a.href = link; a.textContent = e.textContent; e.parentNode.replaceChild(a, e);
+        }).catch(function () {});
+    }
+    put(); setInterval(put, 500);
+  }
   var index = get('index.json');
   var tries = 0;
   function start() {
@@ -212,6 +261,7 @@
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
       isgDepthMap(host, best.d, best.h, decodeURIComponent(location.pathname.replace(/[/]$/, '').split('/').pop()), room);
+      if (best.d.river) riverLine(best.d.name);
       /* Lofty redraws parts of the page as it goes: the map is put back where it was */
       if (ISG) setInterval(function () { var k = spot(); if (k && host.nextElementSibling !== k) k.parentNode.insertBefore(host, k); }, 1000);
     }).then(show, show);
