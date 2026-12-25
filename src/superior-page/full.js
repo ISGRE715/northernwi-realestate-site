@@ -13,7 +13,7 @@
    Runs only where the water module shows its phone map (.isg-gmb). No backslashes in this file. */
 (function(){
 if(location.pathname.replace(/[/]+$/,'')!=='/wi/lake-superior'||window.__isgSupFs)return;window.__isgSupFs=1;
-var MD=3,D=document,W=window,O=null,ptr='',ptrT=0;
+var MD=1,D=document,W=window,O=null,ptr='',ptrT=0;
 function w(){return (W.ISG&&W.ISG.water)||{}}
 function el(t,c,p,x){var e=D.createElement(t);e.className=c;if(t==='button')e.type='button';if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
 var css=`

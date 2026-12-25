@@ -98,7 +98,7 @@ window.__isgSupDraw=function(){last='';tick()};
    Runs only where the water module shows its phone map (.isg-gmb). No backslashes in this file. */
 (function(){
 if(location.pathname.replace(/[/]+$/,'')!=='/wi/lake-superior'||window.__isgSupFs)return;window.__isgSupFs=1;
-var MD,D=document,W=window,O=null,ptr='',ptrT=0;
+var MD=1,D=document,W=window,O=null,ptr='',ptrT=0;
 function w(){return (W.ISG&&W.ISG.water)||{}}
 function el(t,c,p,x){var e=D.createElement(t);e.className=c;if(t==='button')e.type='button';if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
 var css=`
@@ -186,7 +186,7 @@ fin(W.matchMedia('(pointer: coarse)').matches);
 function box(){var b=w().__gmw;return b&&b.isConnected&&b.style.display!=='none'&&b.offsetHeight?b:null}
 function open(){
   var g=box(),map=w().__gmm;if(O||!g||!map)return;
-  if(!W.isgMapBar){clearTimeout(open.t);open.n=(open.n||0)+1;if(open.n<60)open.t=setTimeout(open,100);return}open.n=0;MD=W.__md||3;
+  if(!W.isgMapBar){clearTimeout(open.t);open.n=(open.n||0)+1;if(open.n<60)open.t=setTimeout(open,100);return}open.n=0;
   var slot=g.querySelector('.isg-gmb__slot'),hd=g.querySelector('.isg-gmb__hd'),chips=g.querySelector('.isg-gmb__chips'),car=g.querySelector('.isg-gmb__car');
   var mark=D.createComment('map'),sy=W.pageYOffset,foc=D.activeElement,left=car.scrollLeft,was={c:map.getCenter(),z:map.getZoom()},cur='',home=null,tabs={},calm=W.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var hold=D.createElement('div');hold.style.height=g.offsetHeight+'px';/* keeps the page still behind the frame */
