@@ -19,6 +19,8 @@
 .isg-mg.is-desk .isg-mg__x svg{width:17px;height:17px;stroke-width:2.6;}
 .isg-mg.is-late .isg-wait__in svg{opacity:1;animation:none;}
 /* a computer: the header stays where it was while the next page builds behind the frame, instead of fading in again */
+/* and the page's own hold on everything until its text is fitted (isg-pf) lets the header through; the frame covers the rest */
+html.isg-pf.isg-mgdesk body,html.isg-pfo.isg-mgdesk body{opacity:1!important;transition:none!important;}
 html.isg-mgdesk header.page-header{opacity:1!important;transition:none!important;animation:none!important;}
 /* the map takes the focus as it opens; with no mouse press on this page yet the browser would draw its keyboard ring around it */
 html.isg-mgin .cmf:focus,html.isg-mgin .isg-lbfs:focus,html.isg-mgin .isg-wmap:focus,html.isg-mgin .isg-heromap :focus,html.isg-mgin .cmf :focus{outline:none!important;}
@@ -68,8 +70,9 @@ function frame(o){
     if(two){var m=D.createElement('div'),up=W.innerWidth<600,gap=up?W.innerWidth<360?14:20:22;m.className='isg-mg__m';two.forEach(function(q){var i=D.createElement('span');i.textContent=q;i.style.marginRight=gap+'px';i.style.display='inline-block';m.appendChild(i)});e.appendChild(m);
       var k=m.getBoundingClientRect().width-gap+15;m.remove();room=up?W.innerWidth-22-12-Math.max(88,k):room-24-k}
     if(w){t.style.fontSize=Math.max(14,Math.min(W.innerHeight<=480?24:30,Math.floor(20*(room-6)/w)))+'px'}}
-  /* the loading logo, from the isg-wait block. That block's own ISG_WAIT is there on lake pages only, so the drawing is taken from its text */
+  /* the loading logo, from the isg-wait block. That block's own ISG_WAIT is there on lake pages only, so the drawing is taken from its text; its style is switched off elsewhere, and on here */
   var wt=(D.getElementById('isg-wait')||{}).textContent||'',w0=wt.indexOf('<svg'),w1=wt.indexOf('</svg>');
+  var wc=D.getElementById('isg-wait-css');if(wc&&wc.media==='not all'){wc.media='all'}
   if(w0>0&&w1>w0){var lg=D.createElement('div');lg.className='isg-wait';lg.setAttribute('aria-hidden','true');lg.innerHTML='<div class="isg-wait__in">'+wt.slice(w0,w1+6)+'</div>';s.appendChild(lg)}
   /* the logo carries on from where it was on the page before */
   if(o.t&&Date.now()-o.t>60){e.classList.add('is-late');var by=(Date.now()-o.t)/1000;[].forEach.call(s.querySelectorAll('rect,path'),function(q){q.style.animationDelay=(.2-by).toFixed(2)+'s'})}
