@@ -277,13 +277,19 @@ function isgLakeBig(svg, o) {
     small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
     if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
   }
+  /* a tapped lake's "View ..." button goes when the large map does, and on a tap elsewhere; a home's card (o.shut) goes with the map too (Alex 2026-12-25: "that button remains on the screen and it can't be dismissed") */
+  function disarm() {
+    [].forEach.call(box.querySelectorAll('a.is-arm'), function (a) { a.classList.remove('is-arm'); });
+    [].forEach.call(box.querySelectorAll('.isg-wgo.is-on'), function (a) { a.classList.remove('is-on'); });
+    if (window.ISG && ISG.water) ISG.water.__arm = null;
+  }
   function put() {
-    open = false; fit = 1; svg.__isgBig = false; side.classList.remove('is-bare'); hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); if (layer) { spot.replaceWith(box); layer.remove(); layer = stage = bar = null; document.documentElement.classList.remove('isg-mapfs'); } else { panel.remove(); dim.remove(); } unseat(); if (small.k) o.back(small.k); else o.fresh();
+    disarm(); o.shut(); open = false; fit = 1; svg.__isgBig = false; side.classList.remove('is-bare'); hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); if (layer) { spot.replaceWith(box); layer.remove(); layer = stage = bar = null; document.documentElement.classList.remove('isg-mapfs'); } else { panel.remove(); dim.remove(); } unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
     if (busy) { if (now) { busy.next = null; finishFade(); } else { busy.next = close; return; } }
-    clearTimeout(rest); o.drop(); asked = null;
+    clearTimeout(rest); o.drop(); asked = null; disarm(); o.shut();
     /* the step added for the phone's back button goes with the map */
     if (open && said) { said = false; history.back(); }
     if (!open || moving) { if (open && now) { moving++; o.pin(false); svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), dim.getAnimations(), riding).forEach(function (a) { a.cancel(); }); alone(false); if (small.y) window.scrollTo({ top: small.y[0], behavior: 'auto' }); put(); } return; }
@@ -366,6 +372,7 @@ function isgLakeBig(svg, o) {
   box.addEventListener('dragstart', function (e) { if (open) e.preventDefault(); });
   box.addEventListener('click', function (e) {
     if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
+    if (open && !e.target.closest('a,button')) disarm();
     /* open ground on the small map opens the large one; a lake or a price keeps its own link */
     if (!open && !e.target.closest('a,button,[data-wb],.isg-wgo')) grow();
   }, true);
