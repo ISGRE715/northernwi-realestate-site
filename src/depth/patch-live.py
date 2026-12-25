@@ -8,6 +8,6 @@ def swap(name,old,new):
     global s
     if s.count(old)!=1: sys.exit('that '+name+' is not in the live file')
     s=s.replace(old,new)
-for f in ('roads.js','homes.js','lake-map.js','lake-big.js'): swap(f,was(f),open('src/depth/'+f).read())
+for f in ('depth-map.js','roads.js','homes.js','lake-map.js','lake-big.js'): swap(f,was(f),open('src/depth/'+f).read())
 swap('lake-big.css',css(was('lake-big.css')),css(open('src/depth/lake-big.css').read()))
 f='js/isg-depth-'+hashlib.sha256(s.encode()).hexdigest()[:8]+'.js'; open(f,'w').write(s); print(f)
