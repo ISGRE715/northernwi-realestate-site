@@ -552,6 +552,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       }
       var lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return dots(l.map(px), 5, true); })), paved = isgSpots([lines]);
       /* the page's own town names stand where they are: signs keep off them */
+      if (Z && Z.whole) tuck();
       if (Z) [].forEach.call(svg.querySelectorAll('text.isg-wl--zn'), function (t) { var r = seat(t); if (r && getComputedStyle(t).visibility !== 'hidden') taken.push(r); });
       if (into) { hold(); yield; }
       /* what still stands well in this view stays: prices, then signs, then names. A line is let go once the map is half again as close, for a spot with no line */
