@@ -55,7 +55,7 @@
 body button.isg-mgo{position:absolute;right:6px;top:6px;left:auto;bottom:auto;z-index:8;width:36px;height:36px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0C0F24;display:none;align-items:center;justify-content:center;box-shadow:none;cursor:pointer;transition:transform .25s cubic-bezier(.3,.7,.2,1);}
 body button.isg-mgo:hover,body button.isg-mgo:focus-visible{background:#fff;color:#0C0F24;transform:scale(1.15);}body button.isg-mgo:focus:not(:focus-visible){outline:0 !important;}
 .isg-mgo svg{overflow:visible;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter;}
-body .isg-cmhost>button.isg-mgo{display:flex;}
+body .isg-cmhost.is-hand>button.isg-mgo{display:flex;}
 @media (min-width:992px) and (hover:hover){body button.isg-mgo{display:flex;}:hover>.isg-mgo path{animation:isg-mgout .9s ease-in-out 3;}}
 .isg-mgo path:nth-child(1){--x:-4px;--y:-4px}.isg-mgo path:nth-child(2){--x:4px;--y:-4px}.isg-mgo path:nth-child(3){--x:-4px;--y:4px}.isg-mgo path:nth-child(4){--x:4px;--y:4px}
 @keyframes isg-mgout{45%{transform:translate(var(--x),var(--y))}}

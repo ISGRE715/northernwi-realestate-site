@@ -408,7 +408,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       });
       function column(x) {
       /* a computer's full screen button, or the zoom buttons of the full screen map, stand in the top right corner */
-      var low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [], top = x > W - 52 && host.querySelector('.isg-mgo') ? host.closest('.is-phone') ? 10 : host.closest('.cmf') ? 92 : 50 : 10;
+      var low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [], top = x > W - 52 && (host.classList.contains('is-hand') || matchMedia('(min-width: 992px) and (hover: hover)').matches) ? host.closest('.is-phone') ? 10 : host.closest('.cmf') ? 92 : 50 : 10;
       (data.con || []).forEach(function (c) {
         var q = pts(c[1]), m = q.slice(1).map(function (v, i) { return at([(v[0] + q[i][0]) / 2, (v[1] + q[i][1]) / 2]); });
         m.forEach(function (v, i) { var u = m[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > top && y < low) all.push([y, c[0]]); });
@@ -984,6 +984,10 @@ function isgCommunityFull(host, hm, map, d, tabs) {
   var K = window.isgMapDesk, box = null, spot = null, bar = null;
   if (!K) { if (!isgCommunityFull.wait) { isgCommunityFull.wait = 1; window.addEventListener('isg-mapdesk', function () { isgCommunityFull(host, hm, map, d, tabs); }); } return; }
   if (host.querySelector('.isg-mgo')) return;
+  /* phones and tablets: only in a browser that opened a page with #full (#full-off ends it), until Alex has seen it on a phone. Then: hand = true */
+  var hand = false;
+  try { if (location.hash === '#full') localStorage.setItem('isg-cmfull', '1'); if (location.hash === '#full-off') localStorage.removeItem('isg-cmfull'); hand = !!localStorage.getItem('isg-cmfull'); } catch (e) {}
+  host.classList.toggle('is-hand', hand);
   function home() { if (!box) return; document.documentElement.classList.remove('isg-mapfs'); box.removeEventListener('wheel', wheel); spot.replaceWith(host); map.pick(null); map.size(); box.remove(); box = spot = null; window.removeEventListener('popstate', bye); window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); }
   function bye() { if (box) K.leave(box, home); }
   function close() { if (!box) return; if (history.state && history.state.isgMap) { history.back(); setTimeout(bye, 250); } else bye(); }
@@ -991,6 +995,7 @@ function isgCommunityFull(host, hm, map, d, tabs) {
   function fit() { if (box && !K.fit(box)) { home(); K.drop(); } }
   function wheel(e) { if (e.target.closest('.isg-cm__card')) return; e.preventDefault(); var r = host.getBoundingClientRect(), n = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); map.zoom(Math.exp(-Math.max(-240, Math.min(240, n)) * (e.ctrlKey ? .01 : .0022)), e.clientX - r.left, e.clientY - r.top); }
   function grow() {
+    if (!hand && !K.can()) return;
     K.open({ names: true, phone: true, host: hm, row: hm.closest('.cbl__row') || hm.parentNode, start: function () {
       box = document.createElement('div'); box.className = 'cmf is-on is-alone'; document.body.appendChild(box); K.seat(box, close); if (box.classList.contains('is-phone')) document.documentElement.classList.add('isg-mapfs');
       bar = window.isgMapBar(box, { title: d.name, reset: function () { map.home(); }, close: close, modes: [['lots', 'Community Map'], ['area', 'Area Map']], cur: 'lots', go: function (w) {
@@ -1005,7 +1010,7 @@ function isgCommunityFull(host, hm, map, d, tabs) {
   K.button(host, 'Full screen', grow);
   /* a finger's tap on the small map opens it large, as on a lake map; a price keeps its own card and link */
   host.addEventListener('click', function (e) {
-    if (box || K.can() || e.target.closest('a,button,.isg-cm__pop,.isg-cm__card')) return;
+    if (box || !hand || K.can() || e.target.closest('a,button,.isg-cm__pop,.isg-cm__card')) return;
     e.preventDefault(); e.stopPropagation(); grow();
   }, true);
 }
