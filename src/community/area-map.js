@@ -252,8 +252,10 @@ function isgAreaMap(hm, d, back) {
     (m.getStyle().layers || []).some(function (l) { var f = l.layout && l.layout['text-font']; if (Array.isArray(f) && typeof f[0] === 'string' && f[0] !== 'literal') { font = f; return true; } return false; });
     var none = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
     m.addSource('isg-area-way', none); m.addSource('isg-area-pts', none); m.addSource('isg-area-home', { type: 'geojson', data: pt(home, { name: d.name }) });
-    m.addLayer({ id: 'isg-area-case', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } });
-    m.addLayer({ id: 'isg-area-way', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0C0F24', 'line-width': 3 } });
+    /* the drive lies on the roads and lakes and under every name and sign; amber, as blue is lost among the navy lakes (Alex 2026-12-25: "either brand blue or amber depending on visibility against the white") */
+    var L = m.getStyle().layers, top = L.length; while (top && L[top - 1].type === 'symbol') top--; var under = L[top] && L[top].id;
+    m.addLayer({ id: 'isg-area-case', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } }, under);
+    m.addLayer({ id: 'isg-area-way', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#EF9F27', 'line-width': 3 } }, under);
     /* dots are brand blue, solid, no outline: never navy or white (Alex 2026-12-22). The community is the pin from
        the lake maps, never a dot (Alex: "the subject property and map items need to have different icons"), and its name wins any clash */
     m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', paint: { 'circle-radius': 8, 'circle-color': '#506caa' } });
