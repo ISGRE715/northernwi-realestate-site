@@ -34,7 +34,6 @@ W.isgMapBar=function(box,o){
 /* FULL SCREEN ON A COMPUTER (2026-12-25, Alex on the lake maps: "lets let all clickable maps go fullscreen like this"). The map grows in place over the top of the page,
    the header left clear, the way the lake maps do: it fades to plain #EEEEEE, the plain sheet alone grows, the large map fades in, and the same backwards.
      can()               a computer with a mouse, 992px or wider
-     open({phone:true})  the same steps on any smaller or touch screen, where the map fills the whole screen
      button(host,label,f) the corner button on the small map
      open(o)             o.host the small map, o.top what the large one's top lines up with, o.row the page's column, o.start() builds the full screen box
      seat(box)           called by the map's own file as it builds its box: gives it its place
@@ -49,27 +48,25 @@ K.button=function(host,label,f){var b=el('button','isg-mgo',host);b.title=label;
   ['mousedown','pointerdown','dblclick'].forEach(function(n){b.addEventListener(n,function(e){e.stopPropagation()})});
   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f()});return b};
 /* its place on the screen: the page's column wide, its map level with where the small one's top stands with the page scrolled up, down to the bottom of the screen */
-function place(){if(now.small){return {l:0,t:0,w:D.documentElement.clientWidth,h:W.innerHeight,bar:0}}var r=now.row.getBoundingClientRect(),cs=getComputedStyle(now.row),l=r.left+parseFloat(cs.paddingLeft),w=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
+function place(){var r=now.row.getBoundingClientRect(),cs=getComputedStyle(now.row),l=r.left+parseFloat(cs.paddingLeft),w=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
   /* a map with names above it: the bar takes their line. One without: the bar starts where the small map does */
   t=now.host.getBoundingClientRect().top+W.pageYOffset-(now.names?38:-10),bar=38;return {l:l,t:t,w:w,h:Math.max(360,W.innerHeight-t-20),bar:bar}}
 function box4(e){var r=e.getBoundingClientRect();return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}}
 function big(){var p=now.at;return {left:p.l+'px',top:p.t+p.bar+'px',width:p.w+'px',height:p.h-p.bar+'px'}}
 function put(e,m){Object.keys(m).forEach(function(k){e.style[k]=m[k]})}
 K.open=function(o){
-  if(K.on||!(K.can()||o.phone)){return}K.on=true;now=o;now.small=!K.can();now.at=place();
-  dim=el('div','isg-mdim',D.body);sheet=el('div','isg-msheet',D.body);[dim,sheet].forEach(function(e){e.classList.toggle('is-phone',now.small)});put(sheet,box4(o.host));
+  if(K.on||!K.can()){return}K.on=true;now=o;now.at=place();
+  dim=el('div','isg-mdim',D.body);sheet=el('div','isg-msheet',D.body);put(sheet,box4(o.host));
   dim.addEventListener('click',function(){if(now&&now.close){now.close()}});dim.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
   run(dim,[{opacity:0},{opacity:1}],{duration:FADE});run(sheet,[{opacity:0},{opacity:1}],{duration:FADE});
-  /* o.quick: no growing, the full screen simply fades in (the Area Map pressed on a phone's page) */
-  if(o.quick){put(sheet,big());K.fresh=true;o.start();return}
   later(function(){var a=box4(o.host),b=big();put(sheet,b);run(sheet,[a,b],{duration:GROW,easing:EASE});K.fresh=true;o.start()},FADE)};
 K.seat=function(box,close){
-  if(!K.on){return false}now.close=close;box.classList.add(now.small?'is-phone':'is-desk');var p=now.at;if(!now.small){put(box,{left:p.l+'px',top:p.t+'px',width:p.w+'px',height:p.h+'px'});box.style.setProperty('--bar',p.bar+'px')}
+  if(!K.on){return false}now.close=close;box.classList.add('is-desk');var p=now.at;put(box,{left:p.l+'px',top:p.t+'px',width:p.w+'px',height:p.h+'px'});box.style.setProperty('--bar',p.bar+'px');
   box.addEventListener('wheel',function(e){if(!e.target.closest('.cmf__bar')){e.preventDefault()}},{passive:false});
-  if(K.fresh){K.fresh=false;if(!calm()){box.style.pointerEvents='none';run(box,[{opacity:0},{opacity:1}],now.quick?{duration:260}:{duration:420,delay:NEAR});later(function(){box.style.pointerEvents=''},now.quick?60:NEAR+200)}}
+  if(K.fresh){K.fresh=false;if(!calm()){box.style.pointerEvents='none';run(box,[{opacity:0},{opacity:1}],{duration:420,delay:NEAR});later(function(){box.style.pointerEvents=''},NEAR+200)}}
   return true};
 /* the window changed size: false when the large map has to go */
-K.fit=function(box){if(!now||now.small===K.can()){return false}now.at=place();var p=now.at;if(!now.small)put(box,{left:p.l+'px',top:p.t+'px',width:p.w+'px',height:p.h+'px'});put(sheet,big());return true};
+K.fit=function(box){if(!now||!K.can()){return false}now.at=place();var p=now.at;put(box,{left:p.l+'px',top:p.t+'px',width:p.w+'px',height:p.h+'px'});put(sheet,big());return true};
 K.leave=function(box,done){
   if(!K.on||K.off){return}K.off=true;tm.forEach(clearTimeout);tm=[];sheet.getAnimations().forEach(function(a){a.cancel()});put(sheet,big());
   var op=getComputedStyle(box).opacity;box.getAnimations().forEach(function(a){a.cancel()});box.style.pointerEvents='none';run(box,[{opacity:op},{opacity:0}],{duration:FADE});
