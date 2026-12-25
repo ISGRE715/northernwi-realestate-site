@@ -16,3 +16,9 @@ A lake's large map takes the window's whole height, over the header; county, tow
 `src/depth/lake-big.js` (12 above, 30 for the names, 20 below): change both together. On the way to a lake the header steps out with the first fade (`isg-mgtop`); on the way
 back the still of the header from before is used. Seen on the real Lake Millicent page 2026-12-25: with one shape for all, the gray box slid over the header.
 Also leaned on: `isg-pf`/`isg-pfo` (the page's hold until its text is fitted), the `media` of `isg-wait-css`, `.sp-header`, `.cbl__row`.
+
+## Speed (2026-12-25, Alex: "can we speed it at all?")
+- Before the press: the next page is prefetched (speculation rules) while its card is open, or when the pointer rests on its link. Eight at most per page. Chrome and Edge only; Safari and Brave ignore it. `<link rel=prefetch>` was tried on the real site in Brave: it downloads, but the click asks the server again.
+- A town's map starts at once on arrival (the page itself starts it late, when idle), its moves are made in one step, and the widening for the lakes is done here instead of a second later.
+- A town's map now opens while the page still sends its own resize events, so it needs the map bar with stand() (isg-mapbar-6d49d22c or newer).
+- Iron River, press to large map open: 5.6 s before, 2.6 s after (server 1.5 and 0.8). A lake: the server's answer plus about 1.5 s.
