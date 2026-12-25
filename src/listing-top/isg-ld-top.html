@@ -5,13 +5,13 @@
    Grid lines are the site's own (black, 2.4px, only between the cells). Under 768px only. Rollback: delete isg-ld-top-css and isg-ld-top. */
 @media (max-width:767.98px){
 html body .lofty-detail-info-content.isg-ld-head.isg-ld-head{grid-template-columns:minmax(0,1fr) auto !important;column-gap:16px !important;grid-template-areas:"status btns" "addr price" "base base" "crumbs crumbs" "mls mls" "upd upd" !important}
-html body .isg-ld-head.isg-ld-head > .isg-ld-status{align-self:center !important;margin:0 0 14px !important}
-html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{align-self:center !important;justify-self:end !important;margin:0 0 14px !important}
+html body .isg-ld-head.isg-ld-head > .isg-ld-status{align-self:center !important;margin:0 0 8px !important}
+html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{align-self:center !important;justify-self:end !important;margin:0 0 8px !important}
 html body .isg-ld-head.isg-ld-head > :is(.lofty-price-box,.lofty-mls-price){justify-self:end !important;align-items:flex-end !important;text-align:right !important;margin-top:0 !important}
 html body .isg-ld-head.isg-ld-head .lofty-mls-price{font-size:26px !important;line-height:1.15 !important;white-space:nowrap}
 html body .isg-ld-head.isg-ld-head .lofty-address-text{font-size:26px !important}
 html body .isg-ld-head.isg-ld-head .lofty-initial-price{justify-content:flex-end !important;margin-top:4px !important;white-space:nowrap}
-html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.lofty-baseinfo-detail{display:grid !important;grid-template-columns:repeat(var(--isg-fc,3),minmax(0,1fr)) !important;gap:0 !important;margin:20px 0 !important}
+html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.lofty-baseinfo-detail{display:grid !important;grid-template-columns:repeat(var(--isg-fc,3),minmax(0,1fr)) !important;gap:0 !important;margin:14px 0 !important}
 html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-cnt{justify-content:center !important;padding:12px 4px !important;border:0 solid #000 !important;border-left-width:2.4px !important}
 html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-c1{border-left-width:0 !important}
 html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-r2{border-top-width:2.4px !important}
@@ -23,17 +23,19 @@ html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.isg-f1{display:flex 
 html body .isg-ld-head .lofty-baseinfo-detail.isg-f1 > .isg-cnt.isg-cnt.isg-cnt{padding:0 !important}
 html body .isg-ld-head .lofty-baseinfo-detail.isg-f1 .isg-cnt-t.isg-cnt-t{flex-direction:row !important;align-items:baseline !important}
 /* short phones: every fact in one row, so the grid ends above the bottom bar */
-html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{margin:12px 0 !important}
+html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{margin:8px 0 !important}
 html.isg-lds body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-cnt{padding:4px 2px !important}
 html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t b{font-size:15px !important}
 html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t small{font-size:11px !important}
 }
-@media (max-width:399.98px){
+@media (max-width:479.98px){
 /* a long status such as Price Dropped by $20K stays on one line beside Save and Share */
 html body .lofty-detail-info-content.isg-ld-head.isg-ld-head{column-gap:10px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{gap:6px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-detail-btns .lofty-btn-item.lofty-btn-item{padding:0 9px !important;gap:6px !important}
 html body .isg-ld-head.isg-ld-head > .isg-ld-status .lofty-status-tag{padding:5px 8px !important;letter-spacing:.06em !important}
+}
+@media (max-width:399.98px){
 html body .isg-ld-head.isg-ld-head .lofty-mls-price,html body .isg-ld-head.isg-ld-head .lofty-address-text{font-size:22px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t b{font-size:18px !important}
 }
