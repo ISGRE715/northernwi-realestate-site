@@ -248,8 +248,9 @@ function townMap(){
     if(n-pinsAt>12000){return true}
     /* the list is written twice, first from the page, then with the homes counted in */
     var counted=rowsWas&&rowsWas.some(function(r){return r.fs!==undefined});
-    if(counted&&!wide&&!m.isMoving()&&m.isStyleLoaded()){wide=n;widen(m,rowsWas);view='';return false}
-    return m.isStyleLoaded()&&n-stillAt>120&&(wide||(rowsAt?n-rowsAt>1200:n-pinsAt>3000))}catch(x){return true}}
+    if(counted&&!wide&&!m.isMoving()){wide=n;widen(m,rowsWas);view='';return false}
+    /* its style is in; the tiles are not waited for, since the large map asks for its own and drawn() waits for those */
+    var y=m.getStyle();return !!(y&&y.layers)&&n-stillAt>120&&(wide||(rowsAt?n-rowsAt>1200:n-pinsAt>3000))}catch(x){return true}}
 /* the press that opens each kind */
 function open(){
   var lake=D.querySelector('.isg-lbgo'),box,b;
