@@ -211,15 +211,55 @@ function isgLakeBig(svg, o) {
       [].forEach.call(box.querySelectorAll('.isg-wnm, .isg-wdp, .isg-wdn, g.isg-wb, g.isg-wcn, text.isg-wl--zn, text.isg-wl--cn, text.isg-wl--co, .isg-whm'), function (e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); });
     });
   }
+  /* On a computer the small map and the large one trade places the way the Lake Map and the Area Map do (Alex 2026-12-25: "what about lake to fullscreen", "ditto"):
+     the open one fades to plain gray, the plain sheet alone grows or shrinks, the other fades in as it settles. Same times as map-switch.js. busy: the change under way */
+  var FADE = 160, SHEET = 560, NEAR = 400, busy = null;
+  function later(f, ms) { var b = busy; b.t.push(setTimeout(function () { if (busy === b) f(); }, ms)); }
+  function run(e, f, o) { var a = e.animate(f, Object.assign({ fill: 'both', easing: 'ease' }, o)); busy.a.push(a); return a; }
+  function spotOf(e) { var a = e.getBoundingClientRect(), r = row.getBoundingClientRect(); return { left: a.left - r.left + 'px', top: a.top - r.top + 'px', width: a.width + 'px', height: a.height + 'px' }; }
+  function begin(at, z) { var e = document.createElement('div'); e.className = 'isg-lbsheet'; Object.assign(e.style, at, { right: 'auto', zIndex: z }); row.appendChild(e); busy = { t: [], a: [], sheet: e, next: null }; }
+  function finishFade() { if (!busy) return; var b = busy; busy = null; b.t.forEach(clearTimeout); b.a.forEach(function (a) { a.cancel(); }); b.sheet.remove(); if (!open) dim.remove(); if (b.next && open) b.next(); }
+  function slideSheet(from, to) { Object.assign(busy.sheet.style, to); run(busy.sheet, [from, to], { duration: SHEET, easing: 'cubic-bezier(.45,.05,.1,1)' }); }
+  function fadeOpen(lay) {
+    var from = spotOf(box); begin(from, 86); row.appendChild(dim);
+    run(busy.sheet, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE }); run(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE + 120 });
+    later(function () {
+      var hide = [box, panel].map(function (e) { return run(e, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 }); });
+      lay(); busy.sheet.style.zIndex = 84; slideSheet(from, spotOf(box)); stand();
+      /* its names are worked out behind the sheet, so the map comes in whole */
+      var since = Date.now(); later(function look() {
+        if ((asked || !laid) && Date.now() - since < NEAR + 700) return later(look, 40);
+        hide.forEach(function (a) { a.cancel(); }); [box, panel].forEach(function (e) { run(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 420 }); });
+        later(finishFade, Math.max(430, SHEET - (Date.now() - since) + 20));
+      }, NEAR);
+    }, FADE);
+  }
+  function fadeClose(home) {
+    var from = spotOf(box); begin(from, 84);
+    [box, panel].forEach(function (e) { run(e, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE }); });
+    later(function () {
+      home(); put(); row.appendChild(dim); busy.sheet.style.zIndex = 86; busy.a.splice(0).forEach(function (a) { a.cancel(); });
+      slideSheet(from, spotOf(box)); run(busy.sheet, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: NEAR }); run(dim, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, delay: 380 });
+      later(finishFade, NEAR + 440);
+    }, FADE);
+  }
   /* the large map stands: it can be used at once, while the places for its names are worked out */
   function stand() { o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
   function grow() {
-    if (open || moving || leaving) return;
+    if (open || moving || leaving || busy) return;
     if (!wide.matches && !window.isgMapBar) { barFile(); if (!grow.wait) { grow.wait = setInterval(function () { if (window.isgMapBar || wide.matches) { clearInterval(grow.wait); grow.wait = 0; grow(); } }, 60); setTimeout(function () { clearInterval(grow.wait); grow.wait = 0; }, 6000); } return; }
     if (hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
     phone = !wide.matches;
     /* a phone's own pinch may have the small map zoomed: it starts from the whole view */
     if (phone && svg.__isgFull) { var mine = box.querySelector('.isg-wi__reset'); if (mine && mine.style.display !== 'none') mine.click(); }
+    if (!phone && !calm()) return fadeOpen(lay);
+    lay();
+    if (calm()) { stand(); return; }
+    o.pin(true);
+    glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: full }, stand, ride);
+  }
+  /* the frame, the page around it and the map's own view, all at once */
+  function lay() {
     var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at;
     if (phone) { lift(); m = stage.getBoundingClientRect(); }
     at = room();
@@ -234,22 +274,22 @@ function isgLakeBig(svg, o) {
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
     small.y = Math.abs(at.shift) > 2 ? [scrollY, scrollY + at.shift] : null;
     if (small.y) window.scrollBy({ top: at.shift, behavior: calm() ? 'auto' : 'smooth' });
-    if (calm()) { stand(); return; }
-    o.pin(true);
-    glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, stand, ride);
   }
   function put() {
     open = false; fit = 1; svg.__isgBig = false; side.classList.remove('is-bare'); hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); if (layer) { spot.replaceWith(box); layer.remove(); layer = stage = bar = null; document.documentElement.classList.remove('isg-mapfs'); } else { panel.remove(); dim.remove(); } unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
+    if (busy) { if (now) { busy.next = null; finishFade(); } else { busy.next = close; return; } }
     clearTimeout(rest); o.drop(); asked = null;
     /* the step added for the phone's back button goes with the map */
     if (open && said) { said = false; history.back(); }
     if (!open || moving) { if (open && now) { moving++; o.pin(false); svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), dim.getAnimations(), riding).forEach(function (a) { a.cancel(); }); alone(false); if (small.y) window.scrollTo({ top: small.y[0], behavior: 'auto' }); put(); } return; }
-    svg.__isgHold = true; goal = null; names(false); alone(false);
-    /* the page goes back to where it was, unless the visitor has moved it since */
-    if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: now || calm() ? 'auto' : 'smooth' });
+    function home() { alone(false); /* the page goes back to where it was, unless the visitor has moved it since */
+      if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: now || calm() ? 'auto' : 'smooth' }); }
+    svg.__isgHold = true; goal = null;
+    if (!phone && !now && !calm()) return fadeClose(home);
+    names(false); home();
     if (now || calm()) return put();
     var was = cur.slice(); write(full.slice()); sizes(1);
     glideBox({ r: { x: 0, y: 0, w: full.w, h: full.h, big: 1 }, v: was }, { r: small.r, v: small.v }, put);
@@ -276,7 +316,7 @@ function isgLakeBig(svg, o) {
     (function go() {
       if (leaving !== l) return;
       /* still growing: it gets there first */
-      if (moving || Date.now() - from < fade) { l.t = setTimeout(go, moving ? 30 : fade - (Date.now() - from)); return; }
+      if (moving || busy || Date.now() - from < fade) { l.t = setTimeout(go, moving || busy ? 30 : fade - (Date.now() - from)); return; }
       var strip = parseFloat(panel.style.getPropertyValue('--strip')), end = row.getBoundingClientRect().height - strip, how = { duration: grow, easing: 'cubic-bezier(.45,.05,.1,1)', fill: 'both' };
       l.home(); moving++; svg.__isgHold = true; goal = null; clearTimeout(rest);
       l.sheet.className = 'isg-lbsheet'; l.sheet.style.top = strip + 'px'; l.sheet.style.height = end + 'px'; row.appendChild(l.sheet); panel.remove(); then();
