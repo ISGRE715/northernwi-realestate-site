@@ -50,8 +50,7 @@ html.isg-menushut .sp-menu-mobile{box-shadow:none !important}
    never worked out here (rule 126); a value the MLS did not send is left out. Backslash-free. */
 (function(){
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
-  var ADD = [['Acres','Acres'],['Year Built','Built'],['Price per Sqft','Per SqFt']], n = 0, short = window.innerHeight < 600;
-  if (window.innerWidth > 767) return;
+  var ADD = [['Acres','Acres'],['Year Built','Built'],['Price per Sqft','Per SqFt']], n = 0, short = window.innerHeight < 600 && window.innerWidth < 768;
   if (short) document.documentElement.classList.add('isg-lds');
   function val(k){ var o = ''; [].forEach.call(document.querySelectorAll('.lofty-key-detail .lofty-key'), function(e){ var v = e.nextElementSibling; if (!o && v && e.textContent.trim().toLowerCase() === k.toLowerCase()) o = v.textContent.trim(); }); return o; }
   function tab(row){
@@ -78,8 +77,13 @@ html.isg-menushut .sp-menu-mobile{box-shadow:none !important}
     row.classList.toggle('isg-f1', k === 1);
     if (window.pageYOffset < 5) tab(row);
   }
+  function start(){
   var mt = setInterval(function(){ var mm = document.querySelector('.sp-menu-mobile'); if (!mm || !window.IntersectionObserver) return; clearInterval(mt);
     new IntersectionObserver(function(es){ document.documentElement.classList.toggle('isg-menushut', !(es[es.length - 1].intersectionRatio > 0)); }, { threshold: [0, 0.01] }).observe(mm); }, 100);
   (function loop(){ if (document.body) run(); if (++n < 160) setTimeout(loop, n < 100 ? 50 : 250); })();
+  }
+  /* opened wide (a phone held sideways), then turned: start once the page is phone width */
+  function turn(){ if (window.innerWidth > 767) return; window.removeEventListener('resize', turn); start(); }
+  if (window.innerWidth > 767) window.addEventListener('resize', turn); else start();
 })();
 </script>
