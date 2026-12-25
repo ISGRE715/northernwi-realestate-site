@@ -670,7 +670,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       badges.forEach(function (g, no) {
         var kept = held['sign ' + no], at = [].concat.apply([], g.line.map(function (r) { return dots(r.map(px), 4, true); })).filter(function (p) { return p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H; });
         var full = (g.kids[0][3].width || 64) * .42;
-        var best = kept || isgSignSpot({ at: at, w: full, h: 24, box: [ends[0], 6, ends[1], H - 6], taken: taken.map(function (r) { return [r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]; }), own: mineWet, near: nearWet,
+        var best = kept || isgSignSpot({ noLine: svg.__isgBig, at: at, w: full, h: 24, box: [ends[0], 6, ends[1], H - 6], taken: taken.map(function (r) { return [r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]; }), own: mineWet, near: nearWet,
           score: function (x, y) { return Math.min(x, W - x, y, H - y, 60) - Math.abs(y - H / 2) * .05; } });
         /* an attribute, not a style: the page's own scripts clear a sign's style and would bring back one that has no room */
         if (Z) Z.then.push(show); else show();
@@ -731,7 +731,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           if (!at) { at = inside(o.rings, forms, 12, 1); wetName = !!at; }
           /* a small lake hemmed in by roads: its name stands in the nearest open land, tied to the lake by a thin line, like a road's */
           /* zoomed in, a lake that only shows a corner takes no line */
-          if (!at && !(into && o.rings.some(function (r) { return r.some(function (p) { return p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H; }); }))) {
+          if (!at && !svg.__isgBig && !(into && o.rings.some(function (r) { return r.some(function (p) { return p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H; }); }))) {
             var vis = [], self = isgWithin(o.rings, W, H);
             for (var gx = 6; gx < W; gx += 6) for (var gy = 6; gy < H; gy += 6) if (self(gx, gy)) vis.push([gx, gy]);
             var heart = vis.length ? mid(vis) : null;
@@ -777,10 +777,12 @@ function isgLakeMapDepth(get, chain, wtm) {
       /* highways carry a badge; here they only keep names and lines off them */
       badges.forEach(function (g) { g.line.forEach(function (l) { runs(l.map(px)).forEach(function (p) { list.push({ name: '', big: 1, lots: 0, p: p }); }); }); });
       yield;
-      var got = yield* isgRoadSteps(list, { cut: cut, size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return dots(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
+      var got = yield* isgRoadSteps(list, { noLine: svg.__isgBig, cut: cut, size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return dots(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
         banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
-      var out = isgLeaveOut(list, got.scraps.filter(function (n) { return !(cut && cut[n]); }));
+      /* the large map has no lines from a name to its road (Alex 2026-12-25, in full screen on his phone: "It looks like a bunch of static arcs like they're constantly moving";
+         "You just don't show the name of the road until you zoom in just like Google maps"): every road is drawn, and its name comes in once it fits there */
+      var out = svg.__isgBig ? [] : isgLeaveOut(list, got.scraps.filter(function (n) { return !(cut && cut[n]); }));
       function pens() { list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && out.indexOf(r.name) >= 0 ? 'none' : ''; }); }
       if (Z) Z.then.push(pens); else pens();
       got.forEach(function (n) {

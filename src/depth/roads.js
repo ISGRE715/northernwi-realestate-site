@@ -68,6 +68,8 @@ function* isgRoadSteps(list, o) {
     if (cost(best) >= cost(was[1])) { list = was[0]; best = was[1]; first = was[2]; o.kept = was[3]; }
   }
   if (best.bare.length && o.over) yield* go(1);
+  /* `noLine`: no thin lines at all. A road whose name does not fit on it or right beside it waits for a closer view */
+  if (o.noLine) return best;
   /* then the thin line may pass over another road; last, it may meet its road close to where another one joins */
   if (best.bare.length) yield* go(2);
   if (best.bare.length) yield* go(3);
@@ -408,7 +410,7 @@ function* isgRoadTry(list, o, first, sea) {
       }); });
     }
     /* on a view zoomed in on the large lake map a road that only passes the corner of the frame stays without a name there: no line for a scrap (Alex 2026-12-24) */
-    if (!best && (o.every && !scrap(e) || e === own)) {
+    if (!best && !o.noLine && (o.every && !scrap(e) || e === own)) {
       /* the property's own road always gets its name: with no land in reach, on this lake's own open water */
       [0, 1].forEach(function (last) { if (best || (last && (e !== own || sea < 3))) return; afloat = !!last;
       (sea > 3 ? [B, small] : [B]).forEach(function (type) { var hh = type * .55, gap = type === B ? 13 : 11.5;
@@ -474,7 +476,7 @@ function isgSignSpot(o) {
       });
     });
   }
-  for (i = 0; i < 4 && !best; i++) {
+  for (i = 0; i < 4 && !best && !o.noLine; i++) {
     s = i % 2 ? .75 : 1;
     o.at.forEach(function (p, k) {
       if (k % 3 || p[0] < o.box[0] || p[0] > o.box[2] || p[1] < o.box[1] || p[1] > o.box[3]) return;
