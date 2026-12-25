@@ -30,6 +30,7 @@ function reduced(){return W.matchMedia('(prefers-reduced-motion:reduce)').matche
 function fs(){
   if(F){return true}
   if(!mapEl){return false}
+  if(lakePage()){ON=false;D.documentElement.classList.remove('tmf-on');return false}
   /* a county page: its own block has already decided, for both of its maps */
   if(county){ON=county.classList.contains('cmf-on');D.documentElement.classList.toggle('tmf-on',ON);return ON}
   var iw=W.innerWidth,ih=W.innerHeight,k=at.split('x');
@@ -40,6 +41,8 @@ function fs(){
   else{var r=mapEl.getBoundingClientRect();ON=r.bottom+W.pageYOffset>ih+1}
   D.documentElement.classList.toggle('tmf-on',ON);return ON}
 
+/* a lake page's Area Map is not a listings map and has a full screen of its own (src/community/area-map.js) */
+function lakePage(){return !county&&!!mapEl.parentNode&&!!mapEl.parentNode.querySelector('.isg-wmap')}
 var DESK=function(){return W.isgMapDesk&&W.isgMapDesk.on};
 function open(swap,view){
   var map=theMap(),desk=DESK();if(F||!fs()&&!desk||!map){return}
@@ -282,7 +285,7 @@ var n=0,iv=setInterval(function(){var m=D.querySelector('.isg-heromap > .isg-map
   if(m){clearInterval(iv);mapEl=m;county=m.closest('.isg-cmap');m.classList.add('tmf-map');
     if(county){var R=W.__isgMapFs=W.__isgMapFs||{};R.list={ready:ready,open:function(view){open(true,view)},isOpen:function(){return !!F},shut:function(){if(F){F.shut()}},ground:function(){return null}}}
     /* a town page's corner button on a computer; a county page's is the county block's */
-    if(!county){var corner=function(){if(corner.on||!W.isgMapDesk){return}corner.on=1;W.isgMapDesk.button(m.parentNode,'Full screen',function(){if(F||!ready()){return}
+    if(!county){var corner=function(){if(corner.on||!W.isgMapDesk||lakePage()){return}corner.on=1;W.isgMapDesk.button(m.parentNode,'Full screen',function(){if(F||lakePage()||!ready()){return}
       W.isgMapDesk.open({host:m,row:m.closest('.cbl__row')||m.parentNode,start:function(){history.pushState({isgMap:1},'');open(true)}})})};corner();W.addEventListener('isg-mapdesk',corner)}
     Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return fs()?1:0}});fs();
     W.addEventListener('resize',function(){fs();setTimeout(fs,1600)});[1000,3000,6000,10000,14900].forEach(function(t){setTimeout(fs,t)});return}
