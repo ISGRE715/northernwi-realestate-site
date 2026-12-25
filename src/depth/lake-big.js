@@ -277,11 +277,13 @@ function isgLakeBig(svg, o) {
       if (leaving !== l) return;
       /* still growing: it gets there first */
       if (moving || Date.now() - from < fade) { l.t = setTimeout(go, moving ? 30 : fade - (Date.now() - from)); return; }
-      var strip = parseFloat(panel.style.getPropertyValue('--strip')), end = row.getBoundingClientRect().height - strip, how = { duration: grow, easing: EASE, fill: 'both' };
+      var strip = parseFloat(panel.style.getPropertyValue('--strip')), end = row.getBoundingClientRect().height - strip, how = { duration: grow, easing: 'cubic-bezier(.45,.05,.1,1)', fill: 'both' };
       l.home(); moving++; svg.__isgHold = true; goal = null; clearTimeout(rest);
       l.sheet.className = 'isg-lbsheet'; l.sheet.style.top = strip + 'px'; l.sheet.style.height = end + 'px'; row.appendChild(l.sheet); panel.remove(); then();
       if (calm()) return finish();
       l.sheet.animate([{ height: full.h + 'px' }, { height: end + 'px' }], how); dim.animate([{ opacity: 1 }, { opacity: 0 }], how);
+      /* the area map underneath shows through as the sheet settles */
+      l.sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: grow * .28, delay: grow * .72, easing: 'ease', fill: 'both' });
       l.t = setTimeout(function () { l.sheet.remove(); dim.remove(); l.t = setTimeout(finish, 700); }, grow + 10);
     })();
   }
