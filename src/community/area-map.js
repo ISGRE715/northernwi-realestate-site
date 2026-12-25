@@ -329,7 +329,7 @@ function isgAreaMap(hm, d, back) {
   var rise = 0, held = 0, EASE = 'min-height .42s cubic-bezier(.3,.7,.2,1)';
   function hold(yes) { ui.box.style.height = yes && rise ? row.clientHeight + 'px' : ''; ui.box.style.bottom = yes && rise ? 'auto' : ''; }
   /* large: the height of the page's own map when that is open across the top already; the panel then starts as tall as that and takes over from it */
-  var step = 0;
+  var unfold = 0;
   function open(large) {
     if (!ui) panel(); wide = true; if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
     /* where the page has its own two map buttons, they stay where they are: the names share their line and the map starts where the page's map starts */
@@ -340,10 +340,10 @@ function isgAreaMap(hm, d, back) {
     var midway = ui.box.classList.contains('is-on'); ui.box.classList.add('is-on'); hold(true);
     if (!midway) { ui.box.style.transition = 'none'; ui.box.style.clipPath = large ? 'inset(0px 0px ' + Math.max(0, Math.round(ui.box.offsetHeight - large)) + 'px -20px)' : seat(); ui.box.offsetWidth; ui.box.style.transition = ''; }
     if (rise && !midway) { row.style.minHeight = 600 - rise + 'px'; row.offsetHeight; row.style.transition = EASE; row.style.minHeight = '600px'; clearTimeout(held); held = setTimeout(function () { if (wide) hold(false); }, 460); }
-    clearTimeout(step); step = setTimeout(function () { if (!wide) return; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); }, midway ? 0 : d.fade || 0); ready(); ui.x.focus({ preventScroll: true });
+    clearTimeout(unfold); unfold = setTimeout(function () { if (!wide) return; ui.box.style.clipPath = 'inset(0px 0px 0px -20px)'; ui.box.classList.add('is-open'); }, midway ? 0 : d.fade || 0); ready(); ui.x.focus({ preventScroll: true });
   }
   function close(now) {
-    if (!wide) return; wide = false; map = null; clearTimeout(step); var quick = calmMotion || now === true, wait = d.tabs && !quick ? 200 : 0; ui.box.classList.remove('is-open'); back();
+    if (!wide) return; wide = false; map = null; clearTimeout(unfold); var quick = calmMotion || now === true, wait = d.tabs && !quick ? 200 : 0; ui.box.classList.remove('is-open'); back();
     /* with the page's own buttons the area map fades to the plain ground first, then the plain panel draws in */
     function shrink() { if (wide) return; if (rise && !quick) { hold(true); ui.box.style.clipPath = seat(); row.style.transition = EASE; row.style.minHeight = 600 - rise + 'px'; } else ui.box.style.clipPath = seat(); } if (wait) setTimeout(shrink, wait); else shrink();
     setTimeout(function () { if (wide) return; ui.box.classList.remove('is-on'); row.style.transition = row.style.minHeight = row.style.justifyContent = ''; hold(false); if (d.gone) d.gone(); }, quick ? 0 : wait + 440);
