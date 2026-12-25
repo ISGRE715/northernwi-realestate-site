@@ -161,7 +161,8 @@ function open(){
   if((b=D.querySelector('.isg-cmhost .isg-mgo'))){b.click();return}
   b=D.querySelector('.isg-cmap.cmf-on .isg-cmap__svg')||(D.querySelector('.isg-cmap')?null:H.classList.contains('tmf-on')&&D.querySelector('.tmf-map'));
   if(b&&W.isgMapBar&&W.PointerEvent){b.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,pointerType:'touch'}))}}
-/* the page has to stand still first: the large map takes its place from the page's own column */
+/* the page has to stand still first: the large map takes its place from the page's own column. On a phone the page's own hold on everything until its text is
+   fitted (isg-pf, then isg-pfo) has to be over too before the frame goes; on a computer the style above lifts it */
 function still(){return H.classList.contains('isg-ready')&&!H.classList.contains('isg-area-hold')}
 var styled=false;
 function drawn(b){
@@ -174,7 +175,7 @@ var seen=0,loaded=0;
 (function look(){
   if(done){return}
   var b=large(),n=Date.now();
-  if(b){quick=false;seen=seen||n;if(n-seen>(b.classList.contains('cmf')?120:320)&&drawn(b)||n-seen>9000){return reveal(b)}setTimeout(look,40);return}
+  if(b){quick=false;seen=seen||n;if(n-seen>(b.classList.contains('cmf')?120:320)&&(desk||!H.classList.contains('isg-pf')&&!H.classList.contains('isg-pfo'))&&drawn(b)||n-seen>9000){return reveal(b)}setTimeout(look,40);return}
   if(D.readyState==='complete'){loaded=loaded||n}
   /* no map came: the page is shown as it is */
   if(n-t0>40000||loaded&&n-loaded>(D.querySelector('.isg-mgo,.isg-lbgo,.isg-cmap,.tmf-map,.isg-lkv')?15000:2500)){off(300);return}
