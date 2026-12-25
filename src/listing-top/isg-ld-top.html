@@ -6,6 +6,9 @@
 @media (max-width:767.98px){
 html body .lofty-detail-info-content.isg-ld-head.isg-ld-head{grid-template-columns:minmax(0,1fr) auto !important;column-gap:16px !important;grid-template-areas:"status btns" "addr price" "base base" "crumbs crumbs" "mls mls" "upd upd" !important}
 html body .isg-ld-head.isg-ld-head > .isg-ld-status{align-self:center !important;margin:0 0 8px !important}
+/* the status label is exactly as tall as Save and Share (Alex 2026-12-25) */
+html body .isg-ld-head.isg-ld-head > .isg-ld-status .lofty-status-tag.lofty-status-tag{display:inline-flex !important;align-items:center !important;box-sizing:border-box !important;height:36px !important;padding:0 12px !important;font-size:12px !important;line-height:1 !important;vertical-align:top}
+html body .isg-ld-head.isg-ld-head > .lofty-detail-btns .lofty-btn-item.lofty-btn-item{height:36px !important;box-sizing:border-box !important}
 html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{align-self:center !important;justify-self:end !important;margin:0 0 8px !important}
 html body .isg-ld-head.isg-ld-head > :is(.lofty-price-box,.lofty-mls-price){justify-self:end !important;align-items:flex-end !important;text-align:right !important;margin-top:0 !important}
 html body .isg-ld-head.isg-ld-head .lofty-mls-price{font-size:26px !important;line-height:1.15 !important;white-space:nowrap}
@@ -18,6 +21,7 @@ html body .isg-ld-head .lofty-baseinfo-detail > .isg-cnt.isg-cnt.isg-r2{border-t
 html body .isg-ld-head .lofty-baseinfo-detail .isg-cnt-t.isg-cnt-t{flex-direction:column !important;align-items:center !important;gap:4px !important}
 html body .isg-ld-head .lofty-baseinfo-detail .isg-cnt-t b{font:800 20px/1.1 Manrope,sans-serif !important;white-space:nowrap}
 html body .isg-ld-head .lofty-baseinfo-detail .isg-cnt-t small{font:400 13px/1.2 Roboto,sans-serif !important}
+html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-long .isg-cnt-t b{font-size:15px !important;line-height:22px !important}
 html body .isg-ld-head.isg-ld-head > .isg-crumbs{margin-bottom:16px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.isg-f1{display:flex !important}
 html body .isg-ld-head .lofty-baseinfo-detail.isg-f1 > .isg-cnt.isg-cnt.isg-cnt{padding:0 !important}
@@ -33,44 +37,67 @@ html.isg-lds body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t s
 html body .lofty-detail-info-content.isg-ld-head.isg-ld-head{column-gap:10px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-detail-btns{gap:6px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-detail-btns .lofty-btn-item.lofty-btn-item{padding:0 9px !important;gap:6px !important}
-html body .isg-ld-head.isg-ld-head > .isg-ld-status .lofty-status-tag{padding:5px 8px !important;letter-spacing:.06em !important}
+html body .isg-ld-head.isg-ld-head > .isg-ld-status .lofty-status-tag.lofty-status-tag{padding:0 9px !important;font-size:11px !important;letter-spacing:.06em !important}
 }
 @media (max-width:399.98px){
 html body .isg-ld-head.isg-ld-head .lofty-mls-price,html body .isg-ld-head.isg-ld-head .lofty-address-text{font-size:22px !important}
 html body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t b{font-size:18px !important}
 }
 /* the side menu tab sits clear of the facts grid when there is room under it (place worked out below; isg-ld-tab still sets it otherwise) */
-@media (max-width:767.98px){html.isg-ldt body:not(#isg-x):not(#isg-y) .sp-header .af-header-menu-button.isg-ham{top:var(--isg-tabtop2) !important}}
+@media (max-width:767.98px){html.isg-ldtabm body:not(#isg-x):not(#isg-y) .sp-header .af-header-menu-button.isg-ham{top:var(--isg-tabtop2) !important}}
 /* the closed side menu casts no shadow onto the page's right edge, as on /buyers/ */
 html.isg-menushut .sp-menu-mobile{box-shadow:none !important}
 @media (min-width:768px){.isg-ld-head .isg-cnt.isg-more{display:none !important}}
 </style>
 <script id="isg-ld-top">
-/* Fills the phone facts grid of isg-ld-top-css: Acres, Year Built and Price per SqFt are copied word for word from the page's own Key Details,
-   never worked out here (rule 126); a value the MLS did not send is left out. Backslash-free. */
+/* Fills the phone facts grid of isg-ld-top-css from the page's own Key Details, word for word, never worked out here (rule 126); a value the MLS
+   did not send is left out. No price per square foot; taxes are always last (Alex 2026-12-25). The added facts go by property type, and their number
+   always fills the rows, so there is never an empty cell. Backslash-free. */
 (function(){
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
-  var ADD = [['Acres','Acres'],['Year Built','Built'],['Price per Sqft','Per SqFt']], n = 0, short = window.innerHeight < 600 && window.innerWidth < 768;
+  var n = 0, short = window.innerHeight < 600 && window.innerWidth < 768;
   if (short) document.documentElement.classList.add('isg-lds');
   function val(k){ var o = ''; [].forEach.call(document.querySelectorAll('.lofty-key-detail .lofty-key'), function(e){ var v = e.nextElementSibling; if (!o && v && e.textContent.trim().toLowerCase() === k.toLowerCase()) o = v.textContent.trim(); }); return o; }
+  /* one fact: its value and label, or nothing */
+  function fact(k){
+    var v = '', l = k;
+    if (k === 'Taxes') { v = val('Annual Tax Amount'); var y = val('Tax Year'); l = y && !short ? y + ' Taxes' : 'Taxes'; }
+    else if (k === 'Acres') { v = val('Acres'); var z = val('Lot Size').split(' '); if (v.length > 6 && z[1] === 'Acres') v = z[0]; }
+    else if (k === 'Built') v = val('Year Built');
+    else if (k === 'Type') v = val('Property Sub-Type') || val('Sub Type');
+    else if (k === 'Zoning') v = val('Zoning');
+    else if (k === 'HOA Fees') v = val('HOA Fees');
+    else if (k === 'Garage') { v = val('Garage Spaces').replace(/[.]0+$/, ''); if (v && v !== '0') l = short ? 'Garage' : v === '1' ? 'Garage Space' : 'Garage Spaces'; else v = val('Garage'); }
+    return !v || /^[$]?0+([.]0+)?$/.test(v) || v.length > 14 ? null : [v, l];
+  }
+  function facts(have){
+    var t = val('Property Type').toLowerCase(), list = /land/.test(t) ? ['Acres','Zoning'] : /condo/.test(t) ? ['Built','HOA Fees','Garage','Acres'] :
+      /multi/.test(t) ? ['Type','Built','Acres','Garage'] : /commercial|business/.test(t) ? ['Acres','Built','Zoning'] : ['Acres','Built','Garage'];
+    var tax = fact('Taxes'), got = list.filter(function(k){ return have.indexOf(k.toLowerCase()) < 0; }).map(fact).filter(Boolean), all = have.length + got.length + (tax ? 1 : 0);
+    var want = all >= 6 ? 6 : all === 5 ? 4 : all;
+    got = got.slice(0, Math.max(0, want - have.length - (tax ? 1 : 0)));
+    return tax ? got.concat([tax]) : got;
+  }
   function tab(row){
     var H = document.documentElement, bar = document.querySelector('.lofty-request-tour-mobile'), b = bar && bar.getBoundingClientRect(), g = row.getBoundingClientRect();
     var t = parseFloat(H.style.getPropertyValue('--isg-tabtop')), end = b && b.height ? b.top : window.innerHeight, room = end - g.bottom;
     var hit = t < g.bottom + 12 && t + 52 > g.top - 12 && room >= 76, v = Math.round(g.bottom + (room - 52) / 2) + 'px';
-    if (H.classList.contains('isg-ldt') !== hit) H.classList.toggle('isg-ldt', hit);
+    if (H.classList.contains('isg-ldtabm') !== hit) H.classList.toggle('isg-ldtabm', hit);
     if (hit && H.style.getPropertyValue('--isg-tabtop2') !== v) H.style.setProperty('--isg-tabtop2', v);
   }
   function run(){
     var head = document.querySelector('.isg-ld-head'), row = head && head.querySelector(':scope > .lofty-baseinfo-detail'); if (!head) return;
     if (row ? !row.querySelector('.isg-cnt') : !val('Acres')) return;
     if (!row) { row = document.createElement('p'); row.className = 'lofty-baseinfo-detail'; var ad = head.querySelector(':scope > .lofty-detail-address'); if (!ad) return; ad.after(row); }
-    var have = [].map.call(row.querySelectorAll('.isg-cnt small'), function(e){ return e.textContent.trim().toLowerCase(); });
-    ADD.forEach(function(a){
-      if (have.indexOf(a[1].toLowerCase()) >= 0) return;
-      var v = val(a[0]); if (!v || v === '0' || v.length > 10) return;
-      var c = document.createElement('span'), t = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
-      c.className = 'isg-cnt isg-more'; t.className = 'isg-cnt-t'; b.textContent = v; s.textContent = a[1]; t.appendChild(b); t.appendChild(s); c.appendChild(t); row.appendChild(c);
-    });
+    var have = [].map.call(row.querySelectorAll('.isg-cnt:not(.isg-more) small'), function(e){ return e.textContent.trim().toLowerCase(); }), add = facts(have), sig = JSON.stringify(add);
+    if (row.getAttribute('data-isg-facts') !== sig || row.querySelectorAll('.isg-more').length !== add.length) {
+      row.setAttribute('data-isg-facts', sig);
+      [].forEach.call(row.querySelectorAll('.isg-more'), function(e){ e.remove(); });
+      add.forEach(function(f){
+        var c = document.createElement('span'), t = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
+        c.className = 'isg-cnt isg-more' + (f[0].length > 8 ? ' isg-long' : ''); t.className = 'isg-cnt-t'; b.textContent = f[0]; s.textContent = f[1]; t.appendChild(b); t.appendChild(s); c.appendChild(t); row.appendChild(c);
+      });
+    }
     var cs = row.querySelectorAll('.isg-cnt'), k = cs.length, cols = short || k < 5 ? k : 3;
     if (row.style.getPropertyValue('--isg-fc') !== String(cols)) row.style.setProperty('--isg-fc', cols);
     [].forEach.call(cs, function(c, i){ c.classList.toggle('isg-c1', i % cols === 0); c.classList.toggle('isg-r2', i >= cols); });
