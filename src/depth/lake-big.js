@@ -1,7 +1,9 @@
 /* The lake map grown over the top of the page (Alex 2026-12-24, on the Pike chain: "on desktop we should allow a full screen button just like a little icon ...
    cause it to grow like the area map does to cover up the hero and everything ... allow somebody to scroll in on it").
-   Computers and wide tablets only (992px and up). It is the page's own map, moved to a larger frame and back, never a second one: scroll or the two buttons zoom,
-   a drag moves it, X, Esc or the same corner icon puts it back. `o`: name, view(w, h) the resting view for a frame, relay(done) lays the names out again */
+   It is the page's own map, moved to a larger frame and back, never a second one: scroll or the two buttons zoom, a drag moves it, X, Esc or the same corner icon
+   puts it back. Under 992px it fills the screen under the top bar every full screen map shares (isg-mapbar): two fingers zoom, one moves, X or the phone's own back
+   button closes (Alex 2026-12-25: "make it work on mobile too"). `o`: name, view(w, h) the resting view for a frame, relay(done) lays the names out again */
+var isgLakeFile = (document.currentScript && document.currentScript.src) || '';
 function isgLakeBig(svg, o) {
   var box = svg.parentNode, hm = svg.closest('.isg-heromap'), row = hm && hm.closest('.cbl__row'), tabs = document.querySelector('.isg-wtabs'), wide = window.matchMedia('(min-width: 992px)');
   if (!row || !tabs || box.querySelector('.isg-lbgo')) return;
@@ -11,11 +13,31 @@ function isgLakeBig(svg, o) {
   function button(cls, label, d, parent) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = icon(d); parent.appendChild(b); return b; }
   var go = button('isg-lbgo', 'Full screen', GROW, box), tools = document.createElement('div'); tools.className = 'isg-lbzoom'; box.appendChild(tools);
   var plus = button('', 'Zoom in', '<path d="M12 5v14M5 12h14"/>', tools), minus = button('', 'Zoom out', '<path d="M5 12h14"/>', tools), back = button('isg-lbback', 'Reset the view', '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/>', tools);
-  var panel = document.createElement('div'); panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
+  var panel = document.createElement('div'), side = panel; panel.className = 'isg-lbig'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Map of ' + o.name);
   var shut = button('isg-lbx', 'Close the large map', '<path d="M5 5l14 14M19 5L5 19"/>', panel), title = document.createElement('span'); title.textContent = o.name; panel.appendChild(title);
   /* the rest of the page stands back under an even white while the map is open, the header left clear (Alex 2026-12-24: "a transparent white overlay on the rest of the
      page beneath it aside from the header", "no gradient"); a click there closes the map */
   var dim = document.createElement('div'); dim.className = 'isg-lbdim'; dim.addEventListener('click', function () { close(); });
+  /* phones: the whole screen, over everything. The map itself is moved in here (stage) and back to its place (spot) */
+  var phone = false, layer = null, stage = null, bar = null, spot = document.createComment('lake map'), said = false;
+  function barFile() {
+    if (window.isgMapBar || document.getElementById('isg-lbbar')) return;
+    var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgLakeFile.replace(/[^/]*$/, 'isg-mapbar-c15b158b.js'); document.head.appendChild(f);
+  }
+  if (!wide.matches) setTimeout(barFile, 1500);
+  function lift() {
+    layer = document.createElement('div'); layer.className = 'isg-sec isg-lbfs'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Map of ' + o.name);
+    panel = document.createElement('div'); panel.className = 'isg-lbfs__bg'; layer.appendChild(panel);
+    stage = document.createElement('div'); stage.className = 'isg-lbfs__map'; layer.appendChild(stage); document.body.appendChild(layer);
+    var words = tabs.querySelectorAll('button');
+    bar = window.isgMapBar(panel, { title: o.name, reset: function () { if (open && !moving) to(full.slice()); }, close: function () { close(); }, cur: 'lake',
+      modes: words.length > 1 ? [['lake', words[0].textContent.trim()], ['area', words[1].textContent.trim()]] : [], go: function (k) { if (k === 'area') { close(true); words[1].click(); } } });
+    stage.style.top = bar.el.offsetHeight + 'px';
+    ['touchmove', 'wheel'].forEach(function (n) { layer.addEventListener(n, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false }); });
+    /* the phones' own two-finger zoom stays out of the large map */
+    layer.addEventListener('touchstart', function (e) { if (box.contains(e.target)) e.stopPropagation(); }, { capture: true, passive: true });
+  }
+  function onBack() { if (open && phone) { said = false; close(); } }
   /* moving: the map is on its way */
   var open = false, moving = 0, full = null, cur = null, goal = null, raf = 0, small = null, large = null;
   function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate; }
@@ -62,7 +84,7 @@ function isgLakeBig(svg, o) {
   }
   function show(v) {
     write(v); var z = v[2] / full[2]; sizes(z);
-    box.classList.toggle('is-in', z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
+    box.classList.toggle('is-in', z < .995); if (phone && bar) bar.moved(z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
     if (!moving) { svg.__isgHold = true; stir(); }
   }
   /* While the map moves, the names for where it is going are already being worked out, one view after another; each set fades in as soon as it is ready.
@@ -102,6 +124,7 @@ function isgLakeBig(svg, o) {
 
   /* where the large map stands: across the whole top section, never leaving part of it showing, and as tall as the screen has room for */
   function room() {
+    if (phone) { var q = stage.getBoundingClientRect(); return { x: 0, y: 0, w: q.width, h: q.height, strip: 0, all: 0, shift: 0, alone: false }; }
     var r = row.getBoundingClientRect(), m = hm.getBoundingClientRect(), strip = Math.max(30, Math.round(m.top - r.top)), head = document.querySelector('.sp-header'), under = 12;
     if (head && /fixed|sticky/.test(getComputedStyle(head).position)) under = Math.max(12, head.getBoundingClientRect().bottom + 12);
     var tall = innerHeight - Math.max(under, r.top) - strip - 20, shift = 0, most = Math.min(innerHeight - 12 - strip - 20, r.width * .9), alone = most - tall > 50;
@@ -126,6 +149,7 @@ function isgLakeBig(svg, o) {
   window.addEventListener('scroll', function () { if (solo) header(); }, { passive: true });
   function seat(at) {
     css(box, { left: at.x + 'px', top: at.y + 'px', right: 'auto', bottom: 'auto', width: at.w + 'px', height: at.h + 'px', 'min-height': '0', 'max-height': 'none', 'aspect-ratio': 'auto', margin: '0' });
+    if (phone) return;
     /* the whole map fits the window; what is left of the top section under it is covered too */
     css(panel, { height: Math.max(at.strip + at.h + (at.alone ? 24 : 0), at.all) + 'px' }); panel.style.setProperty('--strip', at.strip + 'px');
   }
@@ -135,13 +159,13 @@ function isgLakeBig(svg, o) {
     var me = ++moving, B = { duration: LONG, easing: EASE, fill: 'both' };
     function map(s) { var k = s.r.w / s.v[2], K = full.w / full[2]; return 'translate(' + (s.r.x + (full[0] - s.v[0]) * k).toFixed(2) + 'px,' + (s.r.y + (full[1] - s.v[1]) * k).toFixed(2) + 'px) scale(' + (k / K).toFixed(5) + ')'; }
     function cut(s) { return 'inset(' + [s.r.y, full.w - s.r.x - s.r.w, full.h - s.r.y - s.r.h, s.r.x].map(function (n) { return n.toFixed(1) + 'px'; }).join(' ') + ')'; }
-    function foot(s) { return 'inset(-7px -7px ' + (s.r.big ? 0 : Math.max(0, panel.offsetHeight - parseFloat(panel.style.getPropertyValue('--strip')) - s.r.y - s.r.h)).toFixed(1) + 'px -7px)'; }
+    function foot(s) { return phone ? 'none' : 'inset(-7px -7px ' + (s.r.big ? 0 : Math.max(0, panel.offsetHeight - parseFloat(panel.style.getPropertyValue('--strip')) - s.r.y - s.r.h)).toFixed(1) + 'px -7px)'; }
     svg.style.transformOrigin = '0 0';
     var runs = [svg.animate([{ transform: map(from) }, { transform: map(end) }], B), box.animate([{ clipPath: cut(from) }, { clipPath: cut(end) }], B),
       panel.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: end.r.big ? 260 : LONG, easing: 'ease', fill: 'both' }),
       /* the white behind the map ends where the map ends, so no second edge runs across the photos below */
       panel.animate([{ clipPath: foot(from) }, { clipPath: foot(end) }], B),
-      dim.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: LONG, easing: 'ease', fill: 'both' })].concat(more ? more(from) : []), did = false;
+      dim.animate([{ opacity: end.r.big ? 0 : 1 }, { opacity: end.r.big ? 1 : 0 }], { duration: LONG, easing: 'ease', fill: 'both' })].slice(0, phone ? 3 : 5).concat(more ? more(from) : []), did = false;
     function done() { if (did || me !== moving) return; did = true; runs.forEach(function (a) { a.cancel(); }); then(); }
     runs[0].onfinish = done; setTimeout(done, LONG + 400);
   }
@@ -149,7 +173,7 @@ function isgLakeBig(svg, o) {
   /* The map grew as a bare picture and everything on it then snapped into place (Alex 2026-12-24: "the opening of the map is kind of a hard flash"). So the small map's
      names, signs and prices ride along at their own size while it grows, and glide to their new places once those are worked out. `s0`: how small the map starts */
   function ride(from) {
-    var k = from.r.w / from.v[2], K = full.w / full[2], s0 = k / K, tx = from.r.x + (full[0] - from.v[0]) * k, ty = from.r.y + (full[1] - from.v[1]) * k, N = 12, how = { duration: LONG, easing: EASE, fill: 'both' }, runs = [];
+    var k = from.r.w / from.v[2], K = full.w / full[2], s0 = k / K, tx = from.r.x + (full[0] - from.v[0]) * k, ty = from.r.y + (full[1] - from.v[1]) * k, N = 12, how = { duration: LONG, easing: EASE, fill: 'both' }, runs = [], off = [];
     function at(n) { return 1 / (s0 + (1 - s0) * n / N); }
     function frames(f) { for (var n = 0, o = []; n <= N; n++) o.push(f(at(n))); return o; }
     [].forEach.call(svg.querySelectorAll('.isg-wnm text, g.isg-wb, text.isg-wl--zn, text.isg-wl--cn, text.isg-wl--co, text.isg-wdn, g.isg-wcn'), function (e) {
@@ -157,11 +181,17 @@ function isgLakeBig(svg, o) {
       var q = e.getBBox(), m = e.transform.baseVal.consolidate(), t = m ? m.matrix : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, x = q.x + q.width / 2, y = q.y + q.height / 2;
       if (!q.width) return;
       x = [t.a * x + t.c * y + t.e, t.b * x + t.d * y + t.f]; y = x[1]; x = x[0];
+      /* a name the large frame would cut (a phone's is narrower than its small map) fades out on the way instead */
+      if (e.localName === 'text' && e.closest('.isg-wnm')) {
+        var turned = Math.abs(t.b) > .02, hw = (turned ? Math.abs(t.a) * q.width + Math.abs(t.c) * q.height : q.width) / 2 * K, sx = (x - full[0]) * K;
+        if (sx - hw < 0 || sx + hw > full.w) { off.push([x, y, q.width]); e.style.opacity = 0; runs.push(e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease', fill: 'both' })); }
+      }
       runs.push(e.animate(frames(function (c) { return { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + c + ') translate(' + -x + 'px,' + -y + 'px) matrix(' + [t.a, t.b, t.c, t.d, t.e, t.f].join(',') + ')' }; }), how));
     });
     /* each line ends where its name is */
     [].forEach.call(svg.querySelectorAll('.isg-wtie'), function (p) {
       var q = p.__isgtie, zr = by(); if (!q) return;
+      if (off.some(function (n) { return Math.abs(n[0] - q.at[0]) < n[2] * .55 && Math.abs(n[1] - q.at[1]) < 12 / K; })) { p.style.opacity = 0; runs.push(p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease', fill: 'both' })); }
       runs.push(p.animate(frames(function (c) { return { d: 'path("M' + q.l.map(function (e, i) { return i === q.end ? [q.at[0] + (e[0] - q.at[0]) * zr * c, q.at[1] + (e[1] - q.at[1]) * zr * c] : e; }).map(function (e) { return e[0].toFixed(2) + ' ' + e[1].toFixed(2); }).join('L') + '")' }; }), how));
     });
     /* prices lie over the map, not in it: each keeps to its own home */
@@ -184,12 +214,21 @@ function isgLakeBig(svg, o) {
   /* the large map stands: it can be used at once, while the places for its names are worked out */
   function stand() { o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
   function grow() {
-    if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
-    var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
+    if (open || moving) return;
+    if (!wide.matches && !window.isgMapBar) { barFile(); if (!grow.wait) { grow.wait = setInterval(function () { if (window.isgMapBar || wide.matches) { clearInterval(grow.wait); grow.wait = 0; grow(); } }, 60); setTimeout(function () { clearInterval(grow.wait); grow.wait = 0; }, 6000); } return; }
+    if (hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
+    phone = !wide.matches;
+    /* a phone's own pinch may have the small map zoomed: it starts from the whole view */
+    if (phone && svg.__isgFull) { var mine = box.querySelector('.isg-wi__reset'); if (mine && mine.style.display !== 'none') mine.click(); }
+    var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at;
+    if (phone) { lift(); m = stage.getBoundingClientRect(); }
+    at = room();
     small = { css: box.style.cssText, v: nums(), r: { x: b.left - m.left - at.x, y: b.top - m.top - at.y, w: b.width, h: b.height } };
     small.k = o.keep(); alone(at.alone);
     open = true; svg.__isgHold = true; svg.__isgBig = true;
-    row.appendChild(dim); row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); box.classList.add('is-big'); seat(at);
+    if (phone) { box.replaceWith(spot); stage.appendChild(box); document.documentElement.classList.add('isg-mapfs'); history.pushState({ isgMap: 1 }, ''); said = true; }
+    else { panel = side; row.appendChild(dim); row.appendChild(panel); hm.classList.add('is-lbig'); tabs.classList.add('is-over'); }
+    box.classList.add('is-big'); seat(at);
     full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); if (large && (large.w !== at.w || large.h !== at.h)) large = null;
     fit = b.width / at.w; write(full.slice()); o.wide(full); sizes(1);
     go.innerHTML = icon(SHRINK); go.setAttribute('aria-label', 'Close the large map'); go.title = 'Close'; box.classList.remove('is-in'); minus.disabled = true; plus.disabled = false;
@@ -200,11 +239,13 @@ function isgLakeBig(svg, o) {
     glideBox({ r: small.r, v: small.v }, { r: { x: 0, y: 0, w: at.w, h: at.h, big: 1 }, v: full }, stand, ride);
   }
   function put() {
-    open = false; fit = 1; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); panel.remove(); dim.remove(); unseat(); if (small.k) o.back(small.k); else o.fresh();
+    open = false; fit = 1; svg.__isgBig = false; hm.classList.remove('is-lbig'); tabs.classList.remove('is-over'); box.classList.remove('is-big', 'is-in'); if (layer) { spot.replaceWith(box); layer.remove(); layer = stage = bar = null; document.documentElement.classList.remove('isg-mapfs'); } else { panel.remove(); dim.remove(); } unseat(); if (small.k) o.back(small.k); else o.fresh();
     write(small.v.slice()); sizes(1); go.innerHTML = icon(GROW); go.setAttribute('aria-label', 'Full screen'); go.title = 'Full screen'; settle();
   }
   function close(now) {
     clearTimeout(rest); o.drop(); asked = null;
+    /* the step added for the phone's back button goes with the map */
+    if (open && said) { said = false; history.back(); }
     if (!open || moving) { if (open && now) { moving++; o.pin(false); svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), dim.getAnimations(), riding).forEach(function (a) { a.cancel(); }); alone(false); if (small.y) window.scrollTo({ top: small.y[0], behavior: 'auto' }); put(); } return; }
     svg.__isgHold = true; goal = null; names(false); alone(false);
     /* the page goes back to where it was, unless the visitor has moved it since */
@@ -217,6 +258,7 @@ function isgLakeBig(svg, o) {
   shut.addEventListener('click', function () { close(); go.focus({ preventScroll: true }); });
   plus.addEventListener('click', function () { zoom(1.7, .5, .5); }); minus.addEventListener('click', function () { zoom(1 / 1.7, .5, .5); }); back.addEventListener('click', function () { to(full.slice()); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
+  window.addEventListener('popstate', onBack);
   /* the two words above the map: Area Map puts this one away first, Lake Map closes it */
   document.addEventListener('click', function (e) {
     var t = open && e.target.closest && e.target.closest('.isg-wtabs button'); if (!t) return;
@@ -225,7 +267,7 @@ function isgLakeBig(svg, o) {
   var late = 0;
   window.addEventListener('resize', function () {
     if (!open) return;
-    if (!wide.matches) return close(true);
+    if (wide.matches === phone) return close(true);
     clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); fit *= full.w / at.w; full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
   });
 
@@ -259,7 +301,7 @@ function isgLakeBig(svg, o) {
   box.addEventListener('click', function (e) {
     if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; }
     /* open ground on the small map opens the large one; a lake or a price keeps its own link */
-    if (!open && wide.matches && !e.target.closest('a,button,[data-wb],.isg-wgo')) grow();
+    if (!open && !e.target.closest('a,button,[data-wb],.isg-wgo')) grow();
   }, true);
   /* the phones' own two-finger zoom stays out of the large map */
   hm.addEventListener('touchstart', function (e) { if (open && box.contains(e.target)) e.stopPropagation(); }, { capture: true, passive: true });
