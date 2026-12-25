@@ -42,7 +42,8 @@ html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.i
 .sfs__sb{padding:11px 12px 12px;display:flex;flex-direction:column;flex:1 1 auto}.sfs__sb b{font:600 17px/1.2 Manrope,sans-serif}.sfs__sb p{margin:5px 0 8px;font:400 13px/1.4 Roboto,sans-serif;color:#333}
 .sfs__sl{margin-top:auto}.sfs__sl a{display:inline-block;padding:8px 0 2px;color:#0C0F24 !important;font:500 12.5px/1.2 Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .sfs__lc{display:block !important;margin:0 !important;padding:0 !important;opacity:1 !important;animation:none !important;grid-template-columns:100% !important}.sfs__lc .cbw-slider__slide{width:100% !important;max-width:none !important;display:block !important;margin:0 !important;float:none !important}
-.isg-gmb__car{--isg-iw:80% !important;--isg-ih:0px !important}.sfs__lk{height:0 !important;overflow:hidden}
+.isg-gmb__car{--isg-iw:80% !important;--isg-ih:0px !important}/* the button clears the labels above it and the price below it on a short photo */.sfs__lc .cbw-slider-listing .isg-cv{align-items:flex-start;padding-top:102px}.sfs__lc .cbw-slider-listing .isg-cv__btn{height:36px}
+.sfs__lk{height:0 !important;overflow:hidden}
 .sfs__pn .isg-gmb__chips{padding:2px 12px;gap:8px}.sfs__pn .isg-gmb__chip{font-size:14px;padding:13px 12px;touch-action:manipulation}
 /* room after the last home, so every home can come to the front: without it a tap on one of the last homes ended on a different one */
 .isg-gmb__car:after{content:"";flex:0 0 max(0px,calc(100% - var(--isg-iw,62%) - 34px))}
@@ -118,7 +119,7 @@ function open(){
     var si=SI.filter(shown);si.forEach(function(q){var c=card(q);car.appendChild(c);items.push({k:q.k,q:q,h:-1,el:c})});items.sort(function(a,b){return a.k-b.k});items.forEach(function(t,i){t.el.style.order=i});car.classList.toggle('has-s',!!si.length);
     draw();mo.takeRecords();mo.observe(car,{childList:true});var s2=JSON.stringify([S().town,S().ty,S().pend,S().sold,none,set]),v=want;want=null;
     /* the page rebuilds its row when late listings arrive: the visitor stays on the card they were on */
-    if(v!==null){var a=s2===sig&&at?items.findIndex(function(t){return (t.q||L[t.h])===at}):-1;if(a>-1&&items[a].h!==v){front(a);if(items[a].q){S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}}else if(part>-1)tell(items[a].h)}else land(v)}sig=s2}
+    if(v!==null){var a=s2===sig&&at?items.findIndex(function(t){return (t.q||L[t.h])===at}):-1;if(a>-1&&items[a].h!==v){front(a);if(items[a].q){S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}}else if(part>-1)tell(items[a].h)}else if(part>-1&&s2!==sig&&sig&&JSON.parse(sig)[0]===S().town)front(first(part));/* a filter keeps the stretch */else land(v)}sig=s2}
   function land(i){var a=S().list.length?items.findIndex(function(t){return t.h===i}):0;if(a>-1)front(a)}
   Object.defineProperty(car,'scrollLeft',{configurable:true,get:function(){return Math.max(0,aim>-1?aim:S().act)*step()},set:function(v){var i=Math.round(v/step());if(items.length&&items.every(function(t){return t.el.isConnected}))land(i);else want=i}});
   /* tell the page's code that home i is in front: it lights the dot, glides the map and asks for the drive times */
