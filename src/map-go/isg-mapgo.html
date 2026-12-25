@@ -36,9 +36,6 @@ html.isg-mgin .cmf:focus,html.isg-mgin .isg-lbfs:focus,html.isg-mgin .isg-wmap:f
    Source: site repo src/map-go. Goes right after the isg-wait block, whose logo it uses. No backslashes in here. */
 (function(){
 if(window.__isgMapGo){return}
-/* TRY: until Alex has seen it on the real pages it only runs in a browser that asked for it (?isg_mapgo=1 once; ?isg_mapgo=0 ends it). Take these three lines out to switch it on */
-var q=location.search;try{if(q.indexOf('isg_mapgo=1')>0){localStorage.setItem('isgMapGoTry','1')}if(q.indexOf('isg_mapgo=0')>0){localStorage.removeItem('isgMapGoTry')}
-  if(!localStorage.getItem('isgMapGoTry')){return}}catch(e){return}
 var D=document,W=window,H=D.documentElement,KEY='isgMapGo',S=null,lastIn=0,word='',going=false;
 var LARGE='.cmf.is-on,.isg-lbfs,.isg-wmap.is-big,.isg-wi.is-fs';
 function large(){return D.querySelector(LARGE)}
