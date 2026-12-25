@@ -19,23 +19,53 @@
       (n.types || []).forEach(function (t) { (GG[t] || [t]).forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); });
       return u;
     };
-    var count = function (types, p, tol) {
+    var pin = bz.querySelector('[data-bz-place]'), dl = bz.querySelector('#pg-bz-places');
+    var slug = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/-(twp|township|town)$/, ''); };
+    var AL = { lapointe: 'la-pointe', 'pt-wing': 'port-wing', 'high-bridge': 'highbridge' };
+    var tslug = function (x) { var s = slug(x); return AL[s] || s; };
+    var title = function (s) { return s.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); };
+    var I = window.ISG || {}, CO = I.COUNTIES || {}, TW = I.TOWNS || {};
+    var zc = {}, zn = {};
+    Object.keys(CO).forEach(function (k) { (CO[k].zs || []).forEach(function (z) { if (!zc[z[0]] || z[2] > zn[z[0]]) { zc[z[0]] = k; zn[z[0]] = z[2]; } }); });
+    var places = {};
+    Object.keys(CO).forEach(function (k) { places[title(k).toLowerCase()] = { key: k, kind: 'county', label: title(k) }; });
+    Object.keys(TW).forEach(function (k) { var zs = TW[k].zip || []; places[title(k).toLowerCase()] = { key: k, kind: 'town', label: title(k), zips: zs, county: zc[zs[0]] }; });
+    if (dl) dl.innerHTML = Object.keys(places).sort().map(function (k) { return '<option value="' + places[k].label + '">'; }).join('');
+    var place = function () { var v = String(pin && pin.value || '').trim().toLowerCase(); return v ? (places[v] || places[v + ' county'] || null) : null; };
+    var bcounties = function (n) {
+      var cs = (n.counties || []).map(function (c) { return slug(String(c).replace(/ county$/i, '')) + '-county'; });
+      (n.zips || []).forEach(function (z) { if (zc[z] && cs.indexOf(zc[z]) < 0) cs.push(zc[z]); });
+      (n.cities || []).forEach(function (c) { var t = TW[tslug(c)]; if (t && t.zip && zc[t.zip[0]] && cs.indexOf(zc[t.zip[0]]) < 0) cs.push(zc[t.zip[0]]); });
+      return cs;
+    };
+    var inPlace = function (n, pl) {
+      if (!pl) return true;
+      if (pl.kind === 'county') return bcounties(n).indexOf(pl.key) >= 0;
+      if ((n.cities || []).some(function (c) { return tslug(c) === pl.key; })) return true;
+      if ((n.zips || []).some(function (z) { return pl.zips.indexOf(z) >= 0; })) return true;
+      var direct = (n.counties || []).length || (!(n.cities || []).length && !(n.zips || []).length);
+      return !!direct && !!pl.county && bcounties(n).indexOf(pl.county) >= 0;
+    };
+    var count = function (types, p, tol, pl) {
       return list.filter(function (n) {
         var ts = kinds(n);
         if (!types.some(function (x) { return ts.indexOf(x) >= 0; })) return false;
+        if (!inPlace(n, pl)) return false;
         return !p || (p >= (n.min || 0) * (1 - tol) && (!n.max || p <= n.max * (1 + tol)));
       }).length;
     };
     var about = function (n) { return n >= 30 ? 'About ' + (Math.round(n / 10) * 10) : String(n); };
     var draw = function () {
       if (!list.length) return;
-      var p = price(), n = count(G[grp], p, 0);
-      if (!n && p) n = count(G[grp], p, 0.2);
+      var p = price(), pl = place(), n = count(G[grp], p, 0, pl);
+      if (!n && p) n = count(G[grp], p, 0.2, pl);
       bz.querySelector('[data-bz-n]').textContent = about(n);
-      bz.querySelector('[data-bz-txt]').textContent = (n === 1 ? 'buyer is' : 'buyers are') + ' searching for ' + GN[grp] + (p ? ' around ' + money(p) : '') + '.';
-      var q = 'type=' + encodeURIComponent(G[grp].map(function (t) { return t.toLowerCase(); }).join(',')) + (p ? '&price=' + p : '');
+      bz.querySelector('[data-bz-txt]').textContent = (n === 1 ? 'buyer is' : 'buyers are') + ' searching for ' + GN[grp] + (pl ? ' in ' + pl.label : '') + (p ? ' around ' + money(p) : '') + '.';
+      var q = 'type=' + encodeURIComponent(G[grp].map(function (t) { return t.toLowerCase(); }).join(',')) + (p ? '&price=' + p : '') + (pl ? '&area=' + encodeURIComponent(pl.key) : '');
       bz.querySelector('[data-bz-go]').setAttribute('href', '/buyers/?' + q);
+      var mo = bz.querySelector('[data-bz-more]'); if (mo) mo.setAttribute('href', '/buyers/?' + q);
     };
+    if (pin) { pin.addEventListener('input', draw); pin.addEventListener('change', draw); }
     bz.querySelectorAll('[data-g]').forEach(function (b) {
       b.addEventListener('click', function () {
         bz.querySelectorAll('[data-g]').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -115,4 +145,15 @@
     return true;
   }
   if(!mv()){ var n=0, iv=setInterval(function(){ if(mv()||++n>40) clearInterval(iv); },150); }
+})();
+;(function(){
+  /* Send a message: land the form title just under the fixed header, so title to submit fits the window */
+  function hdr(){ var b=0; document.querySelectorAll('header, .sp-header, .cbl-header, [class*="header"]').forEach(function(h){ var cs=getComputedStyle(h); if((cs.position==='fixed'||cs.position==='sticky')&&h.getBoundingClientRect().top<=0){ b=Math.max(b,h.getBoundingClientRect().bottom); } }); return b; }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href="#send-message"]'); if(!a) return;
+    var el=document.getElementById('send-message'); if(!el) return;
+    e.preventDefault();
+    var t=el.querySelector('h2')||el, y=t.getBoundingClientRect().top+window.scrollY-hdr()-18;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  },true);
 })();

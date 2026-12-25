@@ -44,10 +44,10 @@ def reviews(h2, names, more=True, cls=''):
 
 
 def topx(kick, h1, para, bs, img, alt, extra=''):
-    return ('<section class="pg-top pg-topx"><div class="pg-wrap"><div class="pg-tx"><p class="cb-title h2 isg-kicker">%s</p>'
+    return ('<section class="pg-top pg-topx"><div class="pg-wrap"><div class="pg-tx">%s'
             '<h1 class="cb-title h1">%s</h1><div class="cbl__text"><p>%s</p></div>%s%s</div>'
             '<div class="pg-ph"><img src="%s" alt="%s" width="1200" height="800" fetchpriority="high"></div></div></section>'
-            % (kick, h1, para, extra, btns(bs), IMG + img, alt))
+            % (('<p class="cb-title h2 isg-kicker">%s</p>' % kick) if kick else '', h1, para, extra, btns(bs), IMG + img, alt))
 
 
 def buyers_panel():
@@ -55,10 +55,12 @@ def buyers_panel():
                     for i, (g, t) in enumerate([('homes', 'Home'), ('land', 'Land'), ('condos', 'Condo'), ('commercial', 'Commercial')]))
     return ('<section class="pg-bz" id="buyer-searches"><div class="pg-wrap">'
             '<div class="pg-bz-l"><p class="pg-bz-k">Buyers searching right now</p>'
-            '<p class="pg-bz-n"><b data-bz-total>800</b><span>people are searching for property in northern Wisconsin through the Inter-State Group.</span></p>'
+            '<p class="pg-bz-n"><b data-bz-total>800</b><span>Active buyer searches for northern Wisconsin property on our website.</span></p>'
             '<p class="pg-bz-s">Before your property is listed, we can show you how many of them are looking for one like it, and what they have been viewing.</p></div>'
             '<div class="pg-bz-r"><p class="pg-bz-q">What are you selling?</p><div class="pg-bz-chips">' + chips + '</div>'
-            '<label class="pg-bz-pl">Asking price<input type="text" inputmode="numeric" value="$300,000" data-bz-price></label>'
+            '<div class="pg-bz-row"><label class="pg-bz-pl">Town or county<input type="text" list="pg-bz-places" placeholder="Any town" autocomplete="off" data-bz-place><datalist id="pg-bz-places"></datalist></label>'
+            '<label class="pg-bz-pl">Asking price<input type="text" inputmode="numeric" value="$300,000" data-bz-price></label></div>'
+            '<a class="pg-bz-more" data-bz-more href="/buyers/">More options</a>'
             '<p class="pg-bz-out"><b data-bz-n>&nbsp;</b><span data-bz-txt>&nbsp;</span></p>'
             '<div class="isg-cta2 pg-btns"><a class="btn btn-spark btn-spark--square" data-bz-go href="/buyers/">See these buyers</a>'
             '<a class="btn btn-spark btn-spark--square isg-ghost" href="/buyers/">See every buyer</a></div></div>'
@@ -105,7 +107,7 @@ C = dict(l.split('\n', 1) for l in open('/tmp/work/copy/pages3.txt').read().stri
 C = {k.strip(): v.strip() for k, v in C.items()}
 
 page('sell', [
-    topx('Sellers', 'Selling your property', C['sell intro'],
+    topx('', 'Selling your property', C['sell intro'],
          [('Get your home value', '/evaluation/'), ('See who is searching', '#buyer-searches')],
          '2026/04/Lake-Superior-Bayfield.jpg', 'Homes on the hillside above the Bayfield harbor on Lake Superior'),
     buyers_panel(),
@@ -132,8 +134,7 @@ page('testimonials', [
     topx('Inter-State Group', 'Client reviews', C['reviews intro'],
          [('Search properties', '/listing/'), ('Get your home value', '/evaluation/')],
          '2026/11/lake-superior-wisconsin-area-photo.jpg', 'A Lake Superior beach in northern Wisconsin'),
-    '<section class="pg-reviews pg-allrv"><div class="pg-wrap"><div class="pg-rvf" role="tablist">'
-    '<button type="button" class="on" data-f="all">All reviews</button><button type="button" data-f="b">Buyers</button><button type="button" data-f="s">Sellers</button></div>'
+    '<section class="pg-reviews pg-allrv"><div class="pg-wrap">'
     '<div class="pg-rvg">' + ''.join(tile(r) for r in REV) + '</div></div></section>',
     band('Work with us', C['reviews band'], [('Contact us', '/contact/'), ('Meet the team', '/about/')]),
 ])

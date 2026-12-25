@@ -48,19 +48,29 @@
 #isg-pg .pg-allrv .pg-rv.off{display:none}
 #isg-pg .pg-allrv .pg-rv:nth-child(n+4){display:flex}
 #isg-pg .pg-allrv .pg-rv.off:nth-child(n+4){display:none}
-#isg-pg .pg-band{text-align:center}
+#isg-pg .pg-band{text-align:left}
 #isg-pg .pg-band .cb-title.h2{color:#fff}
 #isg-pg .pg-band p{margin:0 auto 26px}
-#isg-pg .pg-band .pg-btns{grid-template-columns:repeat(2,minmax(0,294px));justify-content:center}
+#isg-pg .pg-band .pg-btns{grid-template-columns:repeat(2,minmax(0,294px));justify-content:start}
 @media (max-width:1199px){ #isg-pg .pg-sl{grid-template-columns:1fr 1fr} #isg-pg .pg-bz-n b{font-size:80px} }
-@media (max-width:991px){ #isg-pg .pg-topx .pg-wrap,#isg-pg .pg-bz .pg-wrap{grid-template-columns:1fr;gap:28px} #isg-pg .pg-topx .pg-ph{order:-1} #isg-pg .pg-topx .pg-ph img{aspect-ratio:16/9} #isg-pg .pg-sg{grid-template-columns:1fr 1fr} }
-@media (max-width:767px){ #isg-pg .pg-topx{padding-top:0} #isg-pg .pg-topx .pg-ph{margin:0 calc(-1 * var(--isg-r,16px)) 0 calc(-1 * var(--isg-l,16px))} #isg-pg .pg-topx .pg-btns,#isg-pg .pg-bz-r .pg-btns,#isg-pg .pg-band .pg-btns{grid-template-columns:1fr} #isg-pg .pg-bz-chips{grid-template-columns:1fr 1fr} #isg-pg .pg-bz-r{padding:20px 18px} #isg-pg .pg-bz-n b{font-size:64px} #isg-pg .pg-bz-n span{font-size:19px} #isg-pg .pg-bz-out b{font-size:36px} #isg-pg .pg-sl{grid-template-columns:1fr} #isg-pg .pg-of{grid-template-columns:1fr 1fr;gap:10px} #isg-pg .pg-rvf button{flex:1 1 0;padding:0 8px} }
+@media (max-width:991px){ #isg-pg .pg-topx .pg-wrap,#isg-pg .pg-bz .pg-wrap{grid-template-columns:1fr;gap:28px} #isg-pg .pg-topx .pg-ph img{aspect-ratio:16/9} #isg-pg .pg-sg{grid-template-columns:1fr 1fr} }
+@media (max-width:767px){ #isg-pg .pg-topx .pg-ph{margin:0 calc(-1 * var(--isg-r,16px)) 0 calc(-1 * var(--isg-l,16px))} #isg-pg .pg-topx .pg-btns,#isg-pg .pg-bz-r .pg-btns,#isg-pg .pg-band .pg-btns{grid-template-columns:1fr} #isg-pg .pg-bz-chips{grid-template-columns:1fr 1fr} #isg-pg .pg-bz-r{padding:20px 18px} #isg-pg .pg-bz-n b{font-size:64px} #isg-pg .pg-bz-n span{font-size:19px} #isg-pg .pg-bz-out b{font-size:36px} #isg-pg .pg-sl{grid-template-columns:1fr} #isg-pg .pg-of{grid-template-columns:1fr 1fr;gap:10px} #isg-pg .pg-rvf button{flex:1 1 0;padding:0 8px} }
 @media (max-width:599px){ #isg-pg .pg-sg{grid-template-columns:1fr 1fr;gap:10px} #isg-pg .pg-sc .pr{font-size:17px;padding:22px 10px 8px} #isg-pg .pg-sc .bd{padding:10px} #isg-pg .pg-sc .bd b{font-size:14px} #isg-pg .pg-sc .bd span{font-size:13px} #isg-pg .pg-sc .tag{top:8px;left:8px;font-size:11px;padding:4px 7px} }
-#isg-pg .pg-msg{padding:56px 0;background:#fff}
-#isg-pg .pg-msg-box{background:#eeeeee;padding:36px 40px}
+#isg-pg .pg-msg{padding:28px 0 40px;background:#fff}
+#isg-pg .pg-msg-box{background:#eeeeee;padding:22px 28px 24px}
 #isg-pg .pg-msg-box .cbl__widget--lead_form{width:100%;max-width:none;margin:0;opacity:1;animation:none;transform:none}
 #isg-pg .pg-msg-box input[type=text],#isg-pg .pg-msg-box input[type=email],#isg-pg .pg-msg-box input[type=tel],#isg-pg .pg-msg-box textarea{background:#fff}
 @media (max-width:767px){ #isg-pg .pg-msg{padding:36px 0} #isg-pg .pg-msg-box{padding:20px 18px} }
 #isg-pg .pg-msg-box button[type=submit],#isg-pg .pg-msg-box input[type=submit]{min-width:294px;height:64px}
 @media (max-width:767px){ #isg-pg .pg-msg-box button[type=submit],#isg-pg .pg-msg-box input[type=submit]{width:100%;min-width:0} }
 #isg-pg .pg-allrv,#isg-pg .pg-msg,#isg-pg .pg-topx{background-color:#fff}
+#isg-pg .pg-bz-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+#isg-pg .pg-bz-row .pg-bz-pl{margin:0}
+#isg-pg .pg-bz-more{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;background:var(--grey);color:var(--navy) !important;text-decoration:none !important;font:500 17px/1 Roboto,Helvetica,Arial,sans-serif;margin:0 0 16px}
+#isg-pg .pg-bz-more:after{content:"›";font-size:28px;line-height:1}
+#isg-pg .pg-bz-more:hover{background:#e2e2e2}
+@media (max-width:767px){ #isg-pg .pg-bz-row{grid-template-columns:1fr} }
+#isg-pg .pg-msg h2.cb-title{margin-bottom:14px}
+#isg-pg .pg-msg-box textarea{height:92px !important;min-height:0 !important}
+#isg-pg .pg-msg-box input,#isg-pg .pg-msg-box select{height:48px !important}
+#isg-pg .pg-msg-box .form-group,#isg-pg .pg-msg-box .cbw-form__field{margin-bottom:10px !important}

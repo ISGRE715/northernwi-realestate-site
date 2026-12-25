@@ -15,7 +15,7 @@ TYPES=[('Lakefront homes','/lakefront-homes/',0),('Cabins and vacation propertie
 AREAS=[(c+' County','/wi/'+c.lower()+'-county/',0) for c in ['Ashland','Bayfield','Douglas','Iron','Sawyer','Washburn','Price','Burnett','Rusk','Barron']]+[('Lake Superior','/wi/lake-superior/',0),('All areas','/wi/',1)]
 C=dict(l.split('\n',1) for l in open('/tmp/work/copy/pages.txt').read().strip().split('## ')[1:])
 C={k.strip():v.strip() for k,v in C.items()}
-page('about',[top('About us','Inter-State Group, <span style="text-transform:none">eXp</span> Realty',C['about intro'],[('Contact us','/contact/')]),
+page('about',[top('About us','Inter-State Group',C['about intro'],[('Contact us','/contact/')],'isg-lm'),
  team2('Our agents','Meet the team'),
  reviews('Reviews','Client reviews',R('lauren','davev','linda','steve','anna','diane')),
  links('Area guides','Areas we serve','',AREAS),
