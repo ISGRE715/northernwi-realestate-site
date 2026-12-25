@@ -17,6 +17,10 @@
 .isg-mg.is-desk .isg-mg__t{font-size:18px;line-height:30px;letter-spacing:-.01em;}
 .isg-mg.is-desk button.isg-mg__x{right:auto;width:30px;height:30px;justify-content:flex-start;}
 .isg-mg.is-desk .isg-mg__x svg{width:17px;height:17px;stroke-width:2.6;}
+/* a lake's own name line on a computer (.isg-lbig in lake-big.css) */
+.isg-mg.is-lake .isg-mg__t{font-size:15px;line-height:18px;letter-spacing:0;color:#0C0F24;}
+.isg-mg.is-lake button.isg-mg__x{height:18px;padding-left:1.7px;color:#0C0F24;}
+.isg-mg.is-lake .isg-mg__x svg{width:14.7px;height:14.7px;}
 .isg-mg.is-late .isg-wait__in svg{opacity:1;animation:none;}
 /* a computer: a still of the header stands in for it while the next page builds its own, which moves a little until it is done (isg-mgdesk).
    Without a still the page's own header shows. The page's hold on everything until its text is fitted (isg-pf) is lifted; the frame covers the rest */
@@ -66,11 +70,11 @@ function title(p){
 /* THE FRAME */
 function frame(o){
   var e=D.createElement('div'),two=!o.r&&maps(o.p);
-  e.className='isg-mg'+(o.r?' is-desk':'')+(two?' is-two':'');e.setAttribute('role','status');e.setAttribute('aria-label','Opening the map of '+o.n);
+  e.className='isg-mg'+(o.r?' is-desk':'')+(o.hi?' is-lake':'')+(two?' is-two':'');e.setAttribute('role','status');e.setAttribute('aria-label','Opening the map of '+o.n);
   var t=D.createElement('div'),x=D.createElement('button'),s=D.createElement('div');
   t.className='isg-mg__t';t.textContent=o.n;x.type='button';x.className='isg-mg__x';x.setAttribute('aria-label','Close the map');x.innerHTML='<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4 18 18M18 4 4 18"/></svg>';s.className='isg-mg__s';
   e.appendChild(t);e.appendChild(x);e.appendChild(s);
-  if(o.r){var r=o.r;s.style.cssText='right:auto;bottom:auto;left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px;height:'+r[3]+'px';x.style.left=r[0]+'px';x.style.top=t.style.top=r[1]-r[4]+'px';t.style.left=r[0]+30+'px'}
+  if(o.r){var r=o.r;s.style.cssText='right:auto;bottom:auto;left:'+r[0]+'px;top:'+r[1]+'px;width:'+r[2]+'px;height:'+r[3]+'px';x.style.left=r[0]+'px';x.style.top=t.style.top=r[1]-r[4]+'px';t.style.left=r[0]+(o.hi?32:30)+'px'}
   H.appendChild(e);
   /* as the bar does it: one line, up to 30px */
   if(!o.r){var w=t.getBoundingClientRect().width,room=W.innerWidth-22-88;
