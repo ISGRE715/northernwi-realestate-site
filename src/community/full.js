@@ -65,15 +65,15 @@ function isgCommunityFull(host, hm, map, d, tabs, store, A) {
       cut: 'inset(' + [r.y, r.W - r.x - r.w, r.H - r.y - r.h, r.x].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ') + ')' }; }
     function glide(out, then) {
       if (calm()) return then();
-      busy = true; var o = over(rect()), how = { duration: LONG, easing: EASE, fill: 'both' }, runs = [], end = false;
+      busy = true; var o = over(rect()), far = out && Math.abs(was.p[2] / pose()[2] - 1) > .2, how = { duration: LONG, easing: EASE, fill: 'both' }, runs = [], end = false;
       function run(e, f, h) { if (e) runs.push(e.animate(out ? f.slice().reverse() : f, h || how)); }
-      [].forEach.call(host.querySelectorAll('.isg-cm__svg, .isg-cm__pins'), function (e) { e.style.transformOrigin = '0 0'; run(e, [{ transform: o.move }, { transform: 'none' }]); });
+      [].forEach.call(host.querySelectorAll('.isg-cm__svg, .isg-cm__pins'), function (e) { e.style.transformOrigin = '0 0'; e.style.overflow = 'visible'; run(e, [{ transform: o.move }, { transform: 'none' }]); });
       run(host, [{ clipPath: o.cut }, { clipPath: 'inset(0px 0px 0px 0px)' }]);
       run(back, [{ opacity: 0 }, { opacity: 1 }], { duration: out ? LONG : 260, easing: 'ease', fill: 'both' });
       if (lists) run(lists.el, [{ opacity: 0 }, { opacity: 1 }], { duration: out ? 160 : 260, easing: 'ease', fill: 'both' });
-      /* the names are laid out anew for the large map: they come in as it settles, and step out first on the way back */
-      [].forEach.call(host.querySelectorAll('.isg-cm__tags, .isg-cm__card'), function (e) { run(e, [{ opacity: 0 }, { opacity: 1 }], out ? { duration: 140, easing: 'ease', fill: 'both' } : { duration: 260, delay: 180, easing: 'ease', fill: 'both' }); });
-      function done() { if (end) return; end = true; busy = false; then(); runs.forEach(function (a) { a.cancel(); }); }
+      /* (overflow: what a zoomed in map has off its edges is there again as it shrinks) the names are laid out anew for the large map: they come in as it settles, and step out first on the way back */
+      [].forEach.call(host.querySelectorAll('.isg-cm__tags, .isg-cm__card' + (far ? ', .isg-cm__pins' : '')), function (e) { run(e, [{ opacity: 0 }, { opacity: 1 }], out ? { duration: 140, easing: 'ease', fill: 'both' } : { duration: 260, delay: 180, easing: 'ease', fill: 'both' }); });
+      function done() { if (end) return; end = true; busy = false; then(); runs.forEach(function (a) { a.cancel(); }); [].forEach.call(host.querySelectorAll('.isg-cm__svg, .isg-cm__pins'), function (e) { e.style.overflow = ''; }); }
       runs[0].onfinish = done; setTimeout(done, LONG + 400);
     }
     function top() { st.style.top = bar.el.offsetHeight + 'px'; if (ground) ground.style.top = bar.el.offsetHeight + 'px'; if (lists) st.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + ' + lists.el.offsetHeight + 'px)'; room(); }
@@ -104,7 +104,11 @@ function isgCommunityFull(host, hm, map, d, tabs, store, A) {
       if (face === 'area') return fade(true, home);
       /* turned since it was opened: the small map is laid out for another width, so there is nothing to glide to */
       if (Math.abs(hm.clientWidth - was.across) > 2) return home();
-      glide(true, function () { home(); if (!calm()) { var t = host.querySelector('.isg-cm__tags'); if (t) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); } });
+      /* the small map's own prices, for the way back */
+      if (store) store.changed = function () {}; map.large(null); map.sift();
+      /* zoomed in, the prices would shrink to specks: they step out with the names and come back with them */
+      var far = Math.abs(was.p[2] / pose()[2] - 1) > .2;
+      glide(true, function () { home(); if (!calm()) { [].forEach.call(host.querySelectorAll('.isg-cm__tags' + (far ? ', .isg-cm__pins' : '')), function (e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }); } });
     }
     function pop() { step = false; close(); }
     function turn() { if (!box) return; if (K.can()) return home(); top(); }
