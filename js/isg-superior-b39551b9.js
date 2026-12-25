@@ -120,7 +120,7 @@ html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.i
 .sfs__st{flex:none;height:44px;margin:0;padding:0 13px;border:0;border-radius:0;background:none;color:#55586a;font:600 14px/44px Manrope,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none;touch-action:manipulation}
 .sfs__st[aria-current="true"]{color:#000;box-shadow:inset 0 -3px 0 #0C0F24}
 .sfs__ks{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 12px 0}.sfs__ks::-webkit-scrollbar{display:none}.sfs__ks .isg-gmb__chip{font-size:14px;padding:13px 12px;touch-action:manipulation}
-.sfs .isg-gmb__car:after{order:9999}.sfs .isg-gmb__car.has-s .isg-gmb__none{display:none}
+.sfs .isg-gmb__car:after{order:9999;flex-basis:max(0px,calc(100% - var(--isg-iw,62%) - 10px))}.sfs .isg-gmb__car.has-s .isg-gmb__none{display:none}
 .sfs__si{cursor:pointer}.sfs__sc{flex:1 1 auto;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px rgba(12,15,36,.3);color:#0C0F24;margin:1px}
 .sfs__sp{position:relative;aspect-ratio:10/7;background:#0C0F24 center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}.sfs__sp>svg{width:38%;height:auto;opacity:.9}.sfs__sp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sfs__sk{position:absolute;left:0;top:0;padding:7px 9px;background:#686672;color:#fff;font:500 11px/1 Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -184,8 +184,9 @@ function miles(a,b,c,d){var r=Math.PI/180,x=(c-a)*r*Math.cos((b+d)/2*r),y=(d-b)*
 function mi(v){return v<10?v.toFixed(1):String(Math.round(v))}
 /* order along the shore; the islands run west to east on their own */
 SI.forEach(function(q){q.k=q[6]||(q[4]===4)?q[6]||4+(q[2]+91)/.7*.99:Math.max(q[4],Math.min(q[4]+.998,along(q[2],q[3])))});
-function pic(k,big){var c=D.createElement('canvas'),n=big?34:22,x;c.width=c.height=n*3;x=c.getContext('2d');x.scale(3,3);x.fillStyle='#fff';x.fillRect(0,0,n,n);x.fillStyle=big?'#0C0F24':'#686672';x.fillRect(1.5,1.5,n-3,n-3);
- var g=(n-5)/24;x.translate(2.5,2.5);x.scale(g,g);x.strokeStyle='#fff';x.lineWidth=big?1.7:2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(KD[k][1]));return x.getImageData(0,0,n*3,n*3)}
+/* the marker: white on Moss Grey; the one in front is larger, navy on white, so it stands out on land and on water */
+function pic(k,big){var c=D.createElement('canvas'),n=big?36:22,x;c.width=c.height=n*3;x=c.getContext('2d');x.scale(3,3);[['#fff',0],[big?'#0C0F24':'#686672',1.5]].concat(big?[['#fff',4]]:[]).forEach(function(q){x.fillStyle=q[0];x.fillRect(q[1],q[1],n-2*q[1],n-2*q[1])});
+ var m=big?6:2.5,g=(n-2*m)/24;x.translate(m,m);x.scale(g,g);x.strokeStyle=big?'#0C0F24':'#fff';x.lineWidth=big?1.8:2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(KD[k][1]));return x.getImageData(0,0,n*3,n*3)}
 function fin(on){D.documentElement.classList.toggle('sfs-fin',on)}
 fin(W.matchMedia('(pointer: coarse)').matches);
 function box(){var b=w().__gmw;return b&&b.isConnected&&b.style.display!=='none'&&b.offsetHeight?b:null}
@@ -212,7 +213,7 @@ function open(){
   var ALL=[-92.104,46.475,-90.33,47.1],NO={top:0,bottom:0,left:0,right:0},still=0;
   function my(v){return Math.log(Math.tan(Math.PI/4+v*Math.PI/360))*180/Math.PI}
   /* the box as large as it goes in the part of the map that no menu covers */
-  function fit(b,ms){var q=pad(),wd=g.querySelector('.isg-gmb__map').clientWidth-16,ht=g.querySelector('.isg-gmb__map').clientHeight-q.bottom-16,y0=my(b[1]),y1=my(b[3]),z=Math.log2(Math.min(wd/(b[2]-b[0]),ht/(y1-y0))*360/512),ym=(y0+y1)/2;
+  function fit(b,ms){var q=pad(),wd=g.querySelector('.isg-gmb__map').clientWidth-28,ht=g.querySelector('.isg-gmb__map').clientHeight-q.bottom-16,y0=my(b[1]),y1=my(b[3]),z=Math.log2(Math.min(wd/(b[2]-b[0]),ht/(y1-y0))*360/512),ym=(y0+y1)/2;
     map.easeTo({center:[(b[0]+b[2])/2,Math.atan(Math.exp(ym*Math.PI/180))*360/Math.PI-90],zoom:z,padding:q,duration:calm?0:ms})}
   function whole(ms){free=Date.now()+ms+150;fit(ALL,ms)}
   function follow(){if(Date.now()<free||!home)return;if(map.getZoom()<home.z+.6){mark1(-1);return}var c=map.getCenter(),a=Math.floor(along(c.lng,c.lat)),b=SH[4][1];mark1(along.d>.045&&c.lng>b[0]&&c.lng<b[2]&&c.lat>b[1]?4:a)}
@@ -254,18 +255,19 @@ function open(){
     if(t.q)see(t.q);else if(t.h!==S().act||sel>-1){if(S().act===t.h)S().act=-1;tell(t.h);mark1(Math.floor(t.k))}},110)}
   f.addEventListener('scroll',slid,true);
   function pick(i){if(sel===i)return;sel=i;draw()}
-  function see(q){var i=SI.indexOf(q);if(sel===i)return;S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}pick(i);mark1(q[4]);free=Date.now()+1300;map.easeTo({center:[q[2],q[3]],zoom:Math.max(map.getZoom(),q[4]===4?9.8:10.8),padding:pad(),duration:calm?0:900})}
+  function see(q){var i=SI.indexOf(q);if(sel===i)return;S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}pick(i);mark1(q[4]);free=Date.now()+1300;map.easeTo({center:[q[2],q[3]],zoom:Math.max(map.getZoom(),q[4]===4?10.3:10.8),padding:pad(),duration:calm?0:900})}
   function toSight(q){hint(true);if(S().town&&!shown(q))plain();none=0;if(!shown(q)){kinds={}}chipsUp();weave();var a=items.findIndex(function(t){return t.q===q});show();still=Date.now()+900;front(a,true);see(q)}
   /* small square pictures on the map, under the homes; the one in front is larger and always named */
   function feat(q,i){return {type:'Feature',properties:{i:i,p:'sfs-'+q[1],n:q[0],o:q[1]==='light'||q[1]==='cave'||q[1]==='falls'?0:q[1]==='beach'?2:1},geometry:{type:'Point',coordinates:[q[2],q[3]]}}}
   function draw(){if(!map.getLayer('isg-pc'))return;var A={type:'FeatureCollection',features:SI.map(feat).filter(function(e,i){return i!==sel&&shown(SI[i])})},B={type:'FeatureCollection',features:sel>-1?[feat(SI[sel],sel)]:[]};
     if(map.getSource('sfs-s')){map.getSource('sfs-s').setData(A);map.getSource('sfs-b').setData(B);return}
+    if(!map.hasImage('sfs-w'))map.addImage('sfs-w',{width:2,height:2,data:new Uint8Array(16).fill(255)});
     Object.keys(KD).forEach(function(k){if(!map.hasImage('sfs-'+k)){map.addImage('sfs-'+k,pic(k),{pixelRatio:3});map.addImage('sfs-'+k+'-b',pic(k,1),{pixelRatio:3})}});
     var fo=map.getLayer('isg-pn')&&map.getLayoutProperty('isg-pn','text-font');map.addSource('sfs-s',{type:'geojson',data:A});map.addSource('sfs-b',{type:'geojson',data:B});
     /* pictures and names are separate layers, so a slow font never holds the pictures back */
-    [0,1].forEach(function(big){var c=big?'sfs-b':'sfs-s',l={'text-field':['get','n'],'text-size':big?14:12,'text-anchor':'top','text-offset':[0,big?1.4:1.1],'text-max-width':9,'text-allow-overlap':!!big,'symbol-sort-key':['get','o']};if(fo)l['text-font']=fo;
+    [0,1].forEach(function(big){var c=big?'sfs-b':'sfs-s',l={'text-field':['get','n'],'text-size':big?13:12,'text-anchor':'top','text-offset':[0,big?1.9:1.45],'text-max-width':30,'icon-image':'sfs-w','icon-text-fit':'both','icon-text-fit-padding':[3,6,3,6],'icon-allow-overlap':!!big,'text-allow-overlap':!!big,'symbol-sort-key':['get','o']};if(fo)l['text-font']=fo;
       map.addLayer({id:c,type:'symbol',source:c,layout:{'icon-image':big?['concat',['get','p'],'-b']:['get','p'],'icon-allow-overlap':!!big,'icon-ignore-placement':!!big,'icon-padding':1,'symbol-sort-key':['get','o']}},'isg-pc');
-      map.addLayer({id:c+'t',type:'symbol',source:c,minzoom:big?0:10,layout:l,paint:{'text-color':'#0C0F24','text-halo-color':'#fff','text-halo-width':1.6}},'isg-pc')})}
+      map.addLayer({id:c+'t',type:'symbol',source:c,minzoom:big?0:10,layout:l,paint:{'text-color':'#0C0F24'}},'isg-pc')})}
   function undraw(){['sfs-s','sfs-b'].forEach(function(k){[k,k+'t'].forEach(function(z){if(map.getLayer(z))map.removeLayer(z)});if(map.getSource(k))map.removeSource(k)})}
   function near(e){if(!e.target.closest('.mapboxgl-canvas-container'))return;var r=map.getContainer().getBoundingClientRect(),z={point:{x:e.clientX-r.left,y:e.clientY-r.top}};if(hits(z,'isg-pt')||hits(z,'isg-pc'))return;var h=[];try{h=map.queryRenderedFeatures([[z.point.x-10,z.point.y-10],[z.point.x+10,z.point.y+10]],{layers:['sfs-b','sfs-s']})}catch(x){}
     if(h[0]){e.stopPropagation();toSight(SI[h[0].properties.i])}}
