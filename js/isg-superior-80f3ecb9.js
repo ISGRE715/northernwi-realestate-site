@@ -126,6 +126,8 @@ html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.i
 .sfs__sp{position:relative;aspect-ratio:10/7;background:#0C0F24 center/cover no-repeat;overflow:hidden;flex:none}.sfs__sp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sfs__sb{padding:11px 12px 12px;display:flex;flex-direction:column;flex:1 1 auto}.sfs__sb b{font:600 17px/1.2 Manrope,sans-serif}.sfs__sb p{margin:5px 0 8px;font:400 13px/1.4 Roboto,sans-serif;color:#333}
 .sfs__sl{margin-top:auto}.sfs__sl a{display:inline-block;padding:8px 0 2px;color:#0C0F24 !important;font:500 12.5px/1.2 Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.sfs__lc{display:block !important;margin:0 !important;padding:0 !important;opacity:1 !important;animation:none !important;grid-template-columns:100% !important}.sfs__lc .cbw-slider__slide{width:100% !important;max-width:none !important;display:block !important;margin:0 !important;float:none !important}
+.isg-gmb__car{--isg-iw:80% !important;--isg-ih:0px !important}.sfs__lk{height:0 !important;overflow:hidden}
 .sfs__pn .isg-gmb__chips{padding:2px 12px;gap:8px}.sfs__pn .isg-gmb__chip{font-size:14px;padding:13px 12px;touch-action:manipulation}
 /* room after the last home, so every home can come to the front: without it a tap on one of the last homes ended on a different one */
 .isg-gmb__car:after{content:"";flex:0 0 max(0px,calc(100% - var(--isg-iw,62%) - 34px))}
@@ -302,8 +304,16 @@ function open(){
   function rows(){try{w().__gmbuild()}catch(e){}}
   rows();weave();map.resize();if(up)show();whole(0);mark1(-1);front(first(0));still=Date.now()+600;home={c:map.getCenter(),z:map.getZoom()};map.on('move',moved);map.on('move',follow);map.on('click',tapped);f.addEventListener('touchstart',two,{capture:true,passive:true});f.focus({preventScroll:true});if(!up)hint();
 }
+/* THE REGULAR LISTING CARD (Alex 2026-12-25: "make it like a regular listing cards where it just shows that basic information and then when you tap on it the
+   card slides up to reveal some additional specs and the listing image then says view listing"; the specs under the photo were "all just crammed in"). The row
+   already holds copies of the site's own cards; the water module's styles for .isg-gmb__card forced their specs open. Without that class they are the site's
+   card again, and the site's own tap code (Head block isg-card-view) lifts them. The empty stand-in keeps the class in the map's box, because the water
+   module builds the row again whenever it finds none. */
+function regular(g){var c=[].slice.call(g.querySelectorAll('.isg-gmb__card:not(.sfs__lk)'));c.forEach(function(e){e.classList.add('sfs__lc');e.classList.remove('isg-gmb__card')});
+ var any=g.querySelector('.sfs__lc'),k=g.querySelector('.sfs__lk');if(any&&!k)el('div','isg-gmb__card sfs__lk',g.querySelector('.isg-gmb__slot')).setAttribute('aria-hidden','true');else if(!any&&k)k.remove()}
+function cards(g){regular(g);new MutationObserver(function(){regular(g)}).observe(g.querySelector('.isg-gmb__car'),{childList:true,subtree:true})}
 /* the site's prompt on this map then reads "Tap for full screen" (isg-pinch) */
-var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgtapfs=1}else if(++n>1500)clearInterval(iv)},40);
+var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgtapfs=1;cards(b)}else if(++n>1500)clearInterval(iv)},40);
 /* the finger decides; a mouse keeps the page as it was */
 function onMap(t){var b=!O&&box();return b&&t&&t.nodeType===1&&b.querySelector('.isg-gmb__map').contains(t)}
 W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now();fin(ptr!=='mouse')},{capture:true,passive:true});
