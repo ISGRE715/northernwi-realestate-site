@@ -2776,17 +2776,18 @@ function isgLakeBig(svg, o) {
   /* Area Map pressed while the large map is open: its picture has faded to plain gray (map-switch.js); the gray sheet eases to the height of the area map's own,
      which already lies under it, and the small map is laid out again only after that, out of sight, so nothing stutters */
   var leaving = null;
-  function finish() { if (!leaving) return; var l = leaving; leaving = null; clearTimeout(l.t); l.sheet.remove(); moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), riding).forEach(function (a) { a.cancel(); }); o.pin(false); put(); tabs.classList.add('is-over'); }
+  function finish() { if (!leaving) return; var l = leaving; leaving = null; clearTimeout(l.t); l.home(); l.sheet.remove(); moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), riding).forEach(function (a) { a.cancel(); }); o.pin(false); put(); tabs.classList.add('is-over'); }
   function leave(fade, grow, then) {
-    var l = leaving = { t: 0, sheet: document.createElement('div') }, from = Date.now();
+    var l = leaving = { t: 0, sheet: document.createElement('div') }, from = Date.now(), was = small.y;
+    /* the header comes back and the page returns to where it was, once, also when the visitor turns back at once */
+    l.home = function () { l.home = function () {}; alone(false); if (was && (moving || Math.abs(scrollY - was[1]) < 4)) window.scrollTo({ top: was[0], behavior: calm() ? 'auto' : 'smooth' }); };
     clearTimeout(rest); o.drop(); away = false; panel.classList.add('is-bare');
     (function go() {
       if (leaving !== l) return;
       /* still growing: it gets there first */
       if (moving || Date.now() - from < fade) { l.t = setTimeout(go, moving ? 30 : fade - (Date.now() - from)); return; }
       var strip = parseFloat(panel.style.getPropertyValue('--strip')), end = row.getBoundingClientRect().height - strip, how = { duration: grow, easing: EASE, fill: 'both' };
-      moving++; svg.__isgHold = true; goal = null; clearTimeout(rest); alone(false);
-      if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: calm() ? 'auto' : 'smooth' });
+      l.home(); moving++; svg.__isgHold = true; goal = null; clearTimeout(rest);
       l.sheet.className = 'isg-lbsheet'; l.sheet.style.top = strip + 'px'; l.sheet.style.height = end + 'px'; row.appendChild(l.sheet); panel.remove(); then();
       if (calm()) return finish();
       l.sheet.animate([{ height: full.h + 'px' }, { height: end + 'px' }], how); dim.animate([{ opacity: 1 }, { opacity: 0 }], how);
