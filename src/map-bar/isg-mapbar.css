@@ -39,8 +39,8 @@
 .cmf.is-desk .cmf__tab+.cmf__tab,.cmf.is-desk .cmf__pn+.cmf__tab{border-left:0 !important;border-top:1px solid #d0d0d4;}
 .cmf.is-desk .cmf__tab[aria-expanded="true"]{background:none;color:#000;}.cmf.is-desk .cmf__tab:after{transform:translateY(-2px) rotate(45deg);}.cmf.is-desk .cmf__tab[aria-expanded="true"]:after{transform:translateY(2px) rotate(-135deg);}
 .cmf.is-desk .cmf__bar.is-5 .cmf__tab{font-size:15px;padding:0 20px;}.cmf.is-desk .cmf__bar.is-5 .cmf__tab:after{display:block;}
-.cmf.is-desk .cmf__pn{position:static;display:none;margin:0;max-height:none !important;flex:1 1 0;min-height:0;background:none;clip-path:none;transition:none;}.cmf.is-desk .cmf__pn.is-on{display:block;}
-.cmf.is-desk button.cmf__r{min-height:36px;padding:6px 20px;background:none;font-size:15px;border-bottom:1px solid #dedee1;}.cmf.is-desk button.cmf__r:hover{background:#fff;}.cmf.is-desk button.cmf__r.is-on{background:#14304A;color:#fff;}
+.cmf.is-desk .cmf__pn{position:static;display:none;margin:0;max-height:none !important;flex:1 1 0;min-height:0;background:#fff;clip-path:none;transition:none;}.cmf.is-desk .cmf__pn.is-on{display:block;}
+.cmf.is-desk button.cmf__r{min-height:36px;padding:6px 20px;background:#fff;font-size:15px;border-bottom:1px solid #dedee1;}.cmf.is-desk button.cmf__r:hover{background:#eee;}.cmf.is-desk button.cmf__r.is-on{background:#283362;color:#fff;}
 .cmf.is-desk .cmf__pn .isg-maplegend{background:none !important;padding:6px 20px 14px !important;}
 .cmf.is-desk .cmf__pn{scrollbar-width:thin;scrollbar-color:#b9b9c0 transparent;}
 .cmf__zm{position:absolute;right:8px;top:8px;z-index:24;display:flex;flex-direction:column;background:#fff;}
@@ -63,3 +63,6 @@ body .isg-cmhost>button.isg-mgo{display:flex;}
 @media (min-width:992px){
 .isg-cmin.is-veil>.isg-cmtabs,.isg-cmin.is-veil.is-gone>.isg-cmtabs,.isg-cmin.is-veil.is-gone>.isg-cmtabs *{visibility:visible !important;opacity:1 !important;}
 }
+/* the lists of every full screen map, phones too (Alex 2026-12-25: "lets give the items inside of each category white backgrounds", "make the selected rows our blue", "not navy our brand blue"): brand blue is #283362, and the count of homes on a row matches it */
+.cmf.is-on button.cmf__r.is-on,html body .isg-sec .isg-lc button.isg-lc__r.is-on{background:#283362;color:#fff;}
+.cmf.is-on .cmf__r i:not(.is-0){background:#283362;}.cmf.is-on .cmf__r.is-on i:not(.is-0){background:#fff;color:#283362;}
