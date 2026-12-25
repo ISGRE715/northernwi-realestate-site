@@ -171,7 +171,13 @@ function isgDepthMap(host, data, home, address, room) {
   [['r', 'Public boat landing'], ['c', 'Public carry-in']].forEach(function (k) {
     if (LAND.some(function (p) { return (p[2] === 'c') === (k[0] === 'c'); })) key(k[1], function (g) { badge(g, 13, 10, k[0]); }, 20);
   });
-  [1, 2, 3].forEach(function (k) { if (TROUT.some(function (t) { return t[0] === k; })) key('Class ' + k + ' trout water', function (g) { el('path', { d: 'M0 10H26', fill: 'none', stroke: '#111', 'stroke-width': 1.2 }, g); el('path', Object.assign({ d: 'M0 10H26' }, trout(k, 4)), g); }, 20); });
+  /* a class only a side stream has is written with that stream's name, or it reads as the river's own */
+  function troutKey(k) {
+    var all = TROUT.filter(function (t) { return t[0] === k; }), names = all.map(function (t) { return t[3]; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+    if (all.some(function (t) { return t[2]; })) return 'Class ' + k + ' trout water';
+    return names.length === 1 ? names[0] + ', Class ' + k + ' trout' : 'Side streams, Class ' + k + ' trout';
+  }
+  [1, 2, 3].forEach(function (k) { if (TROUT.some(function (t) { return t[0] === k; })) key(troutKey(k), function (g) { el('path', { d: 'M0 10H26', fill: 'none', stroke: '#111', 'stroke-width': 1.2 }, g); el('path', Object.assign({ d: 'M0 10H26' }, trout(k, 4)), g); }, 20); });
   if (!who.firstChild) who.remove();
   DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
