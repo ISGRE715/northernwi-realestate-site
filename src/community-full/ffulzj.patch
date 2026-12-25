@@ -12,10 +12,24 @@ index d705d28..890e826 100644
  [os.remove(x) for x in glob.glob("js/isg-community-*.js")]
  f=f"js/isg-community-{hashlib.sha256(js.encode()).hexdigest()[:8]}.js"; open(f,'w').write(js); print(f,len(js))
 diff --git a/src/community/community-map.js b/src/community/community-map.js
-index d9445e5..21c9039 100644
+index d9445e5..6099d50 100644
 --- a/src/community/community-map.js
 +++ b/src/community/community-map.js
-@@ -538,6 +538,19 @@ function isgCommunityMap(host, data, feed, state_sales) {
+@@ -406,10 +406,11 @@ function isgCommunityMap(host, data, feed, state_sales) {
+         if (!i) text([x + 4, h[0]], 'ft', 'isg-cm__ht').setAttribute('text-anchor', 'start');
+       });
+       function column(x) {
+-      var low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [];
++      /* a computer's full screen button, or the zoom buttons of the full screen map, stand in the top right corner */
++      var low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [], top = x > W - 52 && matchMedia('(min-width: 992px) and (hover: hover)').matches ? host.closest('.cmf') ? 92 : 50 : 10;
+       (data.con || []).forEach(function (c) {
+         var q = pts(c[1]), m = q.slice(1).map(function (v, i) { return at([(v[0] + q[i][0]) / 2, (v[1] + q[i][1]) / 2]); });
+-        m.forEach(function (v, i) { var u = m[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > 10 && y < low) all.push([y, c[0]]); });
++        m.forEach(function (v, i) { var u = m[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > top && y < low) all.push([y, c[0]]); });
+       });
+       /* round hundreds first, then whatever has room */
+       all.sort(function (a, b) { return (a[1] % 100 ? 1 : 0) - (b[1] % 100 ? 1 : 0) || a[0] - b[0]; }).forEach(function (h) {
+@@ -538,6 +539,19 @@ function isgCommunityMap(host, data, feed, state_sales) {
    });
    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { svg.addEventListener(n, function (e) { delete touch[e.pointerId]; start = Object.keys(touch).length ? { m: mids(), v: view } : null; if (n !== 'pointerup') setTimeout(function () { moved = false; }, 0); }); });
  
@@ -35,7 +49,7 @@ index d9445e5..21c9039 100644
    /* Three sources, one line per sale: the page's sold listings, the sales kept in the lot file, and the state's transfer returns, which
       also hold what never came to market. A state sale within 10 days of a listed one, or 75 days and 3 percent, is that same sale. */
    function take(list, state) {
-@@ -570,5 +583,5 @@ function isgCommunityMap(host, data, feed, state_sales) {
+@@ -570,5 +584,5 @@ function isgCommunityMap(host, data, feed, state_sales) {
    }
    take([]);
    var ready = Promise.all([Promise.resolve(feed).catch(function () { return []; }), Promise.resolve(state_sales).catch(function () { return {}; })]).then(function (q) { take(q[0], q[1]); });
