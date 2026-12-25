@@ -88,10 +88,12 @@ function isgListControls(parent, store, o) {
       return;
     }
     L.forEach(function (l) {
-      var b = el('button', 'isg-lc__r', p), s = el('span', '', b), f = [], ac = +l.lotSize / 43560, t = String(l.listingStatus || '').trim(), day = l.__sold && /^(\d{4})-(\d\d)/.exec(l.soldDateStr || '');
-      if (l.bedrooms > 0) f.push(l.bedrooms + ' bd'); if (l.bathrooms > 0) f.push(l.bathrooms + ' ba'); if (ac > 0) f.push((ac >= 10 ? Math.round(ac) : Math.round(ac * 100) / 100) + ' ac');
-      el('b', '', s, store.price(l) ? money(store.price(l)) : 'Price not listed'); el('small', '', s, [l.streetAddress].concat(f.join(', ')).filter(Boolean).join(' \u00b7 '));
-      if (l.__sold) el('em', '', b, 'Sold' + (day ? ' ' + +day[2] + '/' + day[1] : '')); else if (store.kind(l) === 'held') el('em', '', b, /active/i.test(t) || !t ? 'Contingent' : t);
+      var b = el('button', 'isg-lc__r', p), s = el('span', '', b), fx, ac = +l.lotSize / 43560, t = String(l.listingStatus || '').trim(), day = l.__sold && /^(\d{4})-(\d\d)/.exec(l.soldDateStr || '');
+      el('b', '', s, store.price(l) ? money(store.price(l)) : 'Price not listed'); fx = el('small', 'isg-facts', s);
+      /* address, beds, baths and acres, each in a column of its own; every home wears its status in the map cards' own label. Both looks live in src/map-bar, shared with the town and county lists (Alex 2026-12-25) */
+      [l.streetAddress || '', l.bedrooms > 0 ? l.bedrooms + ' bd' : '', l.bathrooms > 0 ? l.bathrooms + ' ba' : '', ac > 0 ? (ac >= 10 ? Math.round(ac) : Math.round(ac * 100) / 100) + ' ac' : ''].forEach(function (x) { el('span', '', fx, x); });
+      if (l.__sold) el('em', 'isg-st is-sold', b, 'Sold' + (day ? ' ' + +day[2] + '/' + day[1] : '')); else if (store.kind(l) === 'held') el('em', 'isg-st is-held', b, /active/i.test(t) || !t ? 'Contingent' : t);
+      else el('em', 'isg-st', b, /coming/i.test(t) ? 'Coming Soon' : 'Active');
       if (on && on === l.id) b.classList.add('is-on');
       b.addEventListener('click', function () { me.light(l); o.pick(l); }); rows.push([l, b]);
     });

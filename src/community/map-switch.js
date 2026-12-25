@@ -11,7 +11,7 @@
 var isgBarFrom = (document.currentScript && document.currentScript.src) || '';
 function isgBarFile() {
   if (window.isgMapBar || document.getElementById('isg-lbbar')) return;
-  var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgBarFrom.replace(/[^/]*$/, 'isg-mapbar-7a8ac85a.js'); document.head.appendChild(f);
+  var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgBarFrom.replace(/[^/]*$/, 'isg-mapbar-2ba24698.js'); document.head.appendChild(f);
 }
 function isgMapSwitch(o) {
   var hm = o.hm, row = o.row, tabs = o.tabs, on = o.on, big = matchMedia('(min-width: 992px)'), turn = 0, since = 0, ripe = null, me = {};
