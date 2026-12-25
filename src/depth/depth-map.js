@@ -148,9 +148,7 @@ function isgDepthMap(host, data, home, address, room) {
   }
 
   /* classified trout water: the river itself in a solid blue, darker for the better class; the class is always written beside it too */
-  var TROUT = data.trout || [], TONE = { 0: '#0C0F24', 1: '#1F4A98', 2: '#3F79CB', 3: '#86B2E8' }, LOOK = window.isgLook || 1;
-  /* the flow arrow: a slim shaft and a small head, always the same size */
-  function dart(g, x, y, dx, dy, ink, half) { half = half || 13; el('path', { d: 'M-' + half + ' 0H' + (half - 5) + 'M' + (half + 1) + ' 0L' + (half - 8) + ' 3.9L' + (half - 6) + ' 0L' + (half - 8) + ' -3.9Z', fill: ink || '#111', stroke: ink || '#111', 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + ')' }, g); }
+  var TROUT = data.trout || [], TONE = { 0: '#0C0F24', 1: '#1F4A98', 2: '#3F79CB', 3: '#86B2E8' };
 
   host.classList.add('isg-dm');
   host.textContent = '';
@@ -174,7 +172,6 @@ function isgDepthMap(host, data, home, address, room) {
   [['r', 'Public boat landing'], ['c', 'Public carry-in']].forEach(function (k) {
     if (LAND.some(function (p) { return (p[2] === 'c') === (k[0] === 'c'); })) key(k[1], function (g) { badge(g, 13, 10, k[0]); }, 20);
   });
-  if (data.flow && data.lines.length) key('River flow', function (g) { dart(g, 12.5, 10, 1, 0, '#111', 11); }, 20);
   /* a class only a side stream has is written with that stream's name, or it reads as the river's own */
   function troutKey(k) {
     var all = TROUT.filter(function (t) { return t[0] === k; }), names = all.map(function (t) { return t[3]; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
@@ -994,7 +991,7 @@ function isgDepthMap(host, data, home, address, room) {
       if (home && Math.abs(x - X(home)) < 24 && y < Y(home) + 11 && y > Y(home) - 48) x = X(home) + (x < X(home) ? -24 : 24);
       badge(svg, x, y, p[2]);
     });
-    if (data.flow) flows(W, L, X, Y);
+    if (data.flow) classes(W, L, X, Y);
     if (home) pin(svg, X(home), Y(home));
     return miss;
   }
@@ -1036,7 +1033,7 @@ function isgDepthMap(host, data, home, address, room) {
     runs.forEach(function (q) { q.forEach(function (p, i) { if (i) length += Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]); }); });
     water.forEach(function (q) { dense(q, 1e9).forEach(function (p, i, a) { var b = a[(i + 1) % a.length]; half += Math.hypot(b[0] - p[0], b[1] - p[1]) / 2; }); });
     if (across < 9 && length > .7 * half) {
-      var pen = LOOK === 2 ? 2.6 : 4.5;
+      var pen = 4.5;
       runs.forEach(function (q) {
         var a = even(q.map(px), 4, true), kind = a.map(function (p) {
           var best = 14, k = 0; ways.forEach(function (w) { w[1].forEach(function (c) { var d = Math.hypot(X(c) - p[0], Y(c) - p[1]); if (d < best) { best = d; k = w[0]; } }); }); return k;
@@ -1046,7 +1043,7 @@ function isgDepthMap(host, data, home, address, room) {
       return true;
     }
     /* a bank is evened out from cut to cut, so pieces of river that meet still meet */
-    var out = LOOK === 2, banked = '', d = data.shore.map(function (r, i) {
+    var out = across >= 9, banked = '', d = data.shore.map(function (r, i) {
       var cuts = (data.open || []).filter(function (o) { return o[0] === i; }).map(function (o) { return o[1]; }).sort(function (a, b) { return a - b; }), n = r.length, k = water.indexOf(r) >= 0 ? 3 : 1;
       if (k === 1 && Math.sqrt(area(r)) * s <= 6) return '';
       if (!cuts.length) { var w = line(even(r.map(px), k), true); banked += w; return w; }
@@ -1105,8 +1102,8 @@ function isgDepthMap(host, data, home, address, room) {
     });
     return w.length ? w.sort(function (a, b) { return a - b; })[w.length >> 1] : 0;
   }
-  /* the river's flow: small arrows on the water itself, evenly spaced, turned with the current, on straight stretches clear of every name, sign, road and the pin (Alex 2026-12-24) */
-  function flows(W, L, X, Y) {
+  /* the river's words: its trout classes and the streams that join it. No arrows; the facts say which way it runs (Alex 2026-12-24) */
+  function classes(W, L, X, Y) {
     var o = frame.getBoundingClientRect(), full = L.cols.concat([title, legend].map(function (e) { return [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]; }));
     [].forEach.call(svg.querySelectorAll('text,rect'), function (e) {
       if (e.closest('mask')) return;
@@ -1141,48 +1138,6 @@ function isgDepthMap(host, data, home, address, room) {
       if (t[2] || !t[3] || told[t[3]]) return;
       if (write(path(t), t[3] + (t[0] ? ', Class ' + t[0] : ''), 'font-size:11px;fill:#444;font-style:italic')) told[t[3]] = 1;
     });
-    var lines = [].concat.apply([], data.lines.map(function (l) { return dense(l[1].map(function (p) { return [X(p), Y(p)]; }), 4, l[2]); })), wet = inLake(X, Y, W, L.M), runs = [], side = [].concat.apply([], TROUT.filter(function (t) { return !t[2]; }).map(path));
-    /* the points come in order down each piece of the river; a jump starts a new piece */
-    data.flow.forEach(function (f, i) { var b = data.flow[i - 1]; if (!b || Math.hypot(f[0] - b[0], f[1] - b[1]) > 120) runs.push([]); runs[runs.length - 1].push([X(f), Y(f)]); });
-    function near(list, p, d) { return list.some(function (q) { return Math.abs(q[0] - p[0]) < d && Math.abs(q[1] - p[1]) < d && Math.hypot(q[0] - p[0], q[1] - p[1]) < d; }); }
-    if (!data.lines.length) return;   /* the facts say which way it runs (Alex 2026-12-24) */
-    var g = el('g', { 'class': 'isg-dm-flow' }, svg), spots = [], deep = lines.length, homes = []; (data.bld || []).forEach(function (b) { for (var i = 0; i + 1 < b.length; i += 2) homes.push([X([b[i], 0]), Y([0, b[i + 1]])]); });
-    runs.forEach(function (run) {
-      var fine = dense(run, 3, true); if (fine.length < 14) return;
-      fine.forEach(function (p, i) {
-        var a = fine[i - 6], b = fine[i + 6]; if (!a || !b) return;
-        var c = Math.hypot(b[0] - a[0], b[1] - a[1]); if (c < 26) return;
-        var u = [(b[0] - a[0]) / c, (b[1] - a[1]) / c], n = [-u[1], u[0]], bend = 0, lo = -99, hi = 99, k;
-        for (k = -6; k <= 6; k++) bend = Math.max(bend, Math.abs((fine[i + k][0] - a[0]) * n[0] + (fine[i + k][1] - a[1]) * n[1]));
-        /* the banks all along the arrow, so it sits in the middle of the water or clear beside it */
-        for (k = -13; k <= 13; k += 6.5) {
-          var h = hits(X, Y, p[0] + u[0] * k, p[1] + u[1] * k, n);
-          lo = Math.max(lo, Math.max.apply(null, [-99].concat(h.filter(function (v) { return v < 0; })))); hi = Math.min(hi, Math.min.apply(null, [99].concat(h.filter(function (v) { return v >= 0; }))));
-        }
-        function free(q, d) {
-          for (var k = -14; k <= 14; k += 7) {
-            var x = q[0] + u[0] * k, y = q[1] + u[1] * k;
-            if (x < 6 || x > W - 6 || y < 6 || y > L.M - 6 || full.some(function (b) { return x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5; }) || near(ways, [x, y], d)) return false;
-          }
-          return true;
-        }
-        function add(t, ink, cost) { var q = [p[0] + n[0] * t, p[1] + n[1] * t]; if (ink === '#111' && !deep && [-14, -7, 0, 7, 14].some(function (k) { var z = [q[0] + u[0] * k, q[1] + u[1] * k]; return near(shores, z, 8) || near(homes, z, 9); }) || deep && [-13, 0, 13].some(function (k) { var z = [q[0] + u[0] * k, q[1] + u[1] * k]; return !wet(z[0], z[1]) || near(lines, z, 7) || near(shores, z, 9); }) || !free(q, 6)) return; spots.push({ x: q[0], y: q[1], u: u, ink: ink, v: cost + bend * 6 }); }
-        if (deep) [0, 9, -9, 16, -16, 24, -24].forEach(function (t) { add(t, '#111', Math.abs(t) / 4); });
-        else if (LOOK === 1 && hi - lo >= 13 && hi < 99 && lo > -99 && bend < 4) add((lo + hi) / 2, '#fff', 0);
-        else [-1, 1].forEach(function (z) {
-          /* beside the line: past the farthest the river reaches on that side along the arrow */
-          var far = 0; for (var k = -7; k <= 7; k++) { var q = fine[i + k]; if (q) far = Math.max(far, ((q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1]) * z); }
-          var out = 0; for (k = -13; k <= 13; k += 6.5) hits(X, Y, p[0] + u[0] * k, p[1] + u[1] * k, n).forEach(function (v) { if (v * z > 0 && v * z < 40) out = Math.max(out, v * z); });
-          add(z * (Math.max(far, out) + 11), '#111', 14);
-        });
-      });
-    });
-    /* one arrow each side of the home along the river, no more than two, well apart */
-    var hx = home ? X(home) : W / 2, hy = home ? Y(home) : L.M / 2, one = null, two = null;
-    function cost(c) { return c.v + Math.abs(Math.hypot(c.x - hx, c.y - hy) - 95) / 9; }
-    spots.forEach(function (c) { if (!one || cost(c) < cost(one)) one = c; });
-    if (one) spots.forEach(function (c) { if (Math.hypot(c.x - one.x, c.y - one.y) > 170 && (!two || cost(c) < cost(two))) two = c; });
-    [one, two].forEach(function (c) { if (c) dart(g, c.x, c.y, c.u[0], c.u[1], c.ink); });
   }
   draw();
   if (window.ResizeObserver) new ResizeObserver(draw).observe(frame);
