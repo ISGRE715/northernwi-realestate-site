@@ -9,6 +9,7 @@
 .isg-whm a.isg-whp:hover,.isg-whm a.isg-whp.is-on{background:#0C0F24;color:#fff!important;z-index:2}
 .isg-whm a.isg-whp:focus-visible{outline:2px solid #0C0F24;outline-offset:2px}
 .isg-whc{position:absolute;z-index:120}
+.isg-whc.is-over{z-index:2147483001}
 .isg-wmap.is-off .isg-whm{display:none}
 .cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff}
 /* the lake map and the area map trade places without either being cut away; the two words above them hold still */

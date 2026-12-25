@@ -100,11 +100,14 @@ function isgLakeHomes(svg, map, wtm) {
 
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
   function shut() { clearTimeout(off); if (card) { card.remove(); card = null; } [].forEach.call(layer ? layer.querySelectorAll('.is-on') : [], function (a) { a.classList.remove('is-on'); }); }
+  me.shut = shut;
   function open(a, s, touch) {
     if (!window.ISG || !ISG.popCard) return;
     shut(); a.classList.add('is-on');
-    card = el('div', 'isg-whc' + (touch ? ' is-touch' : ''), document.body); card.innerHTML = ISG.popCard(s.h.all);
-    var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), top = head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
+    /* on a phone the large map covers the whole screen (lake-big.js), and the card lies over it (Alex 2026-12-25: "no card comes up"; it opened behind the map) */
+    var full = a.closest('.isg-lbfs');
+    card = el('div', 'isg-whc' + (touch ? ' is-touch' : '') + (full ? ' is-over' : ''), document.body); card.innerHTML = ISG.popCard(s.h.all);
+    var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), top = full ? layer.getBoundingClientRect().top : head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
     var x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)), up = b.top - h - 10, down = b.bottom + 10;
     var y = up >= top + 4 ? up : down + h <= innerHeight - 4 ? down : null;
     /* no room above or below: beside the price */
