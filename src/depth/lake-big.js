@@ -45,7 +45,8 @@ function isgLakeBig(svg, o) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
     o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), low = full.h - (phone ? lists.high() : 0), free = Math.max(low * .82, Math.min(low - 14, 345)) / k;
     to([h.p[0] - w / 2, h.p[1] - free, w, 0]);
-    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (n && (raf || goal || asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l); })(60);
+    /* a slow phone may need longer for the way there: the card waits for the map to stand, then up to 3.6 s for the prices */
+    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l); })(60);
   }
   find.n = 0;
   /* THE AREA MAP ON A PHONE is always full screen: pressed on the page it opens there at once, and pressed on the full screen lake map it takes that map's place under the same
