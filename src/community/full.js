@@ -4,8 +4,8 @@
    (src/list-controls) stand on the large lot map, never on the Area Map, and on a phone the Area Map takes the lot map's place under the same bar.
    store: the homes, null for a place with no search of its own; A: the page's Area Map (area-map.js). Gives back { area() } for a press on Area Map on a phone's page */
 function isgCommunityFull(host, hm, map, d, tabs, store, A) {
-  var K = window.isgMapDesk, box = null, st = null, spot = null, bar = null, lists = null, face = 'lots', ground = null, flip = 0, FADE = 160, me = { area: function () { return false; } }, hand = null;
-  function set() { K = window.isgMapDesk; if (host.querySelector('.isg-mgo')) return; hand = phones(); K.button(host, 'Full screen', function () { if (K.can()) grow(); else hand.open(); }); me.area = function () { return !K.can() && hand.open(true); }; }
+  var K = window.isgMapDesk, box = null, st = null, spot = null, bar = null, lists = null, face = 'lots', ground = null, flip = 0, FADE = 160, me = { area: function () { return false; }, lots: function () { return false; } }, hand = null;
+  function set() { K = window.isgMapDesk; if (host.querySelector('.isg-mgo')) return; hand = phones(); K.button(host, 'Full screen', function () { if (K.can()) grow(); else hand.open(); }); me.area = function () { return !K.can() && hand.open(true); }; me.lots = function () { return !K.can() && hand.open(); }; }
   function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate; }
   /* what both large maps put away on leaving */
   function small() { flip++; if (face === 'area') A.out(); face = 'lots'; ground = lists = null; if (store) store.changed = function () {}; map.large(null); }

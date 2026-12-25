@@ -206,7 +206,7 @@ function isgLakeArea(svg, map, wtm) {
   var name = (document.querySelector('h1.cb-title') || {}).textContent || map.mb[0][0];
   svg.__isgArea = isgMapSwitch({ hm: hm, row: hm.closest('.cbl__row'), tabs: tabs, on: on, face: svg.parentNode, large: function () { return svg.__isgLarge; }, ground: '#eee', title: name.trim(),
     /* a phone: the Area Map is always full screen, inside the lake map's own (lake-big.js) */
-    full: function () { return !!svg.__isgLarge && svg.__isgLarge.area(); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] } });
+    full: function () { return !!svg.__isgLarge && svg.__isgLarge.area(); }, page: function () { return !!svg.__isgLarge && svg.__isgLarge.grow(); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] } });
 }
 function isgRings(d) {
   return d.split('M').slice(1).map(function (t) {

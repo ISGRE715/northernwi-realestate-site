@@ -6,7 +6,7 @@
    o: hm the map's box, row the row it opens across, tabs and on the two words, area what isgAreaMap needs, and what differs by page:
    face (the element whose contents are the page's map; it carries the ground color itself), large (gives the page's map grown over the top, once there is one: see isgLakeBig),
    ground (the color the page's map stands on), grow (ease the page below down when the row is short), title (the place, for the full screen bar),
-   full (a phone: opens the Area Map inside the page's own full screen map; false when that is not ready), page (a phone: opens that map from the Area Map's own full screen) */
+   full (a phone: opens the Area Map inside the page's own full screen map; false when that is not ready), page (a phone: opens that map from the Area Map's own full screen; false while it is not ready) */
 /* the shared top bar (src/map-bar), fetched from beside this file the first time a phone needs it */
 var isgBarFrom = (document.currentScript && document.currentScript.src) || '';
 function isgBarFile() {
@@ -58,10 +58,16 @@ function isgMapSwitch(o) {
     layer = document.createElement('div'); layer.className = 'isg-sec isg-areafull'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Area map of ' + o.title);
     document.body.appendChild(layer); var stage = document.createElement('div'); stage.className = 'isg-areafull__map';
     var bar = window.isgMapBar(layer, { title: o.title, reset: area.reset, close: function () { shut(); }, cur: 'area', modes: [['page', on[0].textContent.trim()], ['area', on[1].textContent.trim()]],
-      go: function (k) { if (k === 'page') { shut(); if (o.page) o.page(); } } });
+      go: function (k) { if (k === 'page') { shut(); if (o.page) onward(); } } });
     layer.appendChild(stage); document.documentElement.classList.add('isg-mapfs'); history.pushState({ isgMap: 1 }, ''); said = true;
     layer.addEventListener('touchmove', function (e) { if (e.cancelable && !e.target.closest('.isg-areafs')) e.preventDefault(); }, { passive: false });
     area.into(stage, function (b) { bar.moved(b); }); if (!calm) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease' });
+  }
+  /* on to the page's own map, full screen too: once this one's step back is done, or that step would close the new one; the map may still be getting ready */
+  function onward() {
+    var n = 0, off = false; function go() { if (off) return; off = true; window.removeEventListener('popstate', go); setTimeout(look, 0); }
+    function look() { if (layer || big.matches || o.page() || n++ > 40) return; setTimeout(look, 100); }
+    window.addEventListener('popstate', go); setTimeout(go, 350);
   }
   function shut() {
     if (!layer) return; var l = layer; layer = null; if (said) { said = false; history.back(); }

@@ -65,7 +65,7 @@
     });
     /* the switch itself is the lake pages' own, one file for both: map-switch.js */
     var turn = isgMapSwitch({
-      title: d.name, full: function () { return !!grown && grown.area(); },
+      title: d.name, full: function () { return !!grown && grown.area(); }, page: function () { return !!grown && grown.lots(); },
       hm: hm, row: row, tabs: tabs, on: on, ground: '#fff', grow: 1, area: Object.assign({}, d, { inset: bare ? 28 : 0, town: here.split('/')[2] }),
       enter: function () { host.style.height = host.offsetHeight + 'px'; host.style.bottom = 'auto'; hm.classList.remove('isg-cmon'); }, // the box grows for the lists; the lots keep their size
       leave: function () { host.style.height = host.style.bottom = ''; hm.classList.add('isg-cmon'); if (window.ISG_COMMUNITY) ISG_COMMUNITY.size(); }

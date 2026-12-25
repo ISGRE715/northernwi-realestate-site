@@ -389,7 +389,7 @@ function isgLakeBig(svg, o) {
       l.t = setTimeout(function () { l.sheet.remove(); dim.remove(); l.t = setTimeout(finish, 700); }, grow + 10);
     })();
   }
-  svg.__isgLarge = { area: openArea, open: function () { return open ? parseFloat(panel.style.getPropertyValue('--strip')) + full.h : 0; }, leave: leave, finish: finish };
+  svg.__isgLarge = { area: openArea, grow: function () { if (open || moving || busy) return false; grow(); return true; }, open: function () { return open ? parseFloat(panel.style.getPropertyValue('--strip')) + full.h : 0; }, leave: leave, finish: finish };
   var late = 0;
   window.addEventListener('resize', function () {
     if (!open || leaving) return;
