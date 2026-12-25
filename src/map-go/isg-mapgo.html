@@ -223,11 +223,11 @@ A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D
    The page starts this map late on purpose, since most visitors read first. Here the map is what they came for: it starts as soon as the page knows its place, and
    the widening for the lakes, which the page does a second after their list, is done at once. */
 var noneAt=0,town=parts(me).length===2&&!maps(me),begun=false,rowsWas,rowsAt=0,pinsAt=0,stillAt=0,view='',wide=0;
-/* While the frame is up every move of that map is made in one step, and the page's own widening is left out once this file has done it */
+/* While the frame is up every move of that map is made in one step (1 ms, not 0: the page sets the map's limits at the end of the move, which has to come after its call), and the page's own widening is left out once this file has done it */
 function steps(P){
   var was=P.fitBounds,mine=P.fitBounds=function(q,o){
     if(wide&&Date.now()-wide<2500&&o&&o.duration===350&&o.padding&&o.padding.top===50&&o.padding.bottom===20){return this}
-    return was.call(this,q,!done&&o&&o.duration?Object.assign({},o,{duration:0}):o)};
+    return was.call(this,q,done?o:Object.assign({},o,o&&o.duration===0?{}:{duration:1}))};
   (function end(){if(!done||Date.now()-wide<2600){setTimeout(end,500)}else if(P.fitBounds===mine){P.fitBounds=was}})()}
 if(town){var u0='https://api.mapbox.com/mapbox-gl-js/v3.27.0/mapbox-gl.',l0=D.createElement('script'),l1=D.createElement('link');
   /* the page looks for both files by address and adds none when they are there; __isgGL is where it keeps the map library */
