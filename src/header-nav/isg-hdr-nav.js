@@ -1,8 +1,8 @@
 /* ISG_HDRNAV (2026-12-25, Alex: "Header nav Buttons jerk around"). The header menu sits still. The space before Search equals
    the space between the buttons. Two scripts used to argue over it: the site bundle set the menu column's left margin and this
    header's own fit cleared it, so the buttons moved up to 35px and back on every timed run. The margin now lives in one style
-   rule, which neither can clear, and is worked out before the browser paints. Same day, Alex: About and Join leave the header menu and
-   the ISG logo opens About; both stay in the footer and the phone side menu. Rollback: remove this block. */
+   rule, which neither can clear, and is worked out before the browser paints. Same day, Alex: About leaves the header menu and
+   the ISG logo opens About; it stays in the footer and the phone side menu. Join left with it at 1 PM and came back at 6 PM (Alex). Rollback: remove this block. */
 (function(){
   if(window.ISG_HDRNAV){return;}
   window.ISG_HDRNAV=1;
@@ -24,7 +24,7 @@
     [].forEach.call(document.querySelectorAll('.sp-header .spark-menu--horizontal > li'),function(li){
       var a=li.querySelector('a'),p=a?path(a):'';
       /* added once only: adding a class again counts as a change, and the watcher below would run without end */
-      if((p==='/about'||p==='/join')&&!li.classList.contains('isg-hdr-out')){li.classList.add('isg-hdr-out');}
+      if(p==='/about'&&!li.classList.contains('isg-hdr-out')){li.classList.add('isg-hdr-out');}
     });
   }
   function logo(){
