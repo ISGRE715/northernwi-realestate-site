@@ -205,7 +205,8 @@ function open(swap,view){
     a.forEach(function(e){var l=e.__l,r=line(p,e,function(){home1(e)}),s=el('span','',r),f=[],ac=Number(l.lotSize)/43560,t=String(l.listingStatus||'').trim();
       if(l.bedrooms>0){f.push(l.bedrooms+' bd')}if(l.bathrooms>0){f.push(l.bathrooms+' ba')}if(ac>0){f.push((ac>=10?Math.round(ac):Math.round(ac*100)/100)+' ac')}
       el('b','',s,price(l)?money(price(l)):'Price not listed');el('small','',s,[l.streetAddress].concat(f.join(', ')).filter(Boolean).join(' \u00b7 '));
-      if(l.__sold){el('em','',r,'Sold')}else if(e.__g&&e.__g!=='ACTIVE'){el('em','',r,/active/i.test(t)||!t?'Contingent':t)}})}
+      /* every home wears its status, in the map cards' own label (its look: src/map-bar) */
+      if(l.__sold){el('em','isg-st is-sold',r,'Sold')}else if(e.__g&&e.__g!=='ACTIVE'){el('em','isg-st is-held',r,/active/i.test(t)||!t?'Contingent':t)}else{el('em','isg-st',r,/coming/i.test(t)?'Coming Soon':'Active')}})}
   function fillWater(p,riv){p.textContent='';waters(riv).forEach(function(r){var b=line(p,r,function(){water(r)}),n;el('span','',b,r.name);if(size(r)){el('em','',b,size(r))}
     if(r.fs!=null){n=el('i',r.fs?'':'is-0',b,r.fs||'');if(r.fs){n.setAttribute('aria-label',r.fs+' for sale')}}})}
   function waters(riv){return ((ISG.water&&ISG.water.__rows)||[]).filter(function(r){return !!r.river===riv&&(r.ll||r.sup)})}
