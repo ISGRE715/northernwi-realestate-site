@@ -156,7 +156,7 @@ function press(e){
   if(S){return}var t=e.target,inn=inside(t)&&!!large();
   lastIn=inn?Date.now():0;
   if(inn){var c=t.closest('.cmf__card'),a=t.closest('a'),h=c&&c.querySelector('.cmf__ch'),q=a&&a.querySelector('title');word=[h&&h.textContent,a&&(a.getAttribute('aria-label')||a.title),q&&q.textContent,(a||t).textContent].filter(Boolean).join('|').slice(0,300)}
-  mark();setTimeout(mark,1300)}
+  mark();setTimeout(mark,1300);if(inn){setTimeout(card,250);setTimeout(card,1000)}}
 /* "this map was open" stays in the history with the page, for when the visitor comes back to it; closing the map takes it out */
 function mark(){
   if(S||going||A){return}var q=large(),b=!!q,st=history.state;if(b&&!phone()){geo(q)}if(b===!!(st&&st.isgAgain)){return}
@@ -175,6 +175,19 @@ else{
   W.addEventListener('pagehide',function(){if(!going&&lastIn&&Date.now()-lastIn<6000&&large()){try{sessionStorage.setItem(KEY,JSON.stringify({p:'',n:'',t:Date.now(),r:rect(large())}))}catch(e){}}})}
 /* the visitor came back and the browser kept the page as it was: its map is still open */
 W.addEventListener('pageshow',function(e){if(e.persisted){back();lastIn=0}});
+
+/* 1b. BEFORE THE PRESS (Alex 2026-12-25: "can we speed it at all?"). The browser fetches the next page while its card is open or the pointer rests on its link, so the
+   wait for the server is over by the press. The page alone, none of its scripts run; each address once, eight at most for one page. Not where data is being saved */
+var early={},earlyN=0,restT=0;
+function link(a){var h=a&&a.getAttribute&&(a.getAttribute('href')||a.getAttribute('xlink:href'));if(!h){return null}try{var u=new URL(h,location.href);return u.origin===location.origin&&has(u.pathname)&&u.pathname!==location.pathname?u:null}catch(e){return null}}
+function fetchPage(a){
+  var u=link(a),c=navigator.connection||{};if(!u||earlyN>7||early[u.href]||going||c.saveData||/2g/.test(c.effectiveType||'')||!(W.HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))){return}
+  early[u.href]=1;earlyN++;u.hash='';
+  var k=D.createElement('script');k.type='speculationrules';k.textContent=JSON.stringify({prefetch:[{source:'list',urls:[u.href],eagerness:'immediate'}]});D.head.appendChild(k)}
+/* the card that is open now, if it leads to a place */
+function card(){var b=large();if(!b||S){return}[].some.call(b.querySelectorAll('.cmf__card a[href],.isg-mappop-wrap a[href]'),function(a){if(link(a)&&a.getClientRects().length){fetchPage(a);return true}return false})}
+W.addEventListener('pointerover',function(e){clearTimeout(restT);var a=e.pointerType==='mouse'&&e.target.closest&&e.target.closest('a');if(a&&inside(a)&&link(a)){restT=setTimeout(function(){fetchPage(a)},250)}},{capture:true,passive:true});
+W.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&!e.button&&inside(a)){fetchPage(a)}},{capture:true,passive:true});
 
 /* 2. ARRIVING */
 var came=null,nav=(W.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type||'navigate',me=location.pathname;
@@ -205,23 +218,43 @@ function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history
 function off(ms){over();var a=A;A=null;if(!a){return}a.e.style.pointerEvents='none';if(calm()||!ms){a.e.remove();return}
   a.e.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease',fill:'both'});setTimeout(function(){a.e.remove()},ms+20)}
 A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D.querySelector('.isg-mbar .is-close,.isg-lbx');if(x){x.click()}}});
-/* A town's map opens large on the view it has on the page, with the lists it has by then. So it opens once the page is done with it: its homes and lakes are in,
-   the last widening for the lakes is over (up to 1100 after their list was last written), and it has stood still for a moment. */
-var rowsWas,rowsAt=0,pinsAt=0,stillAt=0,view='';
+/* A town's map opens large on the view it has on the page, with the lists it has by then. So it opens once the page is done with it: its homes and lakes are in, the
+   view is wide enough for the lakes, and it has stood still for a moment.
+   The page starts this map late on purpose, since most visitors read first. Here the map is what they came for: it starts as soon as the page knows its place, and
+   the widening for the lakes, which the page does a second after their list, is done at once. */
+var noneAt=0,town=parts(me).length===2&&!maps(me),begun=false,rowsWas,rowsAt=0,pinsAt=0,stillAt=0,view='',wide=false;
+if(town){var u0='https://api.mapbox.com/mapbox-gl-js/v3.27.0/mapbox-gl.',l0=D.createElement('link'),l1=D.createElement('link');l0.rel='preload';l0.as='script';l0.href=u0+'js';
+  /* the page looks for this sheet by its address and adds none when it is there, so it is the sheet itself, not a preload */
+  l1.rel='stylesheet';l1.href=u0+'css';l1.media='print';l1.onload=function(){l1.media='all'};(D.head||H).appendChild(l0);(D.head||H).appendChild(l1)}
+function begin(){if(begun||!town||!W.ISG_MAPLIST_CFG||typeof W.ISG_MAP!=='function'||!D.querySelector('.isg-maplist-map')){return}begun=true;try{W.ISG_MAP()}catch(e){}}
+/* the same sums as the water file's own widening; that one is then left out, once */
+function box(ll){var b=[180,90,-180,-90];(function go(q){if(typeof q[0]==='number'){b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])]}else{q.forEach(go)}})(ll);return b}
+function widen(m,rows){
+  var v=m.getBounds(),w=v.getWest(),s=v.getSouth(),e=v.getEast(),n=v.getNorth(),u=(e-w)*.14,c=(n-s)*.14,b=[w,s,e,n],out=false,P=Object.getPrototypeOf(m),was=P.fitBounds;
+  rows.forEach(function(r){if(!r.page||!r.ll){return}var q=box(r.ll),x=(q[0]+q[2])/2,y=(q[1]+q[3])/2;if(r.at){x=r.at[0];y=r.at[1]}
+    if(x<w+u||x>e-u||y<s+c*.4||y>n-c*1.6){out=true;b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}});
+  if(out){m.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top:50,bottom:20,left:60,right:60},duration:0})}
+  var mine=P.fitBounds=function(q,o){if(o&&o.duration===350&&o.padding&&o.padding.top===50&&o.padding.bottom===20){return this}return was.apply(this,arguments)};
+  setTimeout(function(){if(P.fitBounds===mine){P.fitBounds=was}},2500)}
 function townMap(){
   var G=W.ISG&&W.ISG.water||{},e=D.querySelector('.isg-maplist-map'),pin=e&&e.querySelector('.isg-maplist-pin'),m=pin&&pin.__map||G.__map,n=Date.now();if(!m){return false}
   try{var c=m.getCenter(),v=[c.lng,c.lat,m.getZoom()].join(' ');if(v!==view||m.isMoving()){view=v;stillAt=n}
     pinsAt=pinsAt||n;if(G.__rows!==rowsWas){rowsWas=G.__rows;rowsAt=n}
     if(n-pinsAt>12000){return true}
-    return m.isStyleLoaded()&&n-stillAt>200&&(rowsAt?n-rowsAt>1200:n-pinsAt>3000)}catch(x){return true}}
+    /* the list is written twice, first from the page, then with the homes counted in */
+    var counted=rowsWas&&rowsWas.some(function(r){return r.fs!==undefined});
+    if(counted&&!wide&&!m.isMoving()&&m.isStyleLoaded()){wide=true;widen(m,rowsWas);view='';return false}
+    return m.isStyleLoaded()&&n-stillAt>120&&(wide||(rowsAt?n-rowsAt>1200:n-pinsAt>3000))}catch(x){return true}}
 /* the press that opens each kind */
 function open(){
   var lake=D.querySelector('.isg-lbgo'),box,b;
   if(lake){box=lake.closest('.isg-heromap');if(box&&(box.classList.contains('isg-lkv')||box.classList.contains('is-veil'))){return}lake.click();return}
-  if(!D.querySelector('.isg-cmhost,.isg-cmap')&&parts(me).length===2&&!townMap()){return}
+  if(town&&!townMap()){return}
   if(desk){b=D.querySelector('.isg-cmap .isg-mgo')||D.querySelector('.isg-mgo');if(b){b.click()}return}
   if((b=D.querySelector('.isg-cmhost .isg-mgo'))){b.click();return}
   b=D.querySelector('.isg-cmap.cmf-on .isg-cmap__svg')||(D.querySelector('.isg-cmap')?null:H.classList.contains('tmf-on')&&D.querySelector('.tmf-map'));
+  /* a tablet whose screen holds the town's map whole has no large map for it: the page is shown, with no wait */
+  if(town&&!b){noneAt=noneAt||Date.now();if(Date.now()-noneAt>700){off(300)}return}
   if(b&&W.isgMapBar&&W.PointerEvent){b.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,pointerType:'touch'}))}}
 /* the page has to stand still first: the large map takes its place from the page's own column. On a phone the page's own hold on everything until its text is
    fitted (isg-pf, then isg-pfo) has to be over too before the frame goes; on a computer the style above lifts it */
@@ -241,15 +274,16 @@ var seen=0,loaded=0;
   if(D.readyState==='complete'){loaded=loaded||n}
   /* no map came: the page is shown as it is */
   if(n-t0>40000||loaded&&n-loaded>(D.querySelector('.isg-mgo,.isg-lbgo,.isg-cmap,.tmf-map,.isg-lkv')?15000:2500)){off(300);return}
-  if(still()){quick=true;try{open()}catch(e){}setTimeout(function(){quick=false},60);setTimeout(look,90);return}
-  setTimeout(look,50)})();
+  begin();
+  if(still()){quick=true;try{open()}catch(e){}setTimeout(function(){quick=false},60);setTimeout(look,60);return}
+  setTimeout(look,40)})();
 /* on a computer the plain gray eases to this map's own place first; no map is in sight while a size changes. A lake's map only fades in: its frame has its height already */
 function reveal(b){
   var r=desk&&rect(b),s=A.s,c=came.r;
-  if(!r||came.hi||calm()||r.slice(0,4).every(function(v,i){return Math.abs(v-c[i])<3})){off(desk?420:300);return}
-  s.animate([{left:c[0]+'px',top:c[1]+'px',width:c[2]+'px',height:c[3]+'px'},{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'}],{duration:320,easing:'cubic-bezier(.45,.05,.1,1)',fill:'both'});
+  if(!r||came.hi||calm()||r.slice(0,4).every(function(v,i){return Math.abs(v-c[i])<3})){off(280);return}
+  s.animate([{left:c[0]+'px',top:c[1]+'px',width:c[2]+'px',height:c[3]+'px'},{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'}],{duration:240,easing:'cubic-bezier(.45,.05,.1,1)',fill:'both'});
   /* its name and X go along */
-  var dx=r[0]-c[0],dy=(r[1]-r[4])-(c[1]-c[4]);[A.t,A.x].forEach(function(q){q.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:320,easing:'cubic-bezier(.45,.05,.1,1)',fill:'both'})});
-  setTimeout(function(){off(420)},300)}
+  var dx=r[0]-c[0],dy=(r[1]-r[4])-(c[1]-c[4]);[A.t,A.x].forEach(function(q){q.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:240,easing:'cubic-bezier(.45,.05,.1,1)',fill:'both'})});
+  setTimeout(function(){off(280)},220)}
 })();
 </script>
