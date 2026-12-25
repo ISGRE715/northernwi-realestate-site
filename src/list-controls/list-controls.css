@@ -16,7 +16,7 @@ body .isg-sec .isg-lc button.isg-lc__r{display:flex;width:100%;height:auto;min-h
 .isg-lc__r b{display:block;font:600 16px/1.3 Manrope,sans-serif}
 .isg-lc__r small{display:block;font-size:13px;line-height:1.35;color:#686672}
 .isg-lc__r em{flex:none;font-style:normal;font-size:13px;color:#686672}
-body .isg-sec .isg-lc button.isg-lc__r.is-on{background:#14304A;color:#fff}
+body .isg-sec .isg-lc button.isg-lc__r.is-on{background:#283362;color:#fff}
 .isg-lc__r.is-on small,.isg-lc__r.is-on em{color:#fff}
 .isg-lc__no{padding:16px 16px 14px;font:400 16px/1.4 Roboto,Arial,sans-serif}
 body .isg-sec .isg-lc button.isg-lc__go{display:block;width:calc(100% - 32px);height:46px;margin:0 16px 16px;padding:0 14px;background:#0C0F24;color:#fff;font:600 13px/1.2 Manrope,sans-serif;letter-spacing:.08em;text-align:center;text-transform:uppercase}

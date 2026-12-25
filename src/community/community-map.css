@@ -32,9 +32,9 @@
 .isg-cm__hit{fill:transparent;stroke:transparent;cursor:pointer;outline:none}
 .isg-cm__hit:focus-visible{stroke:#283362;stroke-width:4}
 .isg-cm__sw{position:absolute;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:6px}
-body .isg-cm .isg-cm__sw button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:auto;height:auto;margin:0;border:0;border-radius:0;background:#eee;color:#14304A;font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:9px 12px;cursor:pointer;box-shadow:none;transition:background-color .15s ease-in-out,color .15s ease-in-out}
+body .isg-cm .isg-cm__sw button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:auto;height:auto;margin:0;border:0;border-radius:0;background:#eee;color:#283362;font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:9px 12px;cursor:pointer;box-shadow:none;transition:background-color .15s ease-in-out,color .15s ease-in-out}
 body .isg-cm .isg-cm__sw button:hover{background:#d9d9d9}
-body .isg-cm .isg-cm__sw button.is-on{background:#14304A;color:#fff}
+body .isg-cm .isg-cm__sw button.is-on{background:#283362;color:#fff}
 body .isg-cm .isg-cm__sw button.is-on:hover{background:#2b4a68}
 .isg-cm__sw svg,.isg-cm__sw i{display:block;flex:none;width:24px!important;height:4px!important}
 .isg-cm__sw svg path{display:inline!important;stroke:currentColor}
