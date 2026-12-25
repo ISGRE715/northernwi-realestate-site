@@ -184,9 +184,12 @@ function miles(a,b,c,d){var r=Math.PI/180,x=(c-a)*r*Math.cos((b+d)/2*r),y=(d-b)*
 function mi(v){return v<10?v.toFixed(1):String(Math.round(v))}
 /* order along the shore; the islands run west to east on their own */
 SI.forEach(function(q){q.k=q[6]||(q[4]===4)?q[6]||4+(q[2]+91)/.7*.99:Math.max(q[4],Math.min(q[4]+.998,along(q[2],q[3])))});
-/* the marker: white on Moss Grey; the one in front is larger, navy on white, so it stands out on land and on water */
-function pic(k,big){var c=D.createElement('canvas'),n=big?36:22,x;c.width=c.height=n*3;x=c.getContext('2d');x.scale(3,3);[['#fff',0],[big?'#0C0F24':'#686672',1.5]].concat(big?[['#fff',4]]:[]).forEach(function(q){x.fillStyle=q[0];x.fillRect(q[1],q[1],n-2*q[1],n-2*q[1])});
- var m=big?6:2.5,g=(n-2*m)/24;x.translate(m,m);x.scale(g,g);x.strokeStyle=big?'#0C0F24':'#fff';x.lineWidth=big?1.8:2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(KD[k][1]));return x.getImageData(0,0,n*3,n*3)}
+/* the marker: white on Moss Grey; the one in front is larger, navy on white, so it stands out on land and on water. A name is drawn into the picture as a
+   white tag, so a name never shows without its own marker, or beside another one's */
+function pic(k,big,name){var c=D.createElement('canvas'),n=big?36:22,f='600 '+(big?13:12)+'px Manrope,sans-serif',x=c.getContext('2d'),w=n,h=n,l;x.font=f;if(name){l=Math.ceil(x.measureText(name).width)+12;w=Math.max(n,l);h=n+22}c.width=w*3;c.height=h*3;x=c.getContext('2d');x.scale(3,3);
+ if(name){x.fillStyle='#fff';x.fillRect((w-l)/2,n+2,l,20);x.fillStyle='#0C0F24';x.font=f;x.textAlign='center';x.textBaseline='middle';x.fillText(name,w/2,n+12.5)}
+ x.translate((w-n)/2,0);[['#fff',0],[big?'#0C0F24':'#686672',1.5]].concat(big?[['#fff',4]]:[]).forEach(function(q){x.fillStyle=q[0];x.fillRect(q[1],q[1],n-2*q[1],n-2*q[1])});
+ var m=big?6:2.5,g=(n-2*m)/24;x.translate(m,m);x.scale(g,g);x.strokeStyle=big?'#0C0F24':'#fff';x.lineWidth=big?1.8:2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(KD[k][1]));return x.getImageData(0,0,w*3,h*3)}
 function fin(on){D.documentElement.classList.toggle('sfs-fin',on)}
 fin(W.matchMedia('(pointer: coarse)').matches);
 function box(){var b=w().__gmw;return b&&b.isConnected&&b.style.display!=='none'&&b.offsetHeight?b:null}
@@ -205,7 +208,7 @@ function open(){
   var ss=S(),kept=ss.list;Object.defineProperty(ss,'list',{configurable:true,enumerable:true,get:function(){return kept},set:function(v){kept=v.slice().sort(function(a,b){return along(a[0],a[1])-along(b[0],b[1])})}});
   function mark1(i){if(i===part)return;part=i;sts.forEach(function(b,k){if(k===i+1)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});var b=sts[i+1];strip.scrollTo({left:b.offsetLeft-strip.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'})}
   /* a stretch: the map goes there and the row of homes moves to its first one */
-  function go(i){hint(true);if(S().town){var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}
+  function go(i){at=null;hint(true);if(S().town){var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}
     if(i<0){mark1(-1);whole(450);front(first(0));pick(-1);return}
     mark1(i);free=Date.now()+1300;fit(SH[i][1],650);still=Date.now()+1300;front(first(i));pick(-1)}
   g.classList.add('is-full');f.appendChild(g);D.documentElement.classList.add('isg-mapfs');
@@ -230,7 +233,7 @@ function open(){
   function shown(q){if(none)return false;var on=GR.filter(function(g,i){return kinds[i]});if(on.length&&!on.some(function(g){return g[1].indexOf(q[1])>-1}))return false;
     var b=S().town&&(w().__gmz||{})[S().town];return !b||(q[2]>=b[0][0]-.01&&q[2]<=b[1][0]+.01&&q[3]>=b[0][1]-.01&&q[3]<=b[1][1]+.01)}
   function toHome(e){var i=S().list.indexOf(e);if(i<0){plain();i=S().list.indexOf(e)}weave();var a=items.findIndex(function(t){return t.q===null&&t.h===i});if(a>-1){front(a,true);tell(i)}}
-  function plain(){var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}
+  function plain(){at=null;var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}
   function card(q){var it=el('div','isg-gmb__it sfs__si'),c=el('div','sfs__sc',it),p=el('div','sfs__sp',c);p.innerHTML=svg(q[1]);
     if(token){var im=el('img','',p);im.alt='';im.loading='lazy';im.onerror=function(){im.remove()};im.src='https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/'+q[2]+','+q[3]+',15.2,0/500x350@2x?access_token='+token}
     el('span','sfs__sk',p,kind(q));var b=el('div','sfs__sb',c);el('b','',b,q[0]);el('p','',b,q[5]);var l=el('div','sfs__sl',b),near=live().map(function(e){return [miles(q[2],q[3],e[0],e[1]),e]}).sort(function(a,b){return a[0]-b[0]}),n=near.filter(function(e){return e[0]<=5}).length;
@@ -261,15 +264,14 @@ function open(){
   function feat(q,i){return {type:'Feature',properties:{i:i,p:'sfs-'+q[1],n:q[0],o:q[1]==='light'||q[1]==='cave'||q[1]==='falls'?0:q[1]==='beach'?2:1},geometry:{type:'Point',coordinates:[q[2],q[3]]}}}
   function draw(){if(!map.getLayer('isg-pc'))return;var A={type:'FeatureCollection',features:SI.map(feat).filter(function(e,i){return i!==sel&&shown(SI[i])})},B={type:'FeatureCollection',features:sel>-1?[feat(SI[sel],sel)]:[]};
     if(map.getSource('sfs-s')){map.getSource('sfs-s').setData(A);map.getSource('sfs-b').setData(B);return}
-    if(!map.hasImage('sfs-w'))map.addImage('sfs-w',{width:2,height:2,data:new Uint8Array(16).fill(255)});
-    Object.keys(KD).forEach(function(k){if(!map.hasImage('sfs-'+k)){map.addImage('sfs-'+k,pic(k),{pixelRatio:3});map.addImage('sfs-'+k+'-b',pic(k,1),{pixelRatio:3})}});
-    var fo=map.getLayer('isg-pn')&&map.getLayoutProperty('isg-pn','text-font');map.addSource('sfs-s',{type:'geojson',data:A});map.addSource('sfs-b',{type:'geojson',data:B});
-    /* pictures and names are separate layers, so a slow font never holds the pictures back */
-    [0,1].forEach(function(big){var c=big?'sfs-b':'sfs-s',l={'text-field':['get','n'],'text-size':big?13:12,'text-anchor':'top','text-offset':[0,big?1.9:1.45],'text-max-width':30,'icon-image':'sfs-w','icon-text-fit':'both','icon-text-fit-padding':[3,6,3,6],'icon-allow-overlap':!!big,'text-allow-overlap':!!big,'symbol-sort-key':['get','o']};if(fo)l['text-font']=fo;
-      map.addLayer({id:c,type:'symbol',source:c,layout:{'icon-image':big?['concat',['get','p'],'-b']:['get','p'],'icon-allow-overlap':!!big,'icon-ignore-placement':!!big,'icon-padding':1,'symbol-sort-key':['get','o']}},'isg-pc');
-      map.addLayer({id:c+'t',type:'symbol',source:c,minzoom:big?0:10,layout:l,paint:{'text-color':'#0C0F24'}},'isg-pc')})}
+    var put=function(n,im){if(map.hasImage(n))map.removeImage(n);map.addImage(n,im,{pixelRatio:3})};
+    Object.keys(KD).forEach(function(k){put('sfs-'+k,pic(k))});SI.forEach(function(q,i){put('sfs-n'+i,pic(q[1],0,q[0]));put('sfs-b'+i,pic(q[1],1,q[0]))});
+    map.addSource('sfs-s',{type:'geojson',data:A});map.addSource('sfs-b',{type:'geojson',data:B});
+    /* close in, a sight with room for its name takes the named picture (placed first); the plain one stands in where the name has no room */
+    [['sfs-s','sfs-s',['get','p'],-11,0],['sfs-st','sfs-s',['concat','sfs-n',['get','i']],-11,10],['sfs-b','sfs-b',['concat','sfs-b',['get','i']],-18,0]].forEach(function(l){
+      map.addLayer({id:l[0],type:'symbol',source:l[1],minzoom:l[4],layout:{'icon-image':l[2],'icon-anchor':'top','icon-offset':[0,l[3]],'icon-padding':1,'icon-allow-overlap':l[0]==='sfs-b','symbol-sort-key':['get','o']}},'isg-pc')})}
   function undraw(){['sfs-s','sfs-b'].forEach(function(k){[k,k+'t'].forEach(function(z){if(map.getLayer(z))map.removeLayer(z)});if(map.getSource(k))map.removeSource(k)})}
-  function near(e){if(!e.target.closest('.mapboxgl-canvas-container'))return;var r=map.getContainer().getBoundingClientRect(),z={point:{x:e.clientX-r.left,y:e.clientY-r.top}};if(hits(z,'isg-pt')||hits(z,'isg-pc'))return;var h=[];try{h=map.queryRenderedFeatures([[z.point.x-10,z.point.y-10],[z.point.x+10,z.point.y+10]],{layers:['sfs-b','sfs-s']})}catch(x){}
+  function near(e){if(!e.target.closest('.mapboxgl-canvas-container'))return;var r=map.getContainer().getBoundingClientRect(),z={point:{x:e.clientX-r.left,y:e.clientY-r.top}};if(hits(z,'isg-pt')||hits(z,'isg-pc'))return;var h=[];try{h=map.queryRenderedFeatures([[z.point.x-10,z.point.y-10],[z.point.x+10,z.point.y+10]],{layers:['sfs-b','sfs-st','sfs-s']})}catch(x){}
     if(h[0]){e.stopPropagation();toSight(SI[h[0].properties.i])}}
   f.addEventListener('click',near,true);
   var ks=el('div','sfs__ks');function chipsUp(){ks.textContent='';GR.forEach(function(q,i){var n=SI.filter(function(z){return q[1].indexOf(z[1])>-1}).length;chip(q[0]+' '+n,!none&&kinds[i],function(){none=0;kinds[i]=!kinds[i]})});chip('Homes Only',none,function(){none=!none;kinds={}})}
@@ -279,7 +281,7 @@ function open(){
   function pad(){return {top:0,left:0,right:0,bottom:cur==='h'?Math.min(tabs.h.p.offsetHeight,g.clientHeight*.7):0}}
   function tab(k){if(k===cur)return;cur=k;Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',q===k)});
     if(k==='h')hint(true);if(part===-1&&home&&Math.abs(map.getZoom()-home.z)<.6){whole(250);return}map.easeTo({center:map.getCenter(),zoom:map.getZoom(),padding:pad(),duration:calm?0:250})}
-  function reset(){var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null;if(up)show();else tab('');kinds={};none=0;chipsUp();weave();pick(-1);still=Date.now()+900;front(first(0));mark1(-1);whole(450)}
+  function reset(){at=null;var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null;if(up)show();else tab('');kinds={};none=0;chipsUp();weave();pick(-1);still=Date.now()+900;front(first(0));mark1(-1);whole(450)}
   function moved(){if(!home)return;var p=map.project(home.c),q=map.project(map.getCenter());bar.moved(Math.abs(map.getZoom()-home.z)>.03||Math.hypot(p.x-q.x,p.y-q.y)>12)}
   /* The page's own tap code runs first (it picks the home or the town and starts the glide). Then: a home or a town opens the list on it, clear of the menu;
      a tap on open water puts an open menu away. */
