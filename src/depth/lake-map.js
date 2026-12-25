@@ -640,7 +640,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       var got = yield* isgRoadSteps(list, { cut: cut, size: type, box: [4, 4, W - 4, H - 4], walls: taken.map(function (r) { return [r[0] - 3, r[1] - 4, r[2] + 3, r[3] + 4]; }), shore: [].concat.apply([], mine.map(function (r) { return dots(r, 4); })), reach: 0, every: true, filled: true, spots: spots.map(function (b) { return px(mid(b)); }), max: 99, stretch: [],
         wet: mineWet, over: nearWet,
         banks: [].concat.apply([], near.concat(flows).map(function (o) { return o.pts; })) });
-      function pens() { list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && !(cut && cut[r.name]) && got.scraps.indexOf(r.name) >= 0 ? 'none' : ''; }); }
+      var out = isgLeaveOut(list, got.scraps.filter(function (n) { return !(cut && cut[n]); }));
+      function pens() { list.forEach(function (r) { if (r.pen) r.pen.style.display = r.name && out.indexOf(r.name) >= 0 ? 'none' : ''; }); }
       if (Z) Z.then.push(pens); else pens();
       got.forEach(function (n) {
         var a = n.line[0], z = n.line[1], x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2;
