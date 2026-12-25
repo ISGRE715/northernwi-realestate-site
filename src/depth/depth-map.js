@@ -1032,13 +1032,31 @@ function isgDepthMap(host, data, home, address, room) {
     var ways = mine.map(function (t) { return [t[0], dense(t[1], 15, true)]; }), length = 0, half = 0;
     runs.forEach(function (q) { q.forEach(function (p, i) { if (i) length += Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]); }); });
     water.forEach(function (q) { dense(q, 1e9).forEach(function (p, i, a) { var b = a[(i + 1) % a.length]; half += Math.hypot(b[0] - p[0], b[1] - p[1]) / 2; }); });
+    /* a flowage the river runs through is wide water: its shore is drawn, not a line down its middle through its name */
+    function within(r, p) { for (var i = 0, j = r.length - 1, on = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) on = !on; return on; }
+    var ponds = next.filter(function (n) { return data.flow.some(function (f) { return within(n.ring, f); }); }).map(function (n) { return n.ring.map(px); });
+    ponds.forEach(function (r) { el('path', { d: line(even(r, 2), true), fill: 'none', stroke: '#000', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g); });
     if (across < 9 && length > .7 * half) {
-      var pen = 4.5;
-      runs.forEach(function (q) {
-        var a = even(q.map(px), 4, true), kind = a.map(function (p) {
+      var pen = 4.5, left = runs.map(function (q) { return q.map(px); }), whole = [];
+      /* the state's line has small breaks, at a road or a pool; the river does not */
+      while (left.length) {
+        var q = left.shift(), joined = true;
+        while (joined) {
+          joined = false;
+          for (var j = 0; j < left.length && !joined; j++) {
+            var o = left[j], a = q[q.length - 1], b = o[o.length - 1];
+            if (Math.hypot(a[0] - o[0][0], a[1] - o[0][1]) < 34) q = q.concat(o); else if (Math.hypot(b[0] - q[0][0], b[1] - q[0][1]) < 34) q = o.concat(q); else continue;
+            left.splice(j, 1); joined = true;
+          }
+        }
+        whole.push(q);
+      }
+      whole.forEach(function (q) {
+        var a = even(q, 4, true), kind = a.map(function (p) {
+          if (ponds.some(function (r) { return within(r, p); })) return -1;
           var best = 14, k = 0; ways.forEach(function (w) { w[1].forEach(function (c) { var d = Math.hypot(X(c) - p[0], Y(c) - p[1]); if (d < best) { best = d; k = w[0]; } }); }); return k;
         });
-        for (var i = 0; i < a.length - 1;) { var j = i; while (j < a.length - 1 && kind[j] === kind[i]) j++; el('path', { d: line(a.slice(i, j + 1)), fill: 'none', stroke: TONE[kind[i]], 'stroke-width': pen, 'stroke-linejoin': 'round', 'stroke-linecap': i && j < a.length - 1 ? 'butt' : 'round' }, g); i = j; }
+        for (var i = 0; i < a.length - 1;) { var j = i; while (j < a.length - 1 && kind[j] === kind[i]) j++; if (kind[i] >= 0) el('path', { d: line(a.slice(i, j + 1)), fill: 'none', stroke: TONE[kind[i]], 'stroke-width': pen, 'stroke-linejoin': 'round', 'stroke-linecap': i && j < a.length - 1 ? 'butt' : 'round' }, g); i = j; }
       });
       return true;
     }
