@@ -108,6 +108,54 @@ function isgJoin(list) {
   });
   return out;
 }
+/* A road too short here for its name is left out, unless that would leave another drawn road joined to nothing (Lake Nancy, Karling Ct, Alex 2026-12-25).
+   list: [{name, p:[[x, y] px]}], names: the roads to leave out. Returns those that can really go. */
+function isgLeaveOut(list, names) {
+  var gone = {}, near = 1.5;
+  names.forEach(function (n) { if (n) gone[n] = true; });
+  if (!Object.keys(gone).length) return [];
+  function box(p) { var b = [1e9, 1e9, -1e9, -1e9]; p.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); return b; }
+  function off(q, p) {
+    for (var m = 1e9, i = 1; i < p.length; i++) {
+      var a = p[i - 1], x = p[i][0] - a[0], y = p[i][1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1)));
+      m = Math.min(m, Math.hypot(a[0] + x * t - q[0], a[1] + y * t - q[1]));
+    }
+    return m;
+  }
+  var L = list.filter(function (r) { return r.p.length > 1; }), B = L.map(function (r) { return box(r.p); }), to = L.map(function () { return []; });
+  function ends(p) { return [p[0], p[p.length - 1]]; }
+  L.forEach(function (r, i) { for (var j = 0; j < i; j++) {
+    if (B[i][0] > B[j][2] + near || B[j][0] > B[i][2] + near || B[i][1] > B[j][3] + near || B[j][1] > B[i][3] + near) continue;
+    if (ends(r.p).some(function (q) { return off(q, L[j].p) < near; }) || ends(L[j].p).some(function (q) { return off(q, r.p) < near; })) { to[i].push(j); to[j].push(i); }
+  } });
+  /* from the longest drawn stretch outwards: the fewest left-out roads that still reach every other one come back */
+  function parts() {
+    var no = L.map(function () { return -1; }), out = [];
+    L.forEach(function (r, i) {
+      if (gone[r.name] || no[i] >= 0) return;
+      for (var set = [i], k = 0; k < set.length; k++) { no[set[k]] = out.length; to[set[k]].forEach(function (j) { if (!gone[L[j].name] && set.indexOf(j) < 0) set.push(j); }); }
+      out.push(set);
+    });
+    return out;
+  }
+  function size(set) { return set.reduce(function (n, i) { return n + L[i].p.reduce(function (m, q, k, a) { return k ? m + Math.hypot(q[0] - a[k - 1][0], q[1] - a[k - 1][1]) : 0; }, 0); }, 0); }
+  for (var turn = 0; turn < 60; turn++) {
+    var P = parts().sort(function (a, b) { return size(b) - size(a); }), back = null;
+    for (var c = 1; c < P.length && !back; c++) {
+      var from = {}, q = P[c].slice(), hit = -1;
+      q.forEach(function (i) { from[i] = -1; });
+      for (var k = 0; k < q.length && hit < 0; k++) to[q[k]].forEach(function (j) {
+        if (hit >= 0 || from[j] !== undefined) return;
+        from[j] = q[k];
+        if (gone[L[j].name]) q.push(j); else hit = q[k];
+      });
+      if (hit >= 0) for (back = []; hit >= 0; hit = from[hit]) if (gone[L[hit].name]) back.push(L[hit].name);
+    }
+    if (!back || !back.length) break;
+    back.forEach(function (n) { delete gone[n]; });
+  }
+  return Object.keys(gone);
+}
 /* the site's typeface, Roboto 400: width of each character from space to ~, in hundredths of the type size. Written down rather than measured,
    because a page measured before its typeface arrives lays the names out differently from one load to the next */
 var ISG_WIDTHS = [25, 26, 32, 62, 56, 73, 62, 17, 34, 35, 43, 57, 20, 28, 26, 41, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 24, 21, 51, 55, 52, 47, 90, 65, 62, 65, 66, 57, 55, 68, 71, 27, 55, 63, 54, 87, 71, 69, 63, 69, 62, 59, 60, 65, 64, 89, 63, 60, 60, 27, 41, 27, 42, 45, 31, 54, 56, 52, 56, 53, 35, 56, 55, 24, 24, 51, 24, 88, 55, 57, 56, 57, 34, 52, 33, 55, 48, 75, 50, 47, 50, 34, 24, 34, 68];
@@ -232,7 +280,7 @@ function* isgRoadTry(list, o, first, sea) {
     e.runs.push(pts);
   });
   function scrap(e) { return !!o.cut && o.cut[e.name] && e.len < 260; }
-  var order = Object.keys(by).map(function (k) { return by[k]; }).filter(function (e) { return e.name && (e.len > 32 || (e.name === o.own && e.len > 0)); });
+  var order = Object.keys(by).map(function (k) { return by[k]; }).filter(function (e) { return e.name && (e.len > (o.least || 32) || (e.name === o.own && e.len > 0)); });
   var own = order.filter(function (e) { return e.name === o.own; })[0] || o.from && order.slice().sort(function (a, b) { return a.home - b.home; })[0];
   order.sort(function (a, b) { var i = first.indexOf(a.name), j = first.indexOf(b.name); return (b === own) - (a === own) || (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.len / a.name.length - b.len / b.name.length; });
   var all = [];
