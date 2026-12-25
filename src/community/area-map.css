@@ -32,6 +32,9 @@ body .isg-sec .isg-areabar button.is-on{color:#000}
 .isg-cmarea .isg-maplegend{display:none!important}
 .isg-cmarea .mapboxgl-ctrl-bottom-left,.isg-cmarea .mapboxgl-ctrl-bottom-right{bottom:calc(var(--list-h) + 2px)}
 .isg-cmarea .isg-maplist-pin{display:none!important}
+/* the page's two map buttons stay above the open panel (80). The one rule for lake and subdivision pages: other blocks place these buttons
+   with an id in the selector (isg-lake-fold), which outranked a plain class and let the panel cover them (Alex 2026-12-23) */
+.isg-wtabs.is-over{z-index:90!important}
 .isg-amap{display:none;position:absolute;inset:0;z-index:80;background:#fff;color:#0C0F24;font-family:Roboto,Arial,sans-serif;grid-template:var(--top,56px) minmax(0,1fr)/380px minmax(0,1fr);transition:clip-path .42s cubic-bezier(.3,.7,.2,1)}
 .isg-amap.is-on{display:grid}
 .isg-amap__top{grid-column:1/3;display:flex;align-items:center;gap:22px;min-width:0}
@@ -66,9 +69,17 @@ body .isg-sec .isg-amap__list.is-short button.isg-amap__row{min-height:44px;padd
 body .isg-sec .isg-amap :focus-visible,body .isg-sec .isg-areafoot :focus-visible{outline:2px solid #283362!important;outline-offset:-2px}
 /* lake pages: Lake Map / Area Map never move, so the names sit on their line in their type, and fade in once the panel is open (Alex 2026-12-23) */
 .is-steady .isg-amap__top{align-items:flex-start;padding-right:var(--keep,200px)}
-.is-steady .isg-amap__map{background:#eee}
-.is-steady .isg-amap__map > div{opacity:0;transition:opacity .34s}
-.is-area .is-steady .isg-amap__map > div{opacity:1}
+.is-steady .isg-amap__map{background:var(--ground,#eee)}
+/* the panel opens in the page's own map ground, so that map never sits on it like a pasted box; the list's gray comes in with the area map */
+.is-steady .isg-amap__side{background:var(--ground,#eee);transition:background-color .34s}
+.is-area .is-steady .isg-amap__side{background:#eee}
+.is-steady .isg-amap__map > div{opacity:0;transition:opacity .2s}
+.is-area .is-steady .isg-amap__map > div{opacity:1;transition:opacity .34s}
+/* map-switch.js: the page's map fades to its plain ground and back; once the panel has taken its place it is not there at all, its price links included */
+.isg-mease > *{transition:opacity .26s!important}
+.isg-mflat{background:var(--ground,#eee)!important}
+.isg-mflat > *{opacity:0!important;transition:opacity .2s!important}
+@media (min-width:992px){.isg-heromap.is-veil{z-index:85;pointer-events:none}.is-veil.is-gone,.is-veil.is-gone *{visibility:hidden!important}}
 body .isg-sec .is-steady .isg-amap__top button.isg-amap__x{height:var(--top,56px);align-items:flex-start;padding-top:0}
 .is-steady .isg-amap__x svg{width:16px;height:16px}
 body .isg-sec .is-steady .isg-amap__bar button{height:var(--top,56px);padding:0;display:flex;align-items:flex-start;font-size:13px;line-height:1.2;position:relative;text-align:left;transition:color .2s}
@@ -78,6 +89,6 @@ body .isg-sec .is-steady .isg-amap__bar button.is-on{box-shadow:none}
 .is-steady .isg-amap__bar,.is-steady .isg-amap__x,.is-steady .isg-amap__side > *{opacity:0;transition:opacity .16s}
 .is-steady.is-open .isg-amap__bar,.is-steady.is-open .isg-amap__x,.is-steady.is-open .isg-amap__side > *{opacity:1;transition:opacity .28s .3s}
 @media (max-width:1199px){.isg-amap{grid-template-columns:364px minmax(0,1fr)}.isg-amap__row{gap:8px}}
-@media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.isg-amap,.is-steady *,.isg-mease > *{transition:none!important}}
 /* the site's fixed side menu tab sat on the next arrow; with the Area Map open on a phone it moves down beside the list */
 @media (max-width:991px){html:has(.isg-cmarea) body .sp-header .af-header-menu-button.isg-ham{top:68%!important}}

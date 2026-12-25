@@ -165,7 +165,7 @@ function isgLakeBig(svg, o) {
   /* the large map stands: it can be used at once, while the places for its names are worked out */
   function stand() { o.pin(false); moving = 0; goal = null; names(true); show(full.slice()); clearTimeout(rest); again(); }
   function grow() {
-    if (open || moving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
+    if (open || moving || leaving || !wide.matches || hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
     var b = box.getBoundingClientRect(), m = hm.getBoundingClientRect(), at = room();
     small = { css: box.style.cssText, v: nums(), r: { x: b.left - m.left - at.x, y: b.top - m.top - at.y, w: b.width, h: b.height } };
     small.k = o.keep(); alone(at.alone);
@@ -197,15 +197,36 @@ function isgLakeBig(svg, o) {
   go.addEventListener('click', function () { if (open) close(); else grow(); });
   shut.addEventListener('click', function () { close(); go.focus({ preventScroll: true }); });
   plus.addEventListener('click', function () { zoom(1.7, .5, .5); }); minus.addEventListener('click', function () { zoom(1 / 1.7, .5, .5); }); back.addEventListener('click', function () { to(full.slice()); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open && !leaving) close(); });
   /* the two words above the map: Area Map puts this one away first, Lake Map closes it */
   document.addEventListener('click', function (e) {
     var t = open && e.target.closest && e.target.closest('.isg-wtabs button'); if (!t) return;
-    if (t === tabs.querySelector('button')) close(); else close(true);
+    if (t === tabs.querySelector('button') && !leaving) close();   /* Area Map: leave(), called by the switch */
   }, true);
+  /* Area Map pressed while the large map is open: its picture has faded to plain gray (map-switch.js); the gray sheet eases to the height of the area map's own,
+     which already lies under it, and the small map is laid out again only after that, out of sight, so nothing stutters */
+  var leaving = null;
+  function finish() { if (!leaving) return; var l = leaving; leaving = null; clearTimeout(l.t); l.sheet.remove(); moving++; svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), riding).forEach(function (a) { a.cancel(); }); o.pin(false); put(); tabs.classList.add('is-over'); }
+  function leave(fade, grow, then) {
+    var l = leaving = { t: 0, sheet: document.createElement('div') }, from = Date.now();
+    clearTimeout(rest); o.drop(); away = false; panel.classList.add('is-bare');
+    (function go() {
+      if (leaving !== l) return;
+      /* still growing: it gets there first */
+      if (moving || Date.now() - from < fade) { l.t = setTimeout(go, moving ? 30 : fade - (Date.now() - from)); return; }
+      var strip = parseFloat(panel.style.getPropertyValue('--strip')), end = row.getBoundingClientRect().height - strip, how = { duration: grow, easing: EASE, fill: 'both' };
+      moving++; svg.__isgHold = true; goal = null; clearTimeout(rest); alone(false);
+      if (small.y && Math.abs(scrollY - small.y[1]) < 4) window.scrollTo({ top: small.y[0], behavior: calm() ? 'auto' : 'smooth' });
+      l.sheet.className = 'isg-lbsheet'; l.sheet.style.top = strip + 'px'; l.sheet.style.height = end + 'px'; row.appendChild(l.sheet); panel.remove(); then();
+      if (calm()) return finish();
+      l.sheet.animate([{ height: full.h + 'px' }, { height: end + 'px' }], how); dim.animate([{ opacity: 1 }, { opacity: 0 }], how);
+      l.t = setTimeout(function () { l.sheet.remove(); dim.remove(); l.t = setTimeout(finish, 700); }, grow + 10);
+    })();
+  }
+  svg.__isgLarge = { open: function () { return open ? parseFloat(panel.style.getPropertyValue('--strip')) + full.h : 0; }, leave: leave, finish: finish };
   var late = 0;
   window.addEventListener('resize', function () {
-    if (!open) return;
+    if (!open || leaving) return;
     if (!wide.matches) return close(true);
     clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); fit *= full.w / at.w; full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
   });
