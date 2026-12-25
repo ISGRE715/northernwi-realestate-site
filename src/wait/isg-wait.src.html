@@ -31,7 +31,7 @@
     if(!box.classList.contains('isg-lkv'))return;
     var eye=new MutationObserver(function(){if(!box.classList.contains('isg-lkv')){eye.disconnect();off(box);}});
     eye.observe(box,{attributes:true,attributeFilter:['class']});
-    setTimeout(function(){box.classList.remove('isg-lkv');},12000);
+    var n=34;(function late(){setTimeout(function(){if(window.ISG_LAKE_BUSY&&n-->0)return late();box.classList.remove('isg-lkv');},n===34?12000:1000);})();
   }
   window.ISG_WAIT={on:on,off:off};
 })();

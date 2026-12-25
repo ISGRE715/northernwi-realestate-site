@@ -890,7 +890,8 @@ function isgLakeMapDepth(get, chain, wtm) {
         var put = plain(svg, rec.map, homes); homes.ready.then(put); new MutationObserver(put).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
         [0, 600, 1500, 3500, 6000, 10000].forEach(function (t) { setTimeout(put, t); }); setTimeout(isgLakeShow, 0); window.addEventListener('resize', function () { setTimeout(put, 200); }); return;
       }
-      function go() { draw(svg, rec.map, d, whole, homes); setTimeout(isgLakeShow, 1500); }
+      /* the map shows itself once its names stand; the timer is only for a drawing that never gets there */
+      function go() { setTimeout(isgLakeShow, 8000); draw(svg, rec.map, d, whole, homes); }
       /* the page has just come up: let the visitor's first picture of it land before the names are worked out, which holds a slow phone still for up to a second */
       function held() { return document.documentElement.classList.contains('isg-area-hold'); }
       function soft() { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); }
@@ -931,11 +932,12 @@ function isgLakeVeil() {
     '@media (min-width:992px){.isg-wmap__svg>path.isg-wmap__mb{pointer-events:none}}';
   document.head.appendChild(css);
   if (!box) return;
-  box.classList.add('isg-lkv');
+  box.classList.add('isg-lkv'); window.ISG_LAKE_BUSY = 1; /* read by the loading icon's own limit as well (src/wait) */
   /* the box stands at its final size meanwhile, with the ISG grid loading icon in it (Alex 2026-12-24); src/wait */
   if (window.ISG_WAIT) window.ISG_WAIT.on(box);
-  /* if a lake file never arrives, the page's own map is better than none */
-  setTimeout(function () { if (box.classList.contains('isg-lkv')) isgLakeShow(); }, window.ISG_WAIT ? 12000 : 8000);
+  /* a missing lake file ends the wait at once (above); a slow phone gets the time it needs, up to 40 s,
+     or its half-made map shows and then changes (seen on the Pike Chain on Google's slow phone, 2026-12-24) */
+  setTimeout(function late(n) { if (!box.classList.contains('isg-lkv')) return; if (window.ISG_LAKE_BUSY && n !== 0) return setTimeout(function () { late((n || 30) - 1); }, 1000); isgLakeShow(); }, window.ISG_WAIT ? 12000 : 8000);
 }
 
 /* Phones: two of the site's scripts take turns on the county line over the lake's name, one writing it on one line and one letting it wrap, and the whole page
