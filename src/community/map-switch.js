@@ -14,7 +14,12 @@ function isgMapSwitch(o) {
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, face = o.face || hm, FADE = calm ? 0 : 160, GROW = calm ? 0 : 560, NEAR = calm ? 0 : 400, late = 0, large = null, back = -1;
   function swap(out) { hm.classList.toggle('is-thin', out); row.classList.toggle('is-area', out); }
   /* everything else that stands in the row */
-  function words(out) { [].forEach.call(row.children, function (k) { if (k.contains(hm) || k.contains(tabs) || /(^| )isg-(amap|lb)/.test(k.className)) return; k.classList.add('isg-mwords'); k.classList.toggle('is-out', out); }); }
+  function words(out) {
+    for (var n = hm; n && n !== row; n = n.parentElement) [].forEach.call(n.parentElement.children, function (k) {
+      if (k === n || k.contains(tabs) || k.localName === 'style' || /(^| )isg-(amap|lb)/.test(k.className)) return;
+      k.classList.add('isg-mwords'); k.classList.toggle('is-out', out);
+    });
+  }
   function thin(t) { if (t === turn) swap(true); }
   function flat(yes) { face.classList.add('isg-mease'); face.classList.toggle('isg-mflat', yes); }
   function veil() { var t = ++turn, wide = big.matches; clearTimeout(late); since = Date.now(); ripe = null; swap(false); hm.classList.remove('is-back'); hm.classList.add('is-veil'); tabs.classList.add('is-over'); setTimeout(function () { thin(t); }, wide ? 1600 : 1400); }
