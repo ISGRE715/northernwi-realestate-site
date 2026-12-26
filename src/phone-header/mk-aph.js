@@ -145,13 +145,14 @@ swap('pass head',
     /* never while the page is scrolled (2026-12-25): a pass made there comes out different from one made at the top, because the
        page's own fit wraps the text around the side menu tab where the tab sits on the page at that moment. A town page swapped a
        photo in and shrank its text that way, and kept it after the scroll back up. While the fit made at this width stands, a pass
-       asked for down the page waits, and is made the moment the page is back at the top (see the scroll listener) */
-    if(!PASS&&same&&window.scrollY>0&&st.w===window.innerWidth&&st.cw===de.clientWidth){NH++;st.due=force===true?2:(st.due||1);on();return;}
-    if(force!==true&&!PASS&&same&&st.sig&&sig(P)===st.sig){NS++;if(st.due===1)st.due=0;on();return;}
+       asked for down the page waits, and is made by the first call or scroll that finds the page exactly at the top. Exactly: an
+       iPhone pulls the page past its top and lets it spring back, and the tab does not ride along, so that counts as scrolled too */
+    if(!PASS&&same&&window.scrollY!==0&&st.w===window.innerWidth&&st.cw===de.clientWidth){NH++;st.due=force===true?2:(st.due||1);on();return;}
+    if(force!==true&&st.due!==2&&!PASS&&same&&st.sig&&sig(P)===st.sig){NS++;st.due=0;on();return;}
     NP++;begin(P);
     try{lay0(P);}finally{end();}
     /* a pass that had to be made down the page (the first one, or the width changed) is made again at the top */
-    if(!PASS&&st.ok){st.sig=sig(P);st.w=window.innerWidth;st.cw=de.clientWidth;st.due=window.scrollY>0?2:0;}
+    if(!PASS&&st.ok){st.sig=sig(P);st.w=window.innerWidth;st.cw=de.clientWidth;st.due=window.scrollY!==0?2:0;}
   }
   function lay0(P){
     var y0=window.scrollY;
@@ -162,7 +163,7 @@ swap('top redo',
 `  window.addEventListener('scroll',function(){if(rq)return;rq=1;requestAnimationFrame(function(){rq=0;on();});},{passive:true});
 `,
 `  window.addEventListener('scroll',function(){if(rq)return;rq=1;requestAnimationFrame(function(){rq=0;var d=st.due;
-    if(d&&window.scrollY<=0){st.due=0;try{lay(d===2);}catch(e){}}
+    if(d&&window.scrollY===0){st.due=0;try{lay(d===2);}catch(e){}}
     on();});},{passive:true});
 `);
 

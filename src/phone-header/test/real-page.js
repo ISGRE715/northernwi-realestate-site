@@ -97,7 +97,7 @@
         try { window.ISG_APH.lay(true); } catch (e) { o.err3 = String(e); }
         o.scrollAfterPass = window.scrollY; o.nHeld = n(); o.dueHeld = due(); o.dHeld = diff(T.B, snap(), 1);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        setTimeout(function () { o.nTop = n(); o.dueTop = due(); try { window.ISG_APH.lay(); } catch (e) {} o.nScroll = n(); o.dScroll = diff(T.B, snap()); o.done = 1; o.doneAt = Date.now(); }, 1300);
+        setTimeout(function () { o.nTop = n(); o.dueTop = due(); try { window.ISG_APH.lay(); } catch (e) {} o.nScroll = n(); o.dueEnd = due(); o.dScroll = diff(T.B, snap()); o.done = 1; o.doneAt = Date.now(); }, 1300);
       }, 1300);
     }, 2600);
     return 'started';
@@ -124,6 +124,6 @@
   T.sum = function () {
     var o = T.o || {}, f = function (d) { return d ? (d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same') : 'not yet'; };
     return { page: location.pathname, sinceSwapS: T.swapAt ? Math.round((Date.now() - T.swapAt) / 1000) : null, AvsB: f(T.dAB), nB: T.nB, forcedMs: o.forcedMs, afterForced: f(o.dForced), plain30Ms: o.plain30Ms, nPlain: o.nPlain, afterPlain: f(o.dPlain),
-      nResize: o.nResize, afterResize: f(o.dResize), scrolledTo: o.scrolledTo, scrollAfterPass: o.scrollAfterPass, nHeld: o.nHeld, dueHeld: o.dueHeld, whileScrolled: f(o.dHeld), nTop: o.nTop, dueTop: o.dueTop, nScroll: o.nScroll, afterScroll: f(o.dScroll), done: o.done || 0, nNow: n(), errs: [o.err1, o.err2, o.err3].filter(Boolean) };
+      nResize: o.nResize, afterResize: f(o.dResize), scrolledTo: o.scrolledTo, scrollAfterPass: o.scrollAfterPass, nHeld: o.nHeld, dueHeld: o.dueHeld, whileScrolled: f(o.dHeld), nTop: o.nTop, dueTop: o.dueTop, dueEnd: o.dueEnd, nScroll: o.nScroll, afterScroll: f(o.dScroll), done: o.done || 0, nNow: n(), errs: [o.err1, o.err2, o.err3].filter(Boolean) };
   };
 })();
