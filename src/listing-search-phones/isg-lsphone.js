@@ -165,8 +165,8 @@
     });
   }
   D.addEventListener('pointerdown', function (e) { [].forEach.call(D.querySelectorAll('.lsp-type.is-open,.lsp-price.is-open'), function (w) { if (!w.contains(e.target)) w.classList.remove('is-open'); });
-    /* the plugin leaves its Draw choices open until Draw is tapped again */
-    var d = R.classList.contains('lsp-on') && D.querySelector('.site-map .draw .select-item'); if (d && d.style.display !== 'none' && !d.closest('.draw').contains(e.target)) d.closest('.btn-lofty').click();
+    /* a tap on the map closes the plugin's Draw choices; a tap anywhere else leaves them open, so that is looked at once the plugin has had its turn */
+    var at = e.target; if (R.classList.contains('lsp-on') && !at.closest('.draw')) setTimeout(function () { var d = D.querySelector('.site-map .draw .select-item'); if (d && d.style.display !== 'none') d.closest('.btn-lofty').click(); }, 250);
   }, true);
 
   /* ---- where each home really is, read off the answers the plugin gets ---- */
