@@ -1,6 +1,6 @@
 /* isg-lsphone: the listing search on phones and tablets under 992px (/listing/, for sale and sold).
    Alex 2026-12-26: "This looks like shit on mobile. The /listing/ page". PROPOSAL, not live.
-   1 one row of equal tools (Switch, School, Draw) under the search box, off the map, everything on the logo's left edge
+   1 one row of equal tools (Switch, Type, Draw; Type in place of School, Alex 2026-12-26: "who cares about schools make it a type dropdown there") under the search box, off the map, everything on the logo's left edge
    2 the site's own Mapbox street map (ISG 2D) in place of the stock one; satellite stays the plugin's tiles
    3 homes that share a spot become one number, as on the town maps (rule: map-standard/northernwi.js, seat)
    4 the map ends on the screen's bottom edge, with one square bar; the round pill is gone
@@ -17,20 +17,28 @@
     'html body .lofty-listing-page.lofty-listing-page{padding:6px 0 0!important}html body .lofty-listing-page>#lofty-listing-search,html body .lofty-listing-page>#lofty_filter_container,html body .lofty-listing-page>.lofty-result-listing{padding-left:0!important;padding-right:0!important;margin-left:var(--lsp-x)!important;margin-right:var(--lsp-x)!important;width:auto!important;max-width:none!important}',
     'html body .lofty-listing-page #lofty-listing-search .lofty-listing-search{margin:0!important;padding:0!important;width:100%!important}',
     'html body .lofty-listing-page .has-map #lofty-map-container{width:100%!important;margin:0!important;padding:0!important}',
-    /* the row of tools: the switch is in the page, School and Draw are the map\'s own, lifted onto the same row */
+    /* the row of tools: the switch is in the page, Type is ours and Draw is the map\'s own, lifted onto the same row */
     'html.lsp-on body .isg-stsw-row{margin:0!important;padding:0!important;height:40px;display:block!important}',
     'html.lsp-on body .isg-stsw-row .isg-stsw-map{position:static;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lsp-w);height:40px;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
     'html.lsp-on body #lofty_filter_container{margin-top:8px!important;margin-bottom:12px!important;padding-top:0!important;padding-bottom:0!important}',
     'html.lsp-on body .lofty-result-listing.has-map{margin-top:0!important}',
-    'html.lsp-on body .site-map .school.map-tool,html.lsp-on body .site-map .draw.map-tool{top:-52px!important;bottom:auto!important;right:auto!important;box-sizing:border-box!important;width:var(--lsp-w)!important;height:40px!important;margin:0!important;border:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:5}',
-    'html.lsp-on body .site-map .school.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
+    'html.lsp-on body .site-map .school.map-tool{display:none!important}html:not(.lsp-on) .lsp-type{display:none!important}',
+    'html.lsp-on body .site-map .lsp-type,html.lsp-on body .site-map .draw.map-tool{position:absolute!important;top:-52px!important;bottom:auto!important;right:auto!important;box-sizing:border-box!important;width:var(--lsp-w)!important;height:40px!important;margin:0!important;border:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:5}',
+    'html.lsp-on body .site-map .lsp-type{left:calc(var(--lsp-w) + 8px)!important}',
     'html.lsp-on body .site-map .draw.map-tool{left:calc(var(--lsp-w)*2 + 16px)!important}',
-    /* with a breadcrumb the switch stays in its row (Alex 11-07), so School and Draw share a row of two */
+    /* with a breadcrumb the switch stays in its row (Alex 11-07), so Type and Draw share a row of two */
     'html.lsp-crumb body .lofty-result-listing.has-map{margin-top:60px!important}',
-    'html.lsp-crumb body .site-map .school.map-tool{left:0!important}',
+    'html.lsp-crumb body .site-map .lsp-type{left:0!important}',
     'html.lsp-crumb body .site-map .draw.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
-    'html.lsp-on body .site-map .school .school-btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
+    'html.lsp-on body .site-map .lsp-type__btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
     'html.lsp-on body .site-map .draw .btn-lofty-select{display:flex!important;align-items:center;justify-content:center}',
+    'html.lsp-on body .site-map>.lsp-type.is-open{z-index:12!important}.lsp-type *{box-sizing:border-box}',
+    'html.lsp-on body .site-map .lsp-type__btn{background:none!important;color:#191919!important;cursor:pointer;gap:8px;padding:0 6px!important;margin:0!important;border-radius:0!important}.lsp-type__btn b{font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lsp-type__btn i{flex:none;width:8px;height:8px;margin-top:-4px;border:solid #191919;border-width:0 1px 1px 0;transform:rotate(45deg)}.lsp-type.is-open .lsp-type__btn i{margin-top:4px;transform:rotate(225deg)}',
+    '.lsp-type__menu{display:none;position:absolute;left:-1px;top:43px;width:calc(var(--lsp-w)*2 + 8px);max-width:calc(100vw - 2*var(--lsp-x));max-height:calc(var(--lsp-h) - 64px);overflow-y:auto;padding:8px 0;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}html.lsp-crumb .lsp-type__menu{max-width:260px}.lsp-type.is-open .lsp-type__menu{display:block}',
+    'html body .lsp-type__menu button{display:flex!important;align-items:center;gap:12px;width:100%!important;height:42px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#191919!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important;text-transform:none!important;text-align:left!important}',
+    '.lsp-type__menu i{flex:none;position:relative;width:18px;height:18px;background:#eee}.lsp-type__menu [aria-checked=true] i{background:#0c0f24}.lsp-type__menu [aria-checked=true] i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}',
+    /* a home's card is never cut short by its own scroll box */
+    'html.lsp-on body .site-map .isg-lpop{max-height:none!important}',
     /* two buttons on the map, one size, on one edge */
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eee!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool{bottom:112px!important}',
@@ -50,7 +58,7 @@
     'html.lsp-grid body .lofty-map-mobile-btn *{color:#fff!important;margin:0!important;font-weight:500!important;letter-spacing:.08em!important;text-transform:uppercase}',
     /* the closed side menu casts no shadow over the page edge */
     'html.lsp-on body .sp-menu-mobile:not(.is-open){box-shadow:none!important}',
-    'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>.school.map-tool,html.lsp-on body .site-map>.draw.map-tool{z-index:5!important}',
+    'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>.lsp-type,html.lsp-on body .site-map>.draw.map-tool{z-index:5!important}',
     '.lsp-credit{position:absolute;left:0;bottom:52px;z-index:3;padding:2px 6px;background:rgba(255,255,255,.75);font:400 10px/14px Roboto,sans-serif}',
     '.lsp-credit a{color:#444!important;text-decoration:none!important;font:inherit!important}',
     /* counts on a sold search are the sold color */
@@ -81,10 +89,39 @@
     R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-grid', !on && !!D.querySelector('.lofty-map-mobile-btn')); R.classList.toggle('lsp-crumb', crumb);
     if (on && (lay.w !== innerWidth + '|' + crumb || !map.style.height)) {
       var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
-      lay.w = innerWidth + '|' + crumb;
+      lay.w = innerWidth + '|' + crumb; R.style.setProperty('--lsp-h', h + 'px');
       [box, map, map.querySelector('.map-box')].forEach(function (e) { if (e) ['height', 'max-height', 'min-height'].forEach(function (k) { e.style.setProperty(k, h + 'px', 'important'); }); });
     }
+    if (on) type(map);
   }
+
+  /* ---- property type: our menu presses the same boxes the Filters drawer has, so the two always agree ---- */
+  var TYPES = ['Any', 'Single Family Home', 'Multi-Family', 'Condo', 'Townhouse', 'Mobile Home', 'Vacant Land', 'Commercial'], SHORT = { 'Single Family Home': 'Single Family', 'Vacant Land': 'Land' };
+  function typeBox() { return [].filter.call(D.querySelectorAll('.lofty-drawer .lofty-condition-label-input'), function (e) { var l = e.querySelector('.lofty-condition-label'); return l && l.textContent.trim() === 'Property Type'; })[0]; }
+  function typeItem(name) { var b = typeBox(); return b && [].filter.call(b.querySelectorAll('.lofty-result-item:not(.loading)'), function (e) { return e.textContent.trim() === name; })[0]; }
+  function typeOn() { try { return JSON.parse(new URLSearchParams(location.search).get('condition') || '{}').propertyType || []; } catch (e) { return []; } }
+  /* the drawer fetches its list the first time its own menu opens; it is closed again at once */
+  function typeLoad() {
+    var b = typeBox(), t = b && b.querySelector('.trigger'); if (!t || b.__asked || typeItem('Condo')) return; b.__asked = 1; t.click();
+    var n = 0, i = setInterval(function () { if (!typeItem('Condo') && ++n < 60) return; clearInterval(i); b.__asked = 0; var m = b.querySelector('.lofty-menu'); if (m && m.style.display !== 'none') t.click(); }, 100);
+  }
+  function typePick(name, n) { var e = typeItem(name); if (e && typeItem('Condo')) { e.click(); setTimeout(lay, 50); setTimeout(lay, 400); } else if ((n || 0) < 60) { typeLoad(); setTimeout(function () { typePick(name, (n || 0) + 1); }, 100); } }
+  function type(map) {
+    var w = map.querySelector('.lsp-type');
+    if (!w) {
+      w = D.createElement('div'); w.className = 'lsp-type';
+      w.innerHTML = '<button type="button" class="lsp-type__btn" aria-haspopup="true"><b></b><i></i></button><div class="lsp-type__menu" role="group" aria-label="Property type">' + TYPES.map(function (t) { return '<button type="button" role="checkbox" data-t="' + t + '"><i></i>' + t + '</button>'; }).join('') + '</div>';
+      w.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.t) typePick(b.dataset.t); else { w.classList.toggle('is-open'); typeLoad(); }
+      });
+      map.appendChild(w);
+    }
+    var on = typeOn(), k = on.join('|'); if (w.__k === k) return; w.__k = k;
+    w.querySelector('.lsp-type__btn b').textContent = !on.length ? 'Type' : on.length > 1 ? on.length + ' types' : SHORT[on[0]] || on[0];
+    [].forEach.call(w.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-checked', String(b.dataset.t === 'Any' ? !on.length : on.indexOf(b.dataset.t) > -1)); });
+  }
+  D.addEventListener('pointerdown', function (e) { var w = D.querySelector('.lsp-type.is-open'); if (w && !w.contains(e.target)) w.classList.remove('is-open'); }, true);
 
   /* ---- where each home really is, read off the answers the plugin gets ---- */
   var place = {};
@@ -208,6 +245,19 @@
       if (map.getZoom() >= 17.5 || (known && b[0] - b[1] < .0002 && b[3] - b[2] < .0003)) { split = keyOf(m.__in); seat(0); return; }
       go(b[0], b[1], b[2], b[3], 18, true);
     }, { capture: true, passive: k === 'touchstart' || k === 'touchend' });
+  });
+
+  /* a home's whole card stays on the map, above the bar: the photo gives way on a short phone, then the map slides just far enough, never a zoom */
+  function clear(m) {
+    var pop = m.querySelector('.marker-pop'), c = pop && pop.querySelector('.isg-lpop'), box = D.querySelector('.site-map .map-box'); if (!c || !map || !box) return;
+    var f = box.getBoundingClientRect(), b = m.getBoundingClientRect(), top = f.top + 8, foot = f.bottom - 60, ph = c.querySelector('.isg-mc__photo');
+    if (ph) { ph.style.removeProperty('height'); var over = c.getBoundingClientRect().height - (foot - top - b.height - 10); if (over > 0) ph.style.setProperty('height', Math.max(64, ph.getBoundingClientRect().height - over) + 'px', 'important'); }
+    var h = c.getBoundingClientRect().height, below = pop.style.top.indexOf('100%') > -1, short = below ? b.bottom + 10 + h - foot : top - (b.top - 10 - h);
+    if (short > 1) map.setCenter(map.screenToGeo(f.width / 2, f.height / 2 + (below ? short : -short)), true);
+  }
+  D.addEventListener('click', function (e) {
+    var m = small.matches && R.classList.contains('lsp-on') && e.target.closest && e.target.closest('.marker-house'); if (!m || e.target.closest('.marker-pop')) return;
+    var n = 0, i = setInterval(function () { if (++n > 20) clearInterval(i); else if (m.querySelector('.marker-pop .isg-lpop')) { clearInterval(i); setTimeout(function () { clear(m); }, 60); } }, 80);
   });
 
   /* ---- start ---- */
