@@ -106,14 +106,14 @@ function band(){return D.querySelector('.isg-gband.is-stack')}
    the phone layout until a tap (wake); at computer width it goes through untouched. __gpf is the module's own mark for "drive times of every home are fetched":
    set early it stops those 36 requests, and each card still asks for its own when it is near the front. */
 var real=null,awake=false,cov=null;
-function gate(){var b=band();if(b&&!awake){if(!(W.__isgMapGo&&W.__isgMapGo.came)){still(b);return}still(b);wake();return}return real.apply(this,arguments)}
+function gate(){var b=band();if(b&&!awake){if(!(W.__isgMapGo&&W.__isgMapGo.came)){still(b);return}still(b);wake();return}var r=real.apply(this,arguments);groups(w().__gmm);return r}
 function hold(){var n=w();if(!n.version||n.__isgHeld)return;n.__isgHeld=1;if(W.innerWidth<992)n.__gpf=1;real=n.__gmb||null;
   Object.defineProperty(n,'__gmb',{configurable:true,enumerable:true,get:function(){return real?gate:undefined},set:function(f){real=f}})}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',hold);else hold();
 function still(b){if(b.__sfs)return;b.__sfs=1;var v=b.querySelector('svg');if(v)v.__isgtapfs=1;/* the site's prompt then reads "Tap for full screen" (isg-pinch) */
   b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Open the Lake Superior map in full screen');b.addEventListener('keydown',function(e){if(band()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}})}
 function wake(){if(awake)return;awake=true;D.documentElement.classList.add('sfs-wake');try{w().__gmb()}catch(e){}
-  var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgPin=1;/* the live map is only seen full screen, which has its own hint */
+  var n=0,iv=setInterval(function(){groups(w().__gmm);var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgPin=1;/* the live map is only seen full screen, which has its own hint */
     /* the module pulls the page until this box fills the screen: the box answers from far away, so that never starts */
     b.getBoundingClientRect=function(){return new DOMRect(0,1e6,b.offsetWidth,b.offsetHeight)};cards(b)}else if(++n>1500)clearInterval(iv)},40)}
 /* a tap: the frame and the logo at once, the map as soon as it is drawn */
@@ -297,6 +297,15 @@ function regular(g){var c=[].slice.call(g.querySelectorAll('.isg-gmb__card:not(.
  var any=g.querySelector('.sfs__lc'),k=g.querySelector('.sfs__lk');if(any&&!k)el('div','isg-gmb__card sfs__lk',g.querySelector('.isg-gmb__slot')).setAttribute('aria-hidden','true');else if(!any&&k)k.remove()}
 function cards(g){regular(g);new MutationObserver(function(){regular(g)}).observe(g.querySelector('.isg-gmb__car'),{childList:true,subtree:true})}
 /* the numbers sat a pixel high in their dots (Alex 2026-12-25) */
+/* WHAT COLOR A NUMBER IS. The module knows only that some home in a group is not for sale, and painted it blue: sold homes looked contingent (Alex 2026-12-26).
+   Amber: at least one is for sale. Blue: none is, and at least one is contingent or pending. Grey: all are sold. */
+function groups(m){if(!m||m.__sfsg)return;m.__sfsg=1;var src=m.addSource,lay=m.addLayer;
+  function v(n,d){return getComputedStyle(D.documentElement).getPropertyValue('--isg-bub'+n).trim()||d}
+  function by(sale,held,sold){return ['case',['<',['get','x'],['get','point_count']],sale,['==',['get','d'],['get','point_count']],sold,held]}
+  m.addSource=function(id,o){if(id==='isg-p'&&o.clusterProperties)o.clusterProperties.d=['+',['case',['==',['get','s'],2],1,0]];return src.apply(m,arguments)};
+  m.addLayer=function(l){var r=lay.apply(m,arguments);try{
+    if(l.id==='isg-pc')m.setPaintProperty('isg-pc','circle-color',by(v('','#EF9F27'),v('-held','#283362'),v('-sold','#686672')));
+    if(l.id==='isg-pn')m.setPaintProperty('isg-pn','text-color',by(v('-ink','#0c0f24'),v('-held-ink','#fff'),v('-sold-ink','#fff')))}catch(e){}return r}}
 function nums(m){try{m.setPaintProperty('isg-pn','text-translate',[0,1.2])}catch(e){}}
 /* Alex 2026-12-26: a picked home is close enough "so the local roads are visible": darker local roads, named more often */
 function roads(m){[['road-local','p','line-color','#cfcfcf'],['road-path','p','line-color','#cfcfcf'],['road-name','p','text-color','#333'],['road-name','l','symbol-spacing',120],['road-name','l','text-size',13]].forEach(function(r){try{m[r[1]==='p'?'setPaintProperty':'setLayoutProperty'](r[0],r[2],r[3])}catch(e){}})}
