@@ -25,9 +25,9 @@
   X.open = function () { var a = [].slice.call(arguments); a[1] = both(a[1]); return open.apply(this, a); };
   if (get) window.fetch = function (u) { var a = [].slice.call(arguments); a[0] = both(u); return get.apply(this, a); };
 
-  /* ---- the words: the Filters panel's list, its closed field and the chips above the homes ---- */
+  /* ---- the words: the Filters panel's list, the computer's Property Type menu, and both when closed ---- */
   function rename() {
-    [].forEach.call(D.querySelectorAll('.lofty-drawer .lofty-result-item,.lofty-drawer .lofty-result-item *,.lofty-condition-label-input .trigger,.lofty-condition-label-input .trigger *'), function (e) {
+    [].forEach.call(D.querySelectorAll('.lofty-result-item,.lofty-result-item *,.lofty-condition-label-input .trigger,.lofty-condition-label-input .trigger *,.lofty-multi-select-box .lofty-show-name'), function (e) {
       [].forEach.call(e.childNodes, function (n) {
         if (n.nodeType !== 3) return; var s = n.data.trim();
         if (s === 'Condo') n.data = NAME;
