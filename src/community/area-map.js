@@ -268,8 +268,9 @@ function isgAreaMap(hm, d, back) {
   }
   /* a lake page: the pin already carries the lake's name, so the background map does not write it again; a very large lake gets its true shape (homes.js, water) */
   function lake(m) {
-    ['our-lake-name', 'our-small-lake-name', 'lake-name'].forEach(function (id) {
-      if (!m.getLayer(id)) return; var f = m.getFilter(id), not = ['!', ['in', ['get', 'name'], ['literal', d.water.names.concat(d.name)]]]; m.setFilter(id, f ? ['all', f, not] : not);
+    /* the lake's name comes from several places: our own lake names, the background map's, and its nature areas (the Chippewa Flowage is one of those too) */
+    m.getStyle().layers.filter(function (l) { return l.type === 'symbol' && (/^our-.*lake-name$/.test(l.id) || /^(natural|poi)_label$/.test(l['source-layer'] || '')); }).forEach(function (l) {
+      var id = l.id, f = m.getFilter(id), not = ['!', ['in', ['get', 'name'], ['literal', d.water.names.concat(d.name)]]]; m.setFilter(id, f ? ['all', f, not] : not);
     });
     (function go(n) {
       var g = d.water.shape(); if (!g) { if (n) setTimeout(function () { go(n - 1); }, 500); return; }
