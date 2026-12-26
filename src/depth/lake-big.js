@@ -297,7 +297,7 @@ function isgLakeBig(svg, o) {
     if (open || moving || leaving || busy) return;
     if (!wide.matches && !window.isgMapBar) { isgBarFile(); if (!grow.wait) { grow.wait = setInterval(function () { if (window.isgMapBar || wide.matches) { clearInterval(grow.wait); grow.wait = 0; var f = grow.next || grow; grow.next = null; f(); } }, 60); setTimeout(function () { clearInterval(grow.wait); grow.wait = 0; }, 6000); } return; }
     if (hm.classList.contains('is-veil') || row.classList.contains('is-area')) return;
-    phone = !wide.matches;
+    phone = !wide.matches; isgNoPrompt(box);
     /* a phone's own pinch may have the small map zoomed: it starts from the whole view */
     if (phone) settleSmall();
     if (!phone && !calm()) return fadeOpen(lay);
@@ -404,6 +404,7 @@ function isgLakeBig(svg, o) {
     var b = svg.getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
     zoom(Math.exp(-Math.max(-240, Math.min(240, d)) * (e.ctrlKey ? .01 : .0022)), (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
   }, { passive: false });
+  isgWholeTap(box, function () { return !open; }, function () { grow(); });
   /* one finger or the mouse moves the map, two fingers zoom it; a press that moved is not a click on a lake or a price */
   var on = {}, was = null, dragged = false;
   function held() { return Object.keys(on).map(function (k) { return on[k]; }); }

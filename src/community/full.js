@@ -79,7 +79,7 @@ function isgCommunityFull(host, hm, map, d, tabs, store, A) {
     function top() { st.style.top = bar.el.offsetHeight + 'px'; if (ground) ground.style.top = bar.el.offsetHeight + 'px'; if (lists) st.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + ' + lists.el.offsetHeight + 'px)'; room(); }
     function open(area) {
       if (box || !window.isgMapBar || hm.classList.contains('is-veil') || !hm.classList.contains('isg-cmon')) return false;
-      map.pick(null); map.size(); was = { p: pose(), across: hm.clientWidth };
+      isgNoPrompt(host); map.pick(null); map.size(); was = { p: pose(), across: hm.clientWidth };
       box = document.createElement('div'); box.className = 'cmf isg-sec is-on is-phone'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Map of ' + d.name);
       back = document.createElement('div'); back.className = 'cmf__bg'; st = document.createElement('div'); st.className = 'cmf__st'; box.appendChild(back); box.appendChild(st); document.body.appendChild(box);
       bar = window.isgMapBar(back, { title: d.name, reset: function () { if (face === 'area') A.reset(); else map.home(); }, close: close, modes: [['lots', 'Community Map'], ['area', 'Area Map']], cur: 'lots', go: function (w) { if (!box || busy) return; if (w === 'area') toArea(); else toLots(); } });
@@ -116,10 +116,7 @@ function isgCommunityFull(host, hm, map, d, tabs, store, A) {
     return { open: open };
   }
   if (K) set(); else { window.addEventListener('isg-mapdesk', set, { once: true }); if (matchMedia('(hover: none), (any-pointer: coarse), (max-width: 991px)').matches) isgBarFile(); }
-  /* a finger's tap on the small map opens it large, as on a lake map; a price keeps its own card and link */
-  host.addEventListener('click', function (e) {
-    if (!hand || box || K.can() || e.target.closest('a,button,.isg-cm__pop,.isg-cm__card')) return;
-    e.preventDefault(); e.stopPropagation(); hand.open();
-  }, true);
+  /* a finger's tap anywhere on the small map opens it large, as on a lake map */
+  isgWholeTap(host, function () { return !!hand && !box && !K.can(); }, function () { hand.open(); });
   return me;
 }
