@@ -174,9 +174,9 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* a listing on the map is the site's own price bubble and hover card (ISG.popCard), as on every listing map. A mouse sees the card on
      hover and a click opens the listing; a finger's first tap shows the card, a tap on the card opens it. The lot itself opens the lot view */
   var held = null, bye = 0, mouse = matchMedia('(hover: hover)').matches;
-  function peek(b, room) {
+  function peek(b) {
     clearTimeout(bye); if (b === held) return; held = b; pop.classList.toggle('is-on', !!b); if (!b) return;
-    flag(null); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b.all.length > 1 ? b.all : b.x) : ''; if (!pop.firstChild) { held = null; return pop.classList.remove('is-on'); } if (room) trim(room);
+    flag(null); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b.all.length > 1 ? b.all : b.x) : ''; if (!pop.firstChild) { held = null; return pop.classList.remove('is-on'); }
     /* a map shorter than the card (small phones) shows the whole card a little smaller, never cut off */
     var low = large && large.floor ? large.floor() : H, k = Math.min(1, (low - 8) / pop.offsetHeight), edge = k < 1 ? 4 : 8;
     var w = pop.offsetWidth * k, h = pop.offsetHeight * k, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= low - 8 ? down : null, x = b.at[0] - w / 2;
@@ -594,18 +594,12 @@ function isgCommunityMap(host, data, feed, state_sales) {
     sift(); draw(); if (open) pick(open);
     host.dispatchEvent(new CustomEvent('isg-cm-ready', { bubbles: true }));
   }
-  /* a home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below"): the map goes to it, and card
-     and price stand together in the middle of the part of the map the list leaves clear */
+  /* a home picked in the list: the map goes to it, with room over it for its card */
   function find(l) {
     var o = holds(l)[0], n = 0, me = ++find.n; if (!o) return; if (open) pick(null); peek(null);
-    var c = heart(o.ring), h = home(), low = large && large.floor ? large.floor() : H, left = large && large.left ? large.left() : 0, room = low - 21 - 12 - 12, s = Math.max(aim ? aim.s : view.s, h.s * 2.4); aim = null;
-    var b = holders(l, o); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b) : ''; trim(room); var tall = Math.min(room, pop.offsetHeight), y = Math.max(8, (low - tall - 33) / 2) + tall + 21;
-    glide({ s: s, x: c[0] - ((left + W) / 2 - W / 2) / s, y: c[1] - (y - H / 2) / s });
-    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b, room); })();
+    var c = heart(o.ring), h = home(), low = large && large.floor ? large.floor() : H, s = Math.max(aim ? aim.s : view.s, h.s * 2.4); aim = null; glide({ s: s, x: c[0], y: c[1] - (Math.max(low * .82, Math.min(low - 14, 345)) - H / 2) / s });
+    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b); })();
   }
-  function holders(l, o) { return o.now ? [o.now] : o.then.length ? o.then : [l]; }
-  /* a card too tall for the room it has gets a shorter photo */
-  function trim(room) { var p = pop.querySelector('.isg-mc__photo'), over = pop.offsetHeight - room; if (p && over > 0) p.style.setProperty('height', Math.max(36, p.offsetHeight - over) + 'px', 'important'); }
   find.n = 0;
   function holds(l) { return lots.filter(function (o) { return o.all.concat(o.sold.map(function (s) { return s.x || {}; })).some(function (x) { return x.id === l.id; }); }); }
   take([]);

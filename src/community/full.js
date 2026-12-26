@@ -25,7 +25,7 @@ function isgCommunityFull(host, hm, map, d, tabs, store, A) {
     if (!store) return;
     lists = isgListControls(phone ? box : st, store, { desk: !phone, name: d.name, pick: function (l) { map.find(l); }, moved: function () { map.shut(); } });
     if (phone) st.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + ' + lists.el.offsetHeight + 'px)'; room();
-    map.large({ pass: store.pass, corner: phone ? null : [300, 42], opened: function () { lists.close(); }, floor: function () { return host.clientHeight - (phone ? lists.high() : 0); }, left: function () { return !phone && lists.open() && host.clientWidth > 640 ? 300 : 0; } });
+    map.large({ pass: store.pass, corner: phone ? null : [300, 42], opened: function () { lists.close(); }, floor: function () { return host.clientHeight - (phone ? lists.high() : 0); } });
     store.changed = function () { if (box) map.sift(); };
   }
   /* the same fades as on the lake maps (src/depth/lake-big.js) */

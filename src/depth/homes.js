@@ -61,15 +61,8 @@ function isgLakeHomes(svg, map, wtm) {
     function near(a, b, p) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); }
     function clash(p, q) { return hit(p.r, q.r, 4) || over(q.a, q.e, p.r) || over(p.a, p.e, q.r) || meet(p.a, p.e, q.a, q.e); }
     /* every place a price could stand, the best few in each direction */
-    /* a home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below"): its card
-       stands over its point, so its price goes straight under the point, before every other price */
-    var pick = shown && seen.filter(function (s) { return s.h === me.picked; })[0];
-    if (pick) {
-      var pw = Math.round(pick.h.text.length * size * .6 + 13), py = pick.a[1] + 9;
-      pick.at = { h: pick.h, a: pick.a, e: [pick.a[0], py], r: [pick.a[0] - pw / 2, py, pick.a[0] + pw / 2, py + tall], w: pw, t: tall, size: size, close: o.close, score: 0 }; pick.fix = true;
-    }
     /* on the large map a price that still stands well keeps its place */
-    (o.stay || []).forEach(function (q) { seen.forEach(function (s) { if (s.h === q.h && !s.fix && !(pick && clash(q, pick.at))) { s.at = q; s.fix = true; } }); });
+    (o.stay || []).forEach(function (q) { seen.forEach(function (s) { if (s.h === q.h) { s.at = q; s.fix = true; } }); });
     seen.forEach(function (s) {
       if (s.fix) return;
       var w = Math.round(s.h.text.length * size * .6 + 13);
@@ -119,36 +112,24 @@ function isgLakeHomes(svg, map, wtm) {
   };
 
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
-  /* a card too tall for the room it has gets a shorter photo */
-  function trim(c, room) { var p = c.querySelector('.isg-mc__photo'), over = c.offsetHeight - room; if (p && over > 0) p.style.setProperty('height', Math.max(36, p.offsetHeight - over) + 'px', 'important'); }
-  /* how tall this home's card will stand, in at most this much room */
-  me.tall = function (l, room) {
-    var h = me.list.filter(function (q) { return q.all.some(function (o) { return o.id === l.id; }); })[0]; if (!h || !window.ISG || !ISG.popCard) return 0;
-    var c = el('div', 'isg-whc is-touch', document.body), n; c.style.visibility = 'hidden'; c.style.left = c.style.top = 0; c.innerHTML = ISG.popCard(h.all); trim(c, room); n = c.offsetHeight; c.remove(); return n;
-  };
   function shut() { clearTimeout(off); if (card) { card.remove(); card = null; } [].forEach.call(layer ? layer.querySelectorAll('.is-on') : [], function (a) { a.classList.remove('is-on'); }); }
   me.shut = shut;
-  /* spot: the home was picked in the list, { x, y, room } is where its point stands on the screen and how tall the card may be; the card goes centered over it */
-  function open(a, s, touch, spot) {
+  function open(a, s, touch) {
     if (!window.ISG || !ISG.popCard) return;
     shut(); a.classList.add('is-on');
     /* on a phone the large map covers the whole screen (lake-big.js), and the card lies over it (Alex 2026-12-25: "no card comes up"; it opened behind the map) */
     var full = a.closest('.isg-lbfs');
     card = el('div', 'isg-whc' + (touch ? ' is-touch' : '') + (full ? ' is-over' : ''), document.body); card.innerHTML = ISG.popCard(s.h.all);
-    if (spot) trim(card, spot.room);
     var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), low = me.floor && shown ? me.floor() : innerHeight, top = full ? layer.getBoundingClientRect().top : head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
     var x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)), up = b.top - h - 10, down = b.bottom + 10;
     var y = up >= top + 4 ? up : down + h <= low - 4 ? down : null;
     /* no room above or below: beside the price */
     if (y === null) { y = Math.max(top + 4, Math.min(low - h - 4, b.top + b.height / 2 - h / 2)); x = b.left > w + 18 ? b.left - w - 10 : Math.min(document.documentElement.clientWidth - w - 8, b.right + 10); }
-    if (spot) { x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, spot.x - w / 2)); y = Math.min(spot.y, b.top) - me.gap - h; }
     card.style.left = x + scrollX + 'px'; card.style.top = y + scrollY + 'px';
     card.addEventListener('mouseenter', function () { clearTimeout(off); }); card.addEventListener('mouseleave', shut);
   }
   /* a home picked in the list: its card opens at its price */
-  me.show = function (l, room) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (!s) return;
-    var m = svg.getScreenCTM(), y = s.h.p[1] * m.d + m.f; open(s.el, s, true, { x: s.h.p[0] * m.a + m.e, y: y, room: room || 1e4 }); };
-  me.gap = 12;
+  me.show = function (l) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (s) open(s.el, s, true); };
   /* soft: on the large map a price that has not moved is left as it is, the others fade in and out where they stand */
   var out = [], drawn = [];
   me.draw = function (soft) {

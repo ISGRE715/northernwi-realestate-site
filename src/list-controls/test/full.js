@@ -46,7 +46,7 @@ const css = `html{overflow-x:clip}.isg-heromap{max-width:100%}*{box-sizing:borde
 #isg-sec-hero .cbl__row .isg-heromap{position:relative;height:620px!important;min-height:620px!important;max-height:none!important}.isg-wmap,.isg-wmap__svg{width:100%;height:100%}
 @media(max-width:991px){.cbl__row{display:block;padding:12px}#isg-sec-hero .cbl__row .isg-heromap{height:560px!important;min-height:0!important}}
 button{background:#c33;border:3px solid #c33;padding:20px}`;   /* the site's own button look, loud on purpose: any of it showing on a control is a miss */
-const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}</style>${fold}${pinch}${process.env.GO ? fs.readFileSync(process.env.GO, "utf8") : ""}
+const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}</style>${fold}${pinch}
 <header style="height:80px;background:#fff"></header><div id="isg-sec-hero" class="isg-sec isg-sec-hero afe-block"><div class="cbl__row"><div class="cbl__column"><div class="cbl__column-box"><div class="cbl__widget cbl__widget--heading"><p class="isg-kicker"></p><h1 class="cb-title">${process.env.NAME || 'Grindstone Lake'}</h1></div><div class="cbl__widget cbl__widget--text"><div class="cbl__text"></div></div></div></div><div class="cbl__column"><div class="cbl__column-box"></div></div></div></div><div style="height:900px"></div>
 <script>(${stubs})()</script><script>${std}</script>${process.env.BAR ? `<script src="${C}${process.env.BAR}"></script>` : ""}<script src="${C}water.js"></script><script src="${C}${J}"></script>`;
 
