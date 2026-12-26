@@ -155,9 +155,10 @@
       [].forEach.call(w.querySelectorAll('select'), function (s, i) { s.addEventListener('change', function () { pricePick(i, s.value); }); });
       map.appendChild(w);
     }
-    var p = String(cond().price || ','); if (w.__k === p) return; w.__k = p;
+    var p = String(cond().price || ','), k = p + '|' + innerWidth; if (w.__k === k) return; w.__k = k;
     var v = p.split(','), lo = +v[0] || 0, hi = +v[1] || 0;
-    w.querySelector('b').textContent = lo && hi ? '$' + money(lo) + ' to $' + money(hi) : lo ? '$' + money(lo) + '+' : hi ? 'Up to $' + money(hi) : 'Price';
+    var b = w.querySelector('b'); b.textContent = lo && hi ? '$' + money(lo) + ' to $' + money(hi) : lo ? '$' + money(lo) + '+' : hi ? 'Up to $' + money(hi) : 'Price';
+    if (lo && hi && b.scrollWidth > b.clientWidth) b.textContent = '$' + money(lo) + '-' + money(hi); /* a narrow phone */
     [].forEach.call(w.querySelectorAll('select'), function (s, i) {
       var mine = i ? hi : lo, all = STEPS.concat(mine && STEPS.indexOf(mine) < 0 ? [mine] : []).sort(function (a, b) { return a - b; });
       s.innerHTML = '<option value="">Any</option>' + all.filter(function (n) { return i ? !lo || n > lo || n === mine : !hi || n < hi || n === mine; }).map(function (n) { return '<option value="' + n + '">$' + money(n) + '</option>'; }).join('');
