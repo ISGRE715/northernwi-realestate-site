@@ -1,0 +1,135 @@
+/* isg-lsphone: the listing search on phones and tablets under 992px (/listing/, for sale and sold).
+   Alex 2026-12-26: "This looks like shit on mobile. The /listing/ page". PROPOSAL, not live.
+   1 one row of equal tools (Switch, School, Draw) under the search box, off the map, everything on the logo's left edge
+   2 the site's own Mapbox street map (ISG 2D) in place of the stock one; satellite stays the plugin's
+   3 homes that share a spot become one number, as on the town maps (rule: map-standard/northernwi.js, seat)
+   4 the map ends on the screen's bottom edge, with one square bar; the round pill is gone
+   5 a search for the whole state opens on its homes instead of a street in the woods */
+(function () {
+  if (!/^[/]listing[/]?$/.test(location.pathname) || window.__isgLsPhone) return;
+  window.__isgLsPhone = 1;
+  var D = document, R = D.documentElement, small = window.matchMedia('(max-width: 991px)');
+  var STYLE = 'adempseyre/cmo4qdxei000v01qu1nq2go1k';
+
+  var css = D.createElement('style'); css.id = 'isg-lsphone-css';
+  css.textContent = '@media (max-width:991px){' + [
+    /* the page's side margins are the logo square's own edge */
+    'html body .lofty-listing-page>#lofty-listing-search,html body .lofty-listing-page>#lofty_filter_container,html body .lofty-listing-page>.lofty-result-listing{padding-left:0!important;padding-right:0!important;margin-left:var(--lsp-x)!important;margin-right:var(--lsp-x)!important;width:auto!important;max-width:none!important}',
+    'html body .lofty-listing-page #lofty-listing-search .lofty-listing-search{margin:0!important;padding:0!important;width:100%!important}',
+    'html body .lofty-listing-page .has-map #lofty-map-container{width:100%!important;margin:0!important;padding:0!important}',
+    /* the row of tools: the switch is in the page, School and Draw are the map\'s own, lifted onto the same row */
+    'html.lsp-on body .isg-stsw-row{margin:0!important;padding:0!important;height:40px;display:block!important}',
+    'html.lsp-on body .isg-stsw-row .isg-stsw-map{position:static;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lsp-w);height:40px;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
+    'html.lsp-on body #lofty_filter_container{margin-top:8px!important;margin-bottom:12px!important;padding-top:0!important;padding-bottom:0!important}',
+    'html.lsp-on body .lofty-result-listing.has-map{margin-top:0!important}',
+    'html.lsp-on body .site-map .school.map-tool,html.lsp-on body .site-map .draw.map-tool{top:-52px!important;bottom:auto!important;right:auto!important;box-sizing:border-box!important;width:var(--lsp-w)!important;height:40px!important;margin:0!important;border:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:5}',
+    'html.lsp-on body .site-map .school.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
+    'html.lsp-on body .site-map .draw.map-tool{left:calc(var(--lsp-w)*2 + 16px)!important}',
+    'html.lsp-on body .site-map .school .school-btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
+    'html.lsp-on body .site-map .draw .btn-lofty-select{display:flex!important;align-items:center;justify-content:center}',
+    /* two buttons on the map, one size, on one edge */
+    'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
+    'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool{bottom:112px!important}',
+    'html.lsp-on body .site-map .nearby.map-tool{bottom:64px!important}',
+    /* the bar along the foot of the map */
+    'html.lsp-on body .site-map .lofty-search.map-tool{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:52px!important;margin:0!important;padding:0!important;border:0!important;border-top:1px solid #0c0f24!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;display:flex!important;align-items:stretch!important}',
+    'html.lsp-on body .site-map .lofty-search .search-text,html.lsp-on body .site-map .lofty-search .change-grid{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:0!important;height:51px!important;color:#0c0f24!important;font:500 14px/1 Roboto,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase}',
+    'html.lsp-on body .site-map .lofty-search .change-grid span{font:inherit!important;letter-spacing:inherit!important}',
+    'html.lsp-on body .site-map .lofty-search .change-grid{background:#0c0f24!important;color:#fff!important}',
+    'html.lsp-on body .site-map .lofty-search .change-grid *{color:#fff!important}',
+    'html.lsp-on body .site-map .lofty-search .split-line{display:none!important}',
+    /* the closed side menu casts no shadow over the page edge */
+    'html.lsp-on body .sp-menu-mobile:not(.is-open){box-shadow:none!important}',
+    /* homes that share a spot */
+    'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many{display:block!important;width:26px!important;min-width:26px!important;height:26px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;text-align:center!important;position:relative!important}',
+    'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many::before{content:attr(data-n)!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;font:500 12px/1 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:inherit!important}',
+    'html.lsp-on body .marker-house.lsp-under{visibility:hidden!important;pointer-events:none!important}',
+    'html.lsp-on body .marker-house.lsp-lead .marker-pop{display:none!important}'
+  ].join('') + '}';
+  D.head.appendChild(css);
+
+  /* ---- layout ---- */
+  function lay() {
+    if (!small.matches) { R.classList.remove('lsp-on'); return; }
+    var page = D.querySelector('.lofty-listing-page'), map = D.querySelector('.site-map.mobile'), box = D.getElementById('lofty-map-container');
+    if (!page) return;
+    var img = [].filter.call(D.querySelectorAll('.sp-header img,.sp-header svg'), function (i) { var r = i.getBoundingClientRect(); return r.width > innerWidth * .8; })[0];
+    var x = img ? Math.max(0, img.getBoundingClientRect().left + img.getBoundingClientRect().width / 32) : innerWidth / 32;
+    if (x > 60) x = innerWidth / 32;
+    var w = innerWidth - 2 * x, on = !!(map && box && getComputedStyle(box).display !== 'none' && D.querySelector('.isg-stsw-row'));
+    R.style.setProperty('--lsp-x', x.toFixed(2) + 'px');
+    R.style.setProperty('--lsp-w', ((w - 16) / 3).toFixed(2) + 'px');
+    R.classList.toggle('lsp-on', on);
+    if (on && lay.w !== innerWidth) {
+      var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
+      lay.w = innerWidth;
+      [box, map, map.querySelector('.map-box')].forEach(function (e) { if (e) ['height', 'max-height', 'min-height'].forEach(function (k) { e.style.setProperty(k, h + 'px', 'important'); }); });
+    }
+  }
+
+  /* ---- the street map: the plugin's map is a HERE map; it is given our own tiles ---- */
+  var map = null, ours = null, fitted = 0;
+  function hook() {
+    var P = window.H && window.H.Map && window.H.Map.prototype; if (!P) return false; if (P.__lsp) return true; P.__lsp = 1;
+    ['getZoom', 'getViewPort', 'getViewModel'].forEach(function (k) { var f = P[k]; P[k] = function () { if (map !== this) { map = this; setTimeout(dress, 0); } return f.apply(this, arguments); }; });
+    var set = P.setBaseLayer; P.setBaseLayer = function (l) { if (small.matches && ours && l === this.__street) l = ours; return set.call(this, l); };
+    return true;
+  }
+  function dress() {
+    if (!map || map.__lsp || !small.matches || !window.ISG_MAP_TOKEN) return;
+    map.__lsp = 1; map.__street = map.getBaseLayer();
+    var dpr = window.devicePixelRatio > 1 ? '@2x' : '';
+    ours = new window.H.map.layer.TileLayer(new window.H.map.provider.ImageTileProvider({
+      tileSize: 512, min: 3, max: 20, crossOrigin: 'anonymous',
+      getURL: function (c, r, l) { return 'https://api.mapbox.com/styles/v1/' + STYLE + '/tiles/512/' + l + '/' + c + '/' + r + dpr + '?access_token=' + window.ISG_MAP_TOKEN; }
+    }));
+    map.setBaseLayer(map.__street);
+    map.addEventListener('mapviewchangeend', function () { seat(60); });
+  }
+
+  /* ---- a price where it fits, a dot where it does not, a number where homes share a spot ---- */
+  var due = 0;
+  function seat(ms) { clearTimeout(due); due = setTimeout(group, ms); }
+  function group() {
+    if (!small.matches) return;
+    var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
+    var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
+      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); s.classList.remove('lsp-many');
+      var r = s.getBoundingClientRect(); return { m: m, s: s, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+    }).filter(function (t) { return t.w; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    var lead = [];
+    all.forEach(function (t) { var l = lead.filter(function (u) { return Math.hypot(u.x - t.x, u.y - t.y) < 13; })[0]; if (l) l.all.push(t); else { t.all = [t]; lead.push(t); } });
+    for (var again = true; again;) {
+      again = false;
+      out: for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
+        var a = lead[i], b = lead[j], big = (a.all.length > 1) + (b.all.length > 1);
+        if (Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 28 : big ? 22 : 13)) { a.all = a.all.concat(b.all); lead.splice(j, 1); again = true; break out; }
+      }
+    }
+    lead.forEach(function (t) {
+      if (t.all.length > 1) {
+        t.s.classList.remove('is-dot'); t.s.classList.add('lsp-many'); t.s.setAttribute('data-n', t.all.length); t.m.classList.add('lsp-lead'); t.m.__in = t.all.map(function (u) { return u.m; });
+        t.all.slice(1).forEach(function (u) { u.m.classList.add('lsp-under'); });
+      } else if (!t.s.classList.contains('is-dot')) {
+        /* a price the map's edge would cut is a dot */
+        if (t.x - t.w / 2 < frame.left + 2 || t.x + t.w / 2 > frame.right - 2) t.s.classList.add('is-dot');
+      }
+    });
+  }
+  /* a tap on a number moves in on its homes */
+  D.addEventListener('click', function (ev) {
+    var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map) return;
+    ev.stopPropagation(); ev.preventDefault();
+    var b = null, H = window.H;
+    m.__in.forEach(function (e) { var r = e.querySelector('.marker-shape').getBoundingClientRect(), k = D.querySelector('.site-map .map-box').getBoundingClientRect(), g = map.screenToGeo(r.left + r.width / 2 - k.left, r.top + r.height / 2 - k.top), q = new H.geo.Rect(g.lat, g.lng, g.lat, g.lng); b = b ? b.mergeRect(q) : q; });
+    var c = b.getCenter(), z = map.getZoom(); map.getViewModel().setLookAtData({ position: c, zoom: Math.min(z + 2, 18) }, true);
+  }, true);
+
+  /* ---- start ---- */
+  function tick() { hook(); lay(); }
+  tick(); var n = 0, t = setInterval(function () { tick(); if (++n > 60) clearInterval(t); }, 250);
+  window.addEventListener('resize', function () { if (lay.w !== innerWidth) lay(); });
+  new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom') || n.querySelector('.marker-house')); }); })) seat(350); lay(); }).observe(D.body, { childList: true, subtree: true });
+  seat(400);
+  window.__lsp = { group: group, lay: lay, map: function () { return map; } };
+})();
