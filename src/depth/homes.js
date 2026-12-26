@@ -216,18 +216,23 @@ function isgLakeArea(svg, map, wtm) {
     return { box: [a, b], names: map.mb.map(function (m) { return m[0]; }), shape: function () {
       var w = svg.__isgWater; if (!w) return null;
       function shut(r) { var o = r.map(far); o.push(o[0]); return o; }
-      function fill(rs) { return { type: 'Feature', properties: { k: 'w' }, geometry: { type: 'MultiPolygon', coordinates: isgNest(rs).map(function (g) { return g.map(shut); }) } }; }
+      /* from this far out a pond or an island is a speck: small ponds are marked 's' and wait for a closer view, islands under .08 sq km (two pixels) are left out */
+      function km(r) { return isgSize(r) / 2e6 / map.pj[2] / map.pj[2]; }
+      function fill(own) { return function (rs) {
+        var gs = isgNest(rs).map(function (g) { return g.filter(function (r, i) { return !i || km(r) > .08; }); }), all = gs.reduce(function (n, g) { return n + km(g[0]); }, 0);
+        return { type: 'Feature', properties: { k: own || all > .4 ? 'w' : 's' }, geometry: { type: 'MultiPolygon', coordinates: gs.map(function (g) { return g.map(shut); }) } };
+      }; }
       var W = w.size[0], H = w.size[1];
       return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { k: 'g' }, geometry: { type: 'Polygon', coordinates: [shut([[0, 0], [W, 0], [W, H], [0, H]])] } }]
-        .concat(w.others.concat(w.lakes).map(fill), { type: 'Feature', properties: { k: 'r' }, geometry: { type: 'MultiLineString', coordinates: [].concat.apply([], w.rivers).map(function (r) { return r.map(far); }) } }) };
+        .concat(w.others.map(fill(false)), w.lakes.map(fill(true)), { type: 'Feature', properties: { k: 'r' }, geometry: { type: 'MultiLineString', coordinates: [].concat.apply([], w.rivers).map(function (r) { return r.map(far); }) } }) };
     } };
   }
 }
 /* rings to polygons: a ring inside an odd number of others is a hole (an island) in the smallest of them */
+function isgSize(r) { for (var i = 0, a = 0; i < r.length; i++) { var u = r[i], v = r[(i + 1) % r.length]; a += u[0] * v[1] - v[0] * u[1]; } return Math.abs(a); }
 function isgNest(rs) {
-  function size(r) { for (var i = 0, a = 0; i < r.length; i++) { var u = r[i], v = r[(i + 1) % r.length]; a += u[0] * v[1] - v[0] * u[1]; } return Math.abs(a); }
   function within(p, r) { for (var i = 0, j = r.length - 1, c = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
-  var l = rs.filter(function (r) { return r.length > 2; }).map(function (r) { return { r: r, n: size(r) }; }).sort(function (a, b) { return b.n - a.n; }), out = [];
+  var l = rs.filter(function (r) { return r.length > 2; }).map(function (r) { return { r: r, n: isgSize(r) }; }).sort(function (a, b) { return b.n - a.n; }), out = [];
   l.forEach(function (q, i) {
     var over = l.slice(0, i).filter(function (o) { return within(q.r[0], o.r); });
     if (over.length % 2) { var home = over[over.length - 1]; if (home.g) home.g.push(q.r); } else out.push(q.g = [q.r]);

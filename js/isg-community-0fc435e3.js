@@ -1032,9 +1032,9 @@ function isgAreaMap(hm, d, back) {
       var g = d.water.shape(); if (!g) { if (n) setTimeout(function () { go(n - 1); }, 500); return; }
       var under = m.getLayer('road-path') ? 'road-path' : (m.getStyle().layers.filter(function (l) { return /^road|^isg-area/.test(l.id) || l.type === 'symbol'; })[0] || {}).id;
       m.addSource('isg-area-lake', { type: 'geojson', data: g, tolerance: .2 });
-      [['g', 'fill', { 'fill-color': '#fff', 'fill-antialias': false }], ['r', 'line', { 'line-color': '#9fb0c4', 'line-width': 1.2 }], ['w', 'fill', { 'fill-color': '#0c0f24' }]].forEach(function (q) {
-        /* closer in, the background map's own water is the finer one */
-        m.addLayer({ id: 'isg-area-lake-' + q[0], type: q[1], source: 'isg-area-lake', maxzoom: 11.6, filter: ['==', ['get', 'k'], q[0]], paint: q[2] }, under);
+      [['g', 'fill', { 'fill-color': '#fff', 'fill-antialias': false }], ['r', 'line', { 'line-color': '#9fb0c4', 'line-width': 1.2 }], ['w', 'fill', { 'fill-color': '#0c0f24' }], ['s', 'fill', { 'fill-color': '#0c0f24' }, 10.4]].forEach(function (q) {
+        /* closer in, the background map's own water is the finer one; much farther out the lake is a dot either way */
+        m.addLayer({ id: 'isg-area-lake-' + q[0], type: q[1], source: 'isg-area-lake', minzoom: q[3] || 8.4, maxzoom: 11.6, filter: ['==', ['get', 'k'], q[0]], paint: q[2] }, under);
       });
     })(20);
   }
