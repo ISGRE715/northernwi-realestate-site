@@ -2,17 +2,33 @@
    beside the map, the same look as What's Nearby on listing pages; the X at its top left closes it. On a phone it is only ever full
    screen (Alex 2026-12-25), inside a full screen map's frame: into(stage) puts it there, the map on top and the choices under it. Places, drive times and schools are read live with the same tables and rules as
    src/listing-more/area.js: change a rule in both. */
+/* The three or four towns people at a place drive to, out of its towns timed by road: the nearest one for groceries, for school and county business, for the hospital and the big stores,
+   and the nearest city. One town often does several, so the list is as long as the place needs. A smaller town is left out when a fuller one is hardly farther. A fourth place goes to
+   the next town with a hospital and big stores, when it is within an hour. */
+function townsFor(all) {
+  var L = all.filter(function (p) { return p.route; }), out = L.filter(function (p) { return p.own; });
+  if (!L.length) return all.slice(0, 4);
+  function min(p) { return p.route.duration / 60; }
+  function first(kind, not) { return L.filter(function (p) { return p.kind >= kind && !(not && not(p)); }).sort(function (a, b) { return min(a) - min(b); })[0]; }
+  function add(p) { if (p && out.indexOf(p) < 0) out.push(p); }
+  [1, 2, 3, 4].forEach(function (k) {
+    var p = first(k); if (!p || out.some(function (q) { return q.own && q.kind >= k; })) return;
+    if (L.some(function (q) { return q.kind > p.kind && min(q) - min(p) < 6; })) return;
+    add(p);
+  });
+  if (out.length < 4) add(first(3, function (p) { return p.kind > 3 || out.indexOf(p) > -1 || min(p) > 60; }));
+  return out.sort(function (a, b) { return (b.own || 0) - (a.own || 0) || min(a) - min(b); }).slice(0, 4);
+}
 function isgAreaMap(hm, d, back) {
-  /* name, lng, lat, 1 = a city of 25,000 or more */
-  var TOWNS = [['Bayfield', -90.8182, 46.8108], ['Washburn', -90.8948, 46.6733], ['Ashland', -90.8838, 46.5924], ['Duluth', -92.1005, 46.7867, 1],
-    ['Superior', -92.1041, 46.7208], ['Hayward', -91.4846, 46.0130], ['Spooner', -91.8893, 45.8225], ['Rice Lake', -91.7382, 45.5061], ['Barron', -91.8491, 45.4013],
-    ['Cumberland', -92.0194, 45.5322], ['Chetek', -91.6510, 45.3141], ['Ladysmith', -91.1040, 45.4630], ['Park Falls', -90.4416, 45.9344], ['Phillips', -90.4005, 45.6966],
-    ['Ironwood', -90.1710, 46.4547], ['Medford', -90.3401, 45.1386], ['Minocqua', -89.7112, 45.8713], ['Eagle River', -89.2443, 45.9172], ['Rhinelander', -89.4121, 45.6366],
-    ['Tomahawk', -89.7293, 45.4711], ['Merrill', -89.6835, 45.1805], ['Antigo', -89.1523, 45.1402], ['Crandon', -88.9029, 45.5719], ['Grantsburg', -92.6824, 45.7763],
-    ['Siren', -92.3810, 45.7858], ['St. Croix Falls', -92.6402, 45.4099], ['Amery', -92.3621, 45.3069], ['Menomonie', -91.9193, 44.8755], ['Chippewa Falls', -91.3929, 44.9369],
-    ['Eau Claire', -91.4985, 44.8113, 1], ['Wausau', -89.6301, 44.9591, 1], ['Marshfield', -90.1718, 44.6688], ['Stevens Point', -89.5746, 44.5236, 1], ['Green Bay', -88.0133, 44.5133, 1], ['Minneapolis', -93.2650, 44.9778, 1]];
+  /* Which towns Drive Times lists (Alex 2026-12-26: "they need to have better logic to be more accurate on their own"). The last number is what people drive there for, each kind
+     covering the ones below it: 1 groceries, 2 groceries, a high school and county offices or a hospital, 3 a hospital and the big stores, where the area works, 4 the city.
+     Checked 2026-12-26 against the stores and hospitals on the map and the state's list of public schools. A place with only a name on the map is not here. townsFor() does the rest */
+  var TOWNS = [["Duluth",-92.1005,46.7867,4], ["Eau Claire",-91.4985,44.8113,4], ["Wausau",-89.6301,44.9591,4], ["Minneapolis",-93.265,44.9778,4], ["Green Bay",-88.0133,44.5133,4],
+    ["Superior",-92.1041,46.7208,3], ["Ashland",-90.8838,46.5924,3], ["Hayward",-91.4846,46.013,3], ["Rice Lake",-91.7382,45.5061,3], ["Ironwood",-90.171,46.4547,3], ["Minocqua",-89.7112,45.8713,3], ["Rhinelander",-89.4121,45.6366,3], ["Medford",-90.3401,45.1386,3], ["Merrill",-89.6835,45.1805,3], ["Menomonie",-91.9193,44.8755,3], ["Chippewa Falls",-91.3929,44.9369,3], ["Ladysmith",-91.104,45.463,3], ["St. Croix Falls",-92.6402,45.4099,3], ["Antigo",-89.1523,45.1402,3], ["Marshfield",-90.1718,44.6688,3], ["Stevens Point",-89.5746,44.5236,3],
+    ["Washburn",-90.8948,46.6733,2], ["Spooner",-91.8893,45.8225,2], ["Barron",-91.8491,45.4013,2], ["Cumberland",-92.0194,45.5322,2], ["Park Falls",-90.4416,45.9344,2], ["Phillips",-90.4005,45.6966,2], ["Amery",-92.3621,45.3069,2], ["Grantsburg",-92.6824,45.7763,2], ["Eagle River",-89.2443,45.9172,2], ["Tomahawk",-89.7293,45.4711,2], ["Chetek",-91.651,45.3141,2], ["Siren",-92.381,45.7858,2], ["Crandon",-88.9029,45.5719,2], ["Pine City",-92.9685,45.826,2], ["Osceola",-92.7049,45.3205,2],
+    ["Bayfield",-90.8182,46.8108,1], ["Birchwood",-91.5507,45.6577,1], ["Cable",-91.2937,46.2012,1], ["Danbury",-92.3765,46.0096,1], ["Frederic",-92.4626,45.6528,1], ["Hurley",-90.2087,46.4454,1], ["Iron River",-91.4001,46.5794,1], ["Lac du Flambeau",-89.8967,45.9624,1], ["Mellen",-90.6605,46.3241,1], ["Mercer",-90.0416,46.1614,1], ["Minong",-91.8258,46.099,1], ["Prentice",-90.2951,45.5417,1], ["Solon Springs",-91.8293,46.3479,1], ["Turtle Lake",-92.15,45.3906,1], ["Webster",-92.3626,45.8798,1], ["Winter",-91.0129,45.8221,1], ["Clear Lake",-92.2679,45.2481,1], ["Shell Lake",-91.9099,45.7264,1], ["Luck",-92.4824,45.5764,1], ["Hinckley",-92.9441,46.0111,1], ["Moose Lake",-92.7619,46.4541,1], ["Boulder Junction",-89.6446,46.1116,1], ["Manitowish Waters",-89.8857,46.1391,1]];
   /* smaller towns, only for a page whose own town is one of them: the page's own town always leads the list (Alex 2026-12-23: "why is cable not the first town on that drive time thing?") */
-  var SMALL = [["Almena",-92.0381,45.4148],["Barnes",-91.4891,46.3107],["Barronett",-91.9938,45.6363],["Birchwood",-91.5507,45.6577],["Brantwood",-90.1146,45.5539],["Bruce",-91.2793,45.4636],["Brule",-91.571,46.5584],["Butternut",-90.4976,46.0133],["Cable",-91.2937,46.2012],["Cameron",-91.7397,45.4037],["Catawba",-90.5335,45.537],["Clam Lake",-90.9037,46.1618],["Clayton",-92.1644,45.3276],["Clear Lake",-92.2679,45.2481],["Comstock",-92.0751,45.4776],["Conrath",-91.0357,45.3841],["Cornucopia",-91.108,46.8567],["Couderay",-91.2966,45.7974],["Dallas",-91.8145,45.2581],["Danbury",-92.3765,46.0096],["Drummond",-91.25,46.3437],["Exeland",-91.2413,45.6675],["Fifield",-90.4221,45.8798],["Foxboro",-92.2881,46.4986],["Frederic",-92.4626,45.6528],["Glen Flora",-90.8934,45.497],["Glidden",-90.5721,46.1346],["Gordon",-91.7994,46.2399],["Grand View",-91.1035,46.3679],["Hawkins",-90.7173,45.5119],["Hawthorne",-91.8608,46.503],["Herbster",-91.242,46.8422],["Hertel",-92.175,45.809],["Highbridge",-90.7343,46.3891],["Holcombe",-91.1189,45.2232],["Hurley",-90.2087,46.4454],["Iron Belt",-90.3192,46.4031],["Iron River",-91.4001,46.5794],["Kennan",-90.5869,45.5301],["La Pointe",-90.7867,46.779],["Lac du Flambeau",-89.8967,45.9624],["Lake Nebagamon",-91.7043,46.4977],["Maple",-91.7207,46.5896],["Marengo",-90.8082,46.422],["Mason",-91.0598,46.4362],["Mellen",-90.6605,46.3241],["Mercer",-90.0416,46.1614],["Minong",-91.8258,46.099],["Montreal",-90.2418,46.4331],["New Auburn",-91.5662,45.1987],["Ogema",-90.3003,45.4567],["Ojibwa",-91.1167,45.7981],["Poplar",-91.7824,46.5818],["Port Wing",-91.3805,46.7757],["Prairie Farm",-91.98,45.2363],["Prentice",-90.2951,45.5417],["Radisson",-91.2172,45.7674],["Ridgeland",-91.8981,45.198],["Sarona",-91.8065,45.7111],["Saxon",-90.4098,46.4941],["Sheldon",-90.9567,45.312],["Shell Lake",-91.9099,45.7264],["Solon Springs",-91.8293,46.3479],["South Range",-91.9835,46.6081],["Springbrook",-91.6889,45.9468],["Stone Lake",-91.552,45.8388],["Tony",-90.9972,45.4803],["Trego",-91.8332,45.9052],["Turtle Lake",-92.15,45.3906],["Upson",-90.407,46.3688],["Webster",-92.3626,45.8798],["Weyerhaeuser",-91.4152,45.4255],["Winter",-91.0129,45.8221]];
+  var SMALL = [["Almena",-92.0381,45.4148],["Barnes",-91.4891,46.3107],["Barronett",-91.9938,45.6363],["Brantwood",-90.1146,45.5539],["Bruce",-91.2793,45.4636],["Brule",-91.571,46.5584],["Butternut",-90.4976,46.0133],["Cameron",-91.7397,45.4037],["Catawba",-90.5335,45.537],["Clam Lake",-90.9037,46.1618],["Clayton",-92.1644,45.3276],["Comstock",-92.0751,45.4776],["Conrath",-91.0357,45.3841],["Cornucopia",-91.108,46.8567],["Couderay",-91.2966,45.7974],["Dallas",-91.8145,45.2581],["Drummond",-91.25,46.3437],["Exeland",-91.2413,45.6675],["Fifield",-90.4221,45.8798],["Foxboro",-92.2881,46.4986],["Glen Flora",-90.8934,45.497],["Glidden",-90.5721,46.1346],["Gordon",-91.7994,46.2399],["Grand View",-91.1035,46.3679],["Hawkins",-90.7173,45.5119],["Hawthorne",-91.8608,46.503],["Herbster",-91.242,46.8422],["Hertel",-92.175,45.809],["Highbridge",-90.7343,46.3891],["Holcombe",-91.1189,45.2232],["Iron Belt",-90.3192,46.4031],["Kennan",-90.5869,45.5301],["La Pointe",-90.7867,46.779],["Lake Nebagamon",-91.7043,46.4977],["Maple",-91.7207,46.5896],["Marengo",-90.8082,46.422],["Mason",-91.0598,46.4362],["Montreal",-90.2418,46.4331],["New Auburn",-91.5662,45.1987],["Ogema",-90.3003,45.4567],["Ojibwa",-91.1167,45.7981],["Poplar",-91.7824,46.5818],["Port Wing",-91.3805,46.7757],["Prairie Farm",-91.98,45.2363],["Radisson",-91.2172,45.7674],["Ridgeland",-91.8981,45.198],["Sarona",-91.8065,45.7111],["Saxon",-90.4098,46.4941],["Sheldon",-90.9567,45.312],["South Range",-91.9835,46.6081],["Springbrook",-91.6889,45.9468],["Stone Lake",-91.552,45.8388],["Tony",-90.9972,45.4803],["Trego",-91.8332,45.9052],["Upson",-90.407,46.3688],["Weyerhaeuser",-91.4152,45.4255]];
   /* airports with airline flights, the same table as What's Nearby on listing pages; the two nearest show, then Minneapolis */
   var AIR = [['Duluth (DLH)', -92.1801, 46.8380], ['Ironwood (IWD)', -90.1350, 46.5246], ['Rhinelander (RHI)', -89.4602, 45.6253],
     ['Eau Claire (EAU)', -91.4812, 44.8606], ['Wausau, Mosinee (CWA)', -89.6718, 44.7843], ['Green Bay (GRB)', -88.1241, 44.4933], ['Minneapolis (MSP)', -93.2107, 44.8831]];
@@ -130,10 +146,12 @@ function isgAreaMap(hm, d, back) {
       }).then(function (L) { return L.filter(function (p) { return p.route && p.route.duration < BIGMAX; }).slice(0, 1); }).catch(function () { return []; });
     })).then(function (q) { return [].concat.apply([], q).sort(function (a, b) { return a.route.duration - b.route.duration; }); });
   }
+  /* enough towns of each kind, by the straight line, that the quickest by road is always among them */
   function towns() {
-    var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), near = by.filter(function (t) { return !t[3]; }).slice(0, 3).filter(function (t, i) { return !i || flat([t[1], t[2]]) < 45; }), big = by.filter(function (t) { return t[3]; }).slice(0, 1);
+    var by = TOWNS.slice().sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }), use = [];
+    [[1, 3], [2, 3], [3, 4], [4, 2]].forEach(function (k) { by.filter(function (t) { return t[3] >= k[0]; }).slice(0, k[1]).forEach(function (t) { if (use.indexOf(t) < 0) use.push(t); }); });
     var own = d.town && TOWNS.concat(SMALL).filter(function (t) { return t[0].toLowerCase().replace(/[^a-z]+/g, '-') === d.town.toLowerCase().replace(/[^a-z]+/g, '-'); })[0];
-    return (own ? [own] : []).concat(near.concat(big).filter(function (t) { return t !== own && flat([t[1], t[2]]) < 160; })).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '', own: t === own ? 1 : 0 }; });
+    return (own ? [own] : []).concat(use.filter(function (t) { return t !== own; })).map(function (t) { return { name: t[0], at: [t[1], t[2]], sub: '', kind: t[3] || 0, own: t === own ? 1 : 0 }; });
   }
   function airports() {
     var by = AIR.slice(0, -1).sort(function (a, b) { return flat([a[1], a[2]]) - flat([b[1], b[2]]); }).slice(0, 2);
@@ -177,7 +195,7 @@ function isgAreaMap(hm, d, back) {
   function gather(i) {
     var k = KINDS[i];
     /* only what no other tab shows, short enough never to scroll (Alex 2026-12-23) */
-    if (i === 0) return Promise.all([timed(towns()), timed(airports())]).then(function (q) {
+    if (i === 0) return Promise.all([timed(towns()).then(townsFor), timed(airports())]).then(function (q) {
       return [q[0].some(function (p) { return p.route; }) ? [['Towns', q[0]], ['Airports with airline flights', q[1]]] : [], 'Drive times could not be loaded.'];
     });
     if (i === 1) return schools().then(function (s) { return timed(s.list).then(function (L) { return [[[s.ds.map(function (x) { return x.DISTRICT; }).join(' and ') + ' School District', L]], 'No schools found.']; }); }).catch(function () { return [[], 'Schools could not be loaded.']; });
