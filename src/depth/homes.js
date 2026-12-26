@@ -124,7 +124,7 @@ function isgLakeHomes(svg, map, wtm) {
   /* how tall this home's card will stand, in at most this much room */
   me.tall = function (l, room) {
     var h = me.list.filter(function (q) { return q.all.some(function (o) { return o.id === l.id; }); })[0]; if (!h || !window.ISG || !ISG.popCard) return 0;
-    var c = el('div', 'isg-whc is-touch', document.body), n; c.style.visibility = 'hidden'; c.style.left = c.style.top = 0; c.innerHTML = ISG.popCard(h.all); trim(c, room); n = c.offsetHeight; c.remove(); return n;
+    var c = el('div', 'isg-whc is-touch isg-fading', document.body), n; c.style.visibility = 'hidden'; c.style.left = c.style.top = 0; c.innerHTML = ISG.popCard(h.all); trim(c, room); n = c.offsetHeight; c.remove(); return n;
   };
   function shut() { clearTimeout(off); if (card) { card.remove(); card = null; } [].forEach.call(layer ? layer.querySelectorAll('.is-on') : [], function (a) { a.classList.remove('is-on'); }); }
   me.shut = shut;

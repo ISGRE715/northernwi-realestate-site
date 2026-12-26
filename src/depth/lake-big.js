@@ -169,10 +169,21 @@ function isgLakeBig(svg, o) {
   function glide() {
     raf = 0; if (!open || moving || !goal) return;
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
+    if (trip && !calm()) {
+      var t = Math.min(1, (performance.now() - trip.on) / 600); if (t >= 1) { trip = null; show(goal); goal = null; stir(); return; }
+      show(between(trip.from, goal, t)); raf = requestAnimationFrame(glide); return;
+    }
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
     if (near || calm()) { goal = null; stir(); } else raf = requestAnimationFrame(glide);
   }
-  function to(v, loose) { goal = clamp(v, loose); if (!raf) raf = requestAnimationFrame(glide); }
+  function to(v, loose) { goal = clamp(v, loose); trip = loose ? { from: cur.slice(0, 4), on: performance.now() } : null; if (!raf) raf = requestAnimationFrame(glide); }
+  /* the way to a home picked in the list: one even zoom and move together, slow at both ends, in the town map's time */
+  var trip = null;
+  function between(a, b, t) {
+    var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, w = a[2] * Math.pow(b[2] / a[2], e), h = w * full[3] / full[2], u = Math.abs(a[2] / b[2] - 1) < .02 ? e : (w - a[2]) / (b[2] - a[2]);
+    function mid(i) { var p = a[i] + a[i + 2] / 2, q = b[i] + b[i + 2] / 2; return p + (q - p) * u; }
+    return [mid(0) - w / 2, mid(1) - h / 2, w, h];
+  }
   /* by: how many times closer; fx, fy: the spot that stays put, as a share of the frame */
   function zoom(by, fx, fy) {
     var v = goal || cur, w = Math.max(full[2] / 8, Math.min(full[2], v[2] / by)), h = w * full[3] / full[2];
