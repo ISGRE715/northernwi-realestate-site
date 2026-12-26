@@ -73,6 +73,8 @@
     if (od) od.parentNode.removeChild(od); if (oc) oc.parentNode.removeChild(oc);
     var s = document.createElement('script'); s.textContent = src; document.head.appendChild(s);
     T.swapAt = Date.now();
+    T.hb = { n: 0, max: 0, over: 0, last: performance.now() };
+    setInterval(function () { var t = performance.now(), g = t - T.hb.last; T.hb.last = t; T.hb.n++; if (g > T.hb.max) T.hb.max = g; if (g > 300) T.hb.over++; }, 100);
     setTimeout(function () { T.B = snap(); T.nB = n(); T.dAB = diff(T.A, T.B); }, 13500);
     return { page: location.pathname, win: [innerWidth, innerHeight, document.documentElement.clientWidth], hidden: document.hidden, wasStored: T.wasStored, oldRules: T.oldRules, newHash: hash(src), newLen: src.length,
       A: T.A.none ? 'no header parts' : { k: T.A.kt && T.A.kt.fs, t: T.A.h1 && (T.A.h1.fs + '/' + T.A.h1.fw), lines: T.A.h1 && Math.round(T.A.h1.h / parseFloat(T.A.h1.lh)), rules: T.A.rules, pho: T.A.pho && T.A.pho.h, stats: T.A.stats && T.A.stats.cls, hm: T.A.hm && T.A.hm.h, html: T.A.html } };
@@ -86,16 +88,26 @@
     for (i = 0; i < 5; i++) window.dispatchEvent(new Event('resize'));
     setTimeout(function () {
       o.nResize = n(); o.dResize = diff(T.B, snap());
-      window.scrollTo(0, 600);
+      window.scrollTo({ top: 600, left: 0, behavior: 'instant' });
       setTimeout(function () {
         o.scrolledTo = window.scrollY;
         try { window.ISG_APH.lay(true); } catch (e) { o.err3 = String(e); }
         o.scrollAfterPass = window.scrollY;
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         setTimeout(function () { try { window.ISG_APH.lay(); } catch (e) {} o.nScroll = n(); o.dScroll = diff(T.B, snap()); o.done = 1; o.doneAt = Date.now(); }, 1300);
       }, 1300);
     }, 2600);
     return 'started';
+  };
+  /* a minute or more after the swap: is the page still alive, does it scroll, what would a tap hit, has the header moved */
+  T.late = function () {
+    var o = { page: location.pathname, sinceSwapS: Math.round((Date.now() - T.swapAt) / 1000), n: n(), hb: T.hb && { beats: T.hb.n, maxGapMs: Math.round(T.hb.max), over300: T.hb.over }, docH: document.documentElement.scrollHeight };
+    window.scrollTo({ top: 700, left: 0, behavior: 'instant' }); o.scrolledTo = window.scrollY;
+    o.hit = [[187, 200], [187, 420], [187, 640]].map(function (p) { var e = document.elementFromPoint(p[0], p[1]); return e ? (e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(/[ ]+/).slice(0, 2).join('.')) : 'none'; });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); o.backTo = window.scrollY;
+    try { window.ISG_APH.lay(); } catch (e) { o.err = String(e); }
+    var d = diff(T.B, snap()); o.header = d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same'; o.nAfter = n();
+    return o;
   };
   T.sum = function () {
     var o = T.o || {}, f = function (d) { return d ? (d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same') : 'not yet'; };
