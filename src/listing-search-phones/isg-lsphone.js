@@ -50,6 +50,8 @@
     /* homes that share a spot */
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many{display:block!important;width:26px!important;min-width:26px!important;height:26px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;text-align:center!important;position:relative!important}',
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many::before{content:attr(data-n)!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;font:500 12px/1 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:inherit!important}',
+    /* a new bubble shows once its spot is settled */
+    'html.lsp-on body .marker-house:not(.lsp-set){visibility:hidden!important}',
     'html.lsp-on body .marker-house.lsp-under{visibility:hidden!important;pointer-events:none!important}',
     'html.lsp-on body .marker-house.lsp-lead:not(.active) .marker-pop{display:none!important}'
   ].join('') + '}';
@@ -128,7 +130,7 @@
     if (!small.matches) return;
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
     var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
-      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
+      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
     });
     all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
     all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
@@ -168,7 +170,7 @@
   function tick() { hook(); lay(); }
   tick(); var n = 0, t = setInterval(function () { tick(); if (++n > 60) clearInterval(t); }, 250);
   window.addEventListener('resize', lay);
-  new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom') || n.querySelector('.marker-house')); }); })) seat(350); lay(); }).observe(D.body, { childList: true, subtree: true });
+  new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom') || n.querySelector('.marker-house')); }); })) seat(80); lay(); }).observe(D.body, { childList: true, subtree: true });
   /* the shared map file also picks dots; the pick made here stands */
   new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   seat(400);
