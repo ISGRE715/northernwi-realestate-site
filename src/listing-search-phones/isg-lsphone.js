@@ -32,7 +32,7 @@
     'html.lsp-on body .site-map .school .school-btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
     'html.lsp-on body .site-map .draw .btn-lofty-select{display:flex!important;align-items:center;justify-content:center}',
     /* two buttons on the map, one size, on one edge */
-    'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
+    'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eee!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool{bottom:112px!important}',
     'html.lsp-on body .site-map .nearby.map-tool{bottom:64px!important}',
     /* the bar along the foot of the map */
@@ -106,8 +106,11 @@
     fetch(u).then(function (r) { return r.json(); }).then(function (d) {
       var h = ((d.data || {}).house || []).filter(function (x) { return +x.latitude && +x.longitude; }); if (!h.length || !map) return;
       var mid = function (k, f) { var v = h.map(function (x) { return +x[k]; }).sort(function (a, b) { return a - b; }); return v[Math.min(v.length - 1, Math.floor(v.length * f))]; };
-      var b = new window.H.geo.Rect(mid('latitude', .98), mid('longitude', .02), mid('latitude', .02), mid('longitude', .98));
-      map.getViewModel().setLookAtData({ bounds: b }); map.setZoom(Math.min(map.getZoom() - .3, 13));
+      /* one move, so the plugin asks for the homes of the final view only */
+      var n = mid('latitude', .99), so = mid('latitude', .01), w = mid('longitude', .01), ea = mid('longitude', .99), k = D.querySelector('.site-map .map-box').getBoundingClientRect();
+      var my = function (v) { return (1 - Math.log(Math.tan(v * Math.PI / 180) + 1 / Math.cos(v * Math.PI / 180)) / Math.PI) / 2; };
+      var z = Math.min(Math.log((k.width - 60) / 256 / Math.max((ea - w) / 360, 1e-6)) / Math.LN2, Math.log((k.height - 150) / 256 / Math.max(my(so) - my(n), 1e-6)) / Math.LN2, 13);
+      map.getViewModel().setLookAtData({ position: { lat: (n + so) / 2, lng: (w + ea) / 2 }, zoom: z });
     }).catch(function () {});
   }
 
