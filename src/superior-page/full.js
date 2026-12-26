@@ -26,6 +26,10 @@ var css=`
 .isg-gband.is-stack>svg{width:100% !important;height:100% !important;pointer-events:none}.isg-gband.is-stack>svg *{pointer-events:none !important}
 .isg-gband.is-stack .isg-gzb,.isg-gband.is-stack .isg-greset,.isg-gband.is-stack .isg-wibox{display:none !important}
 .isg-gmb:not(.is-full){display:none !important}
+/* the drawing at phone size: home dots big enough to read, no print too small to read, Superior's name clear of the dots */
+.isg-gband.is-stack .isg-sx text,.isg-gband.is-stack .isg-sx-sg,.isg-gband.is-stack g.m text,.isg-gband.is-stack text.m{display:none !important}
+.isg-gband.is-stack .isg-gall circle.isg-gpt__d{r:6px !important}.isg-gband.is-stack .isg-gpt--n circle.isg-gpt__d{r:9.5px !important}
+.isg-gband.is-stack .isg-gpt__c{font-size:13px !important;transform:translateY(3.4px)}.isg-gband.is-stack .isg-gtown[data-cx="256.9"]{transform:translateY(11px)}
 /* while it starts it is laid out unseen at the size it will have, so what it fetches is what the visitor gets */
 html.sfs-wake .isg-gmb:not(.is-full){display:flex !important;position:fixed !important;left:0;top:0;width:100%;height:100vh !important;height:100dvh !important;visibility:hidden;pointer-events:none !important;z-index:-1}
 .isg-gmb .mapboxgl-ctrl-top-right,.isg-gmb .isg-gmb__reset{display:none !important}
@@ -89,7 +93,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',hold);else hol
 function still(b){if(b.__sfs)return;b.__sfs=1;var v=b.querySelector('svg');if(v)v.__isgtapfs=1;/* the site's prompt then reads "Tap for full screen" (isg-pinch) */
   b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Open the Lake Superior map in full screen');b.addEventListener('keydown',function(e){if(band()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}})}
 function wake(){if(awake)return;awake=true;D.documentElement.classList.add('sfs-wake');try{w().__gmb()}catch(e){}
-  var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgtapfs=1;
+  var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgPin=1;/* the live map is only seen full screen, which has its own hint */
     /* the module pulls the page until this box fills the screen: the box answers from far away, so that never starts */
     b.getBoundingClientRect=function(){return new DOMRect(0,1e6,b.offsetWidth,b.offsetHeight)};cards(b)}else if(++n>1500)clearInterval(iv)},40)}
 /* a tap: the frame and the logo at once, the map as soon as it is drawn */
