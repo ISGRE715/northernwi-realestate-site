@@ -69,6 +69,7 @@
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many::before{content:attr(data-n)!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;font:500 12px/1 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:inherit!important}',
     /* a new bubble shows once its spot is settled */
     'html.lsp-on body .marker-house:not(.lsp-set){visibility:hidden!important}',
+    'html.lsp-on body .marker-house.lsp-pair,html.lsp-on body .marker-house.lsp-pair *{visibility:hidden!important;pointer-events:none!important}html:not(.lsp-on) .lsp-twin{display:none!important}html.lsp-on body .marker-house.lsp-twin.active .marker-pop{display:block!important}',
     'html.lsp-on body .marker-house.lsp-under{visibility:hidden!important;pointer-events:none!important}',
     /* one dot per home when a number at one address is tapped; the space around each dot takes the tap too */
     'html.lsp-on body .marker-house.lsp-split::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%}',
@@ -141,6 +142,8 @@
   X.setRequestHeader = function () { if (!this.__ours) return head.apply(this, arguments); };
   function hook() {
     var P = window.H && window.H.Map && window.H.Map.prototype; if (!P || P.__lspHook) return; P.__lspHook = 1;
+    /* the plugin slides the map to fit its own hidden card when a home is tapped; ours is placed by clear() */
+    var sc = P.setCenter; P.setCenter = function () { return small.matches && !mine && Date.now() - tapped < 700 ? this : sc.apply(this, arguments); };
     ['getZoom', 'getViewPort', 'getViewModel'].forEach(function (k) { var f = P[k]; P[k] = function () { if (map !== this) { map = this; setTimeout(dress, 0); } return f.apply(this, arguments); }; });
     [P, window.H.map.Group && window.H.map.Group.prototype].forEach(function (T) {
       if (T) ['addObject', 'addObjects'].forEach(function (k) { var f = T[k]; if (f) T[k] = function (o) { try { [].concat(o).forEach(shade); } catch (e) { } return f.apply(this, arguments); }; });
@@ -187,15 +190,31 @@
   }
 
   /* ---- a price where it fits, a dot where it does not, a number where homes share a spot ---- */
-  var due = 0, since = 0, split = '';
+  var due = 0, since = 0, split = '', tapped = 0, mine = false;
   function seat(ms) { var now = Date.now(); if (!since) since = now; clearTimeout(due); due = setTimeout(function () { since = 0; group(); }, now - since > 500 ? 0 : ms); }
   function dot(s, yes) { s.__dot = yes; if (s.classList.contains('is-dot') !== yes) s.classList.toggle('is-dot', yes); }
   function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
   function around(t, r) { return [t.x - r, t.y - r, t.x + r, t.y + r]; }
+  /* homes at the very same point come as one bubble holding a list; each gets a bubble of its own, so none ever opens a list */
+  function twins() {
+    [].forEach.call(D.querySelectorAll('.marker-house:not(.lsp-twin)'), function (m) {
+      var li = m.querySelectorAll('.house-list > li'), k = li.length > 1 ? [].map.call(li, function (e) { var a = e.querySelector('a[href]'); return a ? a.getAttribute('href') : ''; }).join() : '';
+      if ((m.__twins || '') === k) { if (k) m.classList.add('lsp-pair', 'lsp-set'); return; }
+      m.__twins = k; [].forEach.call(m.parentNode.querySelectorAll('.lsp-twin'), function (t) { t.remove(); }); m.classList.toggle('lsp-pair', !!k); if (!k) return;
+      m.__cls = ['lsp-pair', 'lsp-set']; m.__id = idOf(m); m.classList.add('lsp-set');
+      [].forEach.call(li, function (e, i) {
+        var t = m.cloneNode(true), p = t.querySelector('.marker-pop'), old = t.querySelector('.isg-lpop'); t.className = 'marker-house map-marker lsp-twin'; t.style.translate = '';
+        if (old) old.remove(); p.removeAttribute('data-isg'); p.classList.remove('multi', 'isg-lpop-on');
+        [].forEach.call(t.querySelectorAll('.house-list > li'), function (x, j) { if (j !== i) x.remove(); });
+        m.parentNode.appendChild(t);
+      });
+    });
+  }
   function group() {
     if (!small.matches) return;
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
-    var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
+    twins();
+    var all = [].map.call(D.querySelectorAll('.marker-house:not(.lsp-pair)'), function (m) {
       var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); m.classList.remove('lsp-split'); m.style.translate = ''; return { m: m, s: s };
     });
     all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.k = /sold|closed/i.test(t.s.className) ? 2 : /conting|pending|contract|bump|accepted/i.test(t.s.className) ? 1 : 0; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
@@ -223,7 +242,7 @@
       var no = t.r[0] < frame.left + 2 || t.r[2] > frame.right - 2 || lead.some(function (u) { return u !== t && hit(t.r, u.d); }) || set.some(function (q) { return hit(t.r, q); });
       dot(t.s, no); if (!no) set.push(t.r);
     });
-    all.forEach(function (t) { t.m.__id = idOf(t.m); t.m.__cls = ['lsp-set', 'lsp-lead', 'lsp-under', 'lsp-split'].filter(function (c) { return t.m.classList.contains(c); }); });
+    all.forEach(function (t) { t.m.__id = idOf(t.m); t.m.__cls = ['lsp-set', 'lsp-lead', 'lsp-under', 'lsp-split', 'lsp-twin'].filter(function (c) { return t.m.classList.contains(c); }); });
   }
   /* the plugin rewrites a bubble's classes when it is pointed at or tapped; ours go straight back, or the bubble hides under the finger and the tap is lost */
   function again(m) { if (!m.__cls || m.__id !== idOf(m)) { seat(60); return; } m.classList.add.apply(m.classList, m.__cls); }
@@ -240,6 +259,7 @@
   function keyOf(list) { return list.map(idOf).sort().join(); }
   ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach(function (k) {
     window.addEventListener(k, function (ev) {
+      if (ev.target.closest && ev.target.closest('.marker-house')) tapped = Date.now();
       var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map || !small.matches || ev.target.closest('.marker-pop')) { if (k === 'click' && split && !(ev.target.closest && ev.target.closest('.lsp-split'))) { split = ''; seat(0); } return; }
       var b = spread(m), known = m.__in.every(function (e) { return place[idOf(e)]; });
       ev.stopImmediatePropagation(); if (k !== 'click') return; ev.preventDefault();
@@ -255,8 +275,15 @@
     if (ph) { ph.style.removeProperty('height'); var over = c.getBoundingClientRect().height - (foot - top - b.height - 10); if (over > 0) ph.style.setProperty('height', Math.max(40, ph.getBoundingClientRect().height - over) + 'px', 'important'); }
     var h = c.getBoundingClientRect().height, below = pop.style.top.indexOf('100%') > -1, short = below ? b.bottom + 10 + h - foot : top - (b.top - 10 - h);
     var dot = m.querySelector('.marker-shape').getBoundingClientRect(); short = Math.min(short, below ? dot.top - f.top - 6 : f.bottom - 58 - dot.bottom); /* the home itself never leaves the map */
-    if (short > 1) map.setCenter(map.screenToGeo(f.width / 2, f.height / 2 + (below ? short : -short)), true);
+    if (short > 1) { mine = true; try { map.setCenter(map.screenToGeo(f.width / 2, f.height / 2 + (below ? short : -short)), true); } finally { mine = false; } }
   }
+  /* the plugin knows nothing of the twins, so theirs are opened and closed here */
+  window.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.marker-house'); if (e.target.closest && e.target.closest('.marker-pop')) return;
+    [].forEach.call(D.querySelectorAll('.lsp-twin.active'), function (x) { if (x !== t) x.classList.remove('active'); });
+    if (!t || !t.matches('.lsp-twin:not(.lsp-lead)')) return;
+    [].forEach.call(D.querySelectorAll('.marker-house.active:not(.lsp-twin)'), function (x) { x.classList.remove('active'); }); t.classList.add('active');
+  }, true);
   D.addEventListener('click', function (e) {
     var m = small.matches && R.classList.contains('lsp-on') && e.target.closest && e.target.closest('.marker-house'); if (!m || e.target.closest('.marker-pop')) return;
     var n = 0, i = setInterval(function () { if (++n > 20) clearInterval(i); else if (m.querySelector('.marker-pop .isg-lpop')) { clearInterval(i); setTimeout(function () { clear(m); }, 60); } }, 80);
