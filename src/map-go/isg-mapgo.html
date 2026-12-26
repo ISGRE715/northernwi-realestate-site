@@ -58,7 +58,7 @@ function phone(){return !(W.innerWidth>=992&&!W.matchMedia('(hover: none)').matc
 /* Lake Superior's map is its own thing */
 function has(p){return place(p)&&p.indexOf('/wi/lake-superior')!==0}
 /* the maps a page has to switch between, as its bar names them; a town has one */
-function maps(p){var a=parts(p),s=a[a.length-1];return a.length===3?['Community Map','Area Map']:/-county$/.test(s)?['Area','Listings']:/-[0-9]{6,}$|(chain|lakes)$/.test(s)?['Lake map','Area map']:null}
+function maps(p){var a=parts(p),s=a[a.length-1];return /-[0-9]{6,}$|(chain|lakes)$/.test(s)?['Lake map','Area map']:a.length===3?['Community Map','Area Map']:/-county$/.test(s)?['Area','Listings']:null}
 function plain(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')}
 /* the next place's name: the words on the card or link when they are the page's own name, else made from its address */
 function title(p){
@@ -185,7 +185,7 @@ function fetchPage(a){
   early[u.href]=1;earlyN++;u.hash='';
   var k=D.createElement('script');k.type='speculationrules';k.textContent=JSON.stringify({prefetch:[{source:'list',urls:[u.href],eagerness:'immediate'}]});D.head.appendChild(k)}
 /* the card that is open now, if it leads to a place */
-function card(){var b=large();if(!b||S){return}[].some.call(b.querySelectorAll('.cmf__card a[href],.isg-mappop-wrap a[href]'),function(a){if(link(a)&&a.getClientRects().length){fetchPage(a);return true}return false})}
+function card(){var b=large();if(!b||S){return}[].some.call(b.querySelectorAll('.cmf__card a[href],.isg-mappop-wrap a[href],a.isg-wgo[href]'),function(a){if(link(a)&&a.getClientRects().length){fetchPage(a);return true}return false})}
 W.addEventListener('pointerover',function(e){clearTimeout(restT);var a=e.pointerType==='mouse'&&e.target.closest&&e.target.closest('a');if(a&&inside(a)&&link(a)){restT=setTimeout(function(){fetchPage(a)},250)}},{capture:true,passive:true});
 W.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&!e.button&&inside(a)){fetchPage(a)}},{capture:true,passive:true});
 
