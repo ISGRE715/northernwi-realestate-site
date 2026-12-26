@@ -11,6 +11,21 @@
   var hide='html body .sp-header .spark-menu--horizontal > li.isg-hdr-out{display:none !important}';
   st.textContent=hide;
   document.head.appendChild(st);
+  /* Hover (Alex 2026-12-26: "Go for it. Looks good"): words turn brand blue and an underline draws in from the left. On Search the
+     underline goes to its options, not the word. On the home page's navy the words stay white (that header's own rule) and the
+     underline is white, because the blue cannot be read there. Source: isg-hdr-hover.css. @R and @S stand for the menu's items */
+  var hv=document.createElement('style');
+  hv.id='isg-hdr-hover-css';
+  hv.textContent=[
+    '@media (hover:hover) and (min-width:992px){ @R > a, @R > .sub-menu a{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:0 2px;background-position:0 calc(100% - 16px);transition:color .2s ease,background-size .28s ease}',
+    '@R > .sub-menu a{width:fit-content;background-origin:content-box;background-position:0 100%}',
+    '@R:not(.menu-item-has-children) > a:hover, @R:not(.menu-item-has-children) > a:focus-visible, @R > .sub-menu a:hover, @R > .sub-menu a:focus-visible{background-size:100% 2px}',
+    '@S:hover > a, @S > a:focus-visible, @R > .sub-menu a:hover, @R > .sub-menu a:focus-visible{color:#283362;background-color:transparent}',
+    '}',
+    '@media (prefers-reduced-motion:reduce){ html body .sp-header .spark-menu--horizontal a{transition:none}',
+    '}'
+  ].join('').split('@R').join('html body .sp-header .spark-menu--horizontal > li').split('@S').join('html body .sp-header--standard .spark-menu--horizontal > li');
+  document.head.appendChild(hv);
   function put(v){
     m=v;
     st.textContent=hide+'@media (min-width:992px){html body .sp-header .isg-hdr-navcol{margin-left:'+v.toFixed(2)+'px !important}}';
