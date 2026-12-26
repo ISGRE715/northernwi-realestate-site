@@ -14,7 +14,7 @@
   var css = D.createElement('style'); css.id = 'isg-lsphone-css';
   css.textContent = '@media (max-width:991px){' + [
     /* the page's side margins are the logo square's own edge */
-    'html body .lofty-listing-page>#lofty-listing-search,html body .lofty-listing-page>#lofty_filter_container,html body .lofty-listing-page>.lofty-result-listing{padding-left:0!important;padding-right:0!important;margin-left:var(--lsp-x)!important;margin-right:var(--lsp-x)!important;width:auto!important;max-width:none!important}',
+    'html body .lofty-listing-page.lofty-listing-page{padding:6px 0 0!important}html body .lofty-listing-page>#lofty-listing-search,html body .lofty-listing-page>#lofty_filter_container,html body .lofty-listing-page>.lofty-result-listing{padding-left:0!important;padding-right:0!important;margin-left:var(--lsp-x)!important;margin-right:var(--lsp-x)!important;width:auto!important;max-width:none!important}',
     'html body .lofty-listing-page #lofty-listing-search .lofty-listing-search{margin:0!important;padding:0!important;width:100%!important}',
     'html body .lofty-listing-page .has-map #lofty-map-container{width:100%!important;margin:0!important;padding:0!important}',
     /* the row of tools: the switch is in the page, School and Draw are the map\'s own, lifted onto the same row */
@@ -25,6 +25,10 @@
     'html.lsp-on body .site-map .school.map-tool,html.lsp-on body .site-map .draw.map-tool{top:-52px!important;bottom:auto!important;right:auto!important;box-sizing:border-box!important;width:var(--lsp-w)!important;height:40px!important;margin:0!important;border:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:5}',
     'html.lsp-on body .site-map .school.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
     'html.lsp-on body .site-map .draw.map-tool{left:calc(var(--lsp-w)*2 + 16px)!important}',
+    /* with a breadcrumb the switch stays in its row (Alex 11-07), so School and Draw share a row of two */
+    'html.lsp-crumb body .lofty-result-listing.has-map{margin-top:52px!important}',
+    'html.lsp-crumb body .site-map .school.map-tool{left:0!important}',
+    'html.lsp-crumb body .site-map .draw.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
     'html.lsp-on body .site-map .school .school-btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
     'html.lsp-on body .site-map .draw .btn-lofty-select{display:flex!important;align-items:center;justify-content:center}',
     /* two buttons on the map, one size, on one edge */
@@ -56,13 +60,13 @@
     var img = [].filter.call(D.querySelectorAll('.sp-header img,.sp-header svg'), function (i) { var r = i.getBoundingClientRect(); return r.width > innerWidth * .8; })[0];
     var x = img ? Math.max(0, img.getBoundingClientRect().left + img.getBoundingClientRect().width / 32) : innerWidth / 32;
     if (x > 60) x = innerWidth / 32;
-    var w = innerWidth - 2 * x, on = !!(map && box && getComputedStyle(box).display !== 'none' && D.querySelector('.isg-stsw-row'));
+    var w = innerWidth - 2 * x, on = !!(map && box && getComputedStyle(box).display !== 'none' && (D.querySelector('.isg-stsw-row') || D.querySelector('.isg-crumb'))), crumb = on && !D.querySelector('.isg-stsw-row');
     R.style.setProperty('--lsp-x', x.toFixed(2) + 'px');
-    R.style.setProperty('--lsp-w', ((w - 16) / 3).toFixed(2) + 'px');
-    R.classList.toggle('lsp-on', on);
-    if (on && lay.w !== innerWidth) {
+    R.style.setProperty('--lsp-w', (crumb ? (w - 8) / 2 : (w - 16) / 3).toFixed(2) + 'px');
+    R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-crumb', crumb);
+    if (on && lay.w !== innerWidth + '|' + crumb) {
       var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
-      lay.w = innerWidth;
+      lay.w = innerWidth + '|' + crumb;
       [box, map, map.querySelector('.map-box')].forEach(function (e) { if (e) ['height', 'max-height', 'min-height'].forEach(function (k) { e.style.setProperty(k, h + 'px', 'important'); }); });
     }
   }
@@ -70,7 +74,7 @@
   /* ---- the street map: the plugin's map is a HERE map; it is given our own tiles ---- */
   var map = null, ours = null, fitted = 0;
   function hook() {
-    var P = window.H && window.H.Map && window.H.Map.prototype; if (!P) return false; if (P.__lsp) return true; P.__lsp = 1;
+    var P = window.H && window.H.Map && window.H.Map.prototype; if (!P) return false; if (P.__lspHook) return true; P.__lspHook = 1;
     ['getZoom', 'getViewPort', 'getViewModel'].forEach(function (k) { var f = P[k]; P[k] = function () { if (map !== this) { map = this; setTimeout(dress, 0); } return f.apply(this, arguments); }; });
     var set = P.setBaseLayer; P.setBaseLayer = function (l) { if (small.matches && ours && l === this.__street) l = ours; return set.call(this, l); };
     return true;
@@ -84,36 +88,57 @@
       getURL: function (c, r, l) { return 'https://api.mapbox.com/styles/v1/' + STYLE + '/tiles/512/' + l + '/' + c + '/' + r + dpr + '?access_token=' + window.ISG_MAP_TOKEN; }
     }));
     map.setBaseLayer(map.__street);
-    map.addEventListener('mapviewchangeend', function () { seat(60); });
+    map.addEventListener('mapviewchangeend', function () { seat(120); }); setTimeout(fit, 0);
+  }
+
+  /* ---- a search for a whole state opens on its homes ---- */
+  function fit() {
+    if (fitted) return; fitted = 1;
+    var q = new URLSearchParams(location.search), c; try { c = JSON.parse(q.get('condition') || '{}'); } catch (e) { return; }
+    var l = c.location || {}, keys = Object.keys(l).filter(function (k) { return l[k] && l[k].length; });
+    if (keys.length !== 1 || keys[0] !== 'state') return;
+    var u = '/wp-admin/admin-ajax.php?action=lofty_idx_api&path=/search/realTimeListings&mobile=true&mapSearch=true&layoutType=map&listingSort=RELEVANCE&listingType=' + (q.get('status') === 'sold' ? 'sold-listing' : 'all-listing') + '&featureListingName=&zoom=10&rect=90,-180,-90,180&condition=' + encodeURIComponent(JSON.stringify(c)) + '&timezone=GMT-0600';
+    fetch(u).then(function (r) { return r.json(); }).then(function (d) {
+      var h = ((d.data || {}).house || []).filter(function (x) { return +x.latitude && +x.longitude; }); if (!h.length || !map) return;
+      var mid = function (k, f) { var v = h.map(function (x) { return +x[k]; }).sort(function (a, b) { return a - b; }); return v[Math.min(v.length - 1, Math.floor(v.length * f))]; };
+      var b = new window.H.geo.Rect(mid('latitude', .98), mid('longitude', .02), mid('latitude', .02), mid('longitude', .98));
+      map.getViewModel().setLookAtData({ bounds: b }); map.setZoom(Math.min(map.getZoom() - .3, 13));
+    }).catch(function () {});
   }
 
   /* ---- a price where it fits, a dot where it does not, a number where homes share a spot ---- */
   var due = 0;
   function seat(ms) { clearTimeout(due); due = setTimeout(group, ms); }
+  function dot(s, yes) { s.__dot = yes; if (s.classList.contains('is-dot') !== yes) s.classList.toggle('is-dot', yes); }
+  function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+  function around(t, r) { return [t.x - r, t.y - r, t.x + r, t.y + r]; }
   function group() {
     if (!small.matches) return;
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
     var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
-      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); s.classList.remove('lsp-many');
-      var r = s.getBoundingClientRect(); return { m: m, s: s, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
-    }).filter(function (t) { return t.w; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
+    });
+    all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
+    all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
     var lead = [];
     all.forEach(function (t) { var l = lead.filter(function (u) { return Math.hypot(u.x - t.x, u.y - t.y) < 13; })[0]; if (l) l.all.push(t); else { t.all = [t]; lead.push(t); } });
     for (var again = true; again;) {
       again = false;
       out: for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
         var a = lead[i], b = lead[j], big = (a.all.length > 1) + (b.all.length > 1);
-        if (Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 28 : big ? 22 : 13)) { a.all = a.all.concat(b.all); lead.splice(j, 1); again = true; break out; }
+        if (Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 30 : big ? 24 : 15)) { a.all = a.all.concat(b.all); lead.splice(j, 1); again = true; break out; }
       }
     }
+    /* numbers and lone homes keep their own spot; a price shows only where it touches none of them */
+    var set = [];
+    lead.forEach(function (t) { t.d = around(t, t.all.length > 1 ? 14 : 8); });
     lead.forEach(function (t) {
       if (t.all.length > 1) {
-        t.s.classList.remove('is-dot'); t.s.classList.add('lsp-many'); t.s.setAttribute('data-n', t.all.length); t.m.classList.add('lsp-lead'); t.m.__in = t.all.map(function (u) { return u.m; });
-        t.all.slice(1).forEach(function (u) { u.m.classList.add('lsp-under'); });
-      } else if (!t.s.classList.contains('is-dot')) {
-        /* a price the map's edge would cut is a dot */
-        if (t.x - t.w / 2 < frame.left + 2 || t.x + t.w / 2 > frame.right - 2) t.s.classList.add('is-dot');
+        t.s.classList.add('lsp-many'); dot(t.s, false); t.s.setAttribute('data-n', t.all.length); t.m.classList.add('lsp-lead'); t.m.__in = t.all.map(function (u) { return u.m; });
+        t.all.slice(1).forEach(function (u) { dot(u.s, true); u.m.classList.add('lsp-under'); }); return;
       }
+      var no = t.r[0] < frame.left + 2 || t.r[2] > frame.right - 2 || lead.some(function (u) { return u !== t && hit(t.r, u.d); }) || set.some(function (q) { return hit(t.r, q); });
+      dot(t.s, no); if (!no) set.push(t.r);
     });
   }
   /* a tap on a number moves in on its homes */
@@ -128,8 +153,10 @@
   /* ---- start ---- */
   function tick() { hook(); lay(); }
   tick(); var n = 0, t = setInterval(function () { tick(); if (++n > 60) clearInterval(t); }, 250);
-  window.addEventListener('resize', function () { if (lay.w !== innerWidth) lay(); });
+  window.addEventListener('resize', lay);
   new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom') || n.querySelector('.marker-house')); }); })) seat(350); lay(); }).observe(D.body, { childList: true, subtree: true });
+  /* the shared map file also picks dots; the pick made here stands */
+  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   seat(400);
   window.__lsp = { group: group, lay: lay, map: function () { return map; } };
 })();
