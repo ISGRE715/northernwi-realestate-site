@@ -224,10 +224,10 @@ function isgAreaMap(hm, d, back) {
   function way(p) { return { type: 'Feature', geometry: p.route.geometry, properties: {} }; }
   function set(id, f) { map.getSource(id).setData({ type: 'FeatureCollection', features: f }); }
   /* the picked place's dot is amber like its route, the others stay blue (Alex 2026-12-25: "make the selected destination point amber as well. all others remain blue") */
-  function dots(on) { set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, on: p === on, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); })); }
+  function dotsOn(on) { set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, on: p === on, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); })); }
   function pick(p) {
     shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); });
-    if (!map) return; dots(p); if (!p.route) return; set('isg-area-way', [way(p)]); frame([p]);
+    if (!map) return; dotsOn(p); if (!p.route) return; set('isg-area-way', [way(p)]); frame([p]);
   }
   var seen = [];
   function frame(L) {
@@ -238,7 +238,7 @@ function isgAreaMap(hm, d, back) {
   function paint(still) {
     if (!map) return;
     set('isg-area-way', shown.filter(function (p) { return wide && p.route && (now === 0 || p.far); }).map(way));
-    dots();
+    dotsOn();
     /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
     var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
     if (!still && shown.length) { frame(near.length ? near : shown); if (wide ? d.drawn : drawn) { map.once('idle', wide ? d.drawn : drawn); map.triggerRepaint(); } }
