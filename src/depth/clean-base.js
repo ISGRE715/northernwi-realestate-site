@@ -71,7 +71,6 @@ function isgCleanBase(svg, map, lakes) {
     if (old.length) {
       old[0].setAttribute('d', map.st.map(function (s) { return s[1]; }).join(''));
       old.slice(1).forEach(function (e) { e.parentNode.removeChild(e); });
-      svg.__isgFlow = old[0];
     }
   }
   /* the page's own lakes, in their true outline */

@@ -61,15 +61,8 @@ function isgLakeHomes(svg, map, wtm) {
     function near(a, b, p) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); }
     function clash(p, q) { return hit(p.r, q.r, 4) || over(q.a, q.e, p.r) || over(p.a, p.e, q.r) || meet(p.a, p.e, q.a, q.e); }
     /* every place a price could stand, the best few in each direction */
-    /* a home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below"): its card
-       stands over its point, so its price goes straight under the point, before every other price */
-    var pick = shown && seen.filter(function (s) { return s.h === me.picked; })[0];
-    if (pick) {
-      var pw = Math.round(pick.h.text.length * size * .6 + 13), py = pick.a[1] + 9;
-      pick.at = { h: pick.h, a: pick.a, e: [pick.a[0], py], r: [pick.a[0] - pw / 2, py, pick.a[0] + pw / 2, py + tall], w: pw, t: tall, size: size, close: o.close, score: 0 }; pick.fix = true;
-    }
     /* on the large map a price that still stands well keeps its place */
-    (o.stay || []).forEach(function (q) { seen.forEach(function (s) { if (s.h === q.h && !s.fix && !(pick && clash(q, pick.at))) { s.at = q; s.fix = true; } }); });
+    (o.stay || []).forEach(function (q) { seen.forEach(function (s) { if (s.h === q.h) { s.at = q; s.fix = true; } }); });
     seen.forEach(function (s) {
       if (s.fix) return;
       var w = Math.round(s.h.text.length * size * .6 + 13);
@@ -119,36 +112,24 @@ function isgLakeHomes(svg, map, wtm) {
   };
 
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
-  /* a card too tall for the room it has gets a shorter photo */
-  function trim(c, room) { var p = c.querySelector('.isg-mc__photo'), over = c.offsetHeight - room; if (p && over > 0) p.style.setProperty('height', Math.max(36, p.offsetHeight - over) + 'px', 'important'); }
-  /* how tall this home's card will stand, in at most this much room */
-  me.tall = function (l, room) {
-    var h = me.list.filter(function (q) { return q.all.some(function (o) { return o.id === l.id; }); })[0]; if (!h || !window.ISG || !ISG.popCard) return 0;
-    var c = el('div', 'isg-whc is-touch isg-fading', document.body), n; c.style.visibility = 'hidden'; c.style.left = c.style.top = 0; c.innerHTML = ISG.popCard(h.all); trim(c, room); n = c.offsetHeight; c.remove(); return n;
-  };
   function shut() { clearTimeout(off); if (card) { card.remove(); card = null; } [].forEach.call(layer ? layer.querySelectorAll('.is-on') : [], function (a) { a.classList.remove('is-on'); }); }
   me.shut = shut;
-  /* spot: the home was picked in the list, { x, y, room }: x is the middle of the clear part of the map, y where the home's point stands on the screen, room how tall the card may be; the card goes centered at x, over the point */
-  function open(a, s, touch, spot) {
+  function open(a, s, touch) {
     if (!window.ISG || !ISG.popCard) return;
     shut(); a.classList.add('is-on');
     /* on a phone the large map covers the whole screen (lake-big.js), and the card lies over it (Alex 2026-12-25: "no card comes up"; it opened behind the map) */
     var full = a.closest('.isg-lbfs');
     card = el('div', 'isg-whc' + (touch ? ' is-touch' : '') + (full ? ' is-over' : ''), document.body); card.innerHTML = ISG.popCard(s.h.all);
-    if (spot) trim(card, spot.room);
     var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), low = me.floor && shown ? me.floor() : innerHeight, top = full ? layer.getBoundingClientRect().top : head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
     var x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)), up = b.top - h - 10, down = b.bottom + 10;
     var y = up >= top + 4 ? up : down + h <= low - 4 ? down : null;
     /* no room above or below: beside the price */
     if (y === null) { y = Math.max(top + 4, Math.min(low - h - 4, b.top + b.height / 2 - h / 2)); x = b.left > w + 18 ? b.left - w - 10 : Math.min(document.documentElement.clientWidth - w - 8, b.right + 10); }
-    if (spot) { x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, spot.x - w / 2)); y = Math.min(spot.y, b.top) - me.gap - h; }
     card.style.left = x + scrollX + 'px'; card.style.top = y + scrollY + 'px';
     card.addEventListener('mouseenter', function () { clearTimeout(off); }); card.addEventListener('mouseleave', shut);
   }
   /* a home picked in the list: its card opens at its price */
-  me.show = function (l, room, mid) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (!s) return;
-    var m = svg.getScreenCTM(), y = s.h.p[1] * m.d + m.f; open(s.el, s, true, { x: mid === undefined ? s.h.p[0] * m.a + m.e : mid, y: y, room: room || 1e4 }); };
-  me.gap = 12;
+  me.show = function (l) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (s) open(s.el, s, true); };
   /* soft: on the large map a price that has not moved is left as it is, the others fade in and out where they stand */
   var out = [], drawn = [];
   me.draw = function (soft) {
@@ -181,7 +162,7 @@ function isgLakeHomes(svg, map, wtm) {
       a.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { clearTimeout(off); off = setTimeout(shut, 300); } });
       a.addEventListener('focus', function () { if (!tap) open(a, s); });
       /* a finger sees the card first, and the card opens the listing */
-      a.addEventListener('click', function (e) { if (tap || s.h.all.length > 1) { e.preventDefault(); if (!(tap && me.press && me.press(s.h.l))) open(a, s, true); } });
+      a.addEventListener('click', function (e) { if (tap || s.h.all.length > 1) { e.preventDefault(); open(a, s, true); } });
       var q = { h: s.h, key: key, g: g, el: a, s: s }; fresh.push(q); if (soft) fade(q, true);
     });
     left.forEach(function (q) { q.el.style.pointerEvents = 'none'; if (q.el.classList.contains('is-on')) shut(); out.push(Object.assign({}, q.s, { g: q.g, el: q.el })); fade(out[out.length - 1], false); });
@@ -225,38 +206,7 @@ function isgLakeArea(svg, map, wtm) {
   var name = (document.querySelector('h1.cb-title') || {}).textContent || map.mb[0][0];
   svg.__isgArea = isgMapSwitch({ hm: hm, row: hm.closest('.cbl__row'), tabs: tabs, on: on, face: svg.parentNode, large: function () { return svg.__isgLarge; }, ground: '#eee', title: name.trim(),
     /* a phone: the Area Map is always full screen, inside the lake map's own (lake-big.js) */
-    full: function () { return !!svg.__isgLarge && svg.__isgLarge.area(); }, page: function () { return !!svg.__isgLarge && svg.__isgLarge.grow(); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1], water: water() } });
-  /* what the Area Map needs to know of the lake itself: how far it reaches, so it is never cut by the frame, and for a very large one its true shape and its neighbors',
-     since the background map's own water is a rough, angular outline from that far out (Alex 2026-12-25, on the Chippewa Flowage) */
-  function water() {
-    function far(p) { var q = unwtm(map.pj[0] + p[0] / map.pj[2], map.pj[1] - p[1] / map.pj[2]); return [+q[1].toFixed(5), +q[0].toFixed(5)]; }
-    var all = [].concat.apply([], map.mb.map(function (m) { return [].concat.apply([], isgRings(m[3])); })), x = all.map(function (p) { return p[0]; }), y = all.map(function (p) { return p[1]; });
-    var a = far([Math.min.apply(0, x), Math.max.apply(0, y)]), b = far([Math.max.apply(0, x), Math.min.apply(0, y)]);
-    return { box: [a, b], names: map.mb.map(function (m) { return m[0]; }), shape: function () {
-      var w = svg.__isgWater; if (!w) return null;
-      function shut(r) { var o = r.map(far); o.push(o[0]); return o; }
-      /* from this far out a pond or an island is a speck: small ponds are marked 's' and wait for a closer view, islands under .08 sq km (two pixels) are left out */
-      function km(r) { return isgSize(r) / 2e6 / map.pj[2] / map.pj[2]; }
-      function fill(own) { return function (rs) {
-        var gs = isgNest(rs).map(function (g) { return g.filter(function (r, i) { return !i || km(r) > .08; }); }), all = gs.reduce(function (n, g) { return n + km(g[0]); }, 0);
-        return { type: 'Feature', properties: { k: own || all > .4 ? 'w' : 's' }, geometry: { type: 'MultiPolygon', coordinates: gs.map(function (g) { return g.map(shut); }) } };
-      }; }
-      var W = w.size[0], H = w.size[1];
-      return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { k: 'g' }, geometry: { type: 'Polygon', coordinates: [shut([[0, 0], [W, 0], [W, H], [0, H]])] } }]
-        .concat(w.others.map(fill(false)), w.lakes.map(fill(true)), { type: 'Feature', properties: { k: 'r' }, geometry: { type: 'MultiLineString', coordinates: [].concat.apply([], w.rivers).map(function (r) { return r.map(far); }) } }) };
-    } };
-  }
-}
-/* rings to polygons: a ring inside an odd number of others is a hole (an island) in the smallest of them */
-function isgSize(r) { for (var i = 0, a = 0; i < r.length; i++) { var u = r[i], v = r[(i + 1) % r.length]; a += u[0] * v[1] - v[0] * u[1]; } return Math.abs(a); }
-function isgNest(rs) {
-  function within(p, r) { for (var i = 0, j = r.length - 1, c = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
-  var l = rs.filter(function (r) { return r.length > 2; }).map(function (r) { return { r: r, n: isgSize(r) }; }).sort(function (a, b) { return b.n - a.n; }), out = [];
-  l.forEach(function (q, i) {
-    var over = l.slice(0, i).filter(function (o) { return within(q.r[0], o.r); });
-    if (over.length % 2) { var home = over[over.length - 1]; if (home.g) home.g.push(q.r); } else out.push(q.g = [q.r]);
-  });
-  return out;
+    full: function () { return !!svg.__isgLarge && svg.__isgLarge.area(); }, page: function () { return !!svg.__isgLarge && svg.__isgLarge.grow(); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] } });
 }
 function isgRings(d) {
   return d.split('M').slice(1).map(function (t) {
