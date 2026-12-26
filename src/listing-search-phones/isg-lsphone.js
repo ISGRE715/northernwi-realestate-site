@@ -110,7 +110,8 @@
   }
 
   /* ---- property type: our menu presses the same boxes the Filters drawer has, so the two always agree ---- */
-  var TYPES = ['Any', 'Single Family Home', 'Multi-Family', 'Condo', 'Townhouse', 'Mobile Home', 'Vacant Land', 'Commercial'], SHORT = { 'Single Family Home': 'Single Family', 'Vacant Land': 'Land' };
+  /* no Townhouse: none for sale and four sold in four years on 2026-12-26; it stays in Filters */
+  var TYPES = ['Any', 'Single Family Home', 'Multi-Family', 'Condo', 'Mobile Home', 'Vacant Land', 'Commercial'], SHORT = { 'Single Family Home': 'Single Family', 'Vacant Land': 'Land' };
   function drawerBox(name) { return [].filter.call(D.querySelectorAll('.lofty-drawer .lofty-condition-label-input'), function (e) { var l = e.querySelector('.lofty-condition-label'); return l && l.textContent.trim() === name; })[0]; }
   function cond() { try { return JSON.parse(new URLSearchParams(location.search).get('condition') || '{}'); } catch (e) { return {}; } }
   function typeBox() { return drawerBox('Property Type'); }
