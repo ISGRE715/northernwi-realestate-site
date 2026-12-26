@@ -40,31 +40,15 @@ function isgLakeBig(svg, o) {
     o.homes.floor = function () { var q = lists && lists.el.getBoundingClientRect(); return q && (phone || lists.high()) ? q.top - (phone ? lists.high() : 0) : innerHeight; };
     o.homes.changed = function () { if (!open || moving) return; o.shut(); large = null; laid = counted = null; o.drop(); asked = null; clearTimeout(rest); rest = setTimeout(stir, 30); };
   }
-  /* the part of the large map nothing lies over, on the screen: above the open list on a phone, beside it on a computer */
-  function clear4() {
-    var b = box.getBoundingClientRect(), q = lists && lists.el.getBoundingClientRect(), side = !phone && lists && lists.open() && b.right - q.right > 340;
-    return { l: side ? q.right : b.left, r: b.right, t: Math.max(0, b.top), b: Math.min(phone && lists ? o.homes.floor() : b.bottom, innerHeight), x: b.left, y: b.top };
-  }
-  /* A home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below. Same for all listings.
-     Move the map to fit"): the map goes to it, close enough for its price to stand; card, point and price together stand in the middle of the clear part.
-     Near the map's side edge the map stops at its edge instead of showing empty ground: the card stays centered and the point falls to one side under it (Alex 2026-12-25:
-     "all of the point to fall on either side of it so long as the card is centered"). stay: a price pressed on the map, which keeps the zoom it was pressed at */
-  function find(l, stay) {
+  /* a home picked in the list: the map goes to it, close enough for its price to stand, with room over it for its card */
+  function find(l) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
-    o.shut(); o.homes.picked = h;
-    var w = stay ? (goal || cur)[2] : Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), c = clear4(), under = 34, room = c.b - c.t - under - o.homes.gap - 12, tall = o.homes.tall(l, room);
-    var y = c.t + Math.max(6, (c.b - c.t - tall - o.homes.gap - under) / 2) + tall + o.homes.gap;
-    /* the view's left side: the point centered, then no ground past the map's sides in the clear part, then the point and its price whole on the screen */
-    var L = (c.l - c.x) / k, R = (c.r - c.x) / k, side = 40 / k, x = Math.max(full[0] - L, Math.min(full[0] + full[2] - R, h.p[0] - (L + R) / 2));
-    x = Math.max(h.p[0] - R + side, Math.min(h.p[0] - L - side, x));
-    to([x, h.p[1] - (y - c.y) / k, w, 0], true);
-    /* the price of a home picked where the map already stands moves under its point too */
-    if (goal && same(goal, laid)) { laid = null; }
+    o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), low = full.h - (phone ? lists.high() : 0), free = Math.max(low * .82, Math.min(low - 14, 345)) / k;
+    to([h.p[0] - w / 2, h.p[1] - free, w, 0]);
     /* a slow phone may need longer for the way there: the card waits for the map to stand, then up to 3.6 s for the prices */
-    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l, room, (c.l + c.r) / 2); })(60);
+    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l); })(60);
   }
   find.n = 0;
-  if (o.homes) o.homes.press = function (l) { if (!open || moving || !lists) return false; lists.light(l, true); find(l, true); return true; };
   /* THE AREA MAP ON A PHONE is always full screen: pressed on the page it opens there at once, and pressed on the full screen lake map it takes that map's place under the same
      bar (Alex 2026-12-25: "There should be no non-full screen area map on mobile", "I don't want it to take me out of full screen. I just want it to go straight into the other full
      screen version so make sure we have transitions"). The open map fades to plain gray, the other fades in: the times of map-switch.js. One press of the phone's back closes it all */
@@ -79,7 +63,7 @@ function isgLakeBig(svg, o) {
   }
   function toLake() {
     if (face !== 'area' || !ground) return;
-    var t = ++flip, from = Date.now(); face = 'lake'; bar.mark('lake'); bar.moved(!resting(cur)); if (lists) lists.el.inert = false; svg.__isgArea.area.hide(calm() ? 0 : FADE); stir();
+    var t = ++flip, from = Date.now(); face = 'lake'; bar.mark('lake'); bar.moved(cur[2] / full[2] < .995); if (lists) lists.el.inert = false; svg.__isgArea.area.hide(calm() ? 0 : FADE); stir();
     /* the lake map's names are worked out behind the gray, so it comes in whole */
     (function look() {
       if (t !== flip || !layer) return;
@@ -138,28 +122,23 @@ function isgLakeBig(svg, o) {
       else { t.style.fontSize = ''; t.style.strokeWidth = ''; if (s === z) t.__isgb = null; }
     });
   }
-  /* loose: a home at the map's edge may bring the view past it. From there a drag or a zoom never jumps: the view may stay as far out as it is, less as it widens, and only comes back */
-  function clamp(v, loose) {
-    var w = Math.max(full[2] / 8, Math.min(full[2], v[2])), h = w * full[3] / full[2]; if (loose) return [v[0], v[1], w, h];
-    var by = Math.max(0, Math.min(1, (full[2] - w) / Math.max(1e-6, full[2] - cur[2])));
-    function keep(i, size) { var a = full[i], z = full[i] + full[i + 2], under = Math.max(0, a - cur[i]) * by, over = Math.max(0, cur[i] + cur[i + 2] - z) * by; return Math.max(a - under, Math.min(z + over - size, v[i])); }
-    return [keep(0, w), keep(1, h), w, h];
+  function clamp(v) {
+    var w = Math.max(full[2] / 8, Math.min(full[2], v[2])), h = w * full[3] / full[2];
+    return [Math.max(full[0], Math.min(full[0] + full[2] - w, v[0])), Math.max(full[1], Math.min(full[1] + full[3] - h, v[1])), w, h];
   }
   function show(v) {
     write(v); var z = v[2] / full[2]; sizes(z);
-    var off = !resting(v); box.classList.toggle('is-in', off); if (phone && bar) bar.moved(off); minus.disabled = z > .995; plus.disabled = z < .126;
+    box.classList.toggle('is-in', z < .995); if (phone && bar) bar.moved(z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
     if (!moving) { svg.__isgHold = true; stir(); }
   }
   /* While the map moves, the names for where it is going are already being worked out, one view after another; each set fades in as soon as it is ready.
      asked: the view being worked out, laid: the one the names on show were made for, counted: the one the depth numbers were */
   var rest = 0, riding = [], asked = null, laid = null, counted = null;
   function same(a, b) { return !!a && !!b && Math.abs(a[2] - b[2]) + Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < full[2] * .0008; }
-  /* the resting view: all of the map, where it belongs. A price pressed at that zoom moves the map off it, without coming closer */
-  function resting(v) { return v[2] > full[2] * .995 && Math.abs(v[0] - full[0]) + Math.abs(v[1] - full[1]) < full[2] * .01; }
   function stir() {
     if (!open || moving || asked || face === 'area') return;
     clearTimeout(rest);
-    var want = (goal || cur).slice(0, 4), whole = resting(want);
+    var want = (goal || cur).slice(0, 4), whole = want[2] > full[2] * .995;
     if (same(want, laid)) {
       if (goal || same(cur, counted)) return;
       /* at rest */
@@ -177,21 +156,10 @@ function isgLakeBig(svg, o) {
   function glide() {
     raf = 0; if (!open || moving || !goal) return;
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
-    if (trip && !calm()) {
-      var t = Math.min(1, (performance.now() - trip.on) / 600); if (t >= 1) { trip = null; show(goal); goal = null; stir(); return; }
-      show(between(trip.from, goal, t)); raf = requestAnimationFrame(glide); return;
-    }
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
     if (near || calm()) { goal = null; stir(); } else raf = requestAnimationFrame(glide);
   }
-  function to(v, loose) { goal = clamp(v, loose); trip = loose ? { from: cur.slice(0, 4), on: performance.now() } : null; if (!raf) raf = requestAnimationFrame(glide); }
-  /* the way to a home picked in the list: one even zoom and move together, slow at both ends, in the town map's time */
-  var trip = null;
-  function between(a, b, t) {
-    var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, w = a[2] * Math.pow(b[2] / a[2], e), h = w * full[3] / full[2], u = Math.abs(a[2] / b[2] - 1) < .02 ? e : (w - a[2]) / (b[2] - a[2]);
-    function mid(i) { var p = a[i] + a[i + 2] / 2, q = b[i] + b[i + 2] / 2; return p + (q - p) * u; }
-    return [mid(0) - w / 2, mid(1) - h / 2, w, h];
-  }
+  function to(v) { goal = clamp(v); if (!raf) raf = requestAnimationFrame(glide); }
   /* by: how many times closer; fx, fy: the spot that stays put, as a share of the frame */
   function zoom(by, fx, fy) {
     var v = goal || cur, w = Math.max(full[2] / 8, Math.min(full[2], v[2] / by)), h = w * full[3] / full[2];
@@ -324,7 +292,7 @@ function isgLakeBig(svg, o) {
     }, FADE);
   }
   /* the large map stands: it can be used at once, while the places for its names are worked out */
-  function stand() { if (o.homes) { o.homes.picked = null; o.homes.wide(true); } o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
+  function stand() { if (o.homes) o.homes.wide(true); o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
   function grow() {
     if (open || moving || leaving || busy) return;
     if (!wide.matches && !window.isgMapBar) { isgBarFile(); if (!grow.wait) { grow.wait = setInterval(function () { if (window.isgMapBar || wide.matches) { clearInterval(grow.wait); grow.wait = 0; var f = grow.next || grow; grow.next = null; f(); } }, 60); setTimeout(function () { clearInterval(grow.wait); grow.wait = 0; }, 6000); } return; }
