@@ -5,8 +5,6 @@
 It leans on these names; keep them, or change them here too: `.cmf.is-on`, `.isg-lbfs`, `.isg-wmap.is-big`, `.isg-lbgo`, `.isg-mgo`, `.isg-cmhost`, `.isg-cmap`, `.cmf__card .cmf__ch`,
 `history.state.isgMap`, `html.isg-ready`, `html.isg-area-hold`, the `<svg>` inside the `isg-wait` block (its `ISG_WAIT` exists on lake pages only), `ISG.water.__rows`, `ISG.water.__map`.
 
-Left out: `/wi/lake-superior/`, whose map is its own thing.
-
 `test/` runs off the site with made-up homes (never shown to anyone): `job.sh name width height from to` presses a link in the large map, films it, then Back, Forward and X; `n4.js` is X while
 loading, X on arrival, reload, a plain visit and a page with no map; `w2.js` prints when a town's map opens. They expect the town map bench files beside them (`src/town-map-fs/bench`).
 
@@ -25,3 +23,5 @@ Also leaned on: `isg-pf`/`isg-pfo` (the page's hold until its text is fitted), t
 
 ## The map of Wisconsin is not part of it
 Alex, 2026-12-25 6:18 PM CT: "pages clicked from /wi/ should not open as maps." So `.isg-wi.is-fs` is not in LARGE, and a page opened from /wi/ opens as a page. Lake Superior's phone map (`.sfs`) is in, both ways.
+
+One way in: the home page's MAP button (`a.isg-hx__map`, `/wi/#map`) opens /wi/ already in its full screen map, on phones and tablets only (Alex, 2026-12-25 6:29 PM CT). It taps the middle of the map for the visitor once the "Featured Areas" are gone, so it leans on `svg.__isgdrv`, `ISG.wiCrop`, `isgMapBar`, `.isg-wi-fa`, `is-faoff` and `.isg-wi.is-fs`. Close shows the /wi/ page; the phone's Back goes to the home page. Every other link to /wi/ opens the page. Test: `test/wih.js`.

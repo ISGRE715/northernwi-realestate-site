@@ -57,13 +57,16 @@ function place(p){var a=parts(p);return a[0]==='wi'&&(a.length===2||a.length===3
 function phone(){return !(W.innerWidth>=992&&!W.matchMedia('(hover: none)').matches)}
 /* Lake Superior's map opens large on phones only */
 function sup(p){return parts(p).join('/')==='wi/lake-superior'}
+/* The map of Wisconsin is no part of map to map (Alex 2026-12-25: "pages clicked from /wi/ should not open as maps"), with one way in: the home page's map button
+   opens it large, on the screens where it has a large map ("go straight to the /wi/ fullscreen map"). That button alone links to /wi/#map */
+function pocket(){return W.matchMedia('(hover: none) and (max-width:1099px)').matches}
 function has(p){return sup(p)?phone():place(p)}
 /* the maps a page has to switch between, as its bar names them; a town has one */
 function maps(p){var a=parts(p),s=a[a.length-1];return /-[0-9]{6,}$|(chain|lakes)$/.test(s)?['Lake map','Area map']:a.length===3?['Community Map','Area Map']:/-county$/.test(s)?['Area','Listings']:null}
 function plain(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')}
 /* the next place's name: the words on the card or link when they are the page's own name, else made from its address */
 function title(p){
-  if(sup(p)){return 'Lake Superior'}
+  if(sup(p)){return 'Lake Superior'}if(p==='/wi/'){return 'Northern Wisconsin'}
   var a=parts(p),slug=a[a.length-1],lake=/-[0-9]{6,}$/.test(slug),bare=slug.replace(/-[0-9]{6,}$/,''),n='';
   word.split('|').forEach(function(w){w=w.replace(/^View /,'').replace(/ [(].*$/,'').replace(/, WI$/,'').trim();if(!n&&w&&plain(w)===plain(bare)){n=w}});
   if(!n){n=bare.split('-').map(function(w){return /^(of|the|and)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
@@ -136,9 +139,9 @@ function still0(sel){
       var g=D.createRange();g.selectNodeContents(t);var b=g.getBoundingClientRect();
       at({left:b.left,top:b.top,width:b.width+4,height:b.height},'font:'+c.font+';line-height:'+b.height+'px;letter-spacing:'+c.letterSpacing+';text-transform:'+c.textTransform+';color:'+c.color,t.nodeValue.trim().split('&').join('&amp;').split('<').join('&lt;'))})});
   return out}
-function leave(p){
-  var b=large();if(going||!b||!has(p)||p===location.pathname){return}
-  var o={p:p,n:title(p),t:Date.now(),r:rect(b)};
+function leave(p,home){
+  var b=large();if(going||!home&&(!b||!has(p))||p===location.pathname){return}
+  var o={p:p,n:title(p),t:Date.now(),r:home?null:rect(b)};
   var was=o.r&&!b.classList.contains('cmf'),g=o.r&&geo(b),hd=null;
   if(o.r){
     hd=was?read('Head'):null;if(!hd||hd[0]!==W.innerWidth){hd=[W.innerWidth,0,'']}
@@ -175,6 +178,8 @@ else{
     var u=new URL(h,location.href);if(u.origin===location.origin){leave(u.pathname)}});
   /* a map that sends the page on by itself: no frame here, but the next page opens large */
   W.addEventListener('pagehide',function(){if(!going&&lastIn&&Date.now()-lastIn<6000&&large()){try{sessionStorage.setItem(KEY,JSON.stringify({p:'',n:'',t:Date.now(),r:rect(large())}))}catch(e){}}})}
+W.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.isg-hx__map');
+  if(a&&a.getAttribute('href')==='/wi/#map'&&pocket()&&!e.defaultPrevented&&!e.button&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){leave('/wi/',true)}});
 /* the visitor came back and the browser kept the page as it was: its map is still open */
 W.addEventListener('pageshow',function(e){if(e.persisted){back();lastIn=0}});
 
@@ -196,8 +201,10 @@ var came=null,nav=(W.performance&&performance.getEntriesByType&&performance.getE
 try{came=JSON.parse(sessionStorage.getItem(KEY)||'null');sessionStorage.removeItem(KEY)}catch(e){}
 if(came&&(nav!=='navigate'||came.p&&came.p!==me||Date.now()-came.t>30000)){came=null}
 if(!came&&nav==='back_forward'&&history.state&&history.state.isgAgain){came={n:'',t:0,r:phone()?null:undefined}}
+var wis=me==='/wi/'&&location.hash==='#map'&&nav==='navigate'&&pocket();if(wis){came={n:'',t:0,r:null}}
 W.__isgMapGo={leave:leave,came:!!came};
-if(!came||!has(me)||!came.r!==phone()&&came.r!==undefined){return}
+function shown(){return large()||wis&&D.querySelector('.isg-wi.is-fs')}
+if(!came||!wis&&!has(me)||!came.r!==phone()&&came.r!==undefined){return}
 came.p=me;came.n=came.n||title(me);if(came.r===undefined){var g0=geo();came.r=lakes(me)&&tall(g0);if(came.r){came.hi=1}else{came.r=low(g0)}}
 var A=frame(came),t0=Date.now(),done=false,quick=false,desk=!!came.r,mm=W.matchMedia,ps=history.pushState,hb=history.back;
 var head=null;
@@ -209,7 +216,7 @@ H.classList.add('isg-mgin');W.addEventListener('keydown',function(){H.classList.
 /* The maps add a step to the history as they open, so that Back closes them. Here the page itself is that step: Back goes to the map before. Only while this
    file opens the map; and their own way out, history.back(), stays on the page */
 history.pushState=function(s){if(!done&&s&&s.isgMap){if(!(history.state&&history.state.isgMap)){history.replaceState(Object.assign({},history.state,{isgIn:1}),'')}return}return ps.apply(history,arguments)};
-history.back=function(){if(history.state&&history.state.isgIn&&!history.state.isgMap&&large()){history.replaceState(null,'');return}return hb.apply(history,arguments)};
+history.back=function(){if(history.state&&history.state.isgIn&&!history.state.isgMap&&shown()){history.replaceState(null,'');if(wis){W.dispatchEvent(new PopStateEvent('popstate',{state:null}))}return}return hb.apply(history,arguments)};
 /* opened behind the frame, so with none of its own motion */
 W.matchMedia=function(q){return quick&&String(q).indexOf('reduced-motion')>0?{matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}}:mm.call(W,q)};
 function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history.pushState=ps;if(desk){
@@ -219,7 +226,7 @@ function over(){done=true;setTimeout(mark,0);quick=false;W.matchMedia=mm;history
   if(out&&!came.hi&&hp&&!calm()){H.classList.remove('isg-mgdesk');hp.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease'})}setTimeout(function(){H.classList.remove('isg-mgdesk')},700)}}
 function off(ms){over();var a=A;A=null;if(!a){return}a.e.style.pointerEvents='none';if(calm()||!ms){a.e.remove();return}
   a.e.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease',fill:'both'});setTimeout(function(){a.e.remove()},ms+20)}
-A.x.addEventListener('click',function(){var b=large();off(b?0:300);if(b){var x=D.querySelector('.isg-mbar .is-close,.isg-lbx');if(x){x.click()}}});
+A.x.addEventListener('click',function(){var b=shown();off(b?0:300);if(b){var x=D.querySelector('.isg-mbar .is-close,.isg-lbx');if(x){x.click()}}});
 /* A town's map opens large on the view it has on the page, with the lists it has by then. So it opens once the page is done with it: its homes and lakes are in, the
    view is wide enough for the lakes, and it has stood still for a moment.
    The page starts this map late on purpose, since most visitors read first. Here the map is what they came for: it starts as soon as the page knows its place, and
@@ -254,7 +261,12 @@ function townMap(){
     /* its style is in; the tiles are not waited for, since the large map asks for its own and drawn() waits for those */
     var y=m.getStyle();return !!(y&&y.layers)&&n-stillAt>120&&(wide||(rowsAt?n-rowsAt>1200:n-pinsAt>3000))}catch(x){return true}}
 /* the press that opens each kind */
+var wisAt=0;
 function open(){
+  /* the map of Wisconsin: once its page has put its featured areas away, half a second after it is ready */
+  if(wis){var v=D.querySelector('.isg-wi:not(.is-home) svg.isg-wi__svg'),k=v&&v.closest('.isg-wi');wisAt=wisAt||Date.now();
+    if(v&&v.__isgdrv&&W.ISG.wiCrop&&W.isgMapBar&&W.PointerEvent&&Date.now()-wisAt>(k.querySelector('.isg-wi-fa')&&!k.classList.contains('is-faoff')?2500:500)){var u=v.getBoundingClientRect();
+      v.dispatchEvent(new PointerEvent('click',{bubbles:true,cancelable:true,pointerType:'touch',clientX:u.left+u.width/2,clientY:u.top+u.height/2}))}return}
   /* Lake Superior's asks for a finger's press on the map itself */
   if(sup(me)){var G=W.ISG&&W.ISG.water||{},q=G.__gml&&G.__gmm&&G.__gmm.isStyleLoaded()&&D.querySelector('.isg-gmb__map');
     if(q&&W.PointerEvent&&W.isgMapBar){var z=q.getBoundingClientRect();['pointerdown','click'].forEach(function(k){q.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,pointerType:'touch',clientX:z.left+z.width/2,clientY:z.top+z.height/2}))})}return}
@@ -280,11 +292,11 @@ function drawn(b){
 var seen=0,loaded=0;
 (function look(){
   if(done){return}
-  var b=large(),n=Date.now();
+  var b=shown(),n=Date.now();
   if(b){quick=false;seen=seen||n;if(n-seen>(b.classList.contains('cmf')?120:320)&&(desk||!H.classList.contains('isg-pf')&&!H.classList.contains('isg-pfo'))&&drawn(b)||n-seen>9000){return reveal(b)}setTimeout(look,40);return}
   if(D.readyState==='complete'){loaded=loaded||n}
   /* no map came: the page is shown as it is */
-  if(n-t0>40000||loaded&&n-loaded>(D.querySelector('.isg-mgo,.isg-lbgo,.isg-cmap,.tmf-map,.isg-lkv,.isg-gmb__map')?15000:2500)){off(300);return}
+  if(n-t0>40000||loaded&&n-loaded>(D.querySelector('.isg-mgo,.isg-lbgo,.isg-cmap,.tmf-map,.isg-lkv,.isg-gmb__map,.isg-wi__svg')?15000:2500)){off(300);return}
   begin();
   if(still()){quick=true;try{open()}catch(e){}setTimeout(function(){quick=false},60);setTimeout(look,60);return}
   setTimeout(look,40)})();
