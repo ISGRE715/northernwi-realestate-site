@@ -63,8 +63,12 @@
 .isg-mc__price s, .isg-mc__price small { margin-left: 8px; color: #686672; font: 400 12px/1 var(--isg-f-text); letter-spacing: 0; }
 .isg-mc__street { display: block; margin-top: 7px; overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .isg-mc__town { display: block; color: #686672; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.isg-mc__facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 9px; color: #686672; }
-.isg-mc__fact b { margin-right: 4px; color: #0c0f24; font: 700 14px/1.4 var(--isg-f-fact); }
+/* always one line: fit.js closes the gaps, then sets --isg-fit when the line is still too long. The line keeps its height, so the card does too */
+.isg-mc__facts { display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; min-height: 20px; margin-top: 9px; color: #686672; font-size: calc(13px * var(--isg-fit, 1)); white-space: nowrap; animation: isg-facts 1ms; }
+.isg-mc__facts.is-tight { gap: calc(9px * var(--isg-fit, 1)); }
+.isg-mc__fact { flex: none; }
+.isg-mc__fact b { margin-right: 4px; color: #0c0f24; font: 700 calc(14px * var(--isg-fit, 1))/1.4 var(--isg-f-fact); }
+@keyframes isg-facts { from { outline-color: transparent; } }
 .isg-mc__go { display: block; height: 42px; margin: 14px 16px 16px; background: var(--isg-card-go); color: var(--isg-card-go-ink); font: 500 14px/42px var(--isg-f-bub); letter-spacing: .02em; text-align: center; }
 /* it eases in; the bubble's color does too */
 @keyframes isg-calm { from { opacity: 0; } }

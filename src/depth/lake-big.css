@@ -9,7 +9,8 @@ body .isg-sec .isg-lbig button.isg-lbx{position:absolute;left:-13px;top:0;width:
 #isg-sec-hero .isg-wtabs.is-over{z-index:90}
 .isg-wmap.is-big{cursor:grab;touch-action:none!important;z-index:60}
 .isg-wmap.is-big>svg{touch-action:none!important}
-.isg-wmap.is-drag,.isg-wmap.is-drag *{cursor:grabbing!important;user-select:none}
+/* the ground's picture is left out: a style change on its shapes would have it painted anew as a drag begins */
+.isg-wmap.is-drag,.isg-wmap.is-drag>:not(.isg-wgp),.isg-wmap.is-drag>:not(.isg-wgp) *{cursor:grabbing!important;user-select:none}
 /* names, signs, numbers and prices step out while the map grows or shrinks, and come back once it stands */
 .isg-wmap :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){transition:opacity .22s}
 .isg-wmap.is-lbmove :is(.isg-wnm,.isg-wdp,.isg-wdn,g.isg-wb,text,.isg-whm){opacity:0!important;transition:opacity .08s}
@@ -49,3 +50,6 @@ body .isg-lbfs .isg-wmap.is-big button.isg-lbgo{display:none}
 .isg-wmap.is-big>svg>path[stroke-width="5"]:not([class]){vector-effect:non-scaling-stroke;stroke-width:2.2px}
 .isg-wmap.is-big>svg>path[stroke-width="5"][stroke-dasharray]:not([class]){stroke-dasharray:1.5 8}
 .isg-wmap.is-big>svg>path.isg-wzl{vector-effect:non-scaling-stroke;stroke-width:1.6px;stroke-dasharray:11 7}
+/* the ground's picture under the large map (lake-ground.js), almost a third of a frame wider on every side */
+.isg-wmap>svg.isg-wgp{position:absolute!important;left:-30%!important;top:-30%!important;width:160%!important;height:160%!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:-1;pointer-events:none;transform-origin:18.75% 18.75%;will-change:transform}
+.isg-wmap.is-glide>svg.isg-wmap__svg [data-gd]{visibility:hidden}

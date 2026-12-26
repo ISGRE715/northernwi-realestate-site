@@ -24,14 +24,15 @@ function isgOwnRoad(road, address) {
 /* the work comes in steps, one road at a time, so a page that is already in use can take them between frames (isgSteps); isgRoadNames does it in one go */
 function isgRoadNames(list, o) { return isgSteps(isgRoadSteps(list, o)); }
 /* runs a stepped job: in one go and returns its result, or, with `then`, in slices of about 40 ms with the page free in between. `still` false drops the job */
+/* easy: the map is on the move, so each frame has room for one short piece of this work */
 function isgSteps(job, then, still, slice) {
   var s;
   if (!then) { do s = job.next(); while (!s.done); return s.value; }
   (function on() {
     if (still && !still()) return;
     var t = performance.now();
-    do s = job.next(); while (!s.done && performance.now() - t < (slice || 40));
-    if (s.done) then(s.value); else setTimeout(on, 0);
+    do s = job.next(); while (!s.done && performance.now() - t < (isgSteps.easy ? 5 : slice || 40));
+    if (s.done) then(s.value); else setTimeout(on, isgSteps.easy ? 11 : 0);
   })();
 }
 function* isgRoadSteps(list, o) {
@@ -171,6 +172,7 @@ function isgNearest(points, most, W, H) {
   var P = 40, w = Math.ceil((W + 2 * P) / 2) + 1, h = Math.ceil((H + 2 * P) / 2) + 1, far = most * most, t = new Float32Array(w * h).fill(far), r = Math.ceil(most / 2);
   function add(p) {
     var x = (p[0] + P) / 2, y = (p[1] + P) / 2, a = Math.max(0, Math.ceil(x - r)), b = Math.min(w - 1, Math.floor(x + r)), c = Math.max(0, Math.ceil(y - r)), d = Math.min(h - 1, Math.floor(y + r));
+    if (a > b) return;
     for (var j = c; j <= d; j++) for (var i = a, dy = (j - y) * (j - y), k = j * w + a; i <= b; i++, k++) { var m = 4 * ((i - x) * (i - x) + dy); if (m < t[k]) t[k] = m; }
   }
   /* a big lake has thousands of points on top of each other at this size: one within a couple of px of a painted one adds nothing */
@@ -222,9 +224,17 @@ function isgSpots(lists) {
 function isgWithin(rings, W, H) {
   var P = 40, w = Math.ceil((W + 2 * P) / 2) + 1, h = Math.ceil((H + 2 * P) / 2) + 1, t = new Uint8Array(w * h);
   rings.forEach(function (r) {
-    for (var j = 0; j < h; j++) {
-      var y = j * 2 - P + .01, cut = [];
-      for (var i = 0, k = r.length - 1; i < r.length; k = i++) if ((r[i][1] > y) !== (r[k][1] > y)) cut.push((r[k][0] - r[i][0]) * (y - r[i][1]) / (r[k][1] - r[i][1]) + r[i][0]);
+    /* each edge is read once and noted in the rows it crosses: a shore of ten thousand points was read again for every row */
+    var rows = [], j, end;
+    for (var i = 0, n = r.length - 1; i < r.length; n = i++) {
+      var p = r[i], q = r[n], up = Math.min(p[1], q[1]), low = Math.max(p[1], q[1]);
+      for (j = Math.max(0, Math.floor((up + P) / 2) - 1), end = Math.min(h - 1, Math.ceil((low + P) / 2) + 1); j <= end; j++) {
+        var y = j * 2 - P + .01;
+        if ((p[1] > y) !== (q[1] > y)) (rows[j] || (rows[j] = [])).push((q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) + p[0]);
+      }
+    }
+    for (j = 0; j < rows.length; j++) {
+      var cut = rows[j]; if (!cut) continue;
       cut.sort(function (a, b) { return a - b; });
       for (var c = 0; c + 1 < cut.length; c += 2) for (var x = Math.max(0, Math.ceil((cut[c] + P) / 2)), e = Math.min(w - 1, Math.floor((cut[c + 1] + P) / 2)); x <= e; x++) t[j * w + x] = 1;
     }
