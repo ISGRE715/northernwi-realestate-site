@@ -1,0 +1,105 @@
+/* Try the new phone header block on a real page that is already open at phone size, without saving anything.
+   Run in the page after it has settled (15 s or more after a normal load), with window.__aphNew holding the new block's text:
+     __T.swap()   records the header as the stored block left it (A), takes the stored block's two style elements out,
+                  runs the new block, and 13.5 s later records the header again (B)
+     __T.check()  compares A and B, then: one forced pass, 30 plain calls, five resize events at the same width,
+                  a forced pass while scrolled down and the way back up; each must leave the header as B
+     __T.sum()    the result so far, short
+   Nothing is sent anywhere. The stored block's own resize listener stays on the page, so do not change the window width here;
+   widths are tried on stored copies (battery.js). */
+(function () {
+  var T = window.__T = { t0: Date.now() };
+  var WI = /^[/]wi[/]?$/.test(location.pathname);
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function parts() {
+    if (WI) { var wt = document.querySelector('.isg-wi-head h1.isg-wi-title'), wx = document.querySelector('.isg-wi-head .isg-wi-intro'); return wt && wx ? { x: wx, k: null, t: wt, h1: wt, kt: null } : null; }
+    var x = document.querySelector('#isg-sec-hero .widget_15l60fd5esio'); if (!x) return null;
+    var col = x.parentNode, k = null, t = null, c = col.children;
+    for (var i = 0; i < c.length; i++) { if (c[i].querySelector('h1')) t = c[i]; }
+    if (!t) return null;
+    if (c[0] && c[0] !== t && c[0].querySelector('.isg-kicker')) k = c[0];
+    return { x: x, k: k, t: t, h1: t.querySelector('h1'), kt: k && k.querySelector('.isg-kicker'), col: col };
+  }
+  function el(e) {
+    if (!e) return null;
+    var c = getComputedStyle(e), b = e.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(e); var tb = rg.getBoundingClientRect();
+    return { fs: c.fontSize, fw: c.fontWeight, ls: c.letterSpacing, ws: c.whiteSpace, lh: c.lineHeight, mt: c.marginTop, ml: c.marginLeft, mb: c.marginBottom, pt: c.paddingTop,
+      x: r2(b.left), y: r2(b.top + scrollY), w: r2(b.width), h: r2(b.height), tw: r2(tb.width), th: r2(tb.height), text: (e.textContent || '').trim().slice(0, 60) };
+  }
+  function snap() {
+    var P = parts(), o = {};
+    if (!P) return { none: 1 };
+    o.k = el(P.k); o.t = el(P.t); o.x = el(P.x); o.kt = el(P.kt); o.h1 = el(P.h1); o.nx = el(P.t.nextElementSibling);
+    var sq = document.querySelector('.isg-aph-sq');
+    o.sq = sq ? { w: sq.style.width, h: sq.style.height, l: sq.style.left, t: sq.style.top, tr: sq.style.transform, ml: sq.firstChild && sq.firstChild.style.marginLeft } : null;
+    var st = window.ISG_APH && window.ISG_APH.st;
+    o.st = st ? { ok: st.ok, s: st.s, S: st.S, T: r2(st.T), wb: st.wb, th: r2(st.th), v: st.v } : null;
+    var hd = document.querySelector('header .sp-header');
+    o.wb = hd ? hd.style.getPropertyValue('--isg-aph-wb') : null;
+    var sb = document.querySelector('#isg-sec-hero .isg-stats');
+    if (sb) { var cell = sb.querySelector('.isg-x>*'); o.stats = { cls: sb.className.split(/\s+/).filter(function (c) { return c && !/^isg-p-|-c$/.test(c); }).sort().join(' '), mt: sb.style.marginTop, mb: sb.style.marginBottom, box: el(sb), pad: cell ? getComputedStyle(cell).padding : null }; }
+    var ph = document.querySelector('#isg-sec-hero .isg-aph-pho'), hm = document.querySelector('.isg-aph-hm'), bt = document.querySelector('#isg-sec-hero .isg-afb');
+    o.pho = ph ? { box: el(ph), h: ph.style.height, mt: ph.style.marginTop, mb: ph.style.marginBottom } : null;
+    o.hm = hm ? { box: el(hm), h: hm.style.height } : null;
+    o.bt = bt ? el(bt) : null;
+    if (P.col) { var cs = P.col.style, vv = {}; ['fs', 'lh', 'tm', 'xm', 'pg', 'sp', 'kp', 'bh', 'bg'].forEach(function (n) { vv[n] = cs.getPropertyValue('--isg-' + n); }); o.fold = vv; o.colcls = P.col.className.split(/\s+/).sort().join(' '); }
+    o.html = document.documentElement.className.split(/\s+/).filter(function (c) { return /isg-aph|isg-af|isg-ready|isg-area-hold/.test(c); }).sort().join(' ');
+    var dyn = document.getElementById('isg-aph-dyn');
+    o.rules = dyn ? dyn.textContent.replace(/-c([{ .])/g, '$1').replace(/isg-aph-cp /, 'isg-aph-st ').split('}').filter(Boolean).map(function (s) { return s.replace('@media (max-width:767px){', ''); }).sort() : null;
+    o.docH = document.documentElement.scrollHeight; o.scrollY = scrollY;
+    return o;
+  }
+  function num(v) { return (typeof v === 'string' && /^-?[0-9.]+px$/.test(v)) ? parseFloat(v) : v; }
+  function diff(a, b) {
+    var out = [];
+    (function walk(x, y, p) {
+      if (x && y && typeof x === 'object' && typeof y === 'object') { var ks = {}, k; for (k in x) ks[k] = 1; for (k in y) ks[k] = 1; for (k in ks) walk(x[k], y[k], p + '.' + k); return; }
+      var m = num(x), n = num(y);
+      if (typeof m === 'number' && typeof n === 'number') { if (Math.abs(m - n) > 0.02) out.push(p + ': ' + x + ' -> ' + y); return; }
+      if (JSON.stringify(x) !== JSON.stringify(y)) out.push(p + ': ' + JSON.stringify(x) + ' -> ' + JSON.stringify(y));
+    })(a, b, 's');
+    return out;
+  }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h) ^ s.charCodeAt(i); h = h >>> 0; } return h.toString(16); }
+  function n() { return window.ISG_APH && window.ISG_APH.n ? JSON.stringify(window.ISG_APH.n) : 'stored block'; }
+  T.snap = snap; T.diff = diff;
+  T.swap = function () {
+    if (T.A) return 'already swapped';
+    var src = window.__aphNew || '';
+    if (!src) return 'no new block text';
+    T.A = snap(); T.wasStored = !(window.ISG_APH && window.ISG_APH.n);
+    var od = document.getElementById('isg-aph-dyn'), oc = document.getElementById('isg-aph-css');
+    T.oldRules = od ? od.textContent.length : -1;
+    if (od) od.parentNode.removeChild(od); if (oc) oc.parentNode.removeChild(oc);
+    var s = document.createElement('script'); s.textContent = src; document.head.appendChild(s);
+    T.swapAt = Date.now();
+    setTimeout(function () { T.B = snap(); T.nB = n(); T.dAB = diff(T.A, T.B); }, 13500);
+    return { page: location.pathname, win: [innerWidth, innerHeight, document.documentElement.clientWidth], hidden: document.hidden, wasStored: T.wasStored, oldRules: T.oldRules, newHash: hash(src), newLen: src.length,
+      A: T.A.none ? 'no header parts' : { k: T.A.kt && T.A.kt.fs, t: T.A.h1 && (T.A.h1.fs + '/' + T.A.h1.fw), lines: T.A.h1 && Math.round(T.A.h1.h / parseFloat(T.A.h1.lh)), rules: T.A.rules, pho: T.A.pho && T.A.pho.h, stats: T.A.stats && T.A.stats.cls, hm: T.A.hm && T.A.hm.h, html: T.A.html } };
+  };
+  T.check = function () {
+    if (!T.B) return 'B not taken yet';
+    if (T.o) return 'already checked';
+    var o = T.o = { dAB: T.dAB, nB: T.nB }, t, i;
+    t = performance.now(); try { window.ISG_APH.lay(true); } catch (e) { o.err1 = String(e); } o.forcedMs = r2(performance.now() - t); o.dForced = diff(T.B, snap());
+    t = performance.now(); for (i = 0; i < 30; i++) { try { window.ISG_APH.lay(); } catch (e) { o.err2 = String(e); } } o.plain30Ms = r2(performance.now() - t); o.nPlain = n(); o.dPlain = diff(T.B, snap());
+    for (i = 0; i < 5; i++) window.dispatchEvent(new Event('resize'));
+    setTimeout(function () {
+      o.nResize = n(); o.dResize = diff(T.B, snap());
+      window.scrollTo(0, 600);
+      setTimeout(function () {
+        o.scrolledTo = window.scrollY;
+        try { window.ISG_APH.lay(true); } catch (e) { o.err3 = String(e); }
+        o.scrollAfterPass = window.scrollY;
+        window.scrollTo(0, 0);
+        setTimeout(function () { try { window.ISG_APH.lay(); } catch (e) {} o.nScroll = n(); o.dScroll = diff(T.B, snap()); o.done = 1; o.doneAt = Date.now(); }, 1300);
+      }, 1300);
+    }, 2600);
+    return 'started';
+  };
+  T.sum = function () {
+    var o = T.o || {}, f = function (d) { return d ? (d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same') : 'not yet'; };
+    return { page: location.pathname, sinceSwapS: T.swapAt ? Math.round((Date.now() - T.swapAt) / 1000) : null, AvsB: f(T.dAB), nB: T.nB, forcedMs: o.forcedMs, afterForced: f(o.dForced), plain30Ms: o.plain30Ms, nPlain: o.nPlain, afterPlain: f(o.dPlain),
+      nResize: o.nResize, afterResize: f(o.dResize), scrolledTo: o.scrolledTo, scrollAfterPass: o.scrollAfterPass, nScroll: o.nScroll, afterScroll: f(o.dScroll), done: o.done || 0, nNow: n(), errs: [o.err1, o.err2, o.err3].filter(Boolean) };
+  };
+})();
