@@ -84,11 +84,17 @@
     }
   }
 
+  /* ---- where each home really is, read off the answers the plugin gets ---- */
+  var place = {};
+  function keep(d) { d = (d && d.data) || {}; [].concat(d.house || [], d.listings || []).forEach(function (x) { if (x && +x.latitude && +x.longitude) place[x.id] = [+x.latitude, +x.longitude]; }); }
+  function idOf(m) { var a = m.querySelector('.house-list a[href]'), k = a && a.getAttribute('href').match(/detail[/]([0-9]+)/); return k ? k[1] : ''; }
+
   /* ---- the street map: the plugin draws HERE's square tiles; the same squares are asked of our own Mapbox style. Its layer can't be swapped (HARP engine ignores one). ---- */
   var map = null, fitted = 0, X = XMLHttpRequest.prototype, open = X.open, head = X.setRequestHeader;
   X.open = function (how, url) {
     var m = small.matches && window.ISG_MAP_TOKEN && String(url).match(/^https:[/][/]maps[.]hereapi[.]com[/]v3[/]base[/]mc[/]([0-9]+)[/]([0-9]+)[/]([0-9]+)[/].*style=explore[.]day.*size=512/), a = [].slice.call(arguments);
     this.__ours = !!m;
+    if (small.matches && /realTimeListings/.test(decodeURIComponent(String(url)))) this.addEventListener('load', function () { try { keep(JSON.parse(this.responseText)); } catch (e) { } });
     if (m) a[1] = 'https://api.mapbox.com/styles/v1/' + STYLE + '/tiles/512/' + m[1] + '/' + m[2] + '/' + m[3] + (window.devicePixelRatio > 1 ? '@2x' : '') + '?access_token=' + window.ISG_MAP_TOKEN;
     return open.apply(this, a);
   };
@@ -131,6 +137,7 @@
     if (keys.length !== 1 || keys[0] !== 'state') return;
     var u = '/wp-admin/admin-ajax.php?action=lofty_idx_api&path=/search/realTimeListings&mobile=true&mapSearch=true&layoutType=map&listingSort=RELEVANCE&listingType=' + (q.get('status') === 'sold' ? 'sold-listing' : 'all-listing') + '&featureListingName=&zoom=10&rect=90,-180,-90,180&condition=' + encodeURIComponent(JSON.stringify(c)) + '&timezone=GMT-0600';
     fetch(u).then(function (r) { return r.json(); }).then(function (d) {
+      keep(d);
       var h = ((d.data || {}).house || []).filter(function (x) { return +x.latitude && +x.longitude; }); if (!h.length || !map) return;
       var mid = function (k, f) { var v = h.map(function (x) { return +x[k]; }).sort(function (a, b) { return a - b; }); return v[Math.min(v.length - 1, Math.floor(v.length * f))]; };
 /* a stray home far from the rest does not decide the view */
@@ -149,7 +156,7 @@
     if (!small.matches) return;
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
     var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
-      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
+      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); if (!m.classList.contains('active')) [].forEach.call(m.querySelectorAll('.lsp-more'), function (x) { x.remove(); }); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
     });
     all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.k = /sold|closed/i.test(t.s.className) ? 2 : /conting|pending|contract|bump|accepted/i.test(t.s.className) ? 1 : 0; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
     all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
@@ -172,14 +179,28 @@
       dot(t.s, no); if (!no) set.push(t.r);
     });
   }
-  /* a tap on a number moves in on its homes; the plugin, which would open one home's card, never hears of it. At one address, or as close as the map goes, it opens the card. */
+  /* a tap on a number moves in on its homes; the plugin, which would open one home's card, never hears of it. Homes at one address, or as close
+     as the map goes, open the shared card with arrows: their entries are put in the first bubble's list, and the site's own card reads that list. */
+  function spread(m) {
+    var f = D.querySelector('.site-map .map-box').getBoundingClientRect(), la = [], lo = [];
+    m.__in.forEach(function (e) {
+      var g = place[idOf(e)]; if (!g) { var r = e.querySelector('.marker-shape').getBoundingClientRect(), q = map.screenToGeo(r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top); g = [q.lat, q.lng]; }
+      la.push(g[0]); lo.push(g[1]);
+    });
+    return [Math.max.apply(0, la), Math.min.apply(0, la), Math.min.apply(0, lo), Math.max.apply(0, lo)];
+  }
+  function together(m) {
+    var ul = m.querySelector('.house-list'); if (!ul) return;
+    var have = [].map.call(ul.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href'); });
+    m.__in.forEach(function (e) { if (e !== m) [].forEach.call(e.querySelectorAll('.house-list > li:not(.lsp-more)'), function (li) { var a = li.querySelector('a[href]'); if (!a || have.indexOf(a.getAttribute('href')) > -1) return; var c = li.cloneNode(true); c.classList.add('lsp-more'); ul.appendChild(c); have.push(a.getAttribute('href')); }); });
+  }
   ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach(function (k) {
     window.addEventListener(k, function (ev) {
-      var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map || !small.matches || map.getZoom() >= 17.5) return;
+      var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map || !small.matches || ev.target.closest('.marker-pop')) return;
+      var b = spread(m), known = m.__in.every(function (e) { return place[idOf(e)]; });
+      if (map.getZoom() >= 17.5 || (known && b[0] - b[1] < .0002 && b[3] - b[2] < .0003)) { together(m); return; }
       ev.stopImmediatePropagation(); if (k !== 'click') return; ev.preventDefault();
-      var f = D.querySelector('.site-map .map-box').getBoundingClientRect(), la = [], lo = [];
-      m.__in.forEach(function (e) { var r = e.querySelector('.marker-shape').getBoundingClientRect(), g = map.screenToGeo(r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top); la.push(g.lat); lo.push(g.lng); });
-      go(Math.max.apply(0, la), Math.min.apply(0, la), Math.min.apply(0, lo), Math.max.apply(0, lo), 18, true);
+      go(b[0], b[1], b[2], b[3], 18, true);
     }, { capture: true, passive: k === 'touchstart' || k === 'touchend' });
   });
 
