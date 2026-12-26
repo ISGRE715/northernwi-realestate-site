@@ -1,0 +1,185 @@
+.isg-cm{position:relative;overflow:hidden;background:#fff;font-family:Roboto,Arial,sans-serif;color:#0C0F24}
+.isg-cm .isg-cm__svg{position:absolute;inset:0;width:100%;height:100%!important;display:block;float:none}
+.isg-cm__svg *{vector-effect:non-scaling-stroke}
+.isg-cm__con path.isg-cm__water{fill:#0C0F24;stroke:none}
+/* the lake maps' own lines: see STYLE in src/depth/depth-map.js */
+.isg-cm__road path{fill:none;stroke:#eee;stroke-width:var(--road,4px);stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.isg-cm__road .is-hwy{stroke-width:calc(var(--road,4px) + 1px)}
+.isg-cm__near path,.isg-cm__edge{fill:none;stroke:#a3a3aa;stroke-width:1.2;stroke-linejoin:round;pointer-events:none}
+.isg-cm__out{fill:none;stroke:#000;stroke-width:2.2;stroke-linejoin:round;pointer-events:none}
+.is-many .isg-cm__out{stroke-width:1.6}
+.isg-cm__out.is-pick{stroke-width:3}
+.isg-cm__build,.isg-cm__keep,.isg-cm__ease{fill:none;stroke:#111;pointer-events:none}
+.isg-cm__build{stroke-width:1.2;stroke-dasharray:5 3}
+.isg-cm__keep{stroke-width:1.4;stroke-dasharray:2 2.5}
+.isg-cm__ease{stroke-width:1.1;stroke-dasharray:11 4}
+.isg-cm:not(.has-build) .isg-cm__lines:not(.is-on) .isg-cm__build,.isg-cm:not(.has-keep) .isg-cm__keep.is-all,.isg-cm.is-open .isg-cm__keep.is-all,.isg-cm__lines:not(.is-on) .isg-cm__keep,.isg-cm__lines:not(.is-on) .isg-cm__ease{display:none}
+.isg-cm:not(.has-size) .isg-cm__ac{display:none}
+.isg-cm__tags{transition:opacity .25s}
+.is-fly .isg-cm__tags,.is-fly .isg-cm__pins{opacity:0;transition:opacity .1s}
+.isg-cm__zone,.isg-cm__wave,.isg-cm__pipe{transition:opacity .25s}.is-fly .isg-cm__zone,.is-fly .isg-cm__wave,.is-fly .isg-cm__pipe{opacity:0;transition:none}
+.isg-cm__card.is-on{animation:isg-cm-up .55s cubic-bezier(.3,.7,.2,1)}
+@keyframes isg-cm-up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.isg-cm__card.is-on{animation:none}}
+.isg-cm__bar{fill:none;stroke:#111;stroke-width:1.2}
+.isg-cm__bar.is-wet{stroke:#fff}
+.isg-cm__face{fill:#fff;fill-opacity:0;transition:fill .12s,fill-opacity .12s}
+.isg-cm__lot.is-live .isg-cm__face{fill:#283362;fill-opacity:1}
+.isg-cm__lot.is-over .isg-cm__face{fill:#2f4b62;fill-opacity:1}
+.isg-cm__lines.is-live .isg-cm__build,.isg-cm__lines.is-live .isg-cm__keep{display:none}
+.isg-cm__lines.is-over .isg-cm__build,.isg-cm__lines.is-over .isg-cm__keep{stroke:#fff}
+.isg-cm__bld path{fill:#8b8b95;stroke:none;pointer-events:none}
+.isg-cm__hit{fill:transparent;stroke:transparent;cursor:pointer;outline:none}
+.isg-cm__hit:focus-visible{stroke:#283362;stroke-width:4}
+.isg-cm__sw{position:absolute;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:6px}
+body .isg-cm .isg-cm__sw button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:auto;height:auto;margin:0;border:0;border-radius:0;background:#eee;color:#283362;font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:9px 12px;cursor:pointer;box-shadow:none;transition:background-color .15s ease-in-out,color .15s ease-in-out}
+body .isg-cm .isg-cm__sw button:hover{background:#d9d9d9}
+body .isg-cm .isg-cm__sw button.is-on{background:#0C0F24;color:#fff}
+body .isg-cm .isg-cm__sw button.is-on:hover{background:#2b4a68}
+.isg-cm__sw svg,.isg-cm__sw i{display:block;flex:none;width:24px!important;height:4px!important}
+.isg-cm__sw svg path{display:inline!important;stroke:currentColor}
+.isg-cm.is-open .isg-cm__sw{display:none}
+.is-slim .isg-cm__sw{left:0;flex-direction:row}
+body .isg-cm.is-slim .isg-cm__sw button{flex:1 1 auto;justify-content:center;gap:6px;height:38px;padding:0 4px;font-size:12px;white-space:nowrap}
+.is-slim .isg-cm__sw svg{width:16px!important}.is-slim .isg-cm__sw i{display:none}
+.isg-cm__tags{pointer-events:none}
+.isg-cm__tags text{font:400 12px Roboto,Arial,sans-serif;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.isg-cm__tags .isg-cm__r{fill:#686672}
+.isg-cm__tags .isg-cm__n{font:700 12px Manrope,Arial,sans-serif;stroke:#fff;stroke-width:2.5px}
+.isg-cm__tags .isg-cm__n.is-live,.isg-cm__tags .isg-cm__n.is-tag,.isg-cm__tags .isg-cm__n.is-part{font-weight:800;font-size:13px}
+.isg-cm__tags .isg-cm__n.is-live{fill:#fff;stroke:#283362}
+.isg-cm__tags .isg-cm__ac{transition:fill .12s}
+.isg-cm__tags .is-over{fill:#fff;stroke:#2f4b62}
+.isg-cm__tags .isg-cm__z{stroke:#fff}
+.isg-cm__tags .isg-cm__n.is-tag{fill:#fff;stroke:none}
+.isg-cm__tag{fill:#283362;stroke:none}
+.isg-cm__tags .isg-cm__n.is-part{stroke:#fff;stroke-width:5px}
+.isg-cm__tags .isg-cm__w{fill:#fff;stroke:none;font-weight:500;font-size:13px;letter-spacing:.06em}
+.isg-cm__tags .isg-cm__key.is-wet{fill:#fff;stroke:none}
+.isg-cm__flag{position:absolute;left:0;top:0;padding:9px 13px;background:#0C0F24;color:#fff;font:400 13px/1.35 Roboto,Arial,sans-serif;white-space:nowrap;pointer-events:none;visibility:hidden;z-index:3}
+.isg-cm__flag.is-on{visibility:visible}
+.isg-cm__flag b{display:block;font:800 14px/1.3 Manrope,Arial,sans-serif}
+.isg-cm__card{position:absolute;left:0;right:0;bottom:0;background:#fff;display:none;z-index:4;padding:14px 0 0}
+.isg-cm__card.is-on{display:block}
+.isg-cm__top{display:flex;align-items:baseline;gap:12px;padding:0 48px 12px 16px;position:relative}
+.isg-cm__name{font:800 20px/1.2 Manrope,Arial,sans-serif;white-space:nowrap}
+.isg-cm__addr{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isg-cm__x{position:absolute;right:4px;top:-10px;width:44px;height:44px;padding:0;border:0;background:none;color:#0C0F24;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.isg-cm__grid{display:flex;border-top:1.5px solid #dcdce0}
+.isg-cm__cell{flex:1 1 0;min-width:0;padding:10px 8px 11px 16px;border-left:1.5px solid #dcdce0}
+.isg-cm__cell:first-child{border-left:0}
+.isg-cm__k{font:400 12px/1.3 Roboto,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.isg-cm__v{font:800 17px/1.3 Manrope,Arial,sans-serif;margin-top:2px}
+.isg-cm__row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:1.35}
+.isg-cm__row.is-live .isg-cm__say{font:800 16px/1.3 Manrope,Arial,sans-serif}
+.isg-cm__past{overflow-y:auto;overscroll-behavior:contain}
+.isg-cm__go{color:#0C0F24!important;font-weight:500;text-decoration:underline!important;text-underline-offset:3px;white-space:nowrap}
+.isg-cm.is-low .isg-cm__card{padding-top:9px}
+.isg-cm.is-low .isg-cm__top{padding-bottom:7px}
+.isg-cm.is-low .isg-cm__name{font-size:17px}
+.isg-cm.is-low .isg-cm__cell{padding:6px 6px 7px 12px}
+.isg-cm.is-low .isg-cm__k{font-size:12px;letter-spacing:.02em;white-space:nowrap}
+.isg-cm.is-low .isg-cm__v{font-size:15px;margin-top:0}
+.isg-cm.is-low .isg-cm__row{padding:7px 12px}
+/* a plat drawn as the clickable map on every lake page (b() in the water module, src/depth/lake-map.js): grey land, white roads, grey
+   buildings, the same lettering. Lots are light and navy stays with the water (Alex 2026-12-23); height lines run over land and lots
+   alike, each hundred feet written in its own line as a lake's depths are */
+/* white ground, lots #eeeeee: the map has no box of its own, it ends where its lines are cut off (Alex 2026-12-23) */
+.isg-cm.is-sheet{background:#fff}
+.is-sheet .isg-cm__face{fill:#eeeeee;fill-opacity:1;transition:fill .3s,fill-opacity .3s}
+/* a lot with a listing is one soft blue whatever its status; the bubble alone says active or contingent (Alex 2026-12-23: no shades of the amber on the lot) */
+.is-sheet .isg-cm__lot.is-live .isg-cm__face,.is-sheet .isg-cm__lot.is-hold .isg-cm__face{fill:#94a6cd}
+.is-sheet .isg-cm__lot.is-over .isg-cm__face{fill:#dcdce1}
+.is-sheet .isg-cm__lot.is-on .isg-cm__face{fill:#fff;fill-opacity:1}
+.is-sheet .isg-cm__lot.is-live.is-over .isg-cm__face,.is-sheet .isg-cm__lot.is-hold.is-over .isg-cm__face{fill:#506caa}
+.is-sheet .isg-cm__edge{stroke:#fff;stroke-width:var(--gap,5);stroke-linejoin:round}
+.is-sheet.is-open .isg-cm__lines .isg-cm__edge{stroke:#fff;stroke-width:6}
+.isg-cm__full{display:none}.is-sheet .isg-cm__full{display:inline;fill:#fff;stroke:#fff;stroke-width:12;paint-order:stroke;pointer-events:none}
+.is-sheet .isg-cm__out.is-pick{fill:none;stroke:#31303f;stroke-width:2.5}
+.is-sheet .isg-cm__high path{fill:none;stroke:#e3e3e7;stroke-width:1;stroke-linejoin:round;pointer-events:none}
+.is-sheet .isg-cm__high .is-hundred{stroke:#d6d6db;stroke-width:1.75}
+.is-sheet .isg-cm__road path{stroke:#31303f}
+.is-sheet .isg-cm__near,.is-sheet .isg-cm__out:not(.is-pick),.is-sheet .isg-cm__build,.is-sheet .isg-cm__keep,.is-sheet .isg-cm__ease{display:none!important}
+.is-sheet .isg-cm__bld path{fill:#a2a2ab;transition:fill .3s}.is-sheet.is-open .isg-cm__bld path{fill:#686672}
+.isg-cm__golf path{stroke:none;pointer-events:none}.isg-cm .is-mow{fill:#c3cbc6}.isg-cm .is-mown{fill:#b7c0ba}.isg-cm__golf .is-g{fill:#9ca8a0}.isg-cm:not(.is-open) .is-again{display:none}.isg-cm__golf .is-b{fill:#fff}.isg-cm__golf .is-w{fill:#0c0f24}
+.isg-cm__tags .isg-cm__pole{fill:none;stroke:#55645b;stroke-width:1.5}.isg-cm__tags .isg-cm__hole-no{fill:#55645b;stroke:#fff;stroke-width:1;paint-order:stroke}
+.is-sheet .isg-cm__tags .isg-cm__hole{font:700 10.5px Roboto,Arial,sans-serif;fill:#fff;stroke:none}
+.isg-cm__tags .isg-cm__tie{fill:none;stroke:#31303f;stroke-width:1}.isg-cm__tags .isg-cm__club{fill:#31303f;stroke:#fff;stroke-width:1.5;paint-order:stroke}.is-sheet .isg-cm__tags .isg-cm__clubname{font:700 12px Roboto,Arial,sans-serif;fill:#31303f}
+.is-sheet .isg-cm__tags .isg-cm__course{font:500 12px Roboto,Arial,sans-serif;letter-spacing:.3px}
+.isg-cm__osm{position:absolute;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;left:8px;bottom:5px;font:400 10px/1.2 Roboto,Arial,sans-serif;color:#686672;pointer-events:none}.isg-cm__osm a{color:inherit;text-decoration:none;pointer-events:auto}.is-open .isg-cm__osm{display:none}
+.is-sheet .isg-cm__zone path,.is-sheet .isg-cm__wave path{fill:none;stroke:#31303f;stroke-width:1.2;pointer-events:none}
+.is-sheet .isg-cm__zone .is-rim{stroke-dasharray:9 3}
+.is-sheet .isg-cm__zone .is-ease{stroke-dasharray:8 2.5 1.5 2.5}
+.is-sheet .isg-cm__wave path{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round}
+.is-sheet:not(.is-open) .isg-cm__zone,.is-sheet .isg-cm__wave path:not(.is-on),.is-sheet:not(.is-open) .isg-cm__pipe{display:none}
+.is-sheet .isg-cm__tags text{stroke:#fff;stroke-width:4px;fill:#31303f}
+.is-sheet .isg-cm__tags .isg-cm__w{fill:#fff;stroke:none}
+.is-sheet .isg-cm__tags .isg-cm__lotn{font:800 13px Manrope,Arial,sans-serif;fill:#31303f;stroke:none}
+.is-sheet .isg-cm__tags .isg-cm__lotn.is-live{fill:#fff;stroke:#31303f;stroke-width:6px}
+.is-sheet .isg-cm__tags .isg-cm__z,.is-sheet .isg-cm__tags .isg-cm__d.is-in{fill:#31303f;stroke:#fff}
+.is-sheet .isg-cm__tags .isg-cm__d{fill:#31303f;stroke:none}
+.is-sheet .isg-cm__tags .isg-cm__ht{font:400 11px Roboto,Arial,sans-serif;fill:#31303f;stroke:#fff;stroke-width:5px}.is-sheet .isg-cm__tags .isg-cm__ht.is-hundred{font-weight:700;fill:#31303f}
+
+/* a well: a ring with a dot, only while a lot is open */
+.isg-cm .is-well,.isg-cm .is-wellin,.isg-cm .is-wellhole{fill:none;stroke-linecap:round;pointer-events:none}
+.isg-cm path.is-well{stroke:#fff;stroke-width:13}.isg-cm path.is-wellin{stroke:#33343f;stroke-width:10}.isg-cm path.is-wellhole{stroke:#fff;stroke-width:4}
+.isg-cm__keys{display:flex;flex-wrap:wrap;gap:4px 22px;border-top:1.5px solid #dcdce0;padding:10px 16px;font-size:14px;line-height:20px}
+.isg-cm__line{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.isg-cm__line svg{flex:none;width:30px!important;height:14px!important}
+.isg-cm__line path{fill:none;stroke:#111;stroke-width:1.2}
+.isg-cm__line .is-zone{stroke-dasharray:9 3}.isg-cm__line .is-cut{stroke-dasharray:.1 3.6;stroke-width:1.9;stroke-linecap:round}.isg-cm__line .is-ease{stroke-dasharray:8 2.5 1.5 2.5}
+.is-slim .isg-cm__keys{gap:4px 12px;padding:7px 12px;font-size:12px}.is-slim .isg-cm__line{gap:5px}.is-slim .isg-cm__line svg{width:20px!important}
+/* the two names over the map's right corner, as on the lake pages */
+body .isg-sec .isg-cmtabs{position:absolute;right:0;left:auto;top:0;bottom:auto;z-index:70;display:flex;justify-content:flex-end;gap:22px;margin:0;width:auto}
+body .isg-sec .isg-cmtabs button,body .isg-sec .isg-cmtabs button+button{flex:0 0 auto;width:auto;height:auto;padding:0 0 5px;border:0;background:none;color:#686672;font:400 13px/1.2 Roboto,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;box-shadow:none;cursor:pointer}
+body .isg-sec .isg-cmtabs button.is-on{background:none;color:#000;box-shadow:inset 0 -2px 0 #000}
+@media (min-width:768px){body .isg-sec-hero .isg-heromap:has(+ .isg-cmtabs){margin-top:30px!important}}
+.isg-cmhost.isg-cm{margin:0;padding:0;position:absolute;inset:0;z-index:20}
+.isg-cmin > .isg-cmhost{top:28px}
+body .isg-sec .isg-cmin.isg-heromap > .isg-maplist-map{top:28px!important;height:calc(100% - 28px)!important}
+/* the site's section spacing skips anything hidden or set absolute, so the frame needs a background picture of its own to count (white is fine); without it the next section slides up under the map */
+.isg-cmin.isg-maplist-map{background:linear-gradient(#fff,#fff) 0 28px no-repeat!important;overflow:hidden}
+.isg-cmin.isg-maplist-map > .mapboxgl-canvas-container{position:relative!important;top:28px}
+.isg-cmin.isg-maplist-map > .mapboxgl-control-container{position:absolute;inset:28px 0 0 0;pointer-events:none}
+.isg-cmon > *:not(.isg-cmhost):not(.isg-cmtabs){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
+.isg-cmon .isg-maplist-map *{visibility:hidden!important}
+.isg-cmlots{padding:25px 0;color:#0C0F24;font-family:Roboto,Arial,sans-serif}
+.isg-cmlots h2.cb-title{margin-bottom:14px!important}
+.isg-cmfacts{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 28px}
+.isg-cmfact{padding:16px 16px 16px 20px;border-left:1.5px solid #dcdce0;border-top:1.5px solid #dcdce0}
+.isg-cmfact:nth-child(3n+1){border-left:0;padding-left:0}
+.isg-cmfact:nth-child(-n+3){border-top:0}
+@media (max-width:767px){
+.isg-cmfacts{grid-template-columns:repeat(2,1fr);margin-bottom:20px}
+.isg-cmfact,.isg-cmfact:nth-child(3n+1){padding:12px 8px 12px 14px;border-left:1.5px solid #dcdce0}
+.isg-cmfact:nth-child(-n+3){border-top:1.5px solid #dcdce0}
+.isg-cmfact:nth-child(-n+2){border-top:0}
+.isg-cmfact:nth-child(odd){border-left:0;padding-left:0}
+.isg-cmfact .isg-cm__k{letter-spacing:.03em}
+.isg-cmfact .isg-cm__v{font-size:15px}
+.isg-cmfacts.is-rows{grid-template-columns:1fr}
+.isg-cmfacts.is-rows .isg-cmfact{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-left:0;border-top:1.5px solid #dcdce0}
+.isg-cmfacts.is-rows .isg-cmfact:first-child{border-top:0}
+}
+/* the listing maps' price bubble and hover card */
+.isg-cm__pins{position:absolute;left:0;top:0;width:0;height:0;z-index:2}
+/* the bubble's look belongs to the shared map standard (.isg-bub): colors, corners and size are never set here */
+.isg-cm__pins a.isg-cm__pin{position:absolute;transform:translate(-50%,-50%)}
+.isg-cm__pins a.isg-cm__pin:after{content:"";position:absolute;inset:-9px}
+.isg-cm__pop{position:absolute;left:0;top:0;transform-origin:0 0;z-index:5;visibility:hidden}
+.isg-cm__pop.is-on{visibility:visible}
+/* the site holds the street map back until it has finished; the lots do not wait for it */
+.isg-heromap.isg-hmw:not(.is-thin) > .isg-cmhost{opacity:1!important}
+/* the lots and the area map trade places as on the lake pages: neither is cut away, and the two words above them hold still */
+body .isg-sec .isg-cmtabs:after{content:"";position:absolute;left:0;bottom:0;width:var(--w,0);height:2px;background:#000;transform:translateX(var(--x,0));transition:transform .32s cubic-bezier(.4,0,.1,1),width .32s cubic-bezier(.4,0,.1,1)}
+body .isg-sec .isg-cmtabs button{transition:color .2s}
+body .isg-sec .isg-cmtabs button.is-on{box-shadow:none}
+.is-veil > .isg-cmhost{transition:opacity .34s;pointer-events:none}
+.is-veil.is-thin > .isg-cmhost{opacity:0!important}
+.isg-cmarea.is-veil > .isg-cmhost{z-index:58}
+.isg-cmarea > .isg-areafoot{animation:isg-areain .32s .06s both}
+.isg-cmarea.is-back > .isg-areafoot{animation:none;opacity:0;transition:opacity .2s}
+@keyframes isg-areain{from{opacity:0}}
+.cbl__row .isg-amap.isg-amap{box-shadow:0 0 0 7px #fff}
+@media (min-width:992px){.isg-heromap.is-veil,.isg-cmin.is-veil{z-index:85;pointer-events:none}.is-veil > .isg-cmtabs{pointer-events:auto}.isg-heromap.is-veil{transition:opacity .34s}.isg-heromap.is-veil.is-thin{opacity:0}.isg-cmin.is-veil.is-thin{background:linear-gradient(transparent,transparent) 0 28px no-repeat!important}}
+@media (prefers-reduced-motion:reduce){.isg-cmtabs:after,.isg-cmhost,.isg-heromap,.isg-areafoot{transition:none!important;animation:none!important}}

@@ -4,33 +4,46 @@
 function isgLakeHomes(svg, map, wtm) {
   var NS = 'http://www.w3.org/2000/svg', box = svg.parentNode, me = { list: [], at: [] }, layer = null, card = null, off = 0;
   function money(n) { return n >= 999500 ? '$' + String(Math.round(n / 1e4) / 100) + 'M' : '$' + Math.round(n / 1000) + 'K'; }
+  /* the homes and the filters are the shared ones (src/list-controls): the small map always shows what is for sale, the large one what its filters let through */
+  var cond = null, every = [], base = [], shown = false;
+  function read() { if (!cond && window.ISG && ISG.place) cond = ISG.place.cond; if (cond && !me.store) { me.store = isgHomeStore(cond); me.store.changed = function () { if (shown) { pickOut(); if (me.changed) me.changed(); } }; } return cond; }
   function feed() {
-    var P = window.ISG && ISG.place, cond = P && P.cond, F = window.__afFeedCache = window.__afFeedCache || {}, key;
-    if (!cond) return null;
-    key = 'all-listing' + JSON.stringify(cond);
+    if (!read()) return null;
+    var F = window.__afFeedCache = window.__afFeedCache || {}, key = 'all-listing' + JSON.stringify(cond);
     if (!F[key]) F[key] = fetch('/wp-admin/admin-ajax.php?action=lofty_idx_api&path=' + encodeURIComponent('/search/realTimeListings') + '&condition=' + encodeURIComponent(JSON.stringify(cond)) +
       '&pageSize=100&page=1&currPage=1&listingSort=RELEVANCE&listingType=all-listing&timezone=GMT-0500', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
     return F[key];
   }
-  me.ready = new Promise(function (done) {
-    (function look(n) { var f = feed(); if (f) return done(f); if (!n) return done(null); setTimeout(function () { look(n - 1); }, 100); })(50);
-  }).then(function (j) {
-    var pj = map.pj;
-    me.list = (j && j.data && j.data.listings || []).filter(function (l) { return +l.latitude && +l.longitude && +l.price > 0 && !/sold|closed/i.test(l.listingStatus || ''); }).map(function (l) {
-      var p = wtm(+l.latitude, +l.longitude);
-      return { l: l, p: [(p[0] - pj[0]) * pj[2], (pj[1] - p[1]) * pj[2]], text: money(+l.price), held: /contingent|pending|contract|bump/i.test(l.listingStatus || '') };
-    });
-    /* one home entered twice (as a house and as a business, say) stands once, and its card shows both listings */
-    var one = {}, agree = function (p, q) { return (!p.type || !q.type || p.type === q.type) && (!p.dir.length || !q.dir.length || p.dir.some(function (d) { return q.dir.indexOf(d) >= 0; })); };
-    me.list = me.list.filter(function (h) {
-      var l = h.l, a = h.addr = isgAddr(l.streetAddress), k = a.num && a.name ? [a.num, a.name, a.unit, a.lot, +l.price, h.held].join('|') : '', same = k ? one[k] = one[k] || [] : [];
+  function spots(L) {
+    var pj = map.pj, one = {}, agree = function (p, q) { return (!p.type || !q.type || p.type === q.type) && (!p.dir.length || !q.dir.length || p.dir.some(function (d) { return q.dir.indexOf(d) >= 0; })); };
+    return L.filter(function (l) { return +l.latitude && +l.longitude; }).map(function (l) {
+      var p = wtm(+l.latitude, +l.longitude), n = +(l.__sold && +l.soldPrice > 0 ? l.soldPrice : l.price);
+      return { l: l, n: n, sold: !!l.__sold, p: [(p[0] - pj[0]) * pj[2], (pj[1] - p[1]) * pj[2]], text: (l.__sold ? 'Sold ' : '') + money(n), held: !l.__sold && /contingent|pending|contract|bump/i.test(l.listingStatus || '') };
+    }).filter(function (h) {
+      if (!(h.n > 0)) return false;
+      /* one home entered twice (as a house and as a business, say) stands once, and its card shows both listings */
+      var l = h.l, a = h.addr = isgAddr(l.streetAddress), k = a.num && a.name ? [a.num, a.name, a.unit, a.lot, h.n, h.held, h.sold].join('|') : '', same = k ? one[k] = one[k] || [] : [];
       var f = same.filter(function (o) { return agree(a, o.addr) && Math.abs(l.latitude - o.l.latitude) < .0006 && Math.abs(l.longitude - o.l.longitude) < .0009; })[0];
       if (f) { f.all.push(l); return false; }
       h.all = [l]; same.push(h);
       return true;
     });
-    return me.list;
+  }
+  me.ready = new Promise(function (done) {
+    (function look(n) { var f = feed(); if (f) return done(f); if (!n) return done(null); setTimeout(function () { look(n - 1); }, 100); })(50);
+  }).then(function (j) {
+    return me.list = base = spots((j && j.data && j.data.listings || []).filter(function (l) { return +l.price > 0 && !/sold|closed/i.test(l.listingStatus || ''); }));
   }).catch(function () { return []; });
+  /* the homes the filters leave; the ones the small map has stay the same ones, so their prices need not be drawn again */
+  function pickOut() {
+    if (!every.length) every = base.concat(spots(me.store.all.filter(function (l) { return !base.some(function (h) { return h.all.some(function (o) { return o.id === l.id; }); }); })));
+    me.list = every.filter(function (h) { return h.all.some(me.store.pass); }); if (!me.list.length) me.at = [];
+  }
+  /* true: the large map, with its filters as they were left; false: the small map again */
+  me.wide = function (on) {
+    shown = on; if (!on) { me.list = base; return; }
+    if (read() && me.store.ready) pickOut();
+  };
 
   /* A price stands on open land near its home: clear of every other price, off the lake and the roads as far as it can. o.taken holds what may not be covered.
      Two lines never cross, and a line stays off the lake, so a price sits on its own home's side (Alex 2026-12-23: "Why the crisscross?"). */
@@ -107,14 +120,16 @@ function isgLakeHomes(svg, map, wtm) {
     /* on a phone the large map covers the whole screen (lake-big.js), and the card lies over it (Alex 2026-12-25: "no card comes up"; it opened behind the map) */
     var full = a.closest('.isg-lbfs');
     card = el('div', 'isg-whc' + (touch ? ' is-touch' : '') + (full ? ' is-over' : ''), document.body); card.innerHTML = ISG.popCard(s.h.all);
-    var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), top = full ? layer.getBoundingClientRect().top : head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
+    var b = a.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, head = document.querySelector('.sp-header'), low = me.floor && shown ? me.floor() : innerHeight, top = full ? layer.getBoundingClientRect().top : head && /fixed|sticky/.test(getComputedStyle(head).position) ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
     var x = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, b.left + b.width / 2 - w / 2)), up = b.top - h - 10, down = b.bottom + 10;
-    var y = up >= top + 4 ? up : down + h <= innerHeight - 4 ? down : null;
+    var y = up >= top + 4 ? up : down + h <= low - 4 ? down : null;
     /* no room above or below: beside the price */
-    if (y === null) { y = Math.max(top + 4, Math.min(innerHeight - h - 4, b.top + b.height / 2 - h / 2)); x = b.left > w + 18 ? b.left - w - 10 : Math.min(document.documentElement.clientWidth - w - 8, b.right + 10); }
+    if (y === null) { y = Math.max(top + 4, Math.min(low - h - 4, b.top + b.height / 2 - h / 2)); x = b.left > w + 18 ? b.left - w - 10 : Math.min(document.documentElement.clientWidth - w - 8, b.right + 10); }
     card.style.left = x + scrollX + 'px'; card.style.top = y + scrollY + 'px';
     card.addEventListener('mouseenter', function () { clearTimeout(off); }); card.addEventListener('mouseleave', shut);
   }
+  /* a home picked in the list: its card opens at its price */
+  me.show = function (l) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (s) open(s.el, s, true); };
   /* soft: on the large map a price that has not moved is left as it is, the others fade in and out where they stand */
   var out = [], drawn = [];
   me.draw = function (soft) {
@@ -134,11 +149,11 @@ function isgLakeHomes(svg, map, wtm) {
     me.at.forEach(function (s) {
       var b = was.filter(function (q) { return q.h === s.h; })[0], key = shape(s);
       if (b && b.key === key) { s.g = b.g; s.el = b.el; left.splice(left.indexOf(b), 1); fresh.push({ h: s.h, key: key, g: s.g, el: s.el, s: s }); return; }
-      var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp isg-bub' + (s.h.held ? ' is-held' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
+      var g = s.g = document.createElementNS(NS, 'g'), a = s.el = el('a', 'isg-whp isg-bub' + (s.h.held ? ' is-held' : s.h.sold ? ' is-sold' : '') + (s.dot ? ' is-dot' : ''), layer), tap = false;
       if (!s.dot) g.innerHTML = (!lined(s) ? '' : '<path d="M0 0L' + (s.e[0] - s.a[0]).toFixed(1) + ' ' + (s.e[1] - s.a[1]).toFixed(1) + '"/>') + '<circle r="3.5"/>';
-      if (s.h.held) g.setAttribute('class', 'is-held');
+      if (s.h.held || s.h.sold) g.setAttribute('class', s.h.held ? 'is-held' : 'is-sold');
       ties.appendChild(g);
-      a.href = s.h.l.detailUrl || '/listing-detail/' + s.h.l.id + '/';
+      a.href = s.h.l.detailUrl || (s.h.sold ? '/sold-listing/detail/' : '/listing-detail/') + s.h.l.id + '/';
       a.setAttribute('aria-label', s.h.text + ', ' + (s.h.l.streetAddress || '') + ', ' + (s.h.l.listingStatus || '') + (s.h.all.length > 1 ? ', ' + s.h.all.length + ' listings' : ''));
       if (!s.dot) { a.textContent = s.h.text; a.style.fontSize = s.size + 'px'; }
       a.style.width = s.w + 'px'; a.style.height = a.style.lineHeight = s.t + 'px';
@@ -189,25 +204,9 @@ function isgLakeArea(svg, map, wtm) {
   var x = big.map(function (p) { return p[0]; }), y = big.map(function (p) { return p[1]; }), c = isgMiddle(big, Math.min.apply(0, x), Math.min.apply(0, y), Math.max.apply(0, x), Math.max.apply(0, y));
   var at = unwtm(map.pj[0] + c[0] / map.pj[2], map.pj[1] - c[1] / map.pj[2]);
   var name = (document.querySelector('h1.cb-title') || {}).textContent || map.mb[0][0];
-  /* the lake pages' own phone fit writes heights on the box and its map, which no style sheet can beat: while the area map is open
-     they give way to the area map's one screen, and they come back with the lake map */
-  var held = null, inner = hm.querySelector('.isg-maplist-map');
-  function hold(open) {
-    var s = hm.style, m = inner && inner.style;
-    if (open) {
-      if (!held) {
-        held = [s.getPropertyValue('min-height'), s.getPropertyPriority('min-height'), m && m.getPropertyValue('height'), m && m.getPropertyPriority('height')];
-        hold.eye = new MutationObserver(function () { if (hm.classList.contains('isg-cmarea') && !matchMedia('(min-width: 992px)').matches) hold(true); });
-        hold.eye.observe(hm, { attributes: true, attributeFilter: ['style'] }); if (inner) hold.eye.observe(inner, { attributes: true, attributeFilter: ['style'] });
-      }
-      if (s.getPropertyValue('min-height').indexOf('--area-h') < 0) s.setProperty('min-height', 'var(--area-h,560px)', 'important');
-      if (m && m.getPropertyValue('height') !== '100%') m.setProperty('height', '100%', 'important');
-    } else if (held) {
-      hold.eye.disconnect(); s.setProperty('min-height', held[0], held[1]); if (m) m.setProperty('height', held[2], held[3]); held = null;
-    }
-  }
-  isgMapSwitch({ hm: hm, row: hm.closest('.cbl__row'), tabs: tabs, on: on, face: svg.parentNode, large: function () { return svg.__isgLarge; }, ground: '#eee', marks: false,
-    enter: function () { hold(true); }, leave: function () { hold(false); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] } });
+  svg.__isgArea = isgMapSwitch({ hm: hm, row: hm.closest('.cbl__row'), tabs: tabs, on: on, face: svg.parentNode, large: function () { return svg.__isgLarge; }, ground: '#eee', title: name.trim(),
+    /* a phone: the Area Map is always full screen, inside the lake map's own (lake-big.js) */
+    full: function () { return !!svg.__isgLarge && svg.__isgLarge.area(); }, page: function () { return !!svg.__isgLarge && svg.__isgLarge.grow(); }, area: { name: name.trim(), box: [0, 0, 0, 0], at: at, k: [1, 1] } });
 }
 function isgRings(d) {
   return d.split('M').slice(1).map(function (t) {
