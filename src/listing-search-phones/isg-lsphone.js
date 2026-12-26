@@ -44,13 +44,14 @@
     'html.lsp-on body .site-map .lofty-search .split-line{display:none!important}',
     /* the closed side menu casts no shadow over the page edge */
     'html.lsp-on body .sp-menu-mobile:not(.is-open){box-shadow:none!important}',
+    'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>.school.map-tool,html.lsp-on body .site-map>.draw.map-tool{z-index:5!important}',
     '.lsp-credit{position:absolute;left:0;bottom:52px;z-index:3;padding:2px 6px;background:rgba(255,255,255,.75);font:400 10px/14px Roboto,sans-serif}',
     '.lsp-credit a{color:#444!important;text-decoration:none!important;font:inherit!important}',
     /* homes that share a spot */
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many{display:block!important;width:26px!important;min-width:26px!important;height:26px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;text-align:center!important;position:relative!important}',
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many::before{content:attr(data-n)!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;font:500 12px/1 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:inherit!important}',
     'html.lsp-on body .marker-house.lsp-under{visibility:hidden!important;pointer-events:none!important}',
-    'html.lsp-on body .marker-house.lsp-lead .marker-pop{display:none!important}'
+    'html.lsp-on body .marker-house.lsp-lead:not(.active) .marker-pop{display:none!important}'
   ].join('') + '}';
   D.head.appendChild(css);
 
@@ -96,6 +97,13 @@
     setTimeout(fit, 0);
   }
 
+  /* one move, so the plugin asks for the homes of the final view only */
+  function go(n, so, w, ea, most, slow) {
+    var k = D.querySelector('.site-map .map-box').getBoundingClientRect(), my = function (v) { return (1 - Math.log(Math.tan(v * Math.PI / 180) + 1 / Math.cos(v * Math.PI / 180)) / Math.PI) / 2; };
+    var z = Math.min(Math.log((k.width - 60) / 256 / Math.max((ea - w) / 360, 1e-7)) / Math.LN2, Math.log((k.height - 150) / 256 / Math.max(my(so) - my(n), 1e-7)) / Math.LN2, most);
+    map.getViewModel().setLookAtData({ position: { lat: (n + so) / 2, lng: (w + ea) / 2 }, zoom: z }, !!slow);
+  }
+
   /* ---- a search for a whole state opens on its homes ---- */
   function fit() {
     if (fitted) return; fitted = 1;
@@ -106,11 +114,7 @@
     fetch(u).then(function (r) { return r.json(); }).then(function (d) {
       var h = ((d.data || {}).house || []).filter(function (x) { return +x.latitude && +x.longitude; }); if (!h.length || !map) return;
       var mid = function (k, f) { var v = h.map(function (x) { return +x[k]; }).sort(function (a, b) { return a - b; }); return v[Math.min(v.length - 1, Math.floor(v.length * f))]; };
-      /* one move, so the plugin asks for the homes of the final view only */
-      var n = mid('latitude', .99), so = mid('latitude', .01), w = mid('longitude', .01), ea = mid('longitude', .99), k = D.querySelector('.site-map .map-box').getBoundingClientRect();
-      var my = function (v) { return (1 - Math.log(Math.tan(v * Math.PI / 180) + 1 / Math.cos(v * Math.PI / 180)) / Math.PI) / 2; };
-      var z = Math.min(Math.log((k.width - 60) / 256 / Math.max((ea - w) / 360, 1e-6)) / Math.LN2, Math.log((k.height - 150) / 256 / Math.max(my(so) - my(n), 1e-6)) / Math.LN2, 13);
-      map.getViewModel().setLookAtData({ position: { lat: (n + so) / 2, lng: (w + ea) / 2 }, zoom: z });
+      go(mid('latitude', .99), mid('latitude', .01), mid('longitude', .01), mid('longitude', .99), 13);
     }).catch(function () {});
   }
 
@@ -149,14 +153,16 @@
       dot(t.s, no); if (!no) set.push(t.r);
     });
   }
-  /* a tap on a number moves in on its homes */
-  D.addEventListener('click', function (ev) {
-    var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map) return;
-    ev.stopPropagation(); ev.preventDefault();
-    var b = null, H = window.H;
-    m.__in.forEach(function (e) { var r = e.querySelector('.marker-shape').getBoundingClientRect(), k = D.querySelector('.site-map .map-box').getBoundingClientRect(), g = map.screenToGeo(r.left + r.width / 2 - k.left, r.top + r.height / 2 - k.top), q = new H.geo.Rect(g.lat, g.lng, g.lat, g.lng); b = b ? b.mergeRect(q) : q; });
-    var c = b.getCenter(), z = map.getZoom(); map.getViewModel().setLookAtData({ position: c, zoom: Math.min(z + 2, 18) }, true);
-  }, true);
+  /* a tap on a number moves in on its homes; the plugin, which would open one home's card, never hears of it. At one address, or as close as the map goes, it opens the card. */
+  ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach(function (k) {
+    window.addEventListener(k, function (ev) {
+      var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map || !small.matches || map.getZoom() >= 17.5) return;
+      ev.stopImmediatePropagation(); if (k !== 'click') return; ev.preventDefault();
+      var f = D.querySelector('.site-map .map-box').getBoundingClientRect(), la = [], lo = [];
+      m.__in.forEach(function (e) { var r = e.querySelector('.marker-shape').getBoundingClientRect(), g = map.screenToGeo(r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top); la.push(g.lat); lo.push(g.lng); });
+      go(Math.max.apply(0, la), Math.min.apply(0, la), Math.min.apply(0, lo), Math.max.apply(0, lo), 18, true);
+    }, { capture: true, passive: k === 'touchstart' || k === 'touchend' });
+  });
 
   /* ---- start ---- */
   function tick() { hook(); lay(); }
