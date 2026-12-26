@@ -1,7 +1,7 @@
 /* isg-lsphone: the listing search on phones and tablets under 992px (/listing/, for sale and sold).
    Alex 2026-12-26: "This looks like shit on mobile. The /listing/ page". PROPOSAL, not live.
    1 one row of equal tools (Switch, School, Draw) under the search box, off the map, everything on the logo's left edge
-   2 the site's own Mapbox street map (ISG 2D) in place of the stock one; satellite stays the plugin's
+   2 the site's own Mapbox street map (ISG 2D) in place of the stock one; satellite stays the plugin's tiles
    3 homes that share a spot become one number, as on the town maps (rule: map-standard/northernwi.js, seat)
    4 the map ends on the screen's bottom edge, with one square bar; the round pill is gone
    5 a search for the whole state opens on its homes instead of a street in the woods */
@@ -44,6 +44,8 @@
     'html.lsp-on body .site-map .lofty-search .split-line{display:none!important}',
     /* the closed side menu casts no shadow over the page edge */
     'html.lsp-on body .sp-menu-mobile:not(.is-open){box-shadow:none!important}',
+    '.lsp-credit{position:absolute;left:0;bottom:52px;z-index:3;padding:2px 6px;background:rgba(255,255,255,.75);font:400 10px/14px Roboto,sans-serif}',
+    '.lsp-credit a{color:#444!important;text-decoration:none!important;font:inherit!important}',
     /* homes that share a spot */
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many{display:block!important;width:26px!important;min-width:26px!important;height:26px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;text-align:center!important;position:relative!important}',
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many::before{content:attr(data-n)!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;font:500 12px/1 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:inherit!important}',
@@ -71,24 +73,27 @@
     }
   }
 
-  /* ---- the street map: the plugin's map is a HERE map; it is given our own tiles ---- */
-  var map = null, ours = null, fitted = 0;
+  /* ---- the street map: the plugin draws HERE's square tiles; the same squares are asked of our own Mapbox style. Its layer can't be swapped (HARP engine ignores one). ---- */
+  var map = null, fitted = 0, X = XMLHttpRequest.prototype, open = X.open, head = X.setRequestHeader;
+  X.open = function (how, url) {
+    var m = small.matches && window.ISG_MAP_TOKEN && String(url).match(/^https:[/][/]maps[.]hereapi[.]com[/]v3[/]base[/]mc[/]([0-9]+)[/]([0-9]+)[/]([0-9]+)[/].*style=explore[.]day.*size=512/), a = [].slice.call(arguments);
+    this.__ours = !!m;
+    if (m) a[1] = 'https://api.mapbox.com/styles/v1/' + STYLE + '/tiles/512/' + m[1] + '/' + m[2] + '/' + m[3] + (window.devicePixelRatio > 1 ? '@2x' : '') + '?access_token=' + window.ISG_MAP_TOKEN;
+    return open.apply(this, a);
+  };
+  X.setRequestHeader = function () { if (!this.__ours) return head.apply(this, arguments); };
   function hook() {
-    var P = window.H && window.H.Map && window.H.Map.prototype; if (!P) return false; if (P.__lspHook) return true; P.__lspHook = 1;
+    var P = window.H && window.H.Map && window.H.Map.prototype; if (!P || P.__lspHook) return; P.__lspHook = 1;
     ['getZoom', 'getViewPort', 'getViewModel'].forEach(function (k) { var f = P[k]; P[k] = function () { if (map !== this) { map = this; setTimeout(dress, 0); } return f.apply(this, arguments); }; });
-    var set = P.setBaseLayer; P.setBaseLayer = function (l) { if (small.matches && ours && l === this.__street) l = ours; return set.call(this, l); };
-    return true;
   }
   function dress() {
-    if (!map || map.__lsp || !small.matches || !window.ISG_MAP_TOKEN) return;
-    map.__lsp = 1; map.__street = map.getBaseLayer();
-    var dpr = window.devicePixelRatio > 1 ? '@2x' : '';
-    ours = new window.H.map.layer.TileLayer(new window.H.map.provider.ImageTileProvider({
-      tileSize: 512, min: 3, max: 20, crossOrigin: 'anonymous',
-      getURL: function (c, r, l) { return 'https://api.mapbox.com/styles/v1/' + STYLE + '/tiles/512/' + l + '/' + c + '/' + r + dpr + '?access_token=' + window.ISG_MAP_TOKEN; }
-    }));
-    map.setBaseLayer(map.__street);
-    map.addEventListener('mapviewchangeend', function () { seat(120); }); setTimeout(fit, 0);
+    if (!map || map.__lsp || !small.matches) return;
+    map.__lsp = 1;
+    map.addEventListener('mapviewchangeend', function () { seat(120); });
+    var c = D.createElement('div'); c.className = 'lsp-credit';
+    c.innerHTML = '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+    var f = D.querySelector('.site-map.mobile'); if (f) f.appendChild(c);
+    setTimeout(fit, 0);
   }
 
   /* ---- a search for a whole state opens on its homes ---- */
