@@ -174,12 +174,12 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* a listing on the map is the site's own price bubble and hover card (ISG.popCard), as on every listing map. A mouse sees the card on
      hover and a click opens the listing; a finger's first tap shows the card, a tap on the card opens it. The lot itself opens the lot view */
   var held = null, bye = 0, mouse = matchMedia('(hover: hover)').matches;
-  function peek(b, room) {
+  function peek(b, room, mid) {
     clearTimeout(bye); if (b === held) return; held = b; pop.classList.toggle('is-on', !!b); if (!b) return;
     flag(null); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b.all.length > 1 ? b.all : b.x) : ''; if (!pop.firstChild) { held = null; return pop.classList.remove('is-on'); } if (room) trim(room);
     /* a map shorter than the card (small phones) shows the whole card a little smaller, never cut off */
     var low = large && large.floor ? large.floor() : H, k = Math.min(1, (low - 8) / pop.offsetHeight), edge = k < 1 ? 4 : 8;
-    var w = pop.offsetWidth * k, h = pop.offsetHeight * k, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= low - 8 ? down : null, x = b.at[0] - w / 2;
+    var w = pop.offsetWidth * k, h = pop.offsetHeight * k, up = b.at[1] - 21 - h, down = b.at[1] + 21, y = up >= 8 ? up : down + h <= low - 8 ? down : null, x = (mid === undefined ? b.at[0] : mid) - w / 2;
     if (y === null) { y = Math.max(edge, Math.min(low - h - edge, b.at[1] - h / 2)); x = b.at[0] + (b.at[0] < W / 2 ? 38 : -38 - w); }
     pop.style.transform = 'translate(' + Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px,' + Math.round(y) + 'px)' + (k < 1 ? ' scale(' + k.toFixed(3) + ')' : '');
   }
@@ -210,7 +210,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       e.setAttribute('aria-label', (b.sold ? 'Sold' : state_of(b.x)) + ', $' + comma(cost) + ', ' + b.lots.map(function (o) { return o.name; }).join(' and ')); e.style.left = b.at[0].toFixed(1) + 'px'; e.style.top = b.at[1].toFixed(1) + 'px';
       if (mouse) { e.addEventListener('mouseenter', function () { peek(b); }); e.addEventListener('mouseleave', leave); }
       e.addEventListener('focus', function () { if (mouse) peek(b); }); e.addEventListener('blur', function (v) { if (mouse && !pop.contains(v.relatedTarget)) peek(null); });
-      e.addEventListener('click', function (v) { v.stopPropagation(); if (!mouse) { v.preventDefault(); peek(held === b ? null : b); } });
+      e.addEventListener('click', function (v) { v.stopPropagation(); if (!mouse) { v.preventDefault(); if (held !== b && large && large.floor) { if (large.light) large.light(b.x); find(b.x, true); } else peek(held === b ? null : b); } });
       pins.appendChild(e);
     });
   }
@@ -595,13 +595,17 @@ function isgCommunityMap(host, data, feed, state_sales) {
     host.dispatchEvent(new CustomEvent('isg-cm-ready', { bubbles: true }));
   }
   /* a home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below"): the map goes to it, and card
-     and price stand together in the middle of the part of the map the list leaves clear */
-  function find(l) {
+     and price stand together in the middle of the part of the map the list leaves clear. Near the map's side edge the map stops at its edge: the card stays centered and
+     the point falls to one side under it (Alex 2026-12-25: "all of the point to fall on either side of it so long as the card is centered"). stay: a price pressed on
+     the map, which keeps the zoom it was pressed at */
+  function find(l, stay) {
     var o = holds(l)[0], n = 0, me = ++find.n; if (!o) return; if (open) pick(null); peek(null);
-    var c = heart(o.ring), h = home(), low = large && large.floor ? large.floor() : H, left = large && large.left ? large.left() : 0, room = low - 21 - 12 - 12, s = Math.max(aim ? aim.s : view.s, h.s * 2.4); aim = null;
+    var c = heart(o.ring), h = home(), low = large && large.floor ? large.floor() : H, left = large && large.left ? large.left() : 0, room = low - 21 - 12 - 12, s = Math.max(aim ? aim.s : view.s, stay ? 0 : h.s * 2.4); aim = null;
     var b = holders(l, o); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b) : ''; trim(room); var tall = Math.min(room, pop.offsetHeight), y = Math.max(8, (low - tall - 33) / 2) + tall + 21;
-    glide({ s: s, x: c[0] - ((left + W) / 2 - W / 2) / s, y: c[1] - (y - H / 2) / s });
-    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b, room); })();
+    var L = (left - W / 2) / s, R = W / 2 / s, side = 40 / s, x = Math.max(h.x - W / 2 / h.s - L, Math.min(h.x + W / 2 / h.s - R, c[0] - (L + R) / 2));
+    x = Math.max(c[0] - R + side, Math.min(c[0] - L - side, x));
+    glide({ s: s, x: x, y: c[1] - (y - H / 2) / s });
+    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b, room, (left + W) / 2); })();
   }
   function holders(l, o) { return o.now ? [o.now] : o.then.length ? o.then : [l]; }
   /* a card too tall for the room it has gets a shorter photo */

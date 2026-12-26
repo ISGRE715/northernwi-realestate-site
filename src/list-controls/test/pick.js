@@ -9,7 +9,7 @@ function measure(phone) {
   return JSON.stringify({
     card: [r.left, r.top, r.width, r.height].map(Math.round), sideways: Math.round((r.left + r.right) / 2 - (l + box.right) / 2),
     price: q && [Math.round((q.left + q.right) / 2 - (r.left + r.right) / 2), Math.round(q.top - r.bottom)],
-    over: Math.round(r.top - t), under: q && Math.round(b - q.bottom), front: c.contains(top), text: p && p.textContent
+    over: Math.round(r.top - t), under: q && Math.round(b - q.bottom), front: c.contains(top), text: p && p.textContent, row: (document.querySelector('.isg-lc__r.is-on') || {}).textContent
   });
 }
 module.exports = async ({ g, pic, rest, tap, phone }) => {
@@ -21,5 +21,23 @@ module.exports = async ({ g, pic, rest, tap, phone }) => {
     await rest(+(process.env.WAIT || 3200));
     console.log(i, await g.evaluate(measure, phone));
     if (i < 4) await pic('pick' + i);
+  }
+  /* TAP=1: then every price on the map is pressed with a finger, at the zoom of the whole map */
+  if (process.env.TAP) {
+    const home = () => g.evaluate(() => { const e = document.querySelector('[aria-label="Reset the view"],[aria-label="Show the whole map"]'); if (e) e.click(); });
+    await home(); await rest(2600);
+    const q = '.isg-whp,.isg-cm__pin', m = (await g.$$(q)).length;
+    for (let i = 0; i < m; i++) {
+      await home();
+      await rest(2600);
+      const b = await g.evaluate(([k, q]) => {
+        const e = document.querySelectorAll(q)[k], r = e && e.getBoundingClientRect(), x = r && r.left + r.width / 2, y = r && r.top + r.height / 2;
+        return r && e.contains(document.elementFromPoint(x, y)) ? [x, y] : null;
+      }, [i, q]);
+      if (!b) { console.log('tap', i, 'under something'); continue; }
+      await g.touchscreen.tap(b[0], b[1]); await rest(+(process.env.WAIT || 3200));
+      console.log('tap', i, await g.evaluate(measure, phone));
+      if (i < 4) await pic('tap' + i);
+    }
   }
 };

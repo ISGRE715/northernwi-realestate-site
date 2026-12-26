@@ -46,19 +46,25 @@ function isgLakeBig(svg, o) {
     return { l: side ? q.right : b.left, r: b.right, t: Math.max(0, b.top), b: Math.min(phone && lists ? o.homes.floor() : b.bottom, innerHeight), x: b.left, y: b.top };
   }
   /* A home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below. Same for all listings.
-     Move the map to fit"): the map goes to it, close enough for its price to stand; card, point and price together stand in the middle of the clear part */
-  function find(l) {
+     Move the map to fit"): the map goes to it, close enough for its price to stand; card, point and price together stand in the middle of the clear part.
+     Near the map's side edge the map stops at its edge instead of showing empty ground: the card stays centered and the point falls to one side under it (Alex 2026-12-25:
+     "all of the point to fall on either side of it so long as the card is centered"). stay: a price pressed on the map, which keeps the zoom it was pressed at */
+  function find(l, stay) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
     o.shut(); o.homes.picked = h;
-    var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), c = clear4(), under = 34, room = c.b - c.t - under - o.homes.gap - 12, tall = o.homes.tall(l, room);
+    var w = stay ? (goal || cur)[2] : Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), c = clear4(), under = 34, room = c.b - c.t - under - o.homes.gap - 12, tall = o.homes.tall(l, room);
     var y = c.t + Math.max(6, (c.b - c.t - tall - o.homes.gap - under) / 2) + tall + o.homes.gap;
-    to([h.p[0] - ((c.l + c.r) / 2 - c.x) / k, h.p[1] - (y - c.y) / k, w, 0], true);
+    /* the view's left side: the point centered, then no ground past the map's sides in the clear part, then the point and its price whole on the screen */
+    var L = (c.l - c.x) / k, R = (c.r - c.x) / k, side = 40 / k, x = Math.max(full[0] - L, Math.min(full[0] + full[2] - R, h.p[0] - (L + R) / 2));
+    x = Math.max(h.p[0] - R + side, Math.min(h.p[0] - L - side, x));
+    to([x, h.p[1] - (y - c.y) / k, w, 0], true);
     /* the price of a home picked where the map already stands moves under its point too */
     if (goal && same(goal, laid)) { laid = null; }
     /* a slow phone may need longer for the way there: the card waits for the map to stand, then up to 3.6 s for the prices */
-    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l, room); })(60);
+    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l, room, (c.l + c.r) / 2); })(60);
   }
   find.n = 0;
+  if (o.homes) o.homes.press = function (l) { if (!open || moving || !lists) return false; lists.light(l, true); find(l, true); return true; };
   /* THE AREA MAP ON A PHONE is always full screen: pressed on the page it opens there at once, and pressed on the full screen lake map it takes that map's place under the same
      bar (Alex 2026-12-25: "There should be no non-full screen area map on mobile", "I don't want it to take me out of full screen. I just want it to go straight into the other full
      screen version so make sure we have transitions"). The open map fades to plain gray, the other fades in: the times of map-switch.js. One press of the phone's back closes it all */
@@ -73,7 +79,7 @@ function isgLakeBig(svg, o) {
   }
   function toLake() {
     if (face !== 'area' || !ground) return;
-    var t = ++flip, from = Date.now(); face = 'lake'; bar.mark('lake'); bar.moved(cur[2] / full[2] < .995); if (lists) lists.el.inert = false; svg.__isgArea.area.hide(calm() ? 0 : FADE); stir();
+    var t = ++flip, from = Date.now(); face = 'lake'; bar.mark('lake'); bar.moved(!resting(cur)); if (lists) lists.el.inert = false; svg.__isgArea.area.hide(calm() ? 0 : FADE); stir();
     /* the lake map's names are worked out behind the gray, so it comes in whole */
     (function look() {
       if (t !== flip || !layer) return;
@@ -141,17 +147,19 @@ function isgLakeBig(svg, o) {
   }
   function show(v) {
     write(v); var z = v[2] / full[2]; sizes(z);
-    box.classList.toggle('is-in', z < .995); if (phone && bar) bar.moved(z < .995); minus.disabled = z > .995; plus.disabled = z < .126;
+    var off = !resting(v); box.classList.toggle('is-in', off); if (phone && bar) bar.moved(off); minus.disabled = z > .995; plus.disabled = z < .126;
     if (!moving) { svg.__isgHold = true; stir(); }
   }
   /* While the map moves, the names for where it is going are already being worked out, one view after another; each set fades in as soon as it is ready.
      asked: the view being worked out, laid: the one the names on show were made for, counted: the one the depth numbers were */
   var rest = 0, riding = [], asked = null, laid = null, counted = null;
   function same(a, b) { return !!a && !!b && Math.abs(a[2] - b[2]) + Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < full[2] * .0008; }
+  /* the resting view: all of the map, where it belongs. A price pressed at that zoom moves the map off it, without coming closer */
+  function resting(v) { return v[2] > full[2] * .995 && Math.abs(v[0] - full[0]) + Math.abs(v[1] - full[1]) < full[2] * .01; }
   function stir() {
     if (!open || moving || asked || face === 'area') return;
     clearTimeout(rest);
-    var want = (goal || cur).slice(0, 4), whole = want[2] > full[2] * .995;
+    var want = (goal || cur).slice(0, 4), whole = resting(want);
     if (same(want, laid)) {
       if (goal || same(cur, counted)) return;
       /* at rest */

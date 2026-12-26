@@ -84,7 +84,7 @@ function open(swap,view){
   /* the open card, all of it, into the part of the map the list leaves clear; a photo too tall for that gets shorter */
   /* A home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below. Same for all listings. Move the
      map to fit"): card, point and bubble together stand in the middle of the part of the map the list leaves clear. picked: that home; spot(h): where its point goes for a card h tall */
-  var picked=null;
+  var picked=null,finger=false;
   function clearH(){return st.clientHeight-(openTab==='h'?low():0)}
   function spot(h){return {x:st.clientWidth/2,y:Math.max(8,(clearH()-h-30)/2)+h+16}}
   function short(b,room){var ph=b.querySelector('.isg-mc__photo');if(ph){ph.style.removeProperty('height');if(b.offsetHeight>room){ph.style.setProperty('height',Math.max(36,ph.offsetHeight-b.offsetHeight+room)+'px','important')}}}
@@ -104,13 +104,15 @@ function open(swap,view){
   /* a card has opened: its row in the list lights up with it, and goes out with it */
   /* only one card at a time: a home's card puts a lake's away */
   function carded(pop){hideCard();var q=pop.getLngLat(),e=pins().filter(function(e){return e.__ll[0]===q.lng&&e.__ll[1]===q.lat});if(e.indexOf(sel)<0&&e.length===1){light(e[0]);show()}
+    /* a price pressed with a finger gets its card in the middle too, at the zoom it was pressed at */
+    if(finger&&e.length===1){picked=e[0]}
     var on=sel;pop.once('close',function(){if(F&&sel===on){light(null)}});above(pop)}
   function show(){var p=tabs.h&&tabs.h.p,r=p&&p.querySelector('.cmf__r.is-on');if(!r||openTab!=='h'){return}
     var a=r.offsetTop,b=a+r.offsetHeight;if(a<p.scrollTop||b>p.scrollTop+p.clientHeight){p.scrollTop=a-(p.clientHeight-r.offsetHeight)/2}}
   var fit0=ISG.popFit,seenPop=null;
   ISG.popFit=function(m,pop){if(m!==map){return fit0&&fit0.apply(this,arguments)}seenPop=pop;carded(pop);if(!(openTab==='h'&&low())&&fit0){fit0.apply(this,arguments)}};
   /* a number of homes at one spot opens its own list without asking popFit */
-  st.addEventListener('pointerdown',function(e){if(!e.target.closest('.isg-mappop-wrap')){picked=null}},true);
+  st.addEventListener('pointerdown',function(e){finger=e.pointerType!=='mouse'&&!!e.target.closest('.isg-maplist-pin');if(!e.target.closest('.isg-mappop-wrap')){picked=null}},true);
   st.addEventListener('pointerup',function(){setTimeout(function(){var p=F&&popNow();if(p&&p!==seenPop){seenPop=p;hideCard();above(p)}},120)},true);
 
   /* a home: the map glides to it, then its own bubble is pressed, so the card is the site's own. Pressed as a finger (touchend), never as a click: some

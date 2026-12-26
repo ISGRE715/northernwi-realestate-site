@@ -128,7 +128,7 @@ function isgLakeHomes(svg, map, wtm) {
   };
   function shut() { clearTimeout(off); if (card) { card.remove(); card = null; } [].forEach.call(layer ? layer.querySelectorAll('.is-on') : [], function (a) { a.classList.remove('is-on'); }); }
   me.shut = shut;
-  /* spot: the home was picked in the list, { x, y, room } is where its point stands on the screen and how tall the card may be; the card goes centered over it */
+  /* spot: the home was picked in the list, { x, y, room }: x is the middle of the clear part of the map, y where the home's point stands on the screen, room how tall the card may be; the card goes centered at x, over the point */
   function open(a, s, touch, spot) {
     if (!window.ISG || !ISG.popCard) return;
     shut(); a.classList.add('is-on');
@@ -146,8 +146,8 @@ function isgLakeHomes(svg, map, wtm) {
     card.addEventListener('mouseenter', function () { clearTimeout(off); }); card.addEventListener('mouseleave', shut);
   }
   /* a home picked in the list: its card opens at its price */
-  me.show = function (l, room) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (!s) return;
-    var m = svg.getScreenCTM(), y = s.h.p[1] * m.d + m.f; open(s.el, s, true, { x: s.h.p[0] * m.a + m.e, y: y, room: room || 1e4 }); };
+  me.show = function (l, room, mid) { var s = me.at.filter(function (q) { return q.el && q.h.all.some(function (o) { return o.id === l.id; }); })[0]; if (!s) return;
+    var m = svg.getScreenCTM(), y = s.h.p[1] * m.d + m.f; open(s.el, s, true, { x: mid === undefined ? s.h.p[0] * m.a + m.e : mid, y: y, room: room || 1e4 }); };
   me.gap = 12;
   /* soft: on the large map a price that has not moved is left as it is, the others fade in and out where they stand */
   var out = [], drawn = [];
@@ -181,7 +181,7 @@ function isgLakeHomes(svg, map, wtm) {
       a.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { clearTimeout(off); off = setTimeout(shut, 300); } });
       a.addEventListener('focus', function () { if (!tap) open(a, s); });
       /* a finger sees the card first, and the card opens the listing */
-      a.addEventListener('click', function (e) { if (tap || s.h.all.length > 1) { e.preventDefault(); open(a, s, true); } });
+      a.addEventListener('click', function (e) { if (tap || s.h.all.length > 1) { e.preventDefault(); if (!(tap && me.press && me.press(s.h.l))) open(a, s, true); } });
       var q = { h: s.h, key: key, g: g, el: a, s: s }; fresh.push(q); if (soft) fade(q, true);
     });
     left.forEach(function (q) { q.el.style.pointerEvents = 'none'; if (q.el.classList.contains('is-on')) shut(); out.push(Object.assign({}, q.s, { g: q.g, el: q.el })); fade(out[out.length - 1], false); });
