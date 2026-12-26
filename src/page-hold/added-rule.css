@@ -1,0 +1,2 @@
+/* Safari draws nothing until the load event when a listing page fades in from exactly 0, so its holds sit just above 0 there. Other pages measured no gain and are left as they are (2026-12-26) */
+@supports (-webkit-touch-callout:none) or (hanging-punctuation:first){html.isg-ldh:not(.isg-mgdesk) body,html.isg-ldw:not(.isg-mgdesk) body,html.isg-dmh:not(.isg-mgdesk) body{opacity:.0001 !important;}}
