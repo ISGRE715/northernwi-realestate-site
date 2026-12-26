@@ -19,13 +19,24 @@ function el(t,c,p,x){var e=D.createElement(t);e.className=c;if(t==='button')e.ty
 var css=`
 .isg-gmb:not(.is-full) .isg-gmb__map{touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 /* A STILL MAP ON THE PAGE (Alex 2026-12-25: "take off our old features. We made it full screen esque. But why bother now that we have real full screen. When not
-   in full screen just make it like more of a static map"): the whole shore, no count line, filters or home row, nothing that moves or pulls the page to it, and
-   a tap or click anywhere opens it. Its height comes from the width, so it never changes size when a phone's address bar slides (maps rule 141). */
-.isg-gmb:not(.is-full){height:auto !important;scroll-snap-align:none !important}
-.isg-gmb:not(.is-full) .isg-gmb__slot{display:none !important}
-.isg-gmb:not(.is-full) .isg-gmb__map{flex:none;height:min(64vw,62vh);height:min(64vw,62svh);cursor:pointer}
-.isg-gmb:not(.is-full) .isg-gmb__map *:not(.mapboxgl-ctrl-attrib):not(.mapboxgl-ctrl-attrib *):not(.mapboxgl-ctrl-logo){pointer-events:none !important}
+   in full screen just make it like more of a static map"): the page's own drawing of the shore, homes and town names, and a tap or click anywhere opens the live
+   map. The live map (its library, tiles, home cards, drive times) waits until the page has finished, because it was 1.2 MB and the largest share of a phone's work;
+   then it loads quietly in the background, or at once on a tap.
+   Its height comes from the width, so it never changes size when a phone's address bar slides (maps rule 141). */
+.isg-gband.is-stack,.isg-gband.is-stack.is-mb{height:min(73.1vw,62vh) !important;height:min(73.1vw,62svh) !important;visibility:visible !important;overflow:hidden !important;cursor:pointer;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+.isg-gband.is-stack>svg{width:100% !important;height:100% !important;pointer-events:none}.isg-gband.is-stack>svg *{pointer-events:none !important}
+.isg-gband.is-stack .isg-gzb,.isg-gband.is-stack .isg-greset,.isg-gband.is-stack .isg-wibox{display:none !important}
+.isg-gmb:not(.is-full){display:none !important}
+/* the drawing at phone size: home dots big enough to read, no print too small to read, Superior's name clear of the dots */
+.isg-gband.is-stack .isg-sx text,.isg-gband.is-stack .isg-sx-sg,.isg-gband.is-stack g.m text,.isg-gband.is-stack text.m{display:none !important}
+.isg-gband.is-stack .isg-gall circle.isg-gpt__d{r:6px !important}.isg-gband.is-stack .isg-gpt--n circle.isg-gpt__d{r:9.5px !important}
+.isg-gband.is-stack .isg-gpt__c{font-size:13px !important;transform:translateY(3.4px)}.isg-gband.is-stack .isg-gtown[data-cx="256.9"]{transform:translateY(11px)}
+/* while it starts it is laid out unseen at the size it will have, so what it fetches is what the visitor gets */
+html.sfs-wake .isg-gmb:not(.is-full){display:flex !important;position:fixed !important;left:0;top:0;width:100%;height:100vh !important;height:100svh !important;visibility:hidden;pointer-events:none !important;z-index:-1}
 .isg-gmb .mapboxgl-ctrl-top-right,.isg-gmb .isg-gmb__reset{display:none !important}
+/* the wait after the first tap: the frame at once, with the site's loading logo where the map will be, as from one full screen map to the next */
+.sfs__w{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483001;display:flex;flex-direction:column;background:#fff;color:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;animation:sfsin .16s ease}
+.sfs__wm{flex:1 1 0;position:relative;background:#eee}
 .sfs{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;display:flex;flex-direction:column;background:#fff;color:#000;overflow:hidden;overscroll-behavior:none;outline:0;animation:sfsin .18s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes sfsin{from{opacity:0}}
 html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.isg-mapfs .rev_cta_container,html.isg-mapfs .awesome-frontend-nav{display:none !important}
@@ -55,7 +66,6 @@ html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.i
 .isg-gmb .isg-pinch--lt,.isg-gband .isg-pinch--lt{background:#eee}
 /* no name over the row for the whole shore (Alex 2026-12-25: "'lake Superior shore' is hokey"), only the count; a town picked on the map keeps its name and link */
 .isg-gmb__hd>b:first-child:nth-last-child(2){display:none}
-.sfs .isg-gmb__map{background:#eee}
 .sfs__pn .isg-gmb__chips{padding:2px 12px;gap:8px}.sfs__pn .isg-gmb__chip{font-size:14px;padding:13px 12px;touch-action:manipulation}
 /* room after the last home, so every home can come to the front: without it a tap on one of the last homes ended on a different one */
 .isg-gmb__car:after{content:"";flex:0 0 max(0px,calc(100% - var(--isg-iw,62%) - 34px))}
@@ -77,56 +87,64 @@ function pic(name,big){var c=D.createElement('canvas'),x=c.getContext('2d'),f=(b
  c.width=w*3;c.height=h*3;x=c.getContext('2d');x.scale(3,3);x.fillStyle='#fff';x.fillRect(w/2-m-1.5,.5,2*m+3,2*m+3);x.fillStyle=big?'#0C0F24':'#686672';x.fillRect(w/2-m,2,2*m,2*m);
  if(name){x.font=f;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#fff';x.strokeText(name,w/2,2*m+13);x.fillStyle=big?'#000':'#44464f';x.fillText(name,w/2,2*m+13)}
  return x.getImageData(0,0,w*3,h*3)}
-function fin(on){D.documentElement.classList.toggle('sfs-fin',on)}
-fin(W.matchMedia('(pointer: coarse)').matches);
-function box(){var b=w().__gmw;return b&&b.isConnected&&b.style.display!=='none'&&b.offsetHeight?b:null}
+function band(){return D.querySelector('.isg-gband.is-stack')}
+/* THE HOLD. The water module starts the live map through ISG.water.__gmb, again and again, whenever the page is laid out or homes come in. That one call is kept back on
+   the phone layout until a tap (wake); at computer width it goes through untouched. __gpf is the module's own mark for "drive times of every home are fetched":
+   set early it stops those 36 requests, and each card still asks for its own when it is near the front. */
+var real=null,awake=false,cov=null;
+function gate(){var b=band();if(b&&!awake){if(!(W.__isgMapGo&&W.__isgMapGo.came)){still(b);return}still(b);wake();return}return real.apply(this,arguments)}
+function hold(){var n=w();if(!n.version||n.__isgHeld)return;n.__isgHeld=1;if(W.innerWidth<992)n.__gpf=1;real=n.__gmb||null;
+  Object.defineProperty(n,'__gmb',{configurable:true,enumerable:true,get:function(){return real?gate:undefined},set:function(f){real=f}})}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',hold);else hold();
+function still(b){if(b.__sfs)return;b.__sfs=1;var v=b.querySelector('svg');if(v)v.__isgtapfs=1;/* the site's prompt then reads "Tap for full screen" (isg-pinch) */
+  b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Open the Lake Superior map in full screen');b.addEventListener('keydown',function(e){if(band()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}})}
+function wake(){if(awake)return;awake=true;D.documentElement.classList.add('sfs-wake');try{w().__gmb()}catch(e){}
+  var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgPin=1;/* the live map is only seen full screen, which has its own hint */
+    /* the module pulls the page until this box fills the screen: the box answers from far away, so that never starts */
+    b.getBoundingClientRect=function(){return new DOMRect(0,1e6,b.offsetWidth,b.offsetHeight)};cards(b)}else if(++n>1500)clearInterval(iv)},40)}
+/* a tap: the frame and the logo at once, the map as soon as it is drawn */
+function go(){if(O||cov)return;if(awake&&w().__gml){open();return}
+  if(!W.isgMapBar){clearTimeout(go.t);go.n=(go.n||0)+1;if(go.n<60)go.t=setTimeout(go,100);return}go.n=0;
+  var c=cov=el('div','sfs__w',D.body),t0=Date.now(),up=false;c.setAttribute('role','status');c.setAttribute('aria-label','Opening the Lake Superior map');
+  function off(ms){if(cov!==c)return;cov=null;W.removeEventListener('popstate',gone);if(!ms||!c.animate){c.remove();return}c.style.pointerEvents='none';c.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease',fill:'both'});setTimeout(function(){c.remove()},ms+20)}
+  function gone(){off(0)}
+  W.isgMapBar(c,{title:'Lake Superior',close:function(){off(0);if(O)O.close();else if(history.state&&history.state.isgMap)history.back()}});
+  var m=el('div','sfs__wm',c),x=(D.getElementById('isg-wait')||{}).textContent||'',a=x.indexOf('<svg'),z=x.indexOf('</svg>'),k=D.getElementById('isg-wait-css');
+  if(k&&k.media==='not all')k.media='all';
+  if(a>0&&z>a){var g=el('div','isg-wait',m);g.setAttribute('aria-hidden','true');g.innerHTML='<div class="isg-wait__in">'+x.slice(a,z+6)+'</div>'}
+  history.pushState({isgMap:1},'');W.addEventListener('popstate',gone);wake();
+  (function look(){if(cov!==c)return;var q=w().__gmm,n=Date.now()-t0;
+    if(!up&&q&&w().__gml&&box()){up=true;open();t0=Date.now();n=0}
+    if(up){var ok=true;try{ok=n>250&&q.loaded()&&!q.isMoving()}catch(e){}if(ok||n>5000){off(200);return}}
+    else if(n>25000){off(0);if(history.state&&history.state.isgMap)history.back();return}/* no map came: back to the page */
+    setTimeout(look,50)})()}
+function box(){var b=w().__gmw;return b&&b.isConnected&&b.style.display!=='none'&&band()?b:null}
 function open(){
   var g=box(),map=w().__gmm;if(O||!g||!map)return;
   if(!W.isgMapBar){clearTimeout(open.t);open.n=(open.n||0)+1;if(open.n<60)open.t=setTimeout(open,100);return}open.n=0;
   var slot=g.querySelector('.isg-gmb__slot'),hd=g.querySelector('.isg-gmb__hd'),chips=g.querySelector('.isg-gmb__chips'),car=g.querySelector('.isg-gmb__car');
   var mark=D.createComment('map'),sy=W.pageYOffset,foc=D.activeElement,left=car.scrollLeft,cur='',home=null,tabs={},calm=W.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var hold=D.createElement('div');hold.style.height=g.offsetHeight+'px';/* keeps the page still behind the frame */
   var f=el('div','sfs',D.body);f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label','Lake Superior map');f.tabIndex=-1;
-  g.parentNode.insertBefore(mark,g);g.parentNode.insertBefore(hold,g);
+  g.parentNode.insertBefore(mark,g);
   var bar=W.isgMapBar(f,{title:'Lake Superior',reset:reset,close:close});
-  var up=W.innerHeight>500,strip=el('div','sfs__sh',f),part=-2;strip.setAttribute('role','group');strip.setAttribute('aria-label','Parts of the shore, west to east');
+  var up=W.innerHeight>500,strip=el('div','sfs__sh',f),part=-2,free=0;strip.setAttribute('role','group');strip.setAttribute('aria-label','Parts of the shore, west to east');
   var sts=[['Wisconsin']].concat(SH).map(function(t,i){var b=el('button','sfs__st',strip,t[0]);b.addEventListener('click',function(){go(i-1)});return b});
-  /* THE ROW IS THE STRETCH THAT IS PICKED, NEWEST FIRST (Alex 2026-12-25: "I like your east to west nav but we should do newest to oldest by default"): the names
-     along the top stay in shore order, a tap on one shows its own homes, and Filter can put the homes in shore order. The page keeps its own order. */
-  var ss=S(),kept=ss.list,ord='new';Object.defineProperty(ss,'list',{configurable:true,enumerable:true,get:function(){return kept},set:function(v){
-    kept=v.filter(function(e){return part<0||where(e)===part}).sort(ord==='new'?function(a,b){return born(b)-born(a)}:function(a,b){return along(a[0],a[1])-along(b[0],b[1])})}});
-  function born(e){var t=e[7]||{};return t.ld||t.pu||t.su||0}
-  function where(e){var a=Math.floor(along(e[0],e[1])),b=SH[4][1];return along.d>.045&&e[0]>b[0]&&e[0]<b[2]&&e[1]>b[1]&&e[1]<b[3]?4:a}
+  /* full screen runs the homes west to east; the page keeps its own order */
+  var ss=S(),kept=ss.list;Object.defineProperty(ss,'list',{configurable:true,enumerable:true,get:function(){return kept},set:function(v){kept=v.slice().sort(function(a,b){return along(a[0],a[1])-along(b[0],b[1])})}});
   function mark1(i){if(i===part)return;part=i;sts.forEach(function(b,k){if(k===i+1)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});var b=sts[i+1];strip.scrollTo({left:b.offsetLeft-strip.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'})}
-  /* a stretch: the map shows all of it and the row holds its homes */
-  function go(i){at=null;hint(true);mark1(i);clear();if(S().town){var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}else rows();
-    still=Date.now()+1300;weave();front(0);pick(-1);if(i<0)whole(450);else fit(SH[i][1],650)}
-  g.classList.add('is-full');lit(1);f.appendChild(g);D.documentElement.classList.add('isg-mapfs');
+  /* a stretch: the map goes there and the row of homes moves to its first one */
+  function go(i){at=null;hint(true);if(S().town){var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}
+    if(i<0){mark1(-1);whole(450);front(first(0));pick(-1);return}
+    mark1(i);free=Date.now()+1300;fit(SH[i][1],650);still=Date.now()+1300;front(first(i));pick(-1)}
+  g.classList.add('is-full');D.documentElement.classList.remove('sfs-wake');f.appendChild(g);D.documentElement.classList.add('isg-mapfs');
   /* the lake's whole Wisconsin shore, Superior to Hurley: the view the page itself opens on */
   var ALL=[-92.104,46.475,-90.33,47.1],NO={top:0,bottom:0,left:0,right:0},still=0;
   function my(v){return Math.log(Math.tan(Math.PI/4+v*Math.PI/360))*180/Math.PI}
   /* the box as large as it goes in the part of the map that no menu covers */
   function fit(b,ms){var q=pad(),wd=g.querySelector('.isg-gmb__map').clientWidth-28,ht=g.querySelector('.isg-gmb__map').clientHeight-q.bottom-16,y0=my(b[1]),y1=my(b[3]),z=Math.log2(Math.min(wd/(b[2]-b[0]),ht/(y1-y0))*360/512),ym=(y0+y1)/2;
     map.easeTo({center:[(b[0]+b[2])/2,Math.atan(Math.exp(ym*Math.PI/180))*360/Math.PI-90],zoom:z,padding:q,duration:calm?0:ms})}
-  function whole(ms){fit(ALL,ms)}
-  /* A HOME IN FRONT IS SEEN CLOSE UP, WITH ITS LOCAL ROADS (Alex 2026-12-25: "These need to zoom in way closer on the dots so the local roads are visible" and "The top
-     area buttons can be wider but when scrolling listings it should be close"). A home already in view is glided to. One further off is not flown to, because the
-     newest homes lie all along the shore: the map fades, moves, and fades back once it is drawn, which also asks a phone for one place's tiles only. */
-  var NEAR=14,trip=0,mute=0,cv=map.getCanvas();
-  function clear(){trip++;cv.style.transition='opacity .25s ease';cv.style.opacity='1'}
-  function visit(c){if(Date.now()<mute)return;var z=Math.max(map.getZoom(),NEAR),o={center:c,zoom:z,padding:pad()},p=map.project(c),b=map.getContainer();
-    clear();if(calm){map.jumpTo(o);return}
-    if(p.x>-b.clientWidth*.6&&p.x<b.clientWidth*1.6&&p.y>-b.clientHeight*.4&&p.y<b.clientHeight*1.2){o.duration=z-map.getZoom()>2?1300:700;o.easing=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};map.easeTo(o);return}
-    var me=trip;cv.style.transition='opacity .18s ease';cv.style.opacity='0';map.stop();
-    setTimeout(function(){if(me!==trip||!O)return;map.jumpTo(o);var t0=Date.now();(function look(){if(me!==trip)return;var ok=false;try{ok=map.areTilesLoaded()}catch(e){}if(ok&&Date.now()-t0>60||Date.now()-t0>1200)clear();else setTimeout(look,40)})()},190)}
-  /* the page's own code asks for the move when a home comes to the front */
-  map.flyTo=function(o){visit([].concat(o.center));return map};
-  function kind(e){var t=String((e[7]||{}).ty||'').toLowerCase();return t.indexOf('commerc')>-1?'Commercial':t.indexOf('land')>-1?'Land':'Homes'}
-  /* the counts speak for the stretch that is picked */
-  function counts(){if(part<0||S().town)return;var L=(w().__gmg||[]).filter(function(e){return where(e)===part}),n=L.filter(function(e){return !e[5]}).length,sp=hd.querySelector('span'),s=S();if(sp)sp.textContent=n+' for sale';
-    var on=L.filter(function(e){var t=s.pend===2||s.sold===2;return !e[5]?!t:e[5]===1?(t?s.pend===2:s.pend>0):(t?s.sold===2:s.sold>0)});
-    [].forEach.call(chips.querySelectorAll('.isg-gmb__chip'),function(b){var t=b.textContent.split(' '),q=t.slice(0,-1).join(' '),c=(q==='Homes'||q==='Land'||q==='Commercial'?on.filter(function(e){return kind(e)===q}):L.filter(function(e){return e[5]===(q.toLowerCase().indexOf('sold')>-1?2:1)})).length;b.textContent=q+' '+c;
-      if(!c&&b.getAttribute('aria-pressed')!=='true'){b.disabled=true;b.classList.add('is-zero')}})}
+  function whole(ms){free=Date.now()+ms+150;fit(ALL,ms)}
+  function follow(){if(Date.now()<free||!home)return;if(map.getZoom()<home.z+.6){mark1(-1);return}var c=map.getCenter(),a=Math.floor(along(c.lng,c.lat)),b=SH[4][1];mark1(along.d>.045&&c.lng>b[0]&&c.lng<b[2]&&c.lat>b[1]?4:a)}
   function add(k,t,kids){var b=el('button','sfs__tab',slot,t),p=el('div','sfs__pn',slot);kids.forEach(function(e){p.appendChild(e)});b.setAttribute('aria-expanded','false');b.addEventListener('click',function(e){e.stopPropagation();tab(cur===k?'':k)});tabs[k]={b:b,p:p}}
   
   /* THE SHARED ROW */
@@ -134,7 +152,7 @@ function open(){
   try{token=map._requestManager&&map._requestManager._customAccessToken||(W.mapboxgl||{}).accessToken||''}catch(e){}
   function step(){var e=(items[0]||{}).el||car.firstElementChild;return e?e.offsetWidth+10:1}
   function front(i,smooth){if(items[i])at=items[i].q||S().list[items[i].h];if(items[i])car.scrollTo({left:i*step(),behavior:smooth&&!calm?'smooth':'instant'})}
-  function first(p){if(MD===1)return 0;var a=items.findIndex(function(t){return t.q===null&&t.k>=p&&(!p||t.k<p+1)});return a>-1?a:Math.max(0,items.findIndex(function(t){return t.k>=p}))}
+  function first(p){var a=items.findIndex(function(t){return t.q===null&&t.k>=p&&(!p||t.k<p+1)});return a>-1?a:Math.max(0,items.findIndex(function(t){return t.k>=p}))}
   function shown(q){if(MD===1||none||(MD===2&&set==='h'))return false;
     var b=S().town&&(w().__gmz||{})[S().town];return !b||(q[2]>=b[0][0]-.01&&q[2]<=b[1][0]+.01&&q[3]>=b[0][1]-.01&&q[3]<=b[1][1]+.01)}
   function plain(){at=null;var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null}
@@ -148,19 +166,19 @@ function open(){
   function weave(){mo.disconnect();[].slice.call(car.querySelectorAll('.sfs__si')).forEach(function(e){e.remove()});
     var L=S().list,ch=[].slice.call(car.querySelectorAll('.isg-gmb__it'));items=L.map(function(e,i){return {k:along(e[0],e[1]),q:null,h:i,el:ch[i]}}).filter(function(t){return t.el});
     items.forEach(function(t){t.el.style.display=set==='p'?'none':''});if(set==='p')items=[];
-    var si=SI.filter(shown);si.forEach(function(q){var c=card(q);car.appendChild(c);items.push({k:q.k,q:q,h:-1,el:c})});items.sort(function(a,b){return MD===1?a.h-b.h:a.k-b.k});counts();items.forEach(function(t,i){t.el.style.order=i});car.classList.toggle('has-s',!!si.length);
-    draw();mo.takeRecords();mo.observe(car,{childList:true});var s2=JSON.stringify([S().town,S().ty,S().pend,S().sold,none,set,part,ord]),v=want;want=null;
+    var si=SI.filter(shown);si.forEach(function(q){var c=card(q);car.appendChild(c);items.push({k:q.k,q:q,h:-1,el:c})});items.sort(function(a,b){return a.k-b.k});items.forEach(function(t,i){t.el.style.order=i});car.classList.toggle('has-s',!!si.length);
+    draw();mo.takeRecords();mo.observe(car,{childList:true});var s2=JSON.stringify([S().town,S().ty,S().pend,S().sold,none,set]),v=want;want=null;
     /* the page rebuilds its row when late listings arrive: the visitor stays on the card they were on */
-    if(v!==null){var a=s2===sig&&at?items.findIndex(function(t){return (t.q||L[t.h])===at}):-1;if(a>-1&&items[a].h!==v){front(a);if(items[a].q){S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}}else{mute=Date.now()+700;tell(items[a].h)}}else if(part>-1&&s2!==sig&&sig&&JSON.parse(sig)[0]===S().town)front(first(part));/* a filter keeps the stretch */else land(v)}sig=s2}
+    if(v!==null){var a=s2===sig&&at?items.findIndex(function(t){return (t.q||L[t.h])===at}):-1;if(a>-1&&items[a].h!==v){front(a);if(items[a].q){S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}}else if(part>-1)tell(items[a].h)}else if(part>-1&&s2!==sig&&sig&&JSON.parse(sig)[0]===S().town)front(first(part));/* a filter keeps the stretch */else land(v)}sig=s2}
   function land(i){var a=S().list.length?items.findIndex(function(t){return t.h===i}):0;if(a>-1)front(a)}
   Object.defineProperty(car,'scrollLeft',{configurable:true,get:function(){return Math.max(0,aim>-1?aim:S().act)*step()},set:function(v){var i=Math.round(v/step());if(items.length&&items.every(function(t){return t.el.isConnected}))land(i);else want=i}});
   /* tell the page's code that home i is in front: it lights the dot, glides the map and asks for the drive times */
-  function tell(i){aim=i;pick(-1);pass=1;car.dispatchEvent(new Event('scroll'));setTimeout(function(){aim=-1},400)}
+  function tell(i){aim=i;pick(-1);if(part>-1||S().act!==i)free=Date.now()+1500;pass=1;car.dispatchEvent(new Event('scroll'));setTimeout(function(){aim=-1},400)}
   function slid(e){if(e.target!==car)return;if(pass){pass=0;return}e.stopPropagation();clearTimeout(setT);setT=setTimeout(function(){if(!O||Date.now()<still)return;var t=items[Math.max(0,Math.min(items.length-1,Math.round(real.get.call(car)/step())))];if(!t)return;at=t.q||S().list[t.h];
-    if(t.q)see(t.q);else if(t.h!==S().act||sel>-1){if(S().act===t.h)S().act=-1;tell(t.h)}},110)}
+    if(t.q)see(t.q);else if(t.h!==S().act||sel>-1){if(S().act===t.h)S().act=-1;tell(t.h);mark1(Math.floor(t.k))}},110)}
   f.addEventListener('scroll',slid,true);
   function pick(i){if(sel===i)return;sel=i;draw()}
-  function see(q){var i=SI.indexOf(q);if(sel===i)return;S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}pick(i);map.easeTo({center:[q[2],q[3]],zoom:Math.max(map.getZoom(),q[4]===4?10.3:10.8),padding:pad(),duration:calm?0:900})}
+  function see(q){var i=SI.indexOf(q);if(sel===i)return;S().act=-1;try{map.getSource('isg-h').setData({type:'FeatureCollection',features:[]})}catch(e){}pick(i);mark1(q[4]);free=Date.now()+1300;map.easeTo({center:[q[2],q[3]],zoom:Math.max(map.getZoom(),q[4]===4?10.3:10.8),padding:pad(),duration:calm?0:900})}
   function toSight(q){if(MD===1)return;hint(true);if(S().town)plain();none=0;chipsUp();show(MD===2?'p':'h');weave();var a=items.findIndex(function(t){return t.q===q});still=Date.now()+900;front(a,true);see(q)}
   /* names on the map, under the homes; the one in front is larger. Close in only, except that the Places tab marks them all */
   function feat(q,i){return {type:'Feature',properties:{i:i,o:q[1]==='beach'?2:/light|cave|falls/.test(q[1])?0:1},geometry:{type:'Point',coordinates:[q[2],q[3]]}}}
@@ -175,8 +193,7 @@ function open(){
   function near(e){if(MD===1||!e.target.closest('.mapboxgl-canvas-container'))return;var r=map.getContainer().getBoundingClientRect(),z={point:{x:e.clientX-r.left,y:e.clientY-r.top}};if(hits(z,'isg-pt')||hits(z,'isg-pc'))return;var h=[];try{h=map.queryRenderedFeatures([[z.point.x-10,z.point.y-10],[z.point.x+10,z.point.y+10]],{layers:['sfs-b','sfs-st','sfs-s']})}catch(x){}
     if(h[0]){e.stopPropagation();toSight(SI[h[0].properties.i])}}
   f.addEventListener('click',near,true);
-  var ks=el('div','sfs__ks');function chipsUp(){ks.textContent='';[['new','Newest First'],['shore','West to East']].forEach(function(o){var b=el('button','isg-gmb__chip'+(ord===o[0]?' is-on':''),ks,o[1]);b.setAttribute('aria-pressed',ord===o[0]?'true':'false');
-    b.addEventListener('click',function(e){e.stopPropagation();if(ord===o[0])return;ord=o[0];chipsUp();go(part)})});if(MD===3)chip('Homes Only',none,function(){none=!none})}
+  var ks=el('div','sfs__ks');function chipsUp(){ks.textContent='';if(MD===3)chip('Homes Only',none,function(){none=!none})}
   function chip(t,on,fn){var b=el('button','isg-gmb__chip'+(on?' is-on':''),ks,t);b.setAttribute('aria-pressed',on?'true':'false');b.addEventListener('click',function(e){e.stopPropagation();fn();sel=-1;chipsUp();weave();front(first(Math.max(0,part)))})}
   chipsUp();
   add('h',MD===3?'Homes & Places':'Homes',[hd,car]);if(MD===2){add('p','Places',[]);tabs.p.p.remove();tabs.p.p=tabs.h.p}add('f','Filter',[chips,ks]);
@@ -185,7 +202,7 @@ function open(){
     if(k==='h'||k==='p')hint(true);if(part===-1&&home&&Math.abs(map.getZoom()-home.z)<.6){whole(250);return}map.easeTo({center:map.getCenter(),zoom:map.getZoom(),padding:pad(),duration:calm?0:250})}
   /* the row holds homes or places when they have their own tabs */
   function turn(k){if(MD!==2||(k!=='h'&&k!=='p')||set===k)return;set=k;hd.style.display=k==='p'?'none':'';sel=-1;weave();front(first(Math.max(0,part)))}
-  function reset(){at=null;clear();mark1(-1);var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null;if(up)show();else tab('');none=0;ord='new';chipsUp();rows();weave();pick(-1);still=Date.now()+900;front(0);whole(450)}
+  function reset(){at=null;var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null;if(up)show();else tab('');none=0;chipsUp();weave();pick(-1);still=Date.now()+900;front(first(0));mark1(-1);whole(450)}
   function moved(){if(!home)return;var p=map.project(home.c),q=map.project(map.getCenter());bar.moved(Math.abs(map.getZoom()-home.z)>.03||Math.hypot(p.x-q.x,p.y-q.y)>12)}
   /* The page's own tap code runs first (it picks the home or the town and starts the glide). Then: a home or a town opens the list on it, clear of the menu;
      a tap on open water puts an open menu away. */
@@ -193,9 +210,9 @@ function open(){
   function S(){return w().__gmS||{list:[]}}
   function hits(e,l){try{return map.queryRenderedFeatures([[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],{layers:[l]}).length}catch(x){return 0}}
   function tapped(e){hint(true);var t=S().town,l=S().list[S().act],b=(w().__gmz||{})[t];
-    if(hits(e,'isg-pt')&&l){if(part>-1&&where(l)!==part){mark1(-1);rows();weave()}show();var k=S().list.indexOf(l);still=Date.now()+600;land(k);mute=0;if(S().act!==k)tell(k);else visit([l[0],l[1]])}
+    if(hits(e,'isg-pt')&&l){show();land(S().list.indexOf(l));map.easeTo({center:[l[0],l[1]],zoom:Math.max(map.getZoom(),10.5),padding:pad(),duration:calm?0:700})}
     else if(hits(e,'isg-pc')){if(cur==='f')tab('')}
-    else if(t&&t!==town&&b){if(part>-1){mark1(-1);rows();weave()}clear();show();var q=map.cameraForBounds(b,{padding:{top:30,left:30,right:30,bottom:30+pad().bottom},maxZoom:12});map.easeTo({center:q.center,zoom:q.zoom,padding:pad(),duration:calm?0:600})}
+    else if(t&&t!==town&&b){show();var q=map.cameraForBounds(b,{padding:{top:30,left:30,right:30,bottom:30+pad().bottom},maxZoom:12});map.easeTo({center:q.center,zoom:q.zoom,padding:pad(),duration:calm?0:600})}
     else if(cur)tab('');
     town=t}
   function show(k){cur=k=k||'h';Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',tabs[q].p===tabs[k].p)});turn(k)}
@@ -207,17 +224,17 @@ function open(){
   function two(e){if(e.touches.length>1){open.pinched=1;hint(true)}}
   function key(e){if(e.key==='Escape')close()}
   function size(){if(!w().__gmw||!D.querySelector('.isg-gband.is-stack'))close()}
-  function shut(){if(!O)return;O=null;hint(true);tab('');map.stop();f.removeEventListener('touchstart',two,true);map.off('move',moved);delete map.flyTo;clear();cv.style.transition='';map.off('click',tapped);mo.disconnect();clearTimeout(setT);f.removeEventListener('scroll',slid,true);undraw();delete car.scrollLeft;[].slice.call(car.querySelectorAll('.sfs__si')).forEach(function(e){e.remove()});car.classList.remove('has-s');hd.style.display='';
+  function shut(){if(!O)return;O=null;hint(true);tab('');map.stop();f.removeEventListener('touchstart',two,true);map.off('move',moved);map.off('move',follow);map.off('click',tapped);mo.disconnect();clearTimeout(setT);f.removeEventListener('scroll',slid,true);undraw();delete car.scrollLeft;[].slice.call(car.querySelectorAll('.sfs__si')).forEach(function(e){e.remove()});car.classList.remove('has-s');hd.style.display='';
     slot.insertBefore(hd,slot.firstChild);slot.insertBefore(chips,hd.nextSibling);slot.insertBefore(car,chips.nextSibling);Object.keys(tabs).forEach(function(q){tabs[q].b.remove();tabs[q].p.remove()});
-    g.classList.remove('is-full');mark.parentNode.replaceChild(g,mark);hold.remove();f.remove();D.documentElement.classList.toggle('isg-mapfs',!!D.querySelector('.cmf.is-on'));
+    g.classList.remove('is-full');mark.parentNode.replaceChild(g,mark);f.remove();D.documentElement.classList.toggle('isg-mapfs',!!D.querySelector('.cmf.is-on'));
     delete ss.list;ss.list=kept;rows();
-    map.resize();map.setPadding(NO);car.scrollLeft=left;rest(1);
+    map.resize();map.setPadding(NO);car.scrollLeft=left;
     W.removeEventListener('popstate',shut);W.removeEventListener('resize',size);D.removeEventListener('keydown',key);
     if(Math.abs(W.pageYOffset-sy)>1)W.scrollTo(0,sy);if(foc&&foc.focus&&foc!==D.body)foc.focus({preventScroll:true})}
   function close(){if(!O)return;if(history.state&&history.state.isgMap){history.back();setTimeout(shut,250)}else shut()}
-  O={f:f};history.pushState({isgMap:1},'');W.addEventListener('popstate',shut);W.addEventListener('resize',size);D.addEventListener('keydown',key);
+  O={f:f,close:close};if(!(history.state&&history.state.isgMap))history.pushState({isgMap:1},'');W.addEventListener('popstate',shut);W.addEventListener('resize',size);D.addEventListener('keydown',key);
   function rows(){try{w().__gmbuild()}catch(e){}}
-  nums(map);rows();weave();map.resize();if(up)show();whole(0);mark1(-1);front(first(0));still=Date.now()+600;home={c:map.getCenter(),z:map.getZoom()};map.on('move',moved);map.on('click',tapped);f.addEventListener('touchstart',two,{capture:true,passive:true});f.focus({preventScroll:true});if(!up)hint();
+  nums(map);rows();weave();map.resize();if(up)show();whole(0);mark1(-1);front(first(0));still=Date.now()+600;home={c:map.getCenter(),z:map.getZoom()};map.on('move',moved);map.on('move',follow);map.on('click',tapped);f.addEventListener('touchstart',two,{capture:true,passive:true});f.focus({preventScroll:true});if(!up)hint();
 }
 /* THE REGULAR LISTING CARD (Alex 2026-12-25: "make it like a regular listing cards where it just shows that basic information and then when you tap on it the
    card slides up to reveal some additional specs and the listing image then says view listing"; the specs under the photo were "all just crammed in"). The row
@@ -227,27 +244,30 @@ function open(){
 function regular(g){var c=[].slice.call(g.querySelectorAll('.isg-gmb__card:not(.sfs__lk)'));c.forEach(function(e){e.classList.add('sfs__lc');e.classList.remove('isg-gmb__card')});
  var any=g.querySelector('.sfs__lc'),k=g.querySelector('.sfs__lk');if(any&&!k)el('div','isg-gmb__card sfs__lk',g.querySelector('.isg-gmb__slot')).setAttribute('aria-hidden','true');else if(!any&&k)k.remove()}
 function cards(g){regular(g);new MutationObserver(function(){regular(g)}).observe(g.querySelector('.isg-gmb__car'),{childList:true,subtree:true})}
-/* the page's still map: no home marked, every filter off, the whole shore in view, again after a turn of the phone */
-/* from this far out the base map names no town on this shore (only Two Harbors, across the lake), so the still map carries its own; the first in the list wins a tight spot */
-var TN=[['Superior',-92.06,46.655,'top-left'],['Ashland',-90.88,46.545,'top'],['Bayfield',-90.87,46.805,'right'],['Port Wing',-91.39,46.735,'top'],['Washburn',-90.94,46.675,'right'],['Cornucopia',-91.1,46.82,'top']];
-function towns(m){if(m.getSource('sfs-t')||!m.getSource('isg-p'))return;var f=null;m.getStyle().layers.forEach(function(l){var q=l.type==='symbol'&&l.layout&&l.layout['text-font'];if(!f&&q&&typeof q[0]==='string')f=q});
- m.addSource('sfs-t',{type:'geojson',data:{type:'FeatureCollection',features:TN.map(function(t,i){return {type:'Feature',properties:{t:t[0],a:t[3],k:i},geometry:{type:'Point',coordinates:[t[1],t[2]]}}})}});
- var y={'text-field':['get','t'],'text-size':13,'text-anchor':['get','a'],'symbol-sort-key':['get','k'],'text-padding':1};if(f)y['text-font']=f;
- m.addLayer({id:'sfs-t',type:'symbol',source:'sfs-t',layout:y,paint:{'text-color':'#000','text-halo-color':'#fff','text-halo-width':2}},m.getLayer('isg-pc')?'isg-pc':undefined)}
 /* the numbers sat a pixel high in their dots (Alex 2026-12-25) */
 function nums(m){try{m.setPaintProperty('isg-pn','text-translate',[0,1.2])}catch(e){}}
-function lit(on){var m=w().__gmm;nums(m);try{if(!on)towns(m);[['isg-hl',on],['sfs-t',!on]].forEach(function(q){if(m.getLayer(q[0]))m.setLayoutProperty(q[0],'visibility',q[1]?'visible':'none')})}catch(e){}}
-function rest(clear){var m=w().__gmm,b=w().__gmw,s=w().__gmS;if(O||!m||!b)return;
- if(clear&&s&&(s.town||s.pend||s.sold||s.ty.home||s.ty.land||s.ty.com)){s.pend=s.sold=0;b.querySelector('.isg-gmb__reset').click()}
- m.stop();lit(0);m.fitBounds([[-92.104,46.475],[-90.33,47.1]],{padding:12,duration:0})}
-function calmly(b){var m=w().__gmm;m.on('resize',function(){rest()});m.on('load',function(){rest()});m.on('idle',function(){if(!O&&!m.getLayer('sfs-t'))lit(0)});m.on('sourcedata',function(e){if(!O&&e.sourceId==='isg-h')lit(0)});rest();
- /* the water module pulls the page until this box fills the screen: the box answers from far away, so that never starts, large or small */
- b.getBoundingClientRect=function(){return new DOMRect(0,1e6,b.offsetWidth,b.offsetHeight)}}
-/* the site's prompt on this map then reads "Tap for full screen" (isg-pinch) */
-var n=0,iv=setInterval(function(){var b=w().__gmw;if(b){clearInterval(iv);b.querySelector('.isg-gmb__map').__isgtapfs=1;cards(b);calmly(b)}else if(++n>1500)clearInterval(iv)},40);
+/* IN THE BACKGROUND (Alex 2026-12-26: "can you load it in the background? so the page loads and then it loads the map that way there is a change it doesn't need to
+   show the logo unless someone immediately taps the map?"): once the page has finished, the library is fetched, then run, then the map is made, each in its own
+   quiet moment: nothing touched or scrolled for a second and a half, the page in view and the browser idle. A tap before that starts it at once, with the logo.
+   Someone who asked their phone to save data gets the map on the tap only. */
+var last=Date.now(),down=false,LIB='https://api.mapbox.com/mapbox-gl-js/v3.27.0/mapbox-gl';
+['touchstart','touchmove','touchend','touchcancel','pointerdown','wheel','scroll','keydown'].forEach(function(k){W.addEventListener(k,function(e){last=Date.now();if(k.indexOf('touch')===0)down=!!(e.touches&&e.touches.length)},{capture:true,passive:true})});
+function quiet(fn){(function look(){if(awake)return;if(!down&&Date.now()-last>1500&&D.visibilityState==='visible'){var run=function(){if(awake)return;if(down||Date.now()-last<1500)setTimeout(look,300);else fn()};if(W.requestIdleCallback)W.requestIdleCallback(run,{timeout:3000});else setTimeout(run,60)}else setTimeout(look,300)})()}
+function tag(n,o){var e=D.createElement(n);for(var k in o)e.setAttribute(k,o[k]);D.head.appendChild(e);return e}
+/* the shared map look leaves a stand-in under this name until the library is in */
+function lib(){var t=W.__isgGL||W.mapboxgl;return !!(t&&t.Map)}
+function early(){var c=navigator.connection||{};if(!band()||c.saveData||String(c.effectiveType||'').indexOf('2g')>-1)return;
+  var make=function(){last=Date.now();quiet(function(){if(band())wake()})};
+  quiet(function(){if(lib()){make();return}
+    if(!D.querySelector('link[href*="mapbox-gl.css"]'))tag('link',{rel:'stylesheet',href:LIB+'.css'});
+    var p=tag('link',{rel:'preload',as:'script',href:LIB+'.js',fetchpriority:'low'}),went=false,next=function(){if(went)return;went=true;
+      quiet(function(){if(lib()||D.querySelector('script[src*="mapbox-gl.js"]')){make();return}var t=tag('script',{src:LIB+'.js'});t.onload=make;t.onerror=function(){t.remove()}})};
+    p.onload=next;setTimeout(next,8000)})}
+function loaded(){setTimeout(early,1500)}
+if(D.readyState==='complete')loaded();else W.addEventListener('load',loaded);
 /* a finger or a mouse opens it; a click with no press before it (a script) does not */
-function onMap(t){var b=!O&&box();return b&&t&&t.nodeType===1&&b.querySelector('.isg-gmb__map').contains(t)}
-W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now();fin(ptr!=='mouse')},{capture:true,passive:true});
-W.addEventListener('touchstart',function(e){if(e.touches.length===2&&onMap(e.target))open()},{capture:true,passive:true});
-W.addEventListener('click',function(e){if(!onMap(e.target)||!ptr||Date.now()-ptrT>1500||e.target.closest('.mapboxgl-ctrl-attrib,.mapboxgl-ctrl-logo'))return;e.preventDefault();e.stopPropagation();open()},true);
+function onMap(t){if(O||cov||!t||t.nodeType!==1)return false;var a=band(),b=box();return !!(a&&a.contains(t)||b&&b.querySelector('.isg-gmb__map').contains(t))}
+W.addEventListener('pointerdown',function(e){ptr=e.pointerType;ptrT=Date.now()},{capture:true,passive:true});
+W.addEventListener('touchstart',function(e){if(e.touches.length===2&&onMap(e.target))go()},{capture:true,passive:true});
+W.addEventListener('click',function(e){if(!onMap(e.target)||!ptr||Date.now()-ptrT>1500||e.target.closest('.mapboxgl-ctrl-attrib,.mapboxgl-ctrl-logo'))return;e.preventDefault();e.stopPropagation();go()},true);
 })();
