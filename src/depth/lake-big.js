@@ -40,13 +40,23 @@ function isgLakeBig(svg, o) {
     o.homes.floor = function () { var q = lists && lists.el.getBoundingClientRect(); return q && (phone || lists.high()) ? q.top - (phone ? lists.high() : 0) : innerHeight; };
     o.homes.changed = function () { if (!open || moving) return; o.shut(); large = null; laid = counted = null; o.drop(); asked = null; clearTimeout(rest); rest = setTimeout(stir, 30); };
   }
-  /* a home picked in the list: the map goes to it, close enough for its price to stand, with room over it for its card */
+  /* the part of the large map nothing lies over, on the screen: above the open list on a phone, beside it on a computer */
+  function clear4() {
+    var b = box.getBoundingClientRect(), q = lists && lists.el.getBoundingClientRect(), side = !phone && lists && lists.open() && b.right - q.right > 340;
+    return { l: side ? q.right : b.left, r: b.right, t: Math.max(0, b.top), b: Math.min(phone && lists ? o.homes.floor() : b.bottom, innerHeight), x: b.left, y: b.top };
+  }
+  /* A home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below. Same for all listings.
+     Move the map to fit"): the map goes to it, close enough for its price to stand; card, point and price together stand in the middle of the clear part */
   function find(l) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
-    o.shut(); var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), low = full.h - (phone ? lists.high() : 0), free = Math.max(low * .82, Math.min(low - 14, 345)) / k;
-    to([h.p[0] - w / 2, h.p[1] - free, w, 0]);
+    o.shut(); o.homes.picked = h;
+    var w = Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), c = clear4(), under = 34, room = c.b - c.t - under - o.homes.gap - 12, tall = o.homes.tall(l, room);
+    var y = c.t + Math.max(6, (c.b - c.t - tall - o.homes.gap - under) / 2) + tall + o.homes.gap;
+    to([h.p[0] - ((c.l + c.r) / 2 - c.x) / k, h.p[1] - (y - c.y) / k, w, 0], true);
+    /* the price of a home picked where the map already stands moves under its point too */
+    if (goal && same(goal, laid)) { laid = null; }
     /* a slow phone may need longer for the way there: the card waits for the map to stand, then up to 3.6 s for the prices */
-    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l); })(60);
+    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l, room); })(60);
   }
   find.n = 0;
   /* THE AREA MAP ON A PHONE is always full screen: pressed on the page it opens there at once, and pressed on the full screen lake map it takes that map's place under the same
@@ -122,9 +132,12 @@ function isgLakeBig(svg, o) {
       else { t.style.fontSize = ''; t.style.strokeWidth = ''; if (s === z) t.__isgb = null; }
     });
   }
-  function clamp(v) {
-    var w = Math.max(full[2] / 8, Math.min(full[2], v[2])), h = w * full[3] / full[2];
-    return [Math.max(full[0], Math.min(full[0] + full[2] - w, v[0])), Math.max(full[1], Math.min(full[1] + full[3] - h, v[1])), w, h];
+  /* loose: a home at the map's edge may bring the view past it. From there a drag or a zoom never jumps: the view may stay as far out as it is, less as it widens, and only comes back */
+  function clamp(v, loose) {
+    var w = Math.max(full[2] / 8, Math.min(full[2], v[2])), h = w * full[3] / full[2]; if (loose) return [v[0], v[1], w, h];
+    var by = Math.max(0, Math.min(1, (full[2] - w) / Math.max(1e-6, full[2] - cur[2])));
+    function keep(i, size) { var a = full[i], z = full[i] + full[i + 2], under = Math.max(0, a - cur[i]) * by, over = Math.max(0, cur[i] + cur[i + 2] - z) * by; return Math.max(a - under, Math.min(z + over - size, v[i])); }
+    return [keep(0, w), keep(1, h), w, h];
   }
   function show(v) {
     write(v); var z = v[2] / full[2]; sizes(z);
@@ -159,7 +172,7 @@ function isgLakeBig(svg, o) {
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
     if (near || calm()) { goal = null; stir(); } else raf = requestAnimationFrame(glide);
   }
-  function to(v) { goal = clamp(v); if (!raf) raf = requestAnimationFrame(glide); }
+  function to(v, loose) { goal = clamp(v, loose); if (!raf) raf = requestAnimationFrame(glide); }
   /* by: how many times closer; fx, fy: the spot that stays put, as a share of the frame */
   function zoom(by, fx, fy) {
     var v = goal || cur, w = Math.max(full[2] / 8, Math.min(full[2], v[2] / by)), h = w * full[3] / full[2];
@@ -292,7 +305,7 @@ function isgLakeBig(svg, o) {
     }, FADE);
   }
   /* the large map stands: it can be used at once, while the places for its names are worked out */
-  function stand() { if (o.homes) o.homes.wide(true); o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
+  function stand() { if (o.homes) { o.homes.picked = null; o.homes.wide(true); } o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
   function grow() {
     if (open || moving || leaving || busy) return;
     if (!wide.matches && !window.isgMapBar) { isgBarFile(); if (!grow.wait) { grow.wait = setInterval(function () { if (window.isgMapBar || wide.matches) { clearInterval(grow.wait); grow.wait = 0; var f = grow.next || grow; grow.next = null; f(); } }, 60); setTimeout(function () { clearInterval(grow.wait); grow.wait = 0; }, 6000); } return; }

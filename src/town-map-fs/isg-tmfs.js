@@ -82,7 +82,21 @@ function open(swap,view){
   function low(){if(desk){return 0}var h=st.clientHeight,n=Math.floor(Math.min(h*.36,h-297));return n<105?0:n}
   function popNow(){var a=(map._popups||[]).filter(function(p){return p.isOpen()});return a[a.length-1]||null}
   /* the open card, all of it, into the part of the map the list leaves clear; a photo too tall for that gets shorter */
-  function above(pop){var n=low(),b=pop&&pop.getElement&&pop.getElement();if(!n||openTab!=='h'||!b||!b.isConnected){return}
+  /* A home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below. Same for all listings. Move the
+     map to fit"): card, point and bubble together stand in the middle of the part of the map the list leaves clear. picked: that home; spot(h): where its point goes for a card h tall */
+  var picked=null;
+  function clearH(){return st.clientHeight-(openTab==='h'?low():0)}
+  function spot(h){return {x:st.clientWidth/2,y:Math.max(8,(clearH()-h-30)/2)+h+16}}
+  function short(b,room){var ph=b.querySelector('.isg-mc__photo');if(ph){ph.style.removeProperty('height');if(b.offsetHeight>room){ph.style.setProperty('height',Math.max(36,ph.offsetHeight-b.offsetHeight+room)+'px','important')}}}
+  function tall(l){if(!ISG.popCard){return 320}var b=el('div','mapboxgl-popup isg-mappop-wrap mapboxgl-popup-anchor-bottom',mapEl);b.style.cssText='visibility:hidden;pointer-events:none;max-width:330px';el('div','mapboxgl-popup-tip',b);var c=el('div','mapboxgl-popup-content',b);c.innerHTML=ISG.popCard([l]);short(b,clearH()-46);var h=b.offsetHeight;b.remove();return h||320}
+  /* a home at the edge of the page's area may bring the map a screen past it */
+  function around(ll,z){roam();var x=st.clientWidth/(512*Math.pow(2,z))*360,y=st.clientHeight/(512*Math.pow(2,z))*360;wide([ll[0]-x,ll[1]-y,ll[0]+x,ll[1]+y])}
+  function above(pop){var n=low(),b=pop&&pop.getElement&&pop.getElement();if(!b||!b.isConnected){return}
+    /* the map library picks the card's side before its photo is shortened, so for a picked home it is told: over the point */
+    var over=picked&&sel===picked;if(over){pop.options.anchor='bottom';pop.__isgOver=1}else if(pop.__isgOver){pop.options.anchor=undefined;pop.__isgOver=0;pop.setOffset(pop.options.offset)}
+    if(over){short(b,clearH()-46);pop.setOffset(pop.options.offset);var g=spot(b.offsetHeight),o=map.project(pop.getLngLat());
+      if(Math.abs(o.x-g.x)>1||Math.abs(o.y-g.y)>1){around(picked.__ll,map.getZoom());map.panBy([o.x-g.x,o.y-g.y],{duration:reduced()?0:300})}return}
+    if(!n||openTab!=='h'){return}
     var ph=b.querySelector('.isg-mc__photo'),room=st.clientHeight-n-52,h;
     if(ph){ph.style.removeProperty('height');h=ph.offsetHeight;if(b.offsetHeight>room){ph.style.setProperty('height',Math.max(36,h-b.offsetHeight+room)+'px','important')}}
     var p=map.project(pop.getLngLat()),w=b.offsetWidth/2+8,x=Math.max(w,Math.min(st.clientWidth-w,p.x)),y=Math.min(st.clientHeight-n-18,Math.max(p.y,b.offsetHeight+34));
@@ -96,13 +110,14 @@ function open(swap,view){
   var fit0=ISG.popFit,seenPop=null;
   ISG.popFit=function(m,pop){if(m!==map){return fit0&&fit0.apply(this,arguments)}seenPop=pop;carded(pop);if(!(openTab==='h'&&low())&&fit0){fit0.apply(this,arguments)}};
   /* a number of homes at one spot opens its own list without asking popFit */
+  st.addEventListener('pointerdown',function(e){if(!e.target.closest('.isg-mappop-wrap')){picked=null}},true);
   st.addEventListener('pointerup',function(){setTimeout(function(){var p=F&&popNow();if(p&&p!==seenPop){seenPop=p;hideCard();above(p)}},120)},true);
 
   /* a home: the map glides to it, then its own bubble is pressed, so the card is the site's own. Pressed as a finger (touchend), never as a click: some
      Android phones say they can hover, and there a click leaves for the listing page */
   function home1(e){var n=openTab==='h'?low():0;
-    if(!n){tab('')}clear();light(e);if(n){roam()}
-    map.easeTo({center:e.__ll,padding:NOPAD,zoom:Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),offset:[0,n?st.clientHeight/2-n-20:Math.min(150,st.clientHeight*(desk?.16:.22))],duration:reduced()?0:600});
+    if(!n){tab('')}clear();light(e);picked=e;var z=Math.max(map.getZoom(),Math.min(14,map.getMaxZoom())),g=spot(tall(e.__l));around(e.__ll,z);
+    map.easeTo({center:e.__ll,padding:NOPAD,zoom:z,offset:[g.x-st.clientWidth/2,g.y-st.clientHeight/2],duration:reduced()?0:600});
     then(function(){setTimeout(function(){if(!F||sel!==e){return}var m=e.classList.contains('is-many');e.classList.remove('is-many');var t=new Event('touchend',{cancelable:true});e.__tx=e.__ty=0;t.touches=[];t.changedTouches=[{clientX:0,clientY:0}];e.dispatchEvent(t);if(m){e.classList.add('is-many')}},60)})}
 
   /* a water: fitted above its card, with the site's name flag on it */
