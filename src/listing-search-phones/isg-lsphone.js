@@ -39,6 +39,7 @@
     '.lsp-type__menu i{flex:none;position:relative;width:18px;height:18px;background:#eee}.lsp-type__menu [aria-checked=true] i{background:#0c0f24}.lsp-type__menu [aria-checked=true] i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}',
     /* a home's card is never cut short by its own scroll box */
     'html.lsp-on body .site-map .isg-lpop{max-height:none!important}',
+    '@media (max-width:389px){html.lsp-on body .isg-stsw-row .isg-stsw-map,html.lsp-on body .site-map .lsp-type__btn,html.lsp-on body .site-map .draw .btn-lofty{font-size:13px!important;letter-spacing:0!important}}',
     /* two buttons on the map, one size, on one edge */
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eee!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool{bottom:112px!important}',
@@ -251,8 +252,9 @@
   function clear(m) {
     var pop = m.querySelector('.marker-pop'), c = pop && pop.querySelector('.isg-lpop'), box = D.querySelector('.site-map .map-box'); if (!c || !map || !box) return;
     var f = box.getBoundingClientRect(), b = m.getBoundingClientRect(), top = f.top + 8, foot = f.bottom - 60, ph = c.querySelector('.isg-mc__photo');
-    if (ph) { ph.style.removeProperty('height'); var over = c.getBoundingClientRect().height - (foot - top - b.height - 10); if (over > 0) ph.style.setProperty('height', Math.max(64, ph.getBoundingClientRect().height - over) + 'px', 'important'); }
+    if (ph) { ph.style.removeProperty('height'); var over = c.getBoundingClientRect().height - (foot - top - b.height - 10); if (over > 0) ph.style.setProperty('height', Math.max(40, ph.getBoundingClientRect().height - over) + 'px', 'important'); }
     var h = c.getBoundingClientRect().height, below = pop.style.top.indexOf('100%') > -1, short = below ? b.bottom + 10 + h - foot : top - (b.top - 10 - h);
+    var dot = m.querySelector('.marker-shape').getBoundingClientRect(); short = Math.min(short, below ? dot.top - f.top - 6 : f.bottom - 58 - dot.bottom); /* the home itself never leaves the map */
     if (short > 1) map.setCenter(map.screenToGeo(f.width / 2, f.height / 2 + (below ? short : -short)), true);
   }
   D.addEventListener('click', function (e) {
