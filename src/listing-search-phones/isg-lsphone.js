@@ -43,9 +43,9 @@
     'html.lsp-on body .site-map .lofty-search .change-grid *{color:#fff!important}',
     'html.lsp-on body .site-map .lofty-search .split-line{display:none!important}',
     /* the grid: the count, then sort and switch as two equal boxes; Map is the same bar in the same place as Grid */
-    'html.lsp-grid body .lofty-listing-top{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:0 0 4px!important;padding:0!important}',
+    'html.lsp-grid body .lofty-listing-top{display:flex!important;flex-flow:row wrap!important;gap:12px 8px!important;margin:12px 0 4px!important;padding:0!important}',
     'html.lsp-grid body .lofty-listing-top>.lofty-page-title{flex:1 0 100%!important;margin:0!important}',
-    'html.lsp-grid body .lofty-listing-top>.lofty-sort-filter,html.lsp-grid body .lofty-listing-top>.isg-stsw{flex:1 1 0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:40px!important;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;background:#fff!important}',
+    'html.lsp-grid body .lofty-listing-top>.lofty-sort-filter,html.lsp-grid body .lofty-listing-top>.isg-stsw{flex:1 1 0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:40px!important;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;background:#fff!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
     'html.lsp-grid body .lofty-listing-top>.lofty-map-mobile-btn{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:52px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0c0f24!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px}',
     'html.lsp-grid body .lofty-map-mobile-btn *{color:#fff!important;margin:0!important;font-weight:500!important;letter-spacing:.08em!important;text-transform:uppercase}',
     /* the closed side menu casts no shadow over the page edge */
@@ -140,8 +140,8 @@
   }
 
   /* ---- a price where it fits, a dot where it does not, a number where homes share a spot ---- */
-  var due = 0;
-  function seat(ms) { clearTimeout(due); due = setTimeout(group, ms); }
+  var due = 0, since = 0;
+  function seat(ms) { var now = Date.now(); if (!since) since = now; clearTimeout(due); due = setTimeout(function () { since = 0; group(); }, now - since > 500 ? 0 : ms); }
   function dot(s, yes) { s.__dot = yes; if (s.classList.contains('is-dot') !== yes) s.classList.toggle('is-dot', yes); }
   function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
   function around(t, r) { return [t.x - r, t.y - r, t.x + r, t.y + r]; }
@@ -189,7 +189,7 @@
   window.addEventListener('resize', lay);
   new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom') || n.querySelector('.marker-house')); }); })) seat(80); lay(); }).observe(D.body, { childList: true, subtree: true });
   /* the shared map file also picks dots; the pick made here stands */
-  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.classList.contains('marker-house') && !s.classList.contains('lsp-set')) seat(60); /* the plugin rewrote the bubble's classes */ if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   seat(400);
   window.__lsp = { group: group, lay: lay, map: function () { return map; } };
 })();
