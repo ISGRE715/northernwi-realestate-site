@@ -52,7 +52,6 @@ html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.i
 .sfs__sh{flex:none;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #d6d6d6;background:#fff;touch-action:pan-x;overscroll-behavior-x:contain}.sfs__sh::-webkit-scrollbar{display:none}
 .sfs__st{flex:none;height:44px;margin:0;padding:0 13px;border:0;border-radius:0;background:none;color:#55586a;font:600 14px/44px Manrope,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none;touch-action:manipulation}
 .sfs__st[aria-current="true"]{color:#000;box-shadow:inset 0 -3px 0 #0C0F24}
-.sfs__ks{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 12px 0}.sfs__ks::-webkit-scrollbar{display:none}.sfs__ks .isg-gmb__chip{font-size:14px;padding:13px 12px;touch-action:manipulation}
 .sfs .isg-gmb__car:after{order:9999;flex-basis:max(0px,calc(100% - var(--isg-iw,62%) - 10px))}.sfs .isg-gmb__car.has-s .isg-gmb__none{display:none}
 .sfs__si{cursor:pointer}.sfs__sc{flex:1 1 auto;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px rgba(12,15,36,.3);color:#0C0F24;margin:1px}
 .sfs__sp{position:relative;aspect-ratio:10/7;background:#0C0F24 center/cover no-repeat;overflow:hidden;flex:none}.sfs__sp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -67,7 +66,21 @@ html.isg-mapfs a.isg-ham,html.isg-mapfs .mdp-readabler-trigger-button-box,html.i
 /* no name over the row for the whole shore (Alex 2026-12-25: "'lake Superior shore' is hokey"), only the count; a town picked on the map keeps its name and link */
 .isg-gmb__hd>b:first-child:nth-last-child(2){display:none}
 .sfs .isg-gmb__map{background:#eee}
-.sfs__pn .isg-gmb__chips{padding:2px 12px;gap:8px}.sfs__pn .isg-gmb__chip{font-size:14px;padding:13px 12px;touch-action:manipulation}
+/* the Filter menu, laid out as on the lake, town and community maps (src/list-controls): plain rows with a check box, never loose boxes
+   (Alex 2026-12-26: "that filters page is ugly"). The page's own chips stay in the menu, hidden: they are what the page redraws. */
+.sfs__pn .isg-gmb__chips{display:none}
+.sfs__pn.is-f{padding:0 0 10px;max-height:52vh;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.sfs__fh{padding:14px 16px 2px;font:700 14px/1.3 Manrope,sans-serif;color:#0C0F24}
+.sfs .sfs__ck{display:flex;width:100%;height:40px;align-items:center;gap:11px;margin:0;padding:0 16px;border:0;border-radius:0;background:none;box-shadow:none;color:#0C0F24;font:400 15px/1.2 Roboto,Arial,sans-serif;letter-spacing:0;text-align:left;text-transform:none;cursor:pointer;touch-action:pan-y}
+.sfs__ck i{flex:none;width:14px;height:14px;background:#d6d6da}.sfs__ck i.is-dot{border-radius:50%}
+.sfs__ck span{flex:1 1 auto}.sfs__ck em{flex:none;font-style:normal;font-size:13px;color:#686672}
+.sfs__ck[aria-checked="true"] i{background:var(--c,#0C0F24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.8 2.8L11 4.4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat}
+.sfs__ck[aria-checked="true"] i.is-for{--c:#EF9F27;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.8 2.8L11 4.4' fill='none' stroke='%230C0F24' stroke-width='2'/%3E%3C/svg%3E")}
+.sfs__ck i.is-held{--c:#283362}.sfs__ck i.is-sold{--c:#686672}
+.sfs__ck.is-0{opacity:.45}
+.sfs__or{display:flex;margin:8px 16px 4px;background:#eee}
+.sfs .sfs__ob{flex:1 1 0;height:44px;margin:0;padding:0 8px;border:0;border-radius:0;background:none;box-shadow:none;color:#0C0F24;font:500 14px/1 Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;touch-action:manipulation}
+.sfs .sfs__ob[aria-checked="true"]{background:#0C0F24;color:#fff}
 /* room after the last home, so every home can come to the front: without it a tap on one of the last homes ended on a different one */
 .isg-gmb__car:after{content:"";flex:0 0 max(0px,calc(100% - var(--isg-iw,62%) - 34px))}
 @media (max-height:500px){.sfs .isg-gmb__it{min-height:0}.sfs__pn{padding:4px 0 6px}.sfs .isg-gmb__tr{padding-top:3px}.sfs .isg-gmb__card .cbw-slider-listing__cover,.sfs .isg-glc__p{aspect-ratio:auto !important;height:36px !important}.sfs__sp{aspect-ratio:auto;height:36px}.sfs__sb{padding:6px 10px}.sfs__sb p{display:none}.sfs__pn .isg-gmb__hd,.sfs__sl a{display:none}.sfs__sb b{font-size:14px}.sfs__tab{height:44px}.sfs__st{height:36px;line-height:36px}}
@@ -162,10 +175,7 @@ function open(){
   map.flyTo=function(o){visit([].concat(o.center));return map};
   function kind(e){var t=String((e[7]||{}).ty||'').toLowerCase();return t.indexOf('commerc')>-1?'Commercial':t.indexOf('land')>-1?'Land':'Homes'}
   /* the counts speak for the stretch that is picked */
-  function counts(){if(part<0||S().town)return;var L=(w().__gmg||[]).filter(function(e){return where(e)===part}),n=L.filter(function(e){return !e[5]}).length,sp=hd.querySelector('span'),s=S();if(sp)sp.textContent=n+' for sale';
-    var on=L.filter(function(e){var t=s.pend===2||s.sold===2;return !e[5]?!t:e[5]===1?(t?s.pend===2:s.pend>0):(t?s.sold===2:s.sold>0)});
-    [].forEach.call(chips.querySelectorAll('.isg-gmb__chip'),function(b){var t=b.textContent.split(' '),q=t.slice(0,-1).join(' '),c=(q==='Homes'||q==='Land'||q==='Commercial'?on.filter(function(e){return kind(e)===q}):L.filter(function(e){return e[5]===(q.toLowerCase().indexOf('sold')>-1?2:1)})).length;b.textContent=q+' '+c;
-      if(!c&&b.getAttribute('aria-pressed')!=='true'){b.disabled=true;b.classList.add('is-zero')}})}
+  function counts(){marks();if(part<0||S().town)return;var L=(w().__gmg||[]).filter(function(e){return where(e)===part}),n=L.filter(function(e){return !e[5]}).length,sp=hd.querySelector('span'),s=S();if(sp)sp.textContent=n+' for sale';}
   function add(k,t,kids){var b=el('button','sfs__tab',slot,t),p=el('div','sfs__pn',slot);kids.forEach(function(e){p.appendChild(e)});b.setAttribute('aria-expanded','false');b.addEventListener('click',function(e){e.stopPropagation();tab(cur===k?'':k)});tabs[k]={b:b,p:p}}
   
   /* THE SHARED ROW */
@@ -214,11 +224,28 @@ function open(){
   function near(e){if(MD===1||!e.target.closest('.mapboxgl-canvas-container'))return;var r=map.getContainer().getBoundingClientRect(),z={point:{x:e.clientX-r.left,y:e.clientY-r.top}};if(hits(z,'isg-pt')||hits(z,'isg-pc'))return;var h=[];try{h=map.queryRenderedFeatures([[z.point.x-10,z.point.y-10],[z.point.x+10,z.point.y+10]],{layers:['sfs-b','sfs-st','sfs-s']})}catch(x){}
     if(h[0]){e.stopPropagation();toSight(SI[h[0].properties.i])}}
   f.addEventListener('click',near,true);
-  var ks=el('div','sfs__ks');function chipsUp(){ks.textContent='';[['new','Newest First'],['shore','West to East']].forEach(function(o){var b=el('button','isg-gmb__chip'+(ord===o[0]?' is-on':''),ks,o[1]);b.setAttribute('aria-pressed',ord===o[0]?'true':'false');
-    b.addEventListener('click',function(e){e.stopPropagation();if(ord===o[0])return;ord=o[0];chipsUp();go(part)})});if(MD===3)chip('Homes Only',none,function(){none=!none})}
-  function chip(t,on,fn){var b=el('button','isg-gmb__chip'+(on?' is-on':''),ks,t);b.setAttribute('aria-pressed',on?'true':'false');b.addEventListener('click',function(e){e.stopPropagation();fn();sel=-1;chipsUp();weave();front(first(Math.max(0,part)))})}
-  chipsUp();
-  add('h',MD===3?'Homes & Places':'Homes',[hd,car]);if(MD===2){add('p','Places',[]);tabs.p.p.remove();tabs.p.p=tabs.h.p}add('f','Filter',[chips,ks]);
+  /* THE FILTER MENU: order, status and kind. It sets what the page's own code reads (pend and sold: 0 off, 1 with the homes for sale, 2 without them;
+     ty: nothing picked means every kind), then has the page draw its homes again. */
+  var ks=el('div','sfs__f'),cks=[],obs=[],KD=[['home','Homes'],['land','Land'],['com','Commercial']];
+  function st3(){var s=S(),t=s.pend===2||s.sold===2;return [!t,t?s.pend===2:s.pend>0,t?s.sold===2:s.sold>0]}
+  function here(){return (w().__gmg||[]).filter(function(e){return S().town?e[8]===S().town:part<0||where(e)===part})}
+  function kinds(){var t=S().ty||{};return KD.map(function(k){return !KD.some(function(q){return t[q[0]]})||!!t[k[0]]})}
+  function redo(){rows();marks()}
+  function setSt(i){var a=st3();a[i]=!a[i];if(!a[0]&&!a[1]&&!a[2])return;/* the last one stays on */S().pend=a[1]?(a[0]?1:2):0;S().sold=a[2]?(a[0]?1:2):0;redo()}
+  function setKind(i){var a=kinds(),n=cks.slice(3).map(function(c){return c.n});a[i]=!a[i];
+    if(!a.some(function(v,k){return v&&n[k]}))return;var all=a.every(function(v,k){return v||!n[k]});KD.forEach(function(k,q){S().ty[k[0]]=!all&&a[q]&&n[q]?1:0});redo()}
+  function head(t){el('div','sfs__fh',ks,t)}
+  function check(t,dot,fn){var b=el('button','sfs__ck',ks);b.setAttribute('role','checkbox');el('i',dot?'is-dot '+dot:'',b);el('span','',b,t);var c={b:b,em:el('em','',b),n:0};b.addEventListener('click',function(e){e.stopPropagation();fn()});cks.push(c)}
+  head('Order');var or=el('div','sfs__or',ks);or.setAttribute('role','radiogroup');or.setAttribute('aria-label','Order');
+  [['new','Newest First'],['shore','West to East']].forEach(function(o){var b=el('button','sfs__ob',or,o[1]);b.setAttribute('role','radio');b.addEventListener('click',function(e){e.stopPropagation();if(ord===o[0])return;ord=o[0];marks();go(part)});obs.push([o[0],b])});
+  head('Status');[['For sale','is-for'],['Contingent or pending','is-held'],['Sold','is-sold']].forEach(function(q,i){check(q[0],q[1],function(){setSt(i)})});
+  head('Property type');KD.forEach(function(k,i){check(k[1],'',function(){setKind(i)})});
+  function marks(){if(!cks.length)return;var L=here(),a=st3(),k=kinds(),of=function(e){return e[5]===2?2:e[5]===1?1:0},on=L.filter(function(e){return a[of(e)]});
+    cks.forEach(function(c,i){c.n=i<3?L.filter(function(e){return of(e)===i&&k[['Homes','Land','Commercial'].indexOf(kind(e))]}).length:on.filter(function(e){return kind(e)===KD[i-3][1]}).length;
+      var v=i<3?a[i]:k[i-3]&&!!c.n;c.b.setAttribute('aria-checked',v?'true':'false');c.b.classList.toggle('is-0',!c.n);c.em.textContent=c.n});
+    obs.forEach(function(o){o[1].setAttribute('aria-checked',ord===o[0]?'true':'false')})}
+  function chipsUp(){marks()}
+  add('h',MD===3?'Homes & Places':'Homes',[hd,car]);if(MD===2){add('p','Places',[]);tabs.p.p.remove();tabs.p.p=tabs.h.p}add('f','Filter',[chips,ks]);tabs.f.p.classList.add('is-f');marks();
   function pad(){return {top:0,left:0,right:0,bottom:cur==='h'||cur==='p'?Math.min(tabs.h.p.offsetHeight,g.clientHeight*.7):0}}
   function tab(k){if(k===cur)return;cur=k;Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',!!k&&tabs[q].p===tabs[k].p)});turn(k);
     if(k==='h'||k==='p')hint(true);if(part===-1&&home&&Math.abs(map.getZoom()-home.z)<.6){whole(250);return}map.easeTo({center:map.getCenter(),zoom:map.getZoom(),padding:pad(),duration:calm?0:250})}
