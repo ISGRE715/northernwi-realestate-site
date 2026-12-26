@@ -1,6 +1,6 @@
 {
  "note": "one visit to each page, with a pause between, then everything repeats from the saved files",
- "saved": "empty",
+ "saved": "empty1",
  "pause": 20000,
  "pages": [],
  "simulator": []
