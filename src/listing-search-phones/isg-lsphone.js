@@ -187,9 +187,11 @@
   function tick() { hook(); lay(); }
   tick(); var n = 0, t = setInterval(function () { tick(); if (++n > 60) clearInterval(t); }, 250);
   window.addEventListener('resize', lay);
-  new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom') || n.querySelector('.marker-house')); }); })) seat(80); lay(); }).observe(D.body, { childList: true, subtree: true });
+  /* the map's own files are caught as each one lands, before the plugin builds its map */
+  D.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') hook(); }, true);
+  new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom,.marker-house,.marker-shape') || n.querySelector('.marker-house')); }); })) seat(80); lay(); }).observe(D.body, { childList: true, subtree: true });
   /* the shared map file also picks dots; the pick made here stands */
-  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.classList.contains('marker-house') && !s.classList.contains('lsp-set')) seat(60); /* the plugin rewrote the bubble's classes */ if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.matches('.marker-house,.marker-shape') && s.closest('.marker-house:not(.lsp-set)')) seat(60); /* a bubble not placed yet, or the plugin rewrote its classes */ if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   seat(400);
   window.__lsp = { group: group, lay: lay, map: function () { return map; } };
 })();
