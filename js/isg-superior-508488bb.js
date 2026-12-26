@@ -291,7 +291,7 @@ function open(){
     var me=trip;cv.style.transition='opacity .18s ease';cv.style.opacity='0';map.stop();
     setTimeout(function(){if(me!==trip||!O)return;map.jumpTo(o);var t0=Date.now();(function look(){if(me!==trip)return;var ok=false;try{ok=map.areTilesLoaded()}catch(e){}if(ok&&Date.now()-t0>60||Date.now()-t0>1200)clear();else setTimeout(look,40)})()},190)}
   /* the page's own code asks for the move when a home comes to the front */
-  map.flyTo=function(o){visit([].concat(o.center));return map};
+  map.flyTo=function(o){if(o&&Array.isArray(o.center))visit(o.center);/* a fit to the whole shore comes through here too, and this frame makes that move itself */return map};
   function kind(e){var t=String((e[7]||{}).ty||'').toLowerCase();return t.indexOf('commerc')>-1?'Commercial':t.indexOf('land')>-1?'Land':'Homes'}
   /* the counts speak for the stretch that is picked */
   function counts(){marks();if(part<0||S().town)return;var L=(w().__gmg||[]).filter(function(e){return where(e)===part}),n=L.filter(function(e){return !e[5]}).length,sp=hd.querySelector('span'),s=S();if(sp)sp.textContent=n+' for sale';}
@@ -365,12 +365,15 @@ function open(){
     obs.forEach(function(o){o[1].setAttribute('aria-checked',ord===o[0]?'true':'false')})}
   function chipsUp(){marks()}
   add('h',MD===3?'Homes & Places':'Homes',[hd,car]);if(MD===2){add('p','Places',[]);tabs.p.p.remove();tabs.p.p=tabs.h.p}add('f','Filter',[chips,ks]);tabs.f.p.classList.add('is-f');marks();
-  function pad(){return {top:0,left:0,right:0,bottom:cur?Math.min(tabs[cur].p.offsetHeight,g.clientHeight*.7):0}}/* the Filter menu too, so the dots are seen to change */
+  function pad(){return {top:0,left:0,right:0,bottom:room()}}
+  /* the Filter menu too, so the dots are seen to change; a phone on its side has no room for that */
+  function room(){if(!cur)return 0;var h=tabs[cur].p.offsetHeight;if(cur==='f'&&g.clientHeight-h<140)return 0;return Math.min(h,g.clientHeight*.7)}
   function tab(k){if(k===cur)return;cur=k;Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',!!k&&tabs[q].p===tabs[k].p)});turn(k);
     if(k==='h'||k==='p')hint(true);if(part===-1&&home&&Math.abs(map.getZoom()-home.z)<.6){whole(250);return}map.easeTo({center:map.getCenter(),zoom:map.getZoom(),padding:pad(),duration:calm?0:250})}
   /* the row holds homes or places when they have their own tabs */
   function turn(k){if(MD!==2||(k!=='h'&&k!=='p')||set===k)return;set=k;hd.style.display=k==='p'?'none':'';sel=-1;weave();front(first(Math.max(0,part)))}
-  function reset(){at=null;clear();mark1(-1);var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null;if(up)show();else tab('');none=0;ord='new';chipsUp();rows();weave();pick(-1);still=Date.now()+900;front(0);whole(450)}
+  function allOn(){var s=S();s.ty={home:0,land:0,com:0};s.pend=0;s.sold=0}
+  function reset(){at=null;clear();mark1(-1);allOn();var r=g.querySelector('.isg-gmb__reset');if(r)r.click();map.stop();town=null;if(up)show();else tab('');none=0;ord='new';chipsUp();rows();weave();pick(-1);still=Date.now()+900;front(0);whole(450)}
   function moved(){if(!home)return;var p=map.project(home.c),q=map.project(map.getCenter());bar.moved(Math.abs(map.getZoom()-home.z)>.03||Math.hypot(p.x-q.x,p.y-q.y)>12)}
   /* The page's own tap code runs first (it picks the home or the town and starts the glide). Then: a home or a town opens the list on it, clear of the menu;
      a tap on open water puts an open menu away. */
@@ -395,7 +398,7 @@ function open(){
   function shut(){if(!O)return;O=null;hint(true);tab('');map.stop();f.removeEventListener('touchstart',two,true);map.off('move',moved);delete map.flyTo;clear();cv.style.transition='';map.off('click',tapped);mo.disconnect();clearTimeout(setT);f.removeEventListener('scroll',slid,true);undraw();delete car.scrollLeft;[].slice.call(car.querySelectorAll('.sfs__si')).forEach(function(e){e.remove()});car.classList.remove('has-s');hd.style.display='';
     slot.insertBefore(hd,slot.firstChild);slot.insertBefore(chips,hd.nextSibling);slot.insertBefore(car,chips.nextSibling);Object.keys(tabs).forEach(function(q){tabs[q].b.remove();tabs[q].p.remove()});
     g.classList.remove('is-full');mark.parentNode.replaceChild(g,mark);f.remove();D.documentElement.classList.toggle('isg-mapfs',!!D.querySelector('.cmf.is-on'));
-    delete ss.list;ss.list=kept;rows();
+    delete ss.list;ss.list=kept;allOn();/* the next visit starts unfiltered */rows();
     map.resize();map.setPadding(NO);car.scrollLeft=left;
     W.removeEventListener('popstate',shut);W.removeEventListener('resize',size);D.removeEventListener('keydown',key);
     if(Math.abs(W.pageYOffset-sy)>1)W.scrollTo(0,sy);if(foc&&foc.focus&&foc!==D.body)foc.focus({preventScroll:true})}
