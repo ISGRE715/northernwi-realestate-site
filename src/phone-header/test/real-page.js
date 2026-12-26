@@ -74,6 +74,21 @@
     var od = document.getElementById('isg-aph-dyn'), oc = document.getElementById('isg-aph-css');
     T.oldRules = od ? od.textContent.length : -1;
     if (od) od.parentNode.removeChild(od); if (oc) oc.parentNode.removeChild(oc);
+    /* A development page: the stored block has moved the page's own map up between the text and the buttons and remembers
+       where it came from only inside itself. A block swapped into the open page would not know the map was moved, would
+       never put it back or size it, and the text beside it would be fitted around a map nobody owns (seen on Bolder Pointe:
+       text 17px/1.5 against the stored 16px/1.6). So hand the map back to its place first, the way the stored block does
+       before each pass; its mark is the comment node "isg-aph-hm". */
+    T.mapBack = (function () {
+      var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT), c, marks = [];
+      while ((c = tw.nextNode())) if (c.data === 'isg-aph-hm') marks.push(c);
+      if (marks.length !== 1 || !marks[0].__el) return marks.length ? 'mark without a map' : 'no moved map';
+      var HM = marks[0], m = HM.__el;
+      m.classList.remove('isg-aph-hm');
+      if (HM.__st == null) m.removeAttribute('style'); else m.setAttribute('style', HM.__st);
+      HM.parentNode.insertBefore(m, HM.nextSibling); HM.parentNode.removeChild(HM);
+      return 'map handed back';
+    })();
     var s = document.createElement('script'); s.textContent = src; document.head.appendChild(s);
     T.swapAt = Date.now();
     T.hb = { n: 0, max: 0, over: 0, last: performance.now() };
