@@ -50,7 +50,7 @@ html.isg-mgin .cmf:focus,html.isg-mgin .isg-lbfs:focus,html.isg-mgin .isg-wmap:f
 (function(){
 if(window.__isgMapGo){return}
 var D=document,W=window,H=D.documentElement,KEY='isgMapGo',S=null,lastIn=0,word='',going=false;
-var LARGE='.cmf.is-on,.isg-lbfs,.isg-wmap.is-big,.isg-wi.is-fs,.sfs';
+var LARGE='.cmf.is-on,.isg-lbfs,.isg-wmap.is-big,.sfs';
 function large(){return D.querySelector(LARGE)}
 function parts(p){return p.split('/').filter(Boolean)}
 function place(p){var a=parts(p);return a[0]==='wi'&&(a.length===2||a.length===3)}

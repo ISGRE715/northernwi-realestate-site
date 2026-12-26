@@ -22,3 +22,6 @@ Also leaned on: `isg-pf`/`isg-pfo` (the page's hold until its text is fitted), t
 - A town's map starts at once on arrival (the page itself starts it late, when idle), its moves are made in one step, and the widening for the lakes is done here instead of a second later.
 - A town's map now opens while the page still sends its own resize events, so it needs the map bar with stand() (isg-mapbar-6d49d22c or newer).
 - Iron River, press to large map open: 5.6 s before, 2.6 s after (server 1.5 and 0.8). A lake: the server's answer plus about 1.5 s.
+
+## The map of Wisconsin is not part of it
+Alex, 2026-12-25 6:18 PM CT: "pages clicked from /wi/ should not open as maps." So `.isg-wi.is-fs` is not in LARGE, and a page opened from /wi/ opens as a page. Lake Superior's phone map (`.sfs`) is in, both ways.
