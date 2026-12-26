@@ -320,11 +320,17 @@ function regular(g){var c=[].slice.call(g.querySelectorAll('.isg-gmb__card:not(.
  var any=g.querySelector('.sfs__lc'),k=g.querySelector('.sfs__lk');if(any&&!k)el('div','isg-gmb__card sfs__lk',g.querySelector('.isg-gmb__slot')).setAttribute('aria-hidden','true');else if(!any&&k)k.remove()}
 function cards(g){regular(g);new MutationObserver(function(){regular(g)}).observe(g.querySelector('.isg-gmb__car'),{childList:true,subtree:true})}
 /* the page's still map: no home marked, every filter off, the whole shore in view, again after a turn of the phone */
-function lit(on){var m=w().__gmm;try{if(m.getLayer('isg-hl'))m.setLayoutProperty('isg-hl','visibility',on?'visible':'none')}catch(e){}}
+/* from this far out the base map names no town on this shore (only Two Harbors, across the lake), so the still map carries its own; the first in the list wins a tight spot */
+var TN=[['Superior',-92.06,46.655,'top-left'],['Ashland',-90.88,46.545,'top'],['Bayfield',-90.87,46.805,'right'],['Port Wing',-91.39,46.735,'top'],['Washburn',-90.94,46.675,'right'],['Cornucopia',-91.1,46.82,'top']];
+function towns(m){if(m.getSource('sfs-t')||!m.getSource('isg-p'))return;var f=null;m.getStyle().layers.forEach(function(l){var q=l.type==='symbol'&&l.layout&&l.layout['text-font'];if(!f&&q&&typeof q[0]==='string')f=q});
+ m.addSource('sfs-t',{type:'geojson',data:{type:'FeatureCollection',features:TN.map(function(t,i){return {type:'Feature',properties:{t:t[0],a:t[3],k:i},geometry:{type:'Point',coordinates:[t[1],t[2]]}}})}});
+ var y={'text-field':['get','t'],'text-size':13,'text-anchor':['get','a'],'symbol-sort-key':['get','k'],'text-padding':1};if(f)y['text-font']=f;
+ m.addLayer({id:'sfs-t',type:'symbol',source:'sfs-t',layout:y,paint:{'text-color':'#000','text-halo-color':'#fff','text-halo-width':2}},m.getLayer('isg-pc')?'isg-pc':undefined)}
+function lit(on){var m=w().__gmm;try{if(!on)towns(m);[['isg-hl',on],['sfs-t',!on]].forEach(function(q){if(m.getLayer(q[0]))m.setLayoutProperty(q[0],'visibility',q[1]?'visible':'none')})}catch(e){}}
 function rest(clear){var m=w().__gmm,b=w().__gmw,s=w().__gmS;if(O||!m||!b)return;
  if(clear&&s&&(s.town||s.pend||s.sold||s.ty.home||s.ty.land||s.ty.com)){s.pend=s.sold=0;b.querySelector('.isg-gmb__reset').click()}
  m.stop();lit(0);m.fitBounds([[-92.104,46.475],[-90.33,47.1]],{padding:12,duration:0})}
-function calmly(b){var m=w().__gmm;m.on('resize',function(){rest()});m.on('load',function(){rest()});m.on('sourcedata',function(e){if(!O&&e.sourceId==='isg-h')lit(0)});rest();
+function calmly(b){var m=w().__gmm;m.on('resize',function(){rest()});m.on('load',function(){rest()});m.on('idle',function(){if(!O&&!m.getLayer('sfs-t'))lit(0)});m.on('sourcedata',function(e){if(!O&&e.sourceId==='isg-h')lit(0)});rest();
  /* the water module pulls the page until this box fills the screen: the box answers from far away, so that never starts, large or small */
  b.getBoundingClientRect=function(){return new DOMRect(0,1e6,b.offsetWidth,b.offsetHeight)}}
 /* the site's prompt on this map then reads "Tap for full screen" (isg-pinch) */
