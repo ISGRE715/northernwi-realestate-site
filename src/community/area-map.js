@@ -250,7 +250,7 @@ function isgAreaMap(hm, d, back) {
   var seen = [];
   function frame(L) {
     seen = L;
-    var b = new mapboxgl.LngLatBounds(home, home); if (d.water && L.length !== 1) d.water.box.forEach(function (p) { b.extend(p); }); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
+    var b = new mapboxgl.LngLatBounds(home, home); L.forEach(function (p) { b.extend(p.at); if (L.length === 1 && p.route) p.route.geometry.coordinates.forEach(function (q) { b.extend(q); }); });
     var small = el.clientWidth < 500; map.fitBounds(b, { padding: !wide ? { top: 56, bottom: 34, left: 60, right: 90 } : small ? { top: 34, bottom: 90, left: 60, right: 90 } : wide ? { top: 60, bottom: 60, left: 90, right: 120 } : { top: 45, bottom: 75, left: 80, right: 110 }, maxZoom: 14, duration: calmMotion || (wide ? d.veiled && d.veiled() : !shell.classList.contains('is-in')) ? 0 : 700 });
   }
   function paint(still) {
@@ -266,26 +266,10 @@ function isgAreaMap(hm, d, back) {
     g.setTransform(k, 0, 0, k, 14 * k, 38 * k); g.fillStyle = '#506caa'; g.fill(new Path2D('M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z'));
     g.beginPath(); g.arc(0, -24.3, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); return g.getImageData(0, 0, c.width, c.height);
   }
-  /* a lake page: the pin already carries the lake's name, so the background map does not write it again; a very large lake gets its true shape (homes.js, water) */
-  function lake(m) {
-    ['our-lake-name', 'our-small-lake-name', 'lake-name'].forEach(function (id) {
-      if (!m.getLayer(id)) return; var f = m.getFilter(id), not = ['!', ['in', ['get', 'name'], ['literal', d.water.names.concat(d.name)]]]; m.setFilter(id, f ? ['all', f, not] : not);
-    });
-    (function go(n) {
-      var g = d.water.shape(); if (!g) { if (n) setTimeout(function () { go(n - 1); }, 500); return; }
-      var under = m.getLayer('road-path') ? 'road-path' : (m.getStyle().layers.filter(function (l) { return /^road|^isg-area/.test(l.id) || l.type === 'symbol'; })[0] || {}).id;
-      m.addSource('isg-area-lake', { type: 'geojson', data: g, tolerance: .2 });
-      [['g', 'fill', { 'fill-color': '#fff', 'fill-antialias': false }], ['r', 'line', { 'line-color': '#9fb0c4', 'line-width': 1.2 }], ['w', 'fill', { 'fill-color': '#0c0f24' }]].forEach(function (q) {
-        /* closer in, the background map's own water is the finer one */
-        m.addLayer({ id: 'isg-area-lake-' + q[0], type: q[1], source: 'isg-area-lake', maxzoom: 11.6, filter: ['==', ['get', 'k'], q[0]], paint: q[2] }, under);
-      });
-    })(20);
-  }
   function layers(m) {
     if (m.getSource('isg-area-pts')) return;
     var font = ['Open Sans Regular', 'Arial Unicode MS Regular'];
     (m.getStyle().layers || []).some(function (l) { var f = l.layout && l.layout['text-font']; if (Array.isArray(f) && typeof f[0] === 'string' && f[0] !== 'literal') { font = f; return true; } return false; });
-    if (d.water) lake(m);
     var none = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
     m.addSource('isg-area-way', none); m.addSource('isg-area-pts', none); m.addSource('isg-area-home', { type: 'geojson', data: pt(home, { name: d.name }) });
     /* the drive lies on the roads and lakes and under every name and highway sign (the first of them in the background map, whose slots stand between the signs and the names: Alex 2026-12-25, "dont lets the routes cover up highway indicia"); amber, as blue is lost among the navy lakes (Alex 2026-12-25: "either brand blue or amber depending on visibility against the white") */
