@@ -4,7 +4,7 @@
    src/listing-more/area.js: change a rule in both. */
 /* The three or four towns people at a place drive to, out of its towns timed by road: the nearest one for groceries, for school and county business, for the hospital and the big stores,
    and the nearest city. One town often does several, so the list is as long as the place needs. A smaller town is left out when a fuller one is hardly farther. A fourth place goes to
-   the next town with a hospital and big stores, when it is within an hour. */
+   the next town with a hospital and big stores, when it is within an hour; a list still under three gets the next town of any kind. */
 function townsFor(all) {
   var L = all.filter(function (p) { return p.route; }), out = L.filter(function (p) { return p.own; });
   if (!L.length) return all.slice(0, 4);
@@ -17,6 +17,7 @@ function townsFor(all) {
     add(p);
   });
   if (out.length < 4) add(first(3, function (p) { return p.kind > 3 || out.indexOf(p) > -1 || min(p) > 60; }));
+  if (out.length < 3) add(first(1, function (p) { return p.kind > 3 || min(p) > 60 || out.some(function (q) { return q === p || (q.kind > p.kind && Math.abs(min(q) - min(p)) < 6); }); }));
   return out.sort(function (a, b) { return (b.own || 0) - (a.own || 0) || min(a) - min(b); }).slice(0, 4);
 }
 function isgAreaMap(hm, d, back) {
