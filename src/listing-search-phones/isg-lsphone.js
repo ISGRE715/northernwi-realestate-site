@@ -110,12 +110,12 @@
   }
 
   /* ---- property type: our menu presses the same boxes the Filters drawer has, so the two always agree ---- */
-  /* no Townhouse: none for sale and four sold in four years on 2026-12-26; it stays in Filters */
-  var TYPES = ['Any', 'Single Family Home', 'Multi-Family', 'Condo', 'Mobile Home', 'Vacant Land', 'Commercial'], SHORT = { 'Single Family Home': 'Single Family', 'Vacant Land': 'Land' };
+  /* Condo covers Townhouse too (isg-types.js, Alex 2026-12-26); SAME reads the new name in Filters as Condo */
+  var TYPES = ['Any', 'Single Family Home', 'Multi-Family', 'Condo', 'Mobile Home', 'Vacant Land', 'Commercial'], SHORT = { 'Single Family Home': 'Single Family', 'Vacant Land': 'Land', 'Condo': 'Condos' }, LONG = { 'Condo': 'Condos &amp; Townhomes' }, SAME = { 'Condos & Townhomes': 'Condo' };
   function drawerBox(name) { return [].filter.call(D.querySelectorAll('.lofty-drawer .lofty-condition-label-input'), function (e) { var l = e.querySelector('.lofty-condition-label'); return l && l.textContent.trim() === name; })[0]; }
   function cond() { try { return JSON.parse(new URLSearchParams(location.search).get('condition') || '{}'); } catch (e) { return {}; } }
   function typeBox() { return drawerBox('Property Type'); }
-  function typeItem(name) { var b = typeBox(); return b && [].filter.call(b.querySelectorAll('.lofty-result-item:not(.loading)'), function (e) { return e.textContent.trim() === name; })[0]; }
+  function typeItem(name) { var b = typeBox(); return b && [].filter.call(b.querySelectorAll('.lofty-result-item:not(.loading)'), function (e) { var t = e.textContent.trim(); return (SAME[t] || t) === name; })[0]; }
   function typeOn() { return cond().propertyType || []; }
   /* the drawer fetches its list the first time its own menu opens; it is closed again at once */
   function typeLoad() {
@@ -127,7 +127,7 @@
     var w = map.querySelector('.lsp-type');
     if (!w) {
       w = D.createElement('div'); w.className = 'lsp-type';
-      w.innerHTML = '<button type="button" class="lsp-type__btn" aria-haspopup="true"><b></b><i></i></button><div class="lsp-type__menu" role="group" aria-label="Property type">' + TYPES.map(function (t) { return '<button type="button" role="checkbox" data-t="' + t + '"><i></i>' + t + '</button>'; }).join('') + '</div>';
+      w.innerHTML = '<button type="button" class="lsp-type__btn" aria-haspopup="true"><b></b><i></i></button><div class="lsp-type__menu" role="group" aria-label="Property type">' + TYPES.map(function (t) { return '<button type="button" role="checkbox" data-t="' + t + '"><i></i>' + (LONG[t] || t) + '</button>'; }).join('') + '</div>';
       w.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         if (b.dataset.t) typePick(b.dataset.t); else { w.classList.toggle('is-open'); typeLoad(); }
