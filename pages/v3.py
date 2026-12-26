@@ -47,7 +47,7 @@ def topx(kick, h1, para, bs, img, alt, extra=''):
     return ('<section class="pg-top pg-topx"><div class="pg-wrap"><div class="pg-tx">%s'
             '<h1 class="cb-title h1">%s</h1><div class="cbl__text"><p>%s</p></div>%s%s</div>'
             '<div class="pg-ph"><img src="%s" alt="%s" width="1200" height="800" fetchpriority="high"></div></div></section>'
-            % (('<p class="cb-title h2 isg-kicker">%s</p>' % kick) if kick else '', h1, para, extra, btns(bs), IMG + img, alt))
+            % (('<p class="cb-title h2 isg-kicker">%s</p>' % kick) if kick else '', h1, para, extra, btns(bs), (img if img.startswith('http') else IMG + img), alt))
 
 
 def buyers_panel():
@@ -124,7 +124,7 @@ page('sell', [
 page('contact', [
     topx('Inter-State Group', 'Contact us', C['contact intro'],
          [('Send a message', '#send-message'), ('Call 715-200-9424', 'tel:+17152009424')],
-         '2026/05/Ashland-photo-2.jpg', 'The Ashland, Wisconsin welcome sign', office()),
+         'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@c98c7719f7aa21c9bd1840fb72a8c9d2b3817312/img/contact-office-cat.jpg', 'A long-haired black cat sitting on the coffee table in the Inter-State Group office in Ashland, with afternoon sun coming through the window', office()),
     '<section class="pg-msg" id="send-message"><div class="pg-wrap"><h2 class="cb-title h2">Send a Message</h2><div class="pg-msg-box" data-msg></div></div></section>',
     team2('Our agents', 'Call an agent'),
     reviews('What clients say', ['Lauren W.', 'Sam J.', 'Diane P.']),

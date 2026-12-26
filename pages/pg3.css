@@ -74,3 +74,5 @@
 #isg-pg .pg-msg-box textarea{height:92px !important;min-height:0 !important}
 #isg-pg .pg-msg-box input,#isg-pg .pg-msg-box select{height:48px !important}
 #isg-pg .pg-msg-box .form-group,#isg-pg .pg-msg-box .cbw-form__field{margin-bottom:10px !important}
+
+@media (max-width:767px){ #isg-pg .pg-topx .pg-ph img[src*="contact-office-cat"]{object-position:50% 25%}}
