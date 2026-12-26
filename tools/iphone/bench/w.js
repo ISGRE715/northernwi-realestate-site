@@ -1,0 +1,2 @@
+// does the tab ever change width? samples 8 s from 2 s after load
+const D=require('./drive');const [,,port,eng]=process.argv;(async()=>{const b=await D.open(eng,412,760);try{await b.go('http://127.0.0.1:'+port+'/wi/?nowork');console.log(port,eng,await b.js(async()=>{const h=document.querySelector('.isg-ham'),s=new Set();const t=performance.now();while(performance.now()-t<10000){s.add(Math.round(h.getBoundingClientRect().width));await new Promise(r=>setTimeout(r,40))}return [...s].join(' ')}))}finally{await b.close()}})()
