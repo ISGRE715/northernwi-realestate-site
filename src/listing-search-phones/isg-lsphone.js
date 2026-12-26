@@ -47,6 +47,8 @@
     'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>.school.map-tool,html.lsp-on body .site-map>.draw.map-tool{z-index:5!important}',
     '.lsp-credit{position:absolute;left:0;bottom:52px;z-index:3;padding:2px 6px;background:rgba(255,255,255,.75);font:400 10px/14px Roboto,sans-serif}',
     '.lsp-credit a{color:#444!important;text-decoration:none!important;font:inherit!important}',
+    /* counts on a sold search are the sold color */
+    'html.lsp-sold body .marker-aggre.marker-aggre.marker-aggre.marker-aggre{background:var(--isg-bub-sold)!important;color:var(--isg-bub-sold-ink)!important}',
     /* homes that share a spot */
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many{display:block!important;width:26px!important;min-width:26px!important;height:26px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;text-align:center!important;position:relative!important}',
     'html.lsp-on body .marker-house .marker-shape.marker-shape.lsp-many::before{content:attr(data-n)!important;position:absolute!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;font:500 12px/1 Roboto,Arial,sans-serif!important;letter-spacing:0!important;color:inherit!important}',
@@ -68,7 +70,7 @@
     var w = innerWidth - 2 * x, on = !!(map && box && getComputedStyle(box).display !== 'none' && (D.querySelector('.isg-stsw-row') || D.querySelector('.isg-crumb'))), crumb = on && !D.querySelector('.isg-stsw-row');
     R.style.setProperty('--lsp-x', x.toFixed(2) + 'px');
     R.style.setProperty('--lsp-w', (crumb ? (w - 8) / 2 : (w - 16) / 3).toFixed(2) + 'px');
-    R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-crumb', crumb);
+    R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-crumb', crumb);
     if (on && lay.w !== innerWidth + '|' + crumb) {
       var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
       lay.w = innerWidth + '|' + crumb;
@@ -125,7 +127,9 @@
     fetch(u).then(function (r) { return r.json(); }).then(function (d) {
       var h = ((d.data || {}).house || []).filter(function (x) { return +x.latitude && +x.longitude; }); if (!h.length || !map) return;
       var mid = function (k, f) { var v = h.map(function (x) { return +x[k]; }).sort(function (a, b) { return a - b; }); return v[Math.min(v.length - 1, Math.floor(v.length * f))]; };
-      go(mid('latitude', .99), mid('latitude', .01), mid('longitude', .01), mid('longitude', .99), 13);
+/* a stray home far from the rest does not decide the view */
+      var span = function (k) { var lo = mid(k, .1), hi = mid(k, .9), out = Math.max((hi - lo) * .7, .05), v = h.map(function (x) { return +x[k]; }).filter(function (x) { return x >= lo - out && x <= hi + out; }); return [Math.min.apply(0, v), Math.max.apply(0, v)]; };
+      var la = span('latitude'), lo = span('longitude'); go(la[1], la[0], lo[0], lo[1], 13);
     }).catch(function () {});
   }
 
