@@ -3,7 +3,8 @@
      __T.swap()   records the header as the stored block left it (A), takes the stored block's two style elements out,
                   runs the new block, and 13.5 s later records the header again (B)
      __T.check()  compares A and B, then: one forced pass, 30 plain calls, five resize events at the same width,
-                  a forced pass while scrolled down and the way back up; each must leave the header as B
+                  a forced pass asked for while scrolled down (the 2026-12-25 block holds it and makes it at the top) and the way back up;
+                  each must leave the header as B
      __T.sum()    the result so far, short
    Nothing is sent anywhere. The stored block's own resize listener stays on the page, so do not change the window width here;
    widths are tried on stored copies (battery.js). */
@@ -50,7 +51,7 @@
     return o;
   }
   function num(v) { return (typeof v === 'string' && /^-?[0-9.]+px$/.test(v)) ? parseFloat(v) : v; }
-  function diff(a, b) {
+  function diff(a, b, noScroll) {
     var out = [];
     (function walk(x, y, p) {
       if (x && y && typeof x === 'object' && typeof y === 'object') { var ks = {}, k; for (k in x) ks[k] = 1; for (k in y) ks[k] = 1; for (k in ks) walk(x[k], y[k], p + '.' + k); return; }
@@ -58,10 +59,12 @@
       if (typeof m === 'number' && typeof n === 'number') { if (Math.abs(m - n) > 0.02) out.push(p + ': ' + x + ' -> ' + y); return; }
       if (JSON.stringify(x) !== JSON.stringify(y)) out.push(p + ': ' + JSON.stringify(x) + ' -> ' + JSON.stringify(y));
     })(a, b, 's');
+    if (noScroll) out = out.filter(function (x) { return !/^s[.](scrollY|html|sq[.]tr)\b/.test(x); });
     return out;
   }
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h) ^ s.charCodeAt(i); h = h >>> 0; } return h.toString(16); }
   function n() { return window.ISG_APH && window.ISG_APH.n ? JSON.stringify(window.ISG_APH.n) : 'stored block'; }
+  function due() { var s = window.ISG_APH && window.ISG_APH.st; return s ? (s.due || 0) : null; }
   T.snap = snap; T.diff = diff;
   T.swap = function () {
     if (T.A) return 'already swapped';
@@ -92,9 +95,9 @@
       setTimeout(function () {
         o.scrolledTo = window.scrollY;
         try { window.ISG_APH.lay(true); } catch (e) { o.err3 = String(e); }
-        o.scrollAfterPass = window.scrollY;
+        o.scrollAfterPass = window.scrollY; o.nHeld = n(); o.dueHeld = due(); o.dHeld = diff(T.B, snap(), 1);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        setTimeout(function () { try { window.ISG_APH.lay(); } catch (e) {} o.nScroll = n(); o.dScroll = diff(T.B, snap()); o.done = 1; o.doneAt = Date.now(); }, 1300);
+        setTimeout(function () { o.nTop = n(); o.dueTop = due(); try { window.ISG_APH.lay(); } catch (e) {} o.nScroll = n(); o.dScroll = diff(T.B, snap()); o.done = 1; o.doneAt = Date.now(); }, 1300);
       }, 1300);
     }, 2600);
     return 'started';
@@ -109,9 +112,18 @@
     var d = diff(T.B, snap()); o.header = d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same'; o.nAfter = n();
     return o;
   };
+  /* scroll-back test, driven from outside: T.sb(1) scrolls down and marks; the screen is then made 56px taller by the tool; T.sb(2) calls the fit
+     and goes back to the top; T.sb(3), a moment later, compares with B; the screen is then put back; T.sb(4) compares again */
+  T.sb = function (step) {
+    var q = T.q = T.q || {};
+    if (step === 1) { window.scrollTo({ top: 600, left: 0, behavior: 'instant' }); q.y1 = window.scrollY; q.h1 = [innerHeight, document.documentElement.clientHeight, window.visualViewport ? Math.round(window.visualViewport.height) : null]; return q; }
+    if (step === 2) { q.h2 = [innerHeight, document.documentElement.clientHeight, window.visualViewport ? Math.round(window.visualViewport.height) : null]; try { window.ISG_APH.lay(); window.ISG_APH.lay(true); } catch (e) { q.err = String(e); } q.n2 = n(); q.due2 = due(); q.d2 = diff(T.B, snap(), 1); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); return { h1: q.h1, h2: q.h2, n: q.n2, due: q.due2, whileScrolled: q.d2.length ? q.d2.length + ' DIFFER: ' + q.d2.slice(0, 8).join(' ; ') : 'same' }; }
+    var d = diff(T.B, snap());
+    return { step: step, y: window.scrollY, h: [innerHeight, document.documentElement.clientHeight], n: n(), due: due(), header: d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same' };
+  };
   T.sum = function () {
     var o = T.o || {}, f = function (d) { return d ? (d.length ? d.length + ' DIFFER: ' + d.slice(0, 10).join(' ; ') : 'same') : 'not yet'; };
     return { page: location.pathname, sinceSwapS: T.swapAt ? Math.round((Date.now() - T.swapAt) / 1000) : null, AvsB: f(T.dAB), nB: T.nB, forcedMs: o.forcedMs, afterForced: f(o.dForced), plain30Ms: o.plain30Ms, nPlain: o.nPlain, afterPlain: f(o.dPlain),
-      nResize: o.nResize, afterResize: f(o.dResize), scrolledTo: o.scrolledTo, scrollAfterPass: o.scrollAfterPass, nScroll: o.nScroll, afterScroll: f(o.dScroll), done: o.done || 0, nNow: n(), errs: [o.err1, o.err2, o.err3].filter(Boolean) };
+      nResize: o.nResize, afterResize: f(o.dResize), scrolledTo: o.scrolledTo, scrollAfterPass: o.scrollAfterPass, nHeld: o.nHeld, dueHeld: o.dueHeld, whileScrolled: f(o.dHeld), nTop: o.nTop, dueTop: o.dueTop, nScroll: o.nScroll, afterScroll: f(o.dScroll), done: o.done || 0, nNow: n(), errs: [o.err1, o.err2, o.err3].filter(Boolean) };
   };
 })();

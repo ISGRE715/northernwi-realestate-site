@@ -87,7 +87,7 @@
      nothing. A rule kept in the style element names its class with -c on the end; that class is on the element only between
      passes. The sizes and offsets come out the same as before. */
   var dyn=document.createElement('style');dyn.id='isg-aph-dyn';document.head.appendChild(dyn);
-  var R={},LIVE='',PASS=0,EL={},HO={},NP=0,NS=0,NW=0;
+  var R={},LIVE='',PASS=0,EL={},HO={},NP=0,NS=0,NW=0,NH=0;
   var PV={'margin-left':'ml','margin-top':'mt','margin-bottom':'mb','font-size':'fs','font-weight':'fw','letter-spacing':'ls','white-space':'ws','padding':'pd'};
   var PK={'isg-aph-kw':['margin-left','margin-top'],'isg-aph-tw':['margin-left','margin-top'],'isg-aph-tb':['margin-bottom'],'isg-aph-xw':['margin-top'],
     'isg-aph-kf':['font-size','letter-spacing','white-space'],'isg-aph-tf':['font-size','font-weight','white-space'],'isg-aph-cp':['padding']};
@@ -118,12 +118,12 @@
   }
   /* what the last pass was worked out from: the window, the header and its logo, the title's lines and the blocks around them.
      While none of it has moved, another pass would only give the same answer, so it is skipped. Seven timers ask for a pass,
-     and other scripts ask on every resize event: about 11 times while one lake page loaded (2026-12-25). Fonts in and page
-     loaded always get a full pass. Anything new that a pass reads goes in here too */
+     and other scripts ask too: about 11 times while one lake page loaded (2026-12-25). Fonts in, page loaded and the last
+     timer always get a full pass. Anything new that a pass reads goes in here too */
   function sig(P){
     var sy=window.scrollY,r=document.createRange(),o,ai=window.ISG&&window.ISG.AREA_IMG,pk=location.pathname,
       a=[window.innerWidth,document.documentElement.clientWidth,ST?1:0,window.ISG_AREAFOLD?1:0,window.ISG_WIFOLD?1:0,ai?String(ai[pk]||ai[pk+'/']||1):0];
-    function box(e,pg){if(!e){a.push('-');return;}var b=e.getBoundingClientRect();a.push(Math.round(b.left*2),Math.round((b.top+(pg?sy:0))*2),Math.round(b.width*2),Math.round(b.height*2));}
+    function box(e,pg){if(!e){a.push('-');return;}var b=e.getBoundingClientRect();a.push(Math.round(b.left*2),pg===2?0:Math.round((b.top+(pg?sy:0))*2),Math.round(b.width*2),Math.round(b.height*2));}
     function txt(e){if(!e){a.push('-');return;}r.selectNodeContents(e);var b=r.getBoundingClientRect();a.push(e.textContent,Math.round(b.width*2),Math.round(b.height*2));}
     box(P.hd);box(P.im);box(P.k,1);box(P.t,1);box(P.x,1);txt(P.kt);txt(P.h1);
     if(LAKE||WI){o=P.t.nextElementSibling;box(o,1);a.push(o?getComputedStyle(o).marginTop:'');}
@@ -133,6 +133,9 @@
       box(document.querySelector('#isg-sec-hero .isg-aph-pho,#isg-sec-hero .isg-aph-hm,#isg-sec-hero .isg-stats.isg-aph-st'),1);
       o=document.querySelector('#isg-sec-hero .isg-heroph');a.push(o?getComputedStyle(o).backgroundImage:'');
       a.push(document.querySelector('#isg-sec-hero .isg-heromap')||document.querySelector('#isg-sec-map .isg-maplist-map')?1:0,document.querySelector('#isg-sec-hero .isg-stats')?1:0);
+      /* the page's own fit of this column (isg-area-fold) also runs by itself: its sizes and marks sit on the column, and it wraps the
+         text around the side menu tab. How far down the screen the tab sits is left out: it moves with a phone's address bar */
+      o=P.x.parentNode;a.push(o.className,o.getAttribute('style')||'');box(document.querySelector('a.isg-ham'),2);
     }
     return a.join('|');
   }
@@ -210,13 +213,19 @@
     return d;
   }
   function lay(force){
-    var P=parts(),q;if(!P)return;
+    var P=parts(),q,same;if(!P)return;
     if(window.innerWidth>767){clr();st.ok=0;return;}
-    q=st.P;
-    if(force!==true&&!PASS&&st.ok&&st.sig&&q&&q.k===P.k&&q.t===P.t&&q.x===P.x&&q.h1===P.h1&&q.kt===P.kt&&q.im===P.im&&sig(P)===st.sig){NS++;on();return;}
+    q=st.P;same=st.ok&&q&&q.k===P.k&&q.t===P.t&&q.x===P.x&&q.h1===P.h1&&q.kt===P.kt&&q.im===P.im;
+    /* never while the page is scrolled (2026-12-25): a pass made there comes out different from one made at the top, because the
+       page's own fit wraps the text around the side menu tab where the tab sits on the page at that moment. A town page swapped a
+       photo in and shrank its text that way, and kept it after the scroll back up. While the fit made at this width stands, a pass
+       asked for down the page waits, and is made the moment the page is back at the top (see the scroll listener) */
+    if(!PASS&&same&&window.scrollY>0&&st.w===window.innerWidth&&st.cw===de.clientWidth){NH++;st.due=force===true?2:(st.due||1);on();return;}
+    if(force!==true&&!PASS&&same&&st.sig&&sig(P)===st.sig){NS++;if(st.due===1)st.due=0;on();return;}
     NP++;begin(P);
     try{lay0(P);}finally{end();}
-    if(!PASS&&st.ok)st.sig=sig(P);
+    /* a pass that had to be made down the page (the first one, or the width changed) is made again at the top */
+    if(!PASS&&st.ok){st.sig=sig(P);st.w=window.innerWidth;st.cw=de.clientWidth;st.due=window.scrollY>0?2:0;}
   }
   function lay0(P){
     var y0=window.scrollY;
@@ -324,14 +333,17 @@
     if(v!==st.v){st.v=v;de.classList.toggle('isg-aph-on',v);st.sq.style.transform=v?'scale('+(st.s/st.S).toFixed(4)+')':'none';}
   }
   var rq=0;
-  window.addEventListener('scroll',function(){if(rq)return;rq=1;requestAnimationFrame(function(){rq=0;on();});},{passive:true});
+  window.addEventListener('scroll',function(){if(rq)return;rq=1;requestAnimationFrame(function(){rq=0;var d=st.due;
+    if(d&&window.scrollY<=0){st.due=0;try{lay(d===2);}catch(e){}}
+    on();});},{passive:true});
   var W=0;
   window.addEventListener('resize',function(){if(window.innerWidth===W)return;W=window.innerWidth;lay();});
   function go(f){W=window.innerWidth;try{lay(f===true);}catch(e){}}
   function full(){go(true);}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(full);
-  [0,300,900,2000,4000,7000,11000].forEach(function(ms){setTimeout(go,ms);});
+  /* the last timed pass is always made, as every one of them used to be; the earlier ones only when something moved */
+  [0,300,900,2000,4000,7000].forEach(function(ms){setTimeout(go,ms);});setTimeout(full,11000);
   window.addEventListener('load',full);
-  window.ISG_APH={lay:lay,get st(){return st;},get n(){return {run:NP,skip:NS,save:NW};}};
+  window.ISG_APH={lay:lay,get st(){return st;},get n(){return {run:NP,skip:NS,held:NH,save:NW};}};
 })();
 
