@@ -8,7 +8,7 @@ const at = (process.env.AT || '45.93,-91.42').split(',').map(Number);
 const water = fs.readFileSync(R + fs.readFileSync(R + 'src/water/current.txt', 'utf8').trim(), 'utf8');
 const std = process.env.STD ? fs.readFileSync(process.env.STD, 'utf8') : '';
 const C = 'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@local/';
-const fold = fs.readFileSync(R + 'src/lake-fold/isg-lake-fold.html', 'utf8'), pinch = fs.readFileSync(R + 'src/wmap-pinch/isg-wmap-pinch.html', 'utf8');
+const fold = fs.readFileSync(R + 'src/lake-fold/isg-lake-fold.html', 'utf8'), pinch = fs.readFileSync(R + 'src/wmap-pinch/isg-wmap-pinch.html', 'utf8') + fs.readFileSync(R + 'src/pinch/isg-pinch.html', 'utf8');
 function home(i, sold) {
   if (comm) {
     const l = plat.lots[(i * 5 + (sold ? 2 : 0)) % plat.lots.length], xs = l.r.filter((_, k) => k % 2 === 0), ys = l.r.filter((_, k) => k % 2), m = a => (Math.min(...a) + Math.max(...a)) / 2;
@@ -27,6 +27,7 @@ function feed(t) { return t === 'sold-listing' ? Array.from({ length: 14 }, (_, 
 /* stands in for the site's own script and for Mapbox; runs in the page */
 function stubs() {
   window.errs = []; addEventListener('error', e => errs.push(e.message));
+  window.saw = []; setInterval(() => document.querySelectorAll('.isg-pinch').forEach(e => { if (!saw.includes(e.textContent)) saw.push(e.textContent); }), 50);
   window.ISG = { water: {}, WIX: {}, PLACES: {}, TOWNS: {}, COUNTIES: {}, MAP_STYLE: 'x', MAP_TOKEN: 't', place: { cond: { location: { waterBody: ['x'] } } } };
   ISG.mapTypes = () => [['waterfront', 'Waterfront', t => /true/.test(t.waterfrontFlag)], ['homes', 'Homes', t => /Home/.test(t.propertyType)], ['land', 'Land', t => /Land/.test(t.propertyType)]];
   ISG.popCard = l => { l = [].concat(l)[0]; return '<a class="isg-pc isg-mc" href="/x/"><span class="isg-mc__photo"><span class="isg-pc__st isg-chip ' + (l.__sold ? 'is-sold' : '') + '">' + l.listingStatus + '</span></span><span class="isg-mc__body"><span class="isg-mc__price">$' + (l.soldPrice || l.price).toLocaleString() + '</span><span class="isg-mc__street">' + l.streetAddress + '</span></span><span class="isg-mc__go">View Listing</span></a>'; };
@@ -40,15 +41,16 @@ function stubs() {
   }
   window.mapboxgl = { Map: M, NavigationControl: class {}, LngLatBounds: class { extend() { return this; } } };
 }
+const prompt = fs.readFileSync(R + 'src/pinch/isg-pinch.html', 'utf8');
 const css = `html{overflow-x:clip}.isg-heromap{max-width:100%}*{box-sizing:border-box}body{margin:0;font-family:Montserrat,Arial,sans-serif;color:#0C0F24}.cbl__row{display:flex;gap:40px;padding:40px;max-width:1500px;margin:auto}.cbl__column{flex:1;min-width:0}
 #isg-sec-hero .cbl__row .isg-heromap{position:relative;height:620px!important;min-height:620px!important;max-height:none!important}.isg-wmap,.isg-wmap__svg{width:100%;height:100%}
 @media(max-width:991px){.cbl__row{display:block;padding:12px}#isg-sec-hero .cbl__row .isg-heromap{height:560px!important;min-height:0!important}}
 button{background:#c33;border:3px solid #c33;padding:20px}`;   /* the site's own button look, loud on purpose: any of it showing on a control is a miss */
-const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}</style>${fold}${pinch}
+const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}</style>${fold}${pinch}${process.env.GO ? fs.readFileSync(process.env.GO, "utf8") : ""}
 <header style="height:80px;background:#fff"></header><div id="isg-sec-hero" class="isg-sec isg-sec-hero afe-block"><div class="cbl__row"><div class="cbl__column"><div class="cbl__column-box"><div class="cbl__widget cbl__widget--heading"><p class="isg-kicker"></p><h1 class="cb-title">${process.env.NAME || 'Grindstone Lake'}</h1></div><div class="cbl__widget cbl__widget--text"><div class="cbl__text"></div></div></div></div><div class="cbl__column"><div class="cbl__column-box"></div></div></div></div><div style="height:900px"></div>
 <script>(${stubs})()</script><script>${std}</script>${process.env.BAR ? `<script src="${C}${process.env.BAR}"></script>` : ""}<script src="${C}water.js"></script><script src="${C}${J}"></script>`;
 
-const lots = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}.isg-maplist-map{position:absolute;inset:0;background:#dfe6dc}</style><header class="sp-header" style="height:80px"></header>
+const lots = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}.isg-maplist-map{position:absolute;inset:0;background:#dfe6dc}</style>${prompt}<header class="sp-header" style="height:80px"></header>
 <div id="isg-sec-hero" class="isg-sec isg-sec-hero"><div class="cbl__row" style="position:relative"><div class="cbl__column"><h1 class="cb-title">${plat && plat.name}</h1><p>Words</p></div><div class="cbl__column"><div class="isg-heromap"><div class="isg-maplist-map"></div></div></div></div></div><div style="height:900px"></div>
 <script>(${stubs})();ISG.PLACES[location.pathname]={ring:[{lat:1,lng:1}]}</script><script>${std}</script><script src="${C}${process.env.BAR}"></script><script>window.ISG_COMMUNITY_BASE='${C}community/'</script><script src="${C}${J}"></script>`;
 function answer(r) {

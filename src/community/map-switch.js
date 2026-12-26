@@ -13,6 +13,22 @@ function isgBarFile() {
   if (window.isgMapBar || document.getElementById('isg-lbbar')) return;
   var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = isgBarFrom.replace(/[^/]*$/, 'isg-mapbar-0434895f.js'); document.head.appendChild(f);
 }
+/* THE SMALL MAP ON A PHONE only opens the full screen one: a finger anywhere on it, prices and lakes too, so the page's words "Tap for full screen" are true
+   (Alex 2026-12-25: "on the lake page it says pinch to zoom. Bad, it should only say tap for full screen"). A mouse on a computer keeps every link.
+   el: the small map; can(): it stands on the page and can open; go(): open it. The buttons on the map stay buttons */
+function isgWholeTap(el, can, go) {
+  var finger = matchMedia('(hover: none)').matches;
+  function mine(e) { return e.target.closest && el.contains(e.target) && !e.target.closest('button') && can(); }
+  window.addEventListener('pointerdown', function (e) { finger = e.pointerType !== 'mouse' || matchMedia('(hover: none)').matches; }, true);
+  ['pointerdown', 'pointerup', 'pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousedown', 'mouseup', 'click'].forEach(function (n) {
+    window.addEventListener(n, function (e) {
+      if (!finger || !mine(e)) return; e.stopPropagation(); if (n === 'mousedown' || n === 'click') e.preventDefault();
+      if (n === 'click') { isgNoPrompt(el); go(); }
+    }, true);
+  });
+}
+/* the page's prompt (isg-pinch) does not come along into the full screen map */
+function isgNoPrompt(el) { [].forEach.call(el.querySelectorAll('.isg-pinch'), function (p) { p.remove(); }); }
 function isgMapSwitch(o) {
   var hm = o.hm, row = o.row, tabs = o.tabs, on = o.on, big = matchMedia('(min-width: 992px)'), turn = 0, since = 0, ripe = null, me = {};
   function mark(i) { [].forEach.call(on, function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); slide(); }

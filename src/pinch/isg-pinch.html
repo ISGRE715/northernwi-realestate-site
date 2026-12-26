@@ -25,7 +25,10 @@
   function touch(){return !!(window.matchMedia&&window.matchMedia('(hover: none), (pointer: coarse)').matches);}
   var maps=[];
   // A map that opens full screen on a tap: any map whose code sets svg.__isgtapfs=1 (it puts is-fs on the svg's box when open), or /wi/, the same test the full screen code in isg-wi-fold uses.
-  function full(s){return s.__isgtapfs===1||!!(s.__isgdrv&&s.closest&&s.closest('.isg-wi')&&!s.closest('.isg-wi.is-home')&&window.ISG&&window.ISG.wiCrop&&window.matchMedia('(hover: none) and (max-width:1099px)').matches);}
+  // Version g 2026-12-25 (Alex: "on the lake page it says pinch to zoom. Bad, it should only say tap for full screen"): every lake, chain and subdivision map. The Lake Superior page has a map of its own.
+  function full(s){return s.__isgtapfs===1||!!(s.closest&&(s.closest('.isg-cm')||s.closest('.isg-wmap')&&location.pathname.indexOf('/wi/lake-superior')!==0))||!!(s.__isgdrv&&s.closest&&s.closest('.isg-wi')&&!s.closest('.isg-wi.is-home')&&window.ISG&&window.ISG.wiCrop&&window.matchMedia('(hover: none) and (max-width:1099px)').matches);}
+  // Open full screen in the page's own frame (lakes: is-big; subdivisions: the host stands in .cmf): no prompt of the small map comes along, and the visitor has already tapped.
+  function large(m){return m.classList.contains('is-fs')||m.classList.contains('is-big')||!!m.closest('.cmf.is-on');}
   var PINCH='<svg viewBox="0 0 28 28"><circle class="isg-pf1" cx="14" cy="14" r="3.5" fill="currentColor"/><circle class="isg-pf2" cx="14" cy="14" r="3.5" fill="currentColor"/></svg><span>Pinch to zoom</span>';
   var TAP='<svg viewBox="0 0 28 28"><circle class="isg-pt0" cx="14" cy="14" r="3.5" fill="currentColor"/><g class="isg-pt"><path class="isg-pt1" d="M2 8V2H8"/><path class="isg-pt2" d="M20 2H26V8"/><path class="isg-pt3" d="M26 20V26H20"/><path class="isg-pt4" d="M8 26H2V20"/></g></svg><span>Tap for full screen</span>';
   function box(el){return (el.closest&&el.closest('.isg-wi'))||el.parentElement;}
@@ -69,7 +72,7 @@
     function off(){if(gone)return;gone=true;mo.disconnect();t.classList.remove('is-on');m.removeEventListener('touchstart',ts,true);setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},300);}
     function ts(e){if(e.touches&&e.touches.length>1)off();}
     m.addEventListener('touchstart',ts,{passive:true,capture:true});
-    var mo=new MutationObserver(function(){if(m.classList.contains('is-fs')!==!!fs){t.style.display='none';off();}});
+    var mo=new MutationObserver(function(){if(large(m)!==!!fs){t.style.display='none';off();}});
     mo.observe(m,{attributes:true,attributeFilter:['class']});
     setTimeout(off,4000);
   }
@@ -83,7 +86,7 @@
     var vh=window.innerHeight,top0=hdr();
     for(var i=0;i<maps.length;i++){
       var o=maps[i];if(o.done)continue;
-      if(o.m.classList.contains('is-fs')){o.done=1;continue;}
+      if(large(o.m)){o.done=1;continue;}
       var b=o.s.getBoundingClientRect();
       if(!b.height||!b.width)continue;
       var cs=getComputedStyle(o.s);if(cs.visibility==='hidden'||cs.display==='none')continue;

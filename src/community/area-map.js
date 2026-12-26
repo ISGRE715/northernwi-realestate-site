@@ -223,9 +223,11 @@ function isgAreaMap(hm, d, back) {
   function pt(p, props) { return { type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: props || {} }; }
   function way(p) { return { type: 'Feature', geometry: p.route.geometry, properties: {} }; }
   function set(id, f) { map.getSource(id).setData({ type: 'FeatureCollection', features: f }); }
+  /* the picked place's dot is amber like its route, the others stay blue (Alex 2026-12-25: "make the selected destination point amber as well. all others remain blue") */
+  function dotsOn(on) { set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, on: p === on, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); })); }
   function pick(p) {
     shown.forEach(function (q) { if (q.row) q.row.classList.toggle('is-on', q === p); });
-    if (!map || !p.route) return; set('isg-area-way', [way(p)]); frame([p]);
+    if (!map) return; dotsOn(p); if (!p.route) return; set('isg-area-way', [way(p)]); frame([p]);
   }
   var seen = [];
   function frame(L) {
@@ -236,7 +238,7 @@ function isgAreaMap(hm, d, back) {
   function paint(still) {
     if (!map) return;
     set('isg-area-way', shown.filter(function (p) { return wide && p.route && (now === 0 || p.far); }).map(way));
-    set('isg-area-pts', shown.map(function (p, i) { return pt(p.at, { i: i, name: p.name + (p.route ? String.fromCharCode(10) + time(p.route.duration) : '') }); }));
+    dotsOn();
     /* a phone opens on the towns, with no roads drawn; a tap on a row or a dot draws its own way there. Everything at once was "hard to look at" (Alex 2026-12-23) */
     var near = wide ? shown : shown.filter(function (p) { return !p.away && !p.far; });
     if (!still && shown.length) { frame(near.length ? near : shown); if (wide ? d.drawn : drawn) { map.once('idle', wide ? d.drawn : drawn); map.triggerRepaint(); } }
@@ -252,13 +254,13 @@ function isgAreaMap(hm, d, back) {
     (m.getStyle().layers || []).some(function (l) { var f = l.layout && l.layout['text-font']; if (Array.isArray(f) && typeof f[0] === 'string' && f[0] !== 'literal') { font = f; return true; } return false; });
     var none = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
     m.addSource('isg-area-way', none); m.addSource('isg-area-pts', none); m.addSource('isg-area-home', { type: 'geojson', data: pt(home, { name: d.name }) });
-    /* the drive lies on the roads and lakes and under every name and sign; amber, as blue is lost among the navy lakes (Alex 2026-12-25: "either brand blue or amber depending on visibility against the white") */
-    var L = m.getStyle().layers, top = L.length; while (top && L[top - 1].type === 'symbol') top--; var under = L[top] && L[top].id;
+    /* the drive lies on the roads and lakes and under every name and highway sign (the first of them in the background map, whose slots stand between the signs and the names: Alex 2026-12-25, "dont lets the routes cover up highway indicia"); amber, as blue is lost among the navy lakes (Alex 2026-12-25: "either brand blue or amber depending on visibility against the white") */
+    var L = m.getStyle().layers, under = (L.filter(function (l) { return l.type === 'symbol'; })[0] || {}).id;
     m.addLayer({ id: 'isg-area-case', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } }, under);
     m.addLayer({ id: 'isg-area-way', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#EF9F27', 'line-width': 3 } }, under);
     /* dots are brand blue, solid, no outline: never navy or white (Alex 2026-12-22). The community is the pin from
        the lake maps, never a dot (Alex: "the subject property and map items need to have different icons"), and its name wins any clash */
-    m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', paint: { 'circle-radius': 8, 'circle-color': '#506caa' } });
+    m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', layout: { 'circle-sort-key': ['case', ['get', 'on'], 1, 0] }, paint: { 'circle-radius': 8, 'circle-color': ['case', ['get', 'on'], '#EF9F27', '#506caa'] } });
     if (!m.hasImage('isg-area-pin')) m.addImage('isg-area-pin', pin(), { pixelRatio: 3 });
     [['isg-area-names', 'isg-area-pts'], ['isg-area-homename', 'isg-area-home']].forEach(function (q) {
       var own = q[1] === 'isg-area-home';
