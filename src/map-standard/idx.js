@@ -21,8 +21,6 @@
     if (acres > 0) out.push([acres >= 100 ? Math.round(acres) : +acres.toFixed(2), acres == 1 ? "acre" : "acres"]);
     return out;
   }
-  __FIT__
-
   function card(pop, h) {
     var link = pop.querySelector("a.house-preview") || pop.querySelector("a[href]");
     if (!link || !h.streetAddress) return;
@@ -50,7 +48,6 @@
     go.addEventListener("click", function (e) { e.stopPropagation(); });
     box.appendChild(go);
     pop.appendChild(box);
-    if (row.firstChild) isgFacts(row);
     pop.setAttribute("data-isg-full", ""); // not a class: Lofty rewrites those
   }
   // Lofty always opens the card above its bubble, where the edge of the map can cut it off: above, below or beside, wherever all of it fits.

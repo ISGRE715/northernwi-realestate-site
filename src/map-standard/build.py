@@ -13,8 +13,7 @@ for f in ('lofty.css', 'northernwi.css', 'search.css', 'idx.css', 'northernwi.js
     if lost or own: sys.exit('%s: not in standard.css: %s %s' % (f, sorted(lost), own))
 for f in ('northernwi.css', 'search.css', 'lofty.css', 'idx.css'):
     if ':has(' in read(f): sys.exit(f + ': no :has(), it slows every page; mark the element from the script')
-fit = lambda t: t.replace('  __FIT__', read('fit.js').strip().replace('\n', '\n  ').join(['  ', '']))
-js = fit(read('northernwi.js')).replace("'__SEARCH__'", repr(small(read('search.css')))).replace("'__CSS__'", repr(std + small(read('northernwi.css'))))
+js = read('northernwi.js').replace("'__SEARCH__'", repr(small(read('search.css')))).replace("'__CSS__'", repr(std + small(read('northernwi.css'))))
 twice = [n for n in set(re.findall(r'^  function (\w+)\(', js, re.M)) if len(re.findall(r'^  function %s\(' % n, js, re.M)) > 1]
 if twice: sys.exit('northernwi.js: function named twice, the last one silently wins: %s' % twice)
 name = 'isg-mapstd-%s.js' % hashlib.sha1(js.encode()).hexdigest()[:8]
@@ -23,7 +22,7 @@ name = 'isg-mapstd-%s.js' % hashlib.sha1(js.encode()).hexdigest()[:8]
 if len(sys.argv) > 1:
     out = pathlib.Path(sys.argv[1])
     # the finished files are the last block of that site's own site.css and site.js, so the site still makes one request for each
-    for f, text in (('site.css', std + '\n' + small(read('idx.css'))), ('site.js', fit(read('idx.js')).strip())):
+    for f, text in (('site.css', std + '\n' + small(read('idx.css'))), ('site.js', read('idx.js').strip())):
         a, b = '/* MAP STANDARD START: built from src/map-standard in the northernwi-realestate-site repository. Edit it there, never here. */', '/* MAP STANDARD END */'
         was = (out / f).read_text(); cut = was.find(a)
         if cut >= 0: was = was[:cut].rstrip() + was[was.index(b) + len(b):]

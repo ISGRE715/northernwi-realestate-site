@@ -14,8 +14,6 @@
   function text(e) { return e ? e.textContent.trim() : ''; }
   function esc(t) { var d = document.createElement('i'); d.textContent = t; return d.innerHTML; }
 
-  __FIT__
-
   /* THE CARD. The site's own card is read and laid out again, so its price, sold price and status rules stay the site's. */
   function card(html) {
     var box = document.createElement('div'); box.innerHTML = html;
@@ -31,7 +29,7 @@
   }
   function wrap() {
     var I = window.ISG; if (!I || !I.popCard || I.popCard.__std) return;
-    var was = I.popCard; I.popCard = function () { var h = was.apply(this, arguments); try { h = card(h); requestAnimationFrame(function () { [].forEach.call(document.querySelectorAll('.isg-mc__facts'), isgFacts); }); return h; } catch (e) { return h; } }; I.popCard.__std = 1;
+    var was = I.popCard; I.popCard = function () { var h = was.apply(this, arguments); try { return card(h); } catch (e) { return h; } }; I.popCard.__std = 1;
     /* the site slid the whole map on every hover to make room for the card. With a mouse the card finds its own place and the map holds still. */
     var pan = I.popFit; if (pan) I.popFit = function (map, pop) { if (window.matchMedia('(hover: hover)').matches) place(map, pop); else pan.apply(this, arguments); };
   }

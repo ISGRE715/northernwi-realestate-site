@@ -98,15 +98,7 @@ function isgListControls(parent, store, o) {
       b.addEventListener('click', function () { me.light(l); o.pick(l); }); rows.push([l, b]);
     });
   }
-  /* show: the home was picked on the map, so an open list brings its row into view */
-  me.light = function (l, show) {
-    on = l && l.id;
-    rows.forEach(function (r) {
-      var b = r[1], mine = !!l && r[0].id === l.id, p = b.closest('.isg-lc__pn'); b.classList.toggle('is-on', mine);
-      if (!mine || !show || !p || !p.classList.contains('is-on')) return;
-      var q = b.getBoundingClientRect(), c = p.getBoundingClientRect(); if (q.top < c.top || q.bottom > c.bottom) p.scrollTop += (q.top + q.bottom - c.top - c.bottom) / 2;
-    });
-  };
+  me.light = function (l) { on = l && l.id; rows.forEach(function (r) { r[1].classList.toggle('is-on', !!l && r[0].id === l.id); }); };
 
   /* ---- the filters: the same ones, steps and words as the listings map has ---- */
   var checks = [], RANGE = { price: ['Price', [0, 25e3, 5e4, 75e3, 1e5, 15e4, 2e5, 25e4, 3e5, 4e5, 5e5, 75e4, 1e6, 15e5, 2e6, 0], brief], beds: ['Beds', [0, 1, 2, 3, 4, 5, 6, 0], String], baths: ['Baths', [0, 1, 2, 3, 4, 5, 0], String] };
