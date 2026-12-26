@@ -29,7 +29,8 @@
     return IS.test(t)||(WEEKS.test(t)&&PART.test(t));
   }
   function money(v){return typeof v==='number'?v:Number(String(v||'').replace(/[^0-9.]/g,''))||0;}
-  function mobile(l){return MOBILE.test(String(l.propertyType||'').trim());}
+  /* some homes carry two types in one, such as Mobile Home, Single Family Home */
+  function mobile(l){return String(l.propertyType||'').split(',').some(function(t){return MOBILE.test(t.trim());});}
   function cheap(l){var p=money(l.price);return mobile(l)&&p>0&&p<FLOOR;}
   function rented(l){
     if(OWNLOT.test(l.ownerShip||''))return true;
@@ -91,8 +92,9 @@
     if(!Object.keys(ids).length)return;
     [].forEach.call(document.querySelectorAll('.cbw-slider__slide a[href*="/listing-detail/"]'),function(a){
       var m=a.getAttribute('href').match(/listing-detail[/]([0-9]+)/);if(!m||!ids[m[1]])return;
-      var s=a.closest('.slick-slide'),box=a.closest('.slick-initialized'),n=s?Number(s.getAttribute('data-slick-index')):NaN;
-      if(box&&window.jQuery){if(!s.classList.contains('slick-cloned')&&isFinite(n))jQuery(box).slick('slickRemove',n);}
+      var s=a.closest('.slick-slide'),box=a.closest('.slick-initialized');
+      /* a grid keeps several homes in one slide: take out the one home, never the slide */
+      if(box&&s&&s.querySelectorAll('.cbw-slider__slide').length<2){if(window.isgDropSlide&&!s.classList.contains('slick-cloned'))window.isgDropSlide(box,s);}
       else a.closest('.cbw-slider__slide').remove();
     });
   }
@@ -100,6 +102,8 @@
   function soon(){if(due)return;due=setTimeout(function(){due=0;page();},0);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',page);else page();
   window.addEventListener('load',page);
+  /* the carousel part sits in the Body box (isg-hidden-slides) and runs this pass again when it arrives */
+  window.isgHidden.again=page;
 
   /* a search for mobile homes alone asks from the floor up, so its count and pages are right */
   function floor(u){
