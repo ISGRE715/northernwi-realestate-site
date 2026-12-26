@@ -61,6 +61,8 @@
     /* a new bubble shows once its spot is settled */
     'html.lsp-on body .marker-house:not(.lsp-set){visibility:hidden!important}',
     'html.lsp-on body .marker-house.lsp-under{visibility:hidden!important;pointer-events:none!important}',
+    /* one dot per home when a number at one address is tapped; the space around each dot takes the tap too */
+    'html.lsp-on body .marker-house.lsp-split::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%}',
     'html.lsp-on body .marker-house.lsp-lead:not(.active) .marker-pop{display:none!important}'
   ].join('') + '}';
   D.head.appendChild(css);
@@ -147,7 +149,7 @@
   }
 
   /* ---- a price where it fits, a dot where it does not, a number where homes share a spot ---- */
-  var due = 0, since = 0;
+  var due = 0, since = 0, split = '';
   function seat(ms) { var now = Date.now(); if (!since) since = now; clearTimeout(due); due = setTimeout(function () { since = 0; group(); }, now - since > 500 ? 0 : ms); }
   function dot(s, yes) { s.__dot = yes; if (s.classList.contains('is-dot') !== yes) s.classList.toggle('is-dot', yes); }
   function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
@@ -156,7 +158,7 @@
     if (!small.matches) return;
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
     var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
-      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); if (!m.classList.contains('active')) [].forEach.call(m.querySelectorAll('.lsp-more'), function (x) { x.remove(); }); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
+      var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); m.classList.remove('lsp-split'); m.style.translate = ''; return { m: m, s: s };
     });
     all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.k = /sold|closed/i.test(t.s.className) ? 2 : /conting|pending|contract|bump|accepted/i.test(t.s.className) ? 1 : 0; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
     all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
@@ -171,6 +173,11 @@
     var set = [];
     lead.forEach(function (t) { t.d = around(t, t.all.length > 1 ? 14 : 8); });
     lead.forEach(function (t) {
+      if (t.all.length > 1 && split && split === keyOf(t.all.map(function (u) { return u.m; }))) {
+        var n = t.all.length, ring = n < 3 ? 20 : Math.max(24, 20 / Math.sin(Math.PI / n));
+        t.all.forEach(function (u, i) { var w = 2 * Math.PI * i / n + (n < 3 ? Math.PI : -Math.PI / 2); dot(u.s, true); u.m.classList.add('lsp-split'); u.m.style.translate = Math.round(t.x - u.x + ring * Math.cos(w)) + 'px ' + Math.round(t.y - u.y + ring * Math.sin(w)) + 'px'; });
+        return;
+      }
       if (t.all.length > 1) {
         t.s.classList.add('lsp-many'); dot(t.s, false); t.s.setAttribute('data-n', t.all.length); t.m.classList.add('lsp-lead'); t.m.__in = t.all.map(function (u) { return u.m; });
         t.all.slice(1).forEach(function (u) { dot(u.s, true); u.m.classList.add('lsp-under'); }); return;
@@ -180,7 +187,7 @@
     });
   }
   /* a tap on a number moves in on its homes; the plugin, which would open one home's card, never hears of it. Homes at one address, or as close
-     as the map goes, open the shared card with arrows: their entries are put in the first bubble's list, and the site's own card reads that list. */
+     as the map goes, split into one dot per home, and each dot opens its own card (Alex 2026-12-24, on the Lake Superior map: no list, no "1 of 2" with arrows). */
   function spread(m) {
     var f = D.querySelector('.site-map .map-box').getBoundingClientRect(), la = [], lo = [];
     m.__in.forEach(function (e) {
@@ -189,17 +196,13 @@
     });
     return [Math.max.apply(0, la), Math.min.apply(0, la), Math.min.apply(0, lo), Math.max.apply(0, lo)];
   }
-  function together(m) {
-    var ul = m.querySelector('.house-list'); if (!ul) return;
-    var have = [].map.call(ul.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href'); });
-    m.__in.forEach(function (e) { if (e !== m) [].forEach.call(e.querySelectorAll('.house-list > li:not(.lsp-more)'), function (li) { var a = li.querySelector('a[href]'); if (!a || have.indexOf(a.getAttribute('href')) > -1) return; var c = li.cloneNode(true); c.classList.add('lsp-more'); ul.appendChild(c); have.push(a.getAttribute('href')); }); });
-  }
+  function keyOf(list) { return list.map(idOf).sort().join(); }
   ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach(function (k) {
     window.addEventListener(k, function (ev) {
-      var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map || !small.matches || ev.target.closest('.marker-pop')) return;
+      var m = ev.target.closest && ev.target.closest('.marker-house.lsp-lead'); if (!m || !map || !small.matches || ev.target.closest('.marker-pop')) { if (k === 'click' && split && !(ev.target.closest && ev.target.closest('.lsp-split'))) { split = ''; seat(0); } return; }
       var b = spread(m), known = m.__in.every(function (e) { return place[idOf(e)]; });
-      if (map.getZoom() >= 17.5 || (known && b[0] - b[1] < .0002 && b[3] - b[2] < .0003)) { together(m); return; }
       ev.stopImmediatePropagation(); if (k !== 'click') return; ev.preventDefault();
+      if (map.getZoom() >= 17.5 || (known && b[0] - b[1] < .0002 && b[3] - b[2] < .0003)) { split = keyOf(m.__in); seat(0); return; }
       go(b[0], b[1], b[2], b[3], 18, true);
     }, { capture: true, passive: k === 'touchstart' || k === 'touchend' });
   });
