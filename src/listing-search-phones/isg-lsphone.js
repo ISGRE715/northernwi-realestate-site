@@ -26,7 +26,7 @@
     'html.lsp-on body .site-map .school.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
     'html.lsp-on body .site-map .draw.map-tool{left:calc(var(--lsp-w)*2 + 16px)!important}',
     /* with a breadcrumb the switch stays in its row (Alex 11-07), so School and Draw share a row of two */
-    'html.lsp-crumb body .lofty-result-listing.has-map{margin-top:52px!important}',
+    'html.lsp-crumb body .lofty-result-listing.has-map{margin-top:60px!important}',
     'html.lsp-crumb body .site-map .school.map-tool{left:0!important}',
     'html.lsp-crumb body .site-map .draw.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
     'html.lsp-on body .site-map .school .school-btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
@@ -126,21 +126,26 @@
   function dot(s, yes) { s.__dot = yes; if (s.classList.contains('is-dot') !== yes) s.classList.toggle('is-dot', yes); }
   function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
   function around(t, r) { return [t.x - r, t.y - r, t.x + r, t.y + r]; }
+  /* the searched place: a light shade and no outline, as on our other maps; an area the visitor drew keeps its line */
+  function shade() {
+    if (!map || /mapPath|radius/i.test(decodeURIComponent(location.search))) return;
+    map.getObjects(true).forEach(function (o) { var y = o.getStyle && o.getStyle(); if (y && y.fillColor === 'rgba(25, 25, 25, 0.2)') o.setStyle({ fillColor: 'rgba(12, 15, 36, 0.07)', strokeColor: 'rgba(12, 15, 36, 0)', lineWidth: 0 }); });
+  }
   function group() {
-    if (!small.matches) return;
+    if (!small.matches) return; try { shade(); } catch (e) { }
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
     var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
       var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
     });
-    all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
-    all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    all.forEach(function (t) { var r = t.s.getBoundingClientRect(); t.x = r.left + r.width / 2; t.y = r.top + r.height / 2; t.w = r.width; t.k = /sold|closed/i.test(t.s.className) ? 2 : /conting|pending|contract|bump|accepted/i.test(t.s.className) ? 1 : 0; t.r = [r.left - 2, r.top - 2, r.right + 2, r.bottom + 2]; });
+    all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
     var lead = [];
     all.forEach(function (t) { var l = lead.filter(function (u) { return Math.hypot(u.x - t.x, u.y - t.y) < 13; })[0]; if (l) l.all.push(t); else { t.all = [t]; lead.push(t); } });
     for (var again = true; again;) {
       again = false;
       out: for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
         var a = lead[i], b = lead[j], big = (a.all.length > 1) + (b.all.length > 1);
-        if (Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 30 : big ? 24 : 15)) { a.all = a.all.concat(b.all); lead.splice(j, 1); again = true; break out; }
+        if (Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 30 : big ? 24 : 15)) { a.all = a.all.concat(b.all); lead.splice(j, 1); /* homes for sale lead: the list is in that order */ again = true; break out; }
       }
     }
     /* numbers and lone homes keep their own spot; a price shows only where it touches none of them */
