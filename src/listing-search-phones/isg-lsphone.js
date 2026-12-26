@@ -164,7 +164,10 @@
       s.value = mine || '';
     });
   }
-  D.addEventListener('pointerdown', function (e) { [].forEach.call(D.querySelectorAll('.lsp-type.is-open,.lsp-price.is-open'), function (w) { if (!w.contains(e.target)) w.classList.remove('is-open'); }); }, true);
+  D.addEventListener('pointerdown', function (e) { [].forEach.call(D.querySelectorAll('.lsp-type.is-open,.lsp-price.is-open'), function (w) { if (!w.contains(e.target)) w.classList.remove('is-open'); });
+    /* the plugin leaves its Draw choices open until Draw is tapped again */
+    var d = R.classList.contains('lsp-on') && D.querySelector('.site-map .draw .select-item'); if (d && d.style.display !== 'none' && !d.closest('.draw').contains(e.target)) d.closest('.btn-lofty').click();
+  }, true);
 
   /* ---- where each home really is, read off the answers the plugin gets ---- */
   var place = {};
