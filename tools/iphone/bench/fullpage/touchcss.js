@@ -1,0 +1,2 @@
+const fs=require('fs');module.exports=function(h){h=h.replace(/<style[^>]*>[\s\S]*?<\/style>/g,s=>s.replace(/\((any-)?(hover: ?none|pointer: ?coarse)\)/g,'(min-width:1px)').replace(/\((any-)?(hover: ?hover|pointer: ?fine)\)/g,'(max-width:1px)'));
+if(process.env.NEWFOLD){const a=h.indexOf('<style id="isg-wi-fold-css"'),m=h.indexOf('<script id="isg-wi-fold"'),b=h.indexOf('</script>',m)+9;if(a<0||m<a)throw new Error('fold span not found');h=h.slice(0,a)+fs.readFileSync(process.env.NEWFOLD,'utf8').trim()+h.slice(b)}return h};
