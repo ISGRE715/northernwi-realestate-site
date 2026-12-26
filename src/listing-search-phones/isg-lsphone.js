@@ -185,7 +185,10 @@
       var no = t.r[0] < frame.left + 2 || t.r[2] > frame.right - 2 || lead.some(function (u) { return u !== t && hit(t.r, u.d); }) || set.some(function (q) { return hit(t.r, q); });
       dot(t.s, no); if (!no) set.push(t.r);
     });
+    all.forEach(function (t) { t.m.__id = idOf(t.m); t.m.__cls = ['lsp-set', 'lsp-lead', 'lsp-under', 'lsp-split'].filter(function (c) { return t.m.classList.contains(c); }); });
   }
+  /* the plugin rewrites a bubble's classes when it is pointed at or tapped; ours go straight back, or the bubble hides under the finger and the tap is lost */
+  function again(m) { if (!m.__cls || m.__id !== idOf(m)) { seat(60); return; } m.classList.add.apply(m.classList, m.__cls); }
   /* a tap on a number moves in on its homes; the plugin, which would open one home's card, never hears of it. Homes at one address, or as close
      as the map goes, split into one dot per home, and each dot opens its own card (Alex 2026-12-24, on the Lake Superior map: no list, no "1 of 2" with arrows). */
   function spread(m) {
@@ -215,7 +218,7 @@
   D.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') hook(); }, true);
   new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.marker-dom,.marker-house,.marker-shape') || n.querySelector('.marker-house')); }); })) seat(80); lay(); }).observe(D.body, { childList: true, subtree: true });
   /* the shared map file also picks dots; the pick made here stands */
-  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; if (s.matches('.marker-house,.marker-shape') && s.closest('.marker-house:not(.lsp-set)')) seat(60); /* a bubble not placed yet, or the plugin rewrote its classes */ if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new MutationObserver(function (l) { if (small.matches) l.forEach(function (m) { var s = m.target; var b = s.matches('.marker-house,.marker-shape') && s.closest('.marker-house:not(.lsp-set)'); if (b) again(b); if (s.__dot != null && s.classList.contains('marker-shape')) dot(s, s.__dot); }); }).observe(D.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   seat(400);
   window.__lsp = { group: group, lay: lay, map: function () { return map; } };
 })();
