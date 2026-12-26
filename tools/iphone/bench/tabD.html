@@ -1,0 +1,4 @@
+<style>@keyframes isgTabNudge1{0%,100%{width:30px}28.57%{width:42px}57.14%{width:30px}78.57%{width:38px}}a.isg-ham{position:fixed;right:0;top:50%;width:30px;height:39px;z-index:50;display:inline-flex;align-items:center;justify-content:flex-end;background:#0C0F24;color:#fff;font-size:22px}a.isg-ham.isg-nudge{animation:.98s ease-in-out isgTabNudge1}</style>
+<script>addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.className='isg-ham';a.innerHTML='<i>=</i>';document.querySelector('.sp-header').appendChild(a);
+function go(){a.classList.add('isg-nudge');setTimeout(function(){a.classList.remove('isg-nudge')},1000)}
+setTimeout(function(){go();setInterval(go,7000)},8020)})</script>

@@ -1,0 +1,5 @@
+// what keeps the drawing busy in the first seconds: fps each half second, plus what animates
+const D=require('./drive');const port=process.argv[2],eng=process.argv[3]||'safari';(async()=>{const b=await D.open(eng,412,760);
+try{await b.go('http://127.0.0.1:'+port+'/wi/?nowork');await D.wait(2500);
+const r=await b.js(async()=>{var e=document.querySelector('.isg-wi__svg');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-200);var out=[],muts=0;new MutationObserver(q=>muts+=q.length).observe(document.documentElement,{subtree:true,childList:true,attributes:true});for(let k=0;k<20;k++){let n=0,t0=performance.now();muts=0;await new Promise(r=>{(function f(){n++;performance.now()-t0<500?window.__raf.call(window,f):r()})()});var a=document.getAnimations().filter(x=>x.playState==='running').map(x=>(x.animationName||x.transitionProperty));out.push(Math.round(t0/100)/10+'s fps '+Math.round(n/(performance.now()-t0)*1000)+' changes '+muts+' anim '+a.length+' '+[...new Set(a)].slice(0,4)+' prompt '+!!document.querySelector('.isg-pinch'))}return out});
+console.log(eng+'\n'+r.join('\n'))}finally{await b.close()}})()
