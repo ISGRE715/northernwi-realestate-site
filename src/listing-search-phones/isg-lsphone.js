@@ -1,5 +1,5 @@
 /* isg-lsphone: the listing search on phones and tablets under 992px (/listing/, for sale and sold).
-   Alex 2026-12-26: "This looks like shit on mobile. The /listing/ page". PROPOSAL, not live.
+   Alex 2026-12-26: "This looks like shit on mobile. The /listing/ page". Approved 11:34 AM CT the same day.
    1 one row of equal tools (Switch, Type, Price) under the search box, off the map, everything on the logo's left edge
      Type in place of School, Alex 2026-12-26: "who cares about schools make it a type dropdown there"; Draw is an icon on the map, same day: "move the draw buttons from being a bof up there to an icon in the corner of the map"
    2 the site's own Mapbox street map (ISG 2D) in place of the stock one; satellite stays the plugin's tiles
@@ -97,10 +97,12 @@
     var img = [].filter.call(D.querySelectorAll('.sp-header img,.sp-header svg'), function (i) { var r = i.getBoundingClientRect(); return r.width > innerWidth * .8; })[0];
     var x = img ? Math.max(0, img.getBoundingClientRect().left + img.getBoundingClientRect().width / 32) : innerWidth / 32;
     if (x > 60) x = innerWidth / 32;
-    var w = innerWidth - 2 * x, on = !!(map && box && getComputedStyle(box).display !== 'none' && (D.querySelector('.isg-stsw-row') || D.querySelector('.isg-crumb'))), crumb = on && !D.querySelector('.isg-stsw-row');
+    var w = innerWidth - 2 * x, seen = !!(map && box && getComputedStyle(box).display !== 'none'), on = !!(seen && (D.querySelector('.isg-stsw-row') || D.querySelector('.isg-crumb'))), crumb = on && !D.querySelector('.isg-stsw-row');
     R.style.setProperty('--lsp-x', x.toFixed(2) + 'px');
     R.style.setProperty('--lsp-w', (crumb ? (w - 8) / 2 : (w - 16) / 3).toFixed(2) + 'px');
-    R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-grid', !on && !!D.querySelector('.lofty-map-mobile-btn')); R.classList.toggle('lsp-crumb', crumb);
+    R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-grid', !seen && !!D.querySelector('.lofty-map-mobile-btn')); R.classList.toggle('lsp-crumb', crumb);
+    /* the status switch builds its row only while the plugin's own top bar is hidden, so grid must be off before it looks; it looks on every change to the page, so give it one (live 2026-12-26: the row never came) */
+    if (seen && !on && (lay.n = (lay.n || 0) + 1) < 40) setTimeout(function () { var c = D.createComment(''); D.body.appendChild(c); c.remove(); }, 50);
     if (on && (lay.w !== innerWidth + '|' + crumb || !map.style.height)) {
       var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
       lay.w = innerWidth + '|' + crumb; R.style.setProperty('--lsp-h', h + 'px');
