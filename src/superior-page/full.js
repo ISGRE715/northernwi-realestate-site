@@ -246,7 +246,7 @@ function open(){
     obs.forEach(function(o){o[1].setAttribute('aria-checked',ord===o[0]?'true':'false')})}
   function chipsUp(){marks()}
   add('h',MD===3?'Homes & Places':'Homes',[hd,car]);if(MD===2){add('p','Places',[]);tabs.p.p.remove();tabs.p.p=tabs.h.p}add('f','Filter',[chips,ks]);tabs.f.p.classList.add('is-f');marks();
-  function pad(){return {top:0,left:0,right:0,bottom:cur==='h'||cur==='p'?Math.min(tabs.h.p.offsetHeight,g.clientHeight*.7):0}}
+  function pad(){return {top:0,left:0,right:0,bottom:cur?Math.min(tabs[cur].p.offsetHeight,g.clientHeight*.7):0}}/* the Filter menu too, so the dots are seen to change */
   function tab(k){if(k===cur)return;cur=k;Object.keys(tabs).forEach(function(q){tabs[q].b.setAttribute('aria-expanded',q===k?'true':'false');tabs[q].p.classList.toggle('is-on',!!k&&tabs[q].p===tabs[k].p)});turn(k);
     if(k==='h'||k==='p')hint(true);if(part===-1&&home&&Math.abs(map.getZoom()-home.z)<.6){whole(250);return}map.easeTo({center:map.getCenter(),zoom:map.getZoom(),padding:pad(),duration:calm?0:250})}
   /* the row holds homes or places when they have their own tabs */
