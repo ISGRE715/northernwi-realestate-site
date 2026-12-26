@@ -1,0 +1,68 @@
+<style id="isg-maprest-css">
+/* two fingers on a resting map open it, so the browser is not to zoom the page there as well */
+@media (hover:none){.isg-heromap,.isg-cmap__stage{touch-action:pan-x pan-y;}}
+</style>
+<script id="isg-maprest">
+/* A MAP AT REST ON A PHONE OR TABLET ONLY OPENS ITS FULL SCREEN MAP (Alex 2026-12-26: "I don't wannt lake community or county maps to be zoomable or interactive on
+   mobile when resting. Any interaction should open full screen. There should be no alternative"). Town maps too.
+   The maps' own files open on a tap on the map itself. This adds what they leave out: two fingers, a sideways drag, the blank corners, and a second tap that would
+   reach into the large map. It presses the map the way a finger does, so each map opens by its own code. A swipe up or down is left alone and scrolls the page.
+   Lake Superior's map and the map of Wisconsin are not part of it. A mouse is never touched. */
+(function(){
+if(window.__isgMapRest){return}window.__isgMapRest=1;
+var D=document,W=window,LARGE='.cmf.is-on,.isg-lbfs,.isg-wmap.is-big,.sfs,.isg-mg',box=null,x=0,y=0,moved=false,two=false,until=0;
+/* the box of the resting map under a finger. The names above it and any other button or link outside the map keep their own job */
+function at(t){
+  if(!t||!t.closest||D.querySelector(LARGE)||W.innerWidth>=992&&!W.matchMedia('(hover: none)').matches){return null}
+  if(t.closest('.isg-wtabs,.isg-cmap__mode,.isg-mapsw,[role=tab]')){return null}
+  var b=t.closest('.isg-heromap,.isg-cmap__stage');return b&&target(b)?b:null}
+function seen(e){return e&&e.getClientRects().length&&W.getComputedStyle(e).visibility!=='hidden'}
+/* the part of the map that takes the press */
+function target(b){
+  var i,e,q=['.isg-maplist-map.tmf-map','.isg-cmap__svg','.isg-wmap .isg-wmap__svg','.isg-cmhost svg'];
+  for(i=0;i<q.length;i++){e=b.querySelector(q[i]);
+    if(!seen(e)){continue}
+    /* a lake's page keeps a listings map under its own */
+    if(i===0&&(b.querySelector('.isg-wmap')||b.closest('.isg-cmap')&&!e.__isgtapfs)){continue}
+    if(i===0&&!D.documentElement.classList.contains('tmf-on')){continue}
+    if(i===1&&!b.closest('.cmf-on')){continue}
+    if(i===2&&!b.querySelector('.isg-lbgo')){continue}
+    return e}
+  return null}
+function press(b){
+  var e=target(b);if(!e||!W.PointerEvent){return}
+  var r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerType:'touch',clientX:r.left+r.width/2,clientY:r.top+r.height/2};
+  until=Date.now()+450;
+  e.dispatchEvent(new PointerEvent('click',o))}
+var quiet={capture:true,passive:true},mute=false;
+/* a finger that lands in the moment after an opening is no part of the large map */
+['touchstart','touchmove','touchend','pointerdown','pointerup'].forEach(function(n){W.addEventListener(n,function(e){
+  if(e.pointerType==='mouse'||!e.isTrusted){return}
+  if(n==='touchstart'||n==='pointerdown'){mute=Date.now()<until}
+  if(mute){e.stopImmediatePropagation()}
+},quiet)});
+W.addEventListener('touchstart',function(e){
+  if(e.touches.length===1){box=at(e.target);x=e.touches[0].clientX;y=e.touches[0].clientY;moved=two=false;return}
+  if(!box){box=at(e.target)}
+  if(box){e.stopImmediatePropagation();if(!two){two=true;press(box)}}
+},quiet);
+W.addEventListener('touchmove',function(e){
+  if(!box){return}
+  if(two){e.stopImmediatePropagation();return}
+  var t=e.touches[0],h=Math.abs(t.clientX-x),v=Math.abs(t.clientY-y);
+  if(h>10||v>10){moved=true}
+  /* a drag from the screen's edge is the phone's own Back */
+  if(v>24&&v>h/2){box=null}else if(h>40&&x>30&&x<W.innerWidth-30){two=true;press(box)}
+},quiet);
+W.addEventListener('touchcancel',function(){box=null},quiet);
+/* the click a phone makes of a tap. On the map its own code takes it; on a blank part of the box this does. For a moment after an opening nothing gets through,
+   so the same finger, or a second tap, does not press what has just come up under it */
+W.addEventListener('click',function(e){
+  if(!e.isTrusted){return}
+  if(Date.now()<until){e.preventDefault();e.stopImmediatePropagation();return}
+  if(e.pointerType==='mouse'){return}
+  var b=box&&!moved&&!two&&box.contains(e.target)?box:null;box=null;if(!b){return}
+  e.preventDefault();e.stopImmediatePropagation();press(b)
+},true);
+})();
+</script>
