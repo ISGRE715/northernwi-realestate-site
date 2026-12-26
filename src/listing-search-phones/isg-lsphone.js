@@ -88,6 +88,15 @@
   function hook() {
     var P = window.H && window.H.Map && window.H.Map.prototype; if (!P || P.__lspHook) return; P.__lspHook = 1;
     ['getZoom', 'getViewPort', 'getViewModel'].forEach(function (k) { var f = P[k]; P[k] = function () { if (map !== this) { map = this; setTimeout(dress, 0); } return f.apply(this, arguments); }; });
+    [P, window.H.map.Group && window.H.map.Group.prototype].forEach(function (T) {
+      if (T) ['addObject', 'addObjects'].forEach(function (k) { var f = T[k]; if (f) T[k] = function (o) { try { [].concat(o).forEach(shade); } catch (e) { } return f.apply(this, arguments); }; });
+    });
+  }
+  /* the searched place: a light shade and no outline, as on our other maps; a whole state gets none, and an area the visitor drew keeps its line. Done as the shape is added: map.getObjects() never ends on the plugin's wrapped map. */
+  function shade(o) {
+    if (!small.matches || !o || !o.getStyle || /mapPath|radius/i.test(decodeURIComponent(location.search))) return;
+    var y = o.getStyle(); if (!y || y.fillColor !== 'rgba(25, 25, 25, 0.2)') return;
+    o.setStyle({ fillColor: /"state":/.test(decodeURIComponent(location.search)) ? 'rgba(12, 15, 36, 0)' : 'rgba(12, 15, 36, 0.07)', strokeColor: 'rgba(12, 15, 36, 0)', lineWidth: 0 });
   }
   function dress() {
     if (!map || map.__lsp || !small.matches) return;
@@ -126,13 +135,8 @@
   function dot(s, yes) { s.__dot = yes; if (s.classList.contains('is-dot') !== yes) s.classList.toggle('is-dot', yes); }
   function hit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
   function around(t, r) { return [t.x - r, t.y - r, t.x + r, t.y + r]; }
-  /* the searched place: a light shade and no outline, as on our other maps; an area the visitor drew keeps its line */
-  function shade() {
-    if (!map || /mapPath|radius/i.test(decodeURIComponent(location.search))) return;
-    map.getObjects(true).forEach(function (o) { var y = o.getStyle && o.getStyle(); if (y && y.fillColor === 'rgba(25, 25, 25, 0.2)') o.setStyle({ fillColor: 'rgba(12, 15, 36, 0.07)', strokeColor: 'rgba(12, 15, 36, 0)', lineWidth: 0 }); });
-  }
   function group() {
-    if (!small.matches) return; try { shade(); } catch (e) { }
+    if (!small.matches) return;
     var frame = D.querySelector('.site-map'); if (!frame) return; frame = frame.getBoundingClientRect();
     var all = [].map.call(D.querySelectorAll('.marker-house'), function (m) {
       var s = m.querySelector('.marker-shape'); m.classList.remove('lsp-under', 'lsp-lead'); m.classList.add('lsp-set'); s.classList.remove('lsp-many', 'is-dot'); return { m: m, s: s };
@@ -141,12 +145,10 @@
     all = all.filter(function (t) { return t.w; }).sort(function (a, b) { return a.k - b.k || a.y - b.y || a.x - b.x; });
     var lead = [];
     all.forEach(function (t) { var l = lead.filter(function (u) { return Math.hypot(u.x - t.x, u.y - t.y) < 13; })[0]; if (l) l.all.push(t); else { t.all = [t]; lead.push(t); } });
-    for (var again = true; again;) {
-      again = false;
-      out: for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
-        var a = lead[i], b = lead[j], big = (a.all.length > 1) + (b.all.length > 1);
-        if (Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 30 : big ? 24 : 15)) { a.all = a.all.concat(b.all); lead.splice(j, 1); /* homes for sale lead: the list is in that order */ again = true; break out; }
-      }
+    /* each one takes in what it touches, then looks again, until nothing touches */
+    for (var i = 0; i < lead.length; i++) for (var j = i + 1; j < lead.length; j++) {
+      var a = lead[i], b = lead[j], big = (a.all.length > 1) + (b.all.length > 1);
+      if (Math.abs(a.y - b.y) < 30 && Math.hypot(a.x - b.x, a.y - b.y) < (big > 1 ? 30 : big ? 24 : 15)) { a.all = a.all.concat(b.all); lead.splice(j, 1); if (a.all.length - b.all.length === 1) { i = -1; break; } j = i; }
     }
     /* numbers and lone homes keep their own spot; a price shows only where it touches none of them */
     var set = [];
