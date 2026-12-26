@@ -41,7 +41,7 @@
     /* the site's holder is 280 wide and its card 288, so the card's right edge was cut off */
     'html.lsp-on body .site-map .isg-lpop{max-height:none!important}html.lsp-on body .site-map .marker-pop:has(> .isg-lpop){width:var(--isg-card-wide,288px)!important}',
     /* the satellite and locate buttons step aside while a card is open, so they never sit on it */
-    'html.lsp-on body .site-map:has(.marker-house.active .isg-lpop) .map-tool{visibility:hidden!important}',
+    'html.lsp-on body .site-map:has(.marker-house.active .isg-lpop) .map-tool:is(.lofty-icon-satellite,.nearby){visibility:hidden!important}',
     '@media (max-width:389px){html.lsp-on body .isg-stsw-row .isg-stsw-map,html.lsp-on body .site-map .lsp-type__btn,html.lsp-on body .site-map .draw .btn-lofty,html.lsp-on body .site-map .draw .btn-lofty-txt{font-size:13px!important;letter-spacing:0!important}}',
     /* two buttons on the map, one size, on one edge */
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eee!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
