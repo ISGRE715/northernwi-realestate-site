@@ -42,6 +42,12 @@
     'html.lsp-on body .site-map .lofty-search .change-grid{background:#0c0f24!important;color:#fff!important}',
     'html.lsp-on body .site-map .lofty-search .change-grid *{color:#fff!important}',
     'html.lsp-on body .site-map .lofty-search .split-line{display:none!important}',
+    /* the grid: the count, then sort and switch as two equal boxes; Map is the same bar in the same place as Grid */
+    'html.lsp-grid body .lofty-listing-top{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:0 0 4px!important;padding:0!important}',
+    'html.lsp-grid body .lofty-listing-top>.lofty-page-title{flex:1 0 100%!important;margin:0!important}',
+    'html.lsp-grid body .lofty-listing-top>.lofty-sort-filter,html.lsp-grid body .lofty-listing-top>.isg-stsw{flex:1 1 0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:40px!important;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;background:#fff!important}',
+    'html.lsp-grid body .lofty-listing-top>.lofty-map-mobile-btn{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:52px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0c0f24!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px}',
+    'html.lsp-grid body .lofty-map-mobile-btn *{color:#fff!important;margin:0!important;font-weight:500!important;letter-spacing:.08em!important;text-transform:uppercase}',
     /* the closed side menu casts no shadow over the page edge */
     'html.lsp-on body .sp-menu-mobile:not(.is-open){box-shadow:none!important}',
     'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>.school.map-tool,html.lsp-on body .site-map>.draw.map-tool{z-index:5!important}',
@@ -61,7 +67,7 @@
 
   /* ---- layout ---- */
   function lay() {
-    if (!small.matches) { R.classList.remove('lsp-on'); return; }
+    if (!small.matches) { R.classList.remove('lsp-on', 'lsp-grid', 'lsp-crumb', 'lsp-sold'); return; }
     var page = D.querySelector('.lofty-listing-page'), map = D.querySelector('.site-map.mobile'), box = D.getElementById('lofty-map-container');
     if (!page) return;
     var img = [].filter.call(D.querySelectorAll('.sp-header img,.sp-header svg'), function (i) { var r = i.getBoundingClientRect(); return r.width > innerWidth * .8; })[0];
@@ -70,8 +76,8 @@
     var w = innerWidth - 2 * x, on = !!(map && box && getComputedStyle(box).display !== 'none' && (D.querySelector('.isg-stsw-row') || D.querySelector('.isg-crumb'))), crumb = on && !D.querySelector('.isg-stsw-row');
     R.style.setProperty('--lsp-x', x.toFixed(2) + 'px');
     R.style.setProperty('--lsp-w', (crumb ? (w - 8) / 2 : (w - 16) / 3).toFixed(2) + 'px');
-    R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-crumb', crumb);
-    if (on && lay.w !== innerWidth + '|' + crumb) {
+    R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-grid', !on && !!D.querySelector('.lofty-map-mobile-btn')); R.classList.toggle('lsp-crumb', crumb);
+    if (on && (lay.w !== innerWidth + '|' + crumb || !map.style.height)) {
       var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
       lay.w = innerWidth + '|' + crumb;
       [box, map, map.querySelector('.map-box')].forEach(function (e) { if (e) ['height', 'max-height', 'min-height'].forEach(function (k) { e.style.setProperty(k, h + 'px', 'important'); }); });
