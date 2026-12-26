@@ -1,6 +1,7 @@
 /* isg-lsphone: the listing search on phones and tablets under 992px (/listing/, for sale and sold).
    Alex 2026-12-26: "This looks like shit on mobile. The /listing/ page". PROPOSAL, not live.
-   1 one row of equal tools (Switch, Type, Draw; Type in place of School, Alex 2026-12-26: "who cares about schools make it a type dropdown there") under the search box, off the map, everything on the logo's left edge
+   1 one row of equal tools (Switch, Type, Price) under the search box, off the map, everything on the logo's left edge
+     Type in place of School, Alex 2026-12-26: "who cares about schools make it a type dropdown there"; Draw is an icon on the map, same day: "move the draw buttons from being a bof up there to an icon in the corner of the map"
    2 the site's own Mapbox street map (ISG 2D) in place of the stock one; satellite stays the plugin's tiles
    3 homes that share a spot become one number, as on the town maps (rule: map-standard/northernwi.js, seat)
    4 the map ends on the screen's bottom edge, with one square bar; the round pill is gone
@@ -17,36 +18,44 @@
     'html body .lofty-listing-page.lofty-listing-page{padding:6px 0 0!important}html body .lofty-listing-page>#lofty-listing-search,html body .lofty-listing-page>#lofty_filter_container,html body .lofty-listing-page>.lofty-result-listing{padding-left:0!important;padding-right:0!important;margin-left:var(--lsp-x)!important;margin-right:var(--lsp-x)!important;width:auto!important;max-width:none!important}',
     'html body .lofty-listing-page #lofty-listing-search .lofty-listing-search{margin:0!important;padding:0!important;width:100%!important}',
     'html body .lofty-listing-page .has-map #lofty-map-container{width:100%!important;margin:0!important;padding:0!important}',
-    /* the row of tools: the switch is in the page, Type is ours and Draw is the map\'s own, lifted onto the same row */
+    /* the row of tools: the switch is in the page, Type and Price are ours, lifted onto the same row */
     'html.lsp-on body .isg-stsw-row{margin:0!important;padding:0!important;height:40px;display:block!important}',
     'html.lsp-on body .isg-stsw-row .isg-stsw-map{position:static;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lsp-w);height:40px;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
     'html.lsp-on body #lofty_filter_container{margin-top:8px!important;margin-bottom:12px!important;padding-top:0!important;padding-bottom:0!important}',
     'html.lsp-on body .lofty-result-listing.has-map{margin-top:0!important}',
-    'html.lsp-on body .site-map .school.map-tool{display:none!important}html:not(.lsp-on) .lsp-type{display:none!important}',
-    'html.lsp-on body .site-map .lsp-type,html.lsp-on body .site-map .draw.map-tool{position:absolute!important;top:-52px!important;bottom:auto!important;right:auto!important;box-sizing:border-box!important;width:var(--lsp-w)!important;height:40px!important;margin:0!important;border:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:5}',
+    'html.lsp-on body .site-map .school.map-tool{display:none!important}html:not(.lsp-on) :is(.lsp-type,.lsp-price){display:none!important}',
+    'html.lsp-on body .site-map :is(.lsp-type,.lsp-price){position:absolute!important;top:-52px!important;bottom:auto!important;right:auto!important;box-sizing:border-box!important;width:var(--lsp-w)!important;height:40px!important;margin:0!important;border:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;z-index:5}',
     'html.lsp-on body .site-map .lsp-type{left:calc(var(--lsp-w) + 8px)!important}',
-    'html.lsp-on body .site-map .draw.map-tool{left:calc(var(--lsp-w)*2 + 16px)!important}',
-    /* with a breadcrumb the switch stays in its row (Alex 11-07), so Type and Draw share a row of two */
+    'html.lsp-on body .site-map .lsp-price{left:calc(var(--lsp-w)*2 + 16px)!important}',
+    /* with a breadcrumb the switch stays in its row (Alex 11-07), so Type and Price share a row of two */
     'html.lsp-crumb body .lofty-result-listing.has-map{margin-top:60px!important}',
     'html.lsp-crumb body .site-map .lsp-type{left:0!important}',
-    'html.lsp-crumb body .site-map .draw.map-tool{left:calc(var(--lsp-w) + 8px)!important}',
-    'html.lsp-on body .site-map .lsp-type__btn,html.lsp-on body .site-map .draw .btn-lofty{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
-    'html.lsp-on body .site-map .draw .btn-lofty-select{display:flex!important;align-items:center;justify-content:center}',
-    'html.lsp-on body .site-map>.lsp-type.is-open{z-index:12!important}.lsp-type *{box-sizing:border-box}',
-    'html.lsp-on body .site-map .lsp-type__btn{background:none!important;color:#191919!important;cursor:pointer;gap:8px;padding:0 6px!important;margin:0!important;border-radius:0!important}.lsp-type__btn b{font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lsp-type__btn i{flex:none;width:8px;height:8px;margin-top:-4px;border:solid #191919;border-width:0 1px 1px 0;transform:rotate(45deg)}.lsp-type.is-open .lsp-type__btn i{margin-top:4px;transform:rotate(225deg)}',
-    '.lsp-type__menu{display:none;position:absolute;left:-1px;top:43px;width:calc(var(--lsp-w)*2 + 8px);max-width:calc(100vw - 2*var(--lsp-x));max-height:calc(var(--lsp-h) - 64px);overflow-y:auto;padding:8px 0;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}html.lsp-crumb .lsp-type__menu{max-width:260px}.lsp-type.is-open .lsp-type__menu{display:block}',
+    'html.lsp-crumb body .site-map .lsp-price{left:calc(var(--lsp-w) + 8px)!important}',
+    'html.lsp-on body .site-map .lsp-type__btn{box-sizing:border-box!important;width:100%!important;height:38px!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
+    'html.lsp-on body .site-map>:is(.lsp-type,.lsp-price).is-open{z-index:12!important}:is(.lsp-type,.lsp-price) *{box-sizing:border-box}',
+    'html.lsp-on body .site-map .lsp-type__btn{background:none!important;color:#191919!important;cursor:pointer;gap:8px;padding:0 6px!important;margin:0!important;border-radius:0!important}.lsp-type__btn b{font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lsp-type__btn i{flex:none;width:8px;height:8px;margin-top:-4px;border:solid #191919;border-width:0 1px 1px 0;transform:rotate(45deg)}.is-open>.lsp-type__btn i{margin-top:4px;transform:rotate(225deg)}',
+    '.lsp-type__menu{display:none;position:absolute;left:-1px;top:43px;width:calc(var(--lsp-w)*2 + 8px);max-width:calc(100vw - 2*var(--lsp-x));max-height:calc(var(--lsp-h) - 64px);overflow-y:auto;padding:8px 0;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}html.lsp-crumb .lsp-type__menu{max-width:260px}.is-open>.lsp-type__menu{display:block}',
+    '.lsp-price .lsp-type__menu{left:auto;right:-1px;padding:16px;overflow:visible}html.lsp-crumb .lsp-price .lsp-type__menu{width:260px}.is-open>.lsp-price__menu{display:flex!important;gap:12px}.lsp-price__menu label{flex:1 1 0;min-width:0;margin:0;color:#191919;font:400 13px/1 Roboto,sans-serif}html body .lsp-price__menu select{display:block;width:100%;height:42px;margin:8px 0 0;padding:0 8px;border:0!important;border-radius:0;background:#eee;box-shadow:none;color:#191919;font:400 16px/1 Roboto,sans-serif}',
     'html body .lsp-type__menu button{display:flex!important;align-items:center;gap:12px;width:100%!important;height:42px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#191919!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important;text-transform:none!important;text-align:left!important}',
     '.lsp-type__menu i{flex:none;position:relative;width:18px;height:18px;background:#eee}.lsp-type__menu [aria-checked=true] i{background:#0c0f24}.lsp-type__menu [aria-checked=true] i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}',
     /* a home's card is never cut short by its own scroll box */
     /* the site's holder is 280 wide and its card 288, so the card's right edge was cut off */
     'html.lsp-on body .site-map .isg-lpop{max-height:none!important}html.lsp-on body .site-map .marker-pop:has(> .isg-lpop){width:var(--isg-card-wide,288px)!important}',
     /* the satellite and locate buttons step aside while a card is open, so they never sit on it */
-    'html.lsp-on body .site-map:has(.marker-house.active .isg-lpop) .map-tool:is(.lofty-icon-satellite,.nearby){visibility:hidden!important}',
-    '@media (max-width:389px){html.lsp-on body .isg-stsw-row .isg-stsw-map,html.lsp-on body .site-map .lsp-type__btn,html.lsp-on body .site-map .draw .btn-lofty,html.lsp-on body .site-map .draw .btn-lofty-txt{font-size:13px!important;letter-spacing:0!important}}',
-    /* two buttons on the map, one size, on one edge */
-    'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eee!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
+    'html.lsp-on body .site-map:has(.marker-house.active .isg-lpop) .map-tool:is(.lofty-icon-satellite,.lofty-icon-hybrid,.nearby,.draw){visibility:hidden!important}',
+    '@media (max-width:389px){html.lsp-on body .isg-stsw-row .isg-stsw-map,html.lsp-on body .site-map .lsp-type__btn{font-size:13px!important;letter-spacing:0!important}}',
+    /* the buttons on the map, one size, on one edge */
+    'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool,html.lsp-on body .site-map .nearby.map-tool,html.lsp-on body .site-map .draw.map-tool{right:12px!important;box-sizing:border-box!important;width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eee!important;color:#0c0f24!important;display:flex!important;align-items:center;justify-content:center}',
     'html.lsp-on body .site-map .lofty-icon-satellite.map-tool,html.lsp-on body .site-map .lofty-icon-hybrid.map-tool{bottom:112px!important}',
     'html.lsp-on body .site-map .nearby.map-tool{bottom:64px!important}',
+    /* Draw: a pencil whose two choices open beside it; with a shape on the map the same button reads Clear */
+    'html.lsp-on body .site-map .draw.map-tool{top:auto!important;left:auto!important;bottom:160px!important;padding:0!important}',
+    'html.lsp-on body .site-map .draw :is(.btn-lofty,.btn-lofty-select){box-sizing:border-box!important;width:40px!important;min-width:0!important;height:40px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center}',
+    'html.lsp-on body .site-map .draw .btn-lofty-select>:is(.btn-lofty-txt,.lofty_iconfont){display:none!important}',
+    'html.lsp-on body .site-map .draw .btn-lofty-select::before{content:"";width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27%3E%3Cpath fill=%27%230c0f24%27 d=%27M1 17l1.1-4.6 8.6-8.6 3.5 3.5-8.6 8.6zM11.8 2.7l1.4-1.4a1 1 0 0 1 1.4 0l2.1 2.1a1 1 0 0 1 0 1.4l-1.4 1.4z%27/%3E%3C/svg%3E") center/18px no-repeat}',
+    'html.lsp-on body .site-map .draw .btn-lofty-txt.clear{margin:0!important;padding:0!important;color:#0c0f24!important;font:500 12px/40px Roboto,sans-serif!important;letter-spacing:0!important}',
+    'html.lsp-on body .site-map .draw .select-item{left:auto!important;right:48px!important;top:0!important;bottom:auto!important;width:120px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.2)!important}',
+    'html.lsp-on body .site-map .draw .select-item p{margin:0!important;padding:0 16px!important;color:#191919!important;font:400 14px/42px Roboto,sans-serif!important;letter-spacing:.3px!important;text-align:left!important}',
     /* the bar along the foot of the map */
     'html.lsp-on body .site-map .lofty-search.map-tool{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:52px!important;margin:0!important;padding:0!important;border:0!important;border-top:1px solid #0c0f24!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;display:flex!important;align-items:stretch!important}',
     'html.lsp-on body .site-map .lofty-search .search-text,html.lsp-on body .site-map .lofty-search .change-grid{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:0!important;height:51px!important;color:#0c0f24!important;font:500 14px/1 Roboto,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase}',
@@ -62,7 +71,7 @@
     'html.lsp-grid body .lofty-map-mobile-btn *{color:#fff!important;margin:0!important;font-weight:500!important;letter-spacing:.08em!important;text-transform:uppercase}',
     /* the closed side menu casts no shadow over the page edge */
     'html.lsp-on body .sp-menu-mobile:not(.is-open){box-shadow:none!important}',
-    'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>.lsp-type,html.lsp-on body .site-map>.draw.map-tool{z-index:5!important}',
+    'html.lsp-on body .site-map .map-box{isolation:isolate!important;z-index:0!important}html.lsp-on body .site-map>.map-tool{z-index:4!important}html.lsp-on body .site-map>:is(.lsp-type,.lsp-price,.draw.map-tool){z-index:5!important}',
     '.lsp-credit{position:absolute;left:0;bottom:52px;z-index:3;padding:2px 6px;background:rgba(255,255,255,.75);font:400 10px/14px Roboto,sans-serif}',
     '.lsp-credit a{color:#444!important;text-decoration:none!important;font:inherit!important}',
     /* counts on a sold search are the sold color */
@@ -97,14 +106,16 @@
       lay.w = innerWidth + '|' + crumb; R.style.setProperty('--lsp-h', h + 'px');
       [box, map, map.querySelector('.map-box')].forEach(function (e) { if (e) ['height', 'max-height', 'min-height'].forEach(function (k) { e.style.setProperty(k, h + 'px', 'important'); }); });
     }
-    if (on) type(map);
+    if (on) { type(map); price(map); }
   }
 
   /* ---- property type: our menu presses the same boxes the Filters drawer has, so the two always agree ---- */
   var TYPES = ['Any', 'Single Family Home', 'Multi-Family', 'Condo', 'Townhouse', 'Mobile Home', 'Vacant Land', 'Commercial'], SHORT = { 'Single Family Home': 'Single Family', 'Vacant Land': 'Land' };
-  function typeBox() { return [].filter.call(D.querySelectorAll('.lofty-drawer .lofty-condition-label-input'), function (e) { var l = e.querySelector('.lofty-condition-label'); return l && l.textContent.trim() === 'Property Type'; })[0]; }
+  function drawerBox(name) { return [].filter.call(D.querySelectorAll('.lofty-drawer .lofty-condition-label-input'), function (e) { var l = e.querySelector('.lofty-condition-label'); return l && l.textContent.trim() === name; })[0]; }
+  function cond() { try { return JSON.parse(new URLSearchParams(location.search).get('condition') || '{}'); } catch (e) { return {}; } }
+  function typeBox() { return drawerBox('Property Type'); }
   function typeItem(name) { var b = typeBox(); return b && [].filter.call(b.querySelectorAll('.lofty-result-item:not(.loading)'), function (e) { return e.textContent.trim() === name; })[0]; }
-  function typeOn() { try { return JSON.parse(new URLSearchParams(location.search).get('condition') || '{}').propertyType || []; } catch (e) { return []; } }
+  function typeOn() { return cond().propertyType || []; }
   /* the drawer fetches its list the first time its own menu opens; it is closed again at once */
   function typeLoad() {
     var b = typeBox(), t = b && b.querySelector('.trigger'); if (!t || b.__asked || typeItem('Condo')) return; b.__asked = 1; t.click();
@@ -126,7 +137,34 @@
     w.querySelector('.lsp-type__btn b').textContent = !on.length ? 'Type' : on.length > 1 ? on.length + ' types' : SHORT[on[0]] || on[0];
     [].forEach.call(w.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-checked', String(b.dataset.t === 'Any' ? !on.length : on.indexOf(b.dataset.t) > -1)); });
   }
-  D.addEventListener('pointerdown', function (e) { var w = D.querySelector('.lsp-type.is-open'); if (w && !w.contains(e.target)) w.classList.remove('is-open'); }, true);
+  /* ---- price: two lists that fill in the drawer's own Min and Max boxes, so the two always agree ---- */
+  var STEPS = [50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 750, 1000, 1500, 2000, 3000].map(function (k) { return k * 1000; });
+  function money(n) { return n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1000 ? +(n / 1000).toFixed(1) + 'K' : String(n); }
+  function pricePick(i, v) {
+    var b = drawerBox('Price'), f = b && b.querySelectorAll('input')[i]; if (!f) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, v);
+    f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); f.dispatchEvent(new Event('blur'));
+    setTimeout(lay, 50); setTimeout(lay, 400);
+  }
+  function price(map) {
+    var w = map.querySelector('.lsp-price');
+    if (!w) {
+      w = D.createElement('div'); w.className = 'lsp-price';
+      w.innerHTML = '<button type="button" class="lsp-type__btn"><b></b><i></i></button><div class="lsp-type__menu lsp-price__menu"><label>Min price<select></select></label><label>Max price<select></select></label></div>';
+      w.querySelector('button').addEventListener('click', function () { w.classList.toggle('is-open'); });
+      [].forEach.call(w.querySelectorAll('select'), function (s, i) { s.addEventListener('change', function () { pricePick(i, s.value); }); });
+      map.appendChild(w);
+    }
+    var p = String(cond().price || ','); if (w.__k === p) return; w.__k = p;
+    var v = p.split(','), lo = +v[0] || 0, hi = +v[1] || 0;
+    w.querySelector('b').textContent = lo && hi ? '$' + money(lo) + ' to $' + money(hi) : lo ? '$' + money(lo) + '+' : hi ? 'Up to $' + money(hi) : 'Price';
+    [].forEach.call(w.querySelectorAll('select'), function (s, i) {
+      var mine = i ? hi : lo, all = STEPS.concat(mine && STEPS.indexOf(mine) < 0 ? [mine] : []).sort(function (a, b) { return a - b; });
+      s.innerHTML = '<option value="">Any</option>' + all.filter(function (n) { return i ? !lo || n > lo || n === mine : !hi || n < hi || n === mine; }).map(function (n) { return '<option value="' + n + '">$' + money(n) + '</option>'; }).join('');
+      s.value = mine || '';
+    });
+  }
+  D.addEventListener('pointerdown', function (e) { [].forEach.call(D.querySelectorAll('.lsp-type.is-open,.lsp-price.is-open'), function (w) { if (!w.contains(e.target)) w.classList.remove('is-open'); }); }, true);
 
   /* ---- where each home really is, read off the answers the plugin gets ---- */
   var place = {};
