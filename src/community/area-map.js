@@ -53,10 +53,28 @@ function isgAreaMap(hm, d, back) {
   var dots = mk('div', 'isg-areadots', foot), side = mk('div', 'isg-areapages', foot), pages = []; dots.setAttribute('aria-hidden', 'true'); KINDS.forEach(function () { mk('i', '', dots); }); choices(bar);
   function arrow(say, d, by) {
     var b = mk('button', 'isg-areaarrow', head); b.type = 'button'; b.setAttribute('aria-label', say); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
-    b.addEventListener('click', function () { choose((Math.max(0, now) + by + KINDS.length) % KINDS.length); });
+    b.addEventListener('click', function () { var L = kinds(); choose(L[(at(now) + by + L.length) % L.length]); });
+  }
+  /* a category with nothing in range is not there at all: no name, no dot, no page (Alex 2026-12-25: "When none just hide the category").
+     The numbers of the categories stay; at() says where one stands among those showing */
+  var gone = {}, asked = 0;
+  function kinds() { return KINDS.map(function (k, i) { return i; }).filter(function (i) { return !gone[i]; }); }
+  function at(i) { return Math.max(0, kinds().indexOf(i)); }
+  /* a list that could not be loaded has no groups, so it never counts as nothing in range */
+  function none(i, q) { return i > 0 && q[0].length > 0 && !q[0].some(function (g) { return g[1].length; }); }
+  function drop(i) {
+    if (gone[i]) return; var was = at(now), next = kinds()[at(i) + 1]; gone[i] = 1;
+    keys.forEach(function (q) { if (q[0] === i) q[1].style.display = 'none'; }); dots.children[i].style.display = pages[i].el.style.display = 'none';
+    if (now === i) { now = -1; choose(gone[next] == null && next != null ? next : kinds().pop()); }
+    else if (!wide && now >= 0 && side.clientWidth) { if (at(now) !== was) side.scrollLeft = at(now) * step(); follow(side.scrollLeft / step()); }
+  }
+  /* asked once, as the area map first opens, without drive times */
+  function sweep() {
+    if (asked) return; asked = 1;
+    KINDS.forEach(function (k, i) { if (k[1] && k[0] !== 'Hardware') places(k).then(function (L) { if (!L.length) drop(i); }).catch(function () { }); });
   }
   /* one card a category, its neighbors showing at both edges */
-  function step() { return pages[1].el.offsetLeft - pages[0].el.offsetLeft; }
+  function step() { var L = kinds(); return pages[L[1]].el.offsetLeft - pages[L[0]].el.offsetLeft; }
 
   function get(url, abs) {
     var id = 'isg-area:' + url, old = null; try { old = sessionStorage.getItem(id); } catch (e) { }
@@ -163,7 +181,7 @@ function isgAreaMap(hm, d, back) {
       return [q[0].some(function (p) { return p.route; }) ? [['Towns', q[0]], ['Airports with airline flights', q[1]]] : [], 'Drive times could not be loaded.'];
     });
     if (i === 1) return schools().then(function (s) { return timed(s.list).then(function (L) { return [[[s.ds.map(function (x) { return x.DISTRICT; }).join(' and ') + ' School District', L]], 'No schools found.']; }); }).catch(function () { return [[], 'Schools could not be loaded.']; });
-    if (k[0] === 'Hardware') return Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return []; }), bigStores()]).then(function (q) { return [[['Hardware', q[0]], ['Large home stores', q[1]]], 'None within a two hour drive.']; });
+    if (k[0] === 'Hardware') return Promise.all([stores().then(function (L) { return timed(L.slice(0, 4)); }).catch(function () { return null; }), bigStores()]).then(function (q) { if (!q[0] && !q[1].length) return [[], 'This list could not be loaded.']; return [[['Hardware', q[0] || []], ['Large home stores', q[1]]], 'None within a two hour drive.']; });
     return places(k).then(function (L) { return timed(L.slice(0, 6)); }).then(function (L) { return [[[k[0], L]], 'None within ' + k[2] + ' miles.']; }).catch(function () { return [[], 'This list could not be loaded.']; });
   }
   function choose(i) {
@@ -172,36 +190,36 @@ function isgAreaMap(hm, d, back) {
   }
   function panelList(i, job) {
     var t = ++turn; mark(i); shown = []; paint(true); note('Loading', ui.list); ui.list.scrollTop = 0;
-    job.then(function (q) { if (t !== turn) return; shown = draw(ui.list, i, q[0], q[1]); paint(); });
+    job.then(function (q) { if (t !== turn) return; if (none(i, q)) return drop(i); shown = draw(ui.list, i, q[0], q[1]); paint(); });
   }
 
   /* ---- the swiped pages ---- */
   function turnTo(i, swiped) {
     mark(i); pages.forEach(function (P, j) { P.el.inert = i !== j; });
-    if (!swiped) { var x = i * step(); side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > step() * 1.5 ? 'auto' : 'smooth' }); }
-    if (!swiped) follow(i, calmMotion ? 'auto' : 'smooth');
+    if (!swiped) { var x = at(i) * step(); side.scrollTo({ left: x, behavior: calmMotion || Math.abs(x - side.scrollLeft) > step() * 1.5 ? 'auto' : 'smooth' }); }
+    if (!swiped) follow(at(i), calmMotion ? 'auto' : 'smooth');
     shown = pages[i].shown; paint(!shown.length); load(i);
   }
   /* the names move with the finger, and the dots say where it is */
   function follow(v, how) {
-    var n = Math.floor(v), t = v - n, a = bar.children[n], b = bar.children[Math.min(n + 1, KINDS.length - 1)]; if (!a) return;
+    var L = kinds(), n = Math.floor(v), t = v - n, a = bar.children[L[n]], b = bar.children[L[Math.min(n + 1, L.length - 1)]], near = L[Math.round(v)]; if (!a) return;
     var mid = function (e) { return e.offsetLeft + e.offsetWidth / 2; }; bar.scrollTo({ left: mid(a) + (mid(b) - mid(a)) * t - bar.clientWidth / 2, behavior: how || 'auto' });
-    [].forEach.call(dots.children, function (e, j) { e.classList.toggle('is-on', j === Math.round(v)); });
-    if (!how) keys.forEach(function (q) { if (bar.contains(q[1])) q[1].classList.toggle('is-on', q[0] === Math.round(v)); });
+    [].forEach.call(dots.children, function (e, j) { e.classList.toggle('is-on', j === near); });
+    if (!how) keys.forEach(function (q) { if (bar.contains(q[1])) q[1].classList.toggle('is-on', q[0] === near); });
   }
   function load(i, job) {
     var P = pages[i]; if (!P || (P.state && !job)) return; var t = P.turn = (P.turn || 0) + 1; P.state = 1; P.shown = []; note('Loading', P.list);
-    (job || gather(i)).then(function (q) { if (t !== P.turn) return; P.state = q[0].length ? 2 : 0; P.shown = draw(P.list, i, q[0], q[1]); if (!wide && now === i) { shown = P.shown; paint(); } });
+    (job || gather(i)).then(function (q) { if (t !== P.turn) return; if (none(i, q)) return drop(i); P.state = q[0].length ? 2 : 0; P.shown = draw(P.list, i, q[0], q[1]); if (!wide && now === i) { shown = P.shown; paint(); } });
   }
   KINDS.forEach(function (k, i) { var e = mk('div', 'isg-areapage', side); if (!i) finder(e, function (q) { load(0, q ? find(q) : gather(0)); }); pages.push({ el: e, list: mk('div', 'isg-amap__list', e), shown: [], state: 0 }); });
   /* the page the thumb came to rest on is the one the map shows; its neighbors are filled as soon as a finger lands */
   var rest = 0;
-  side.addEventListener('scroll', function () { if (!wide && side.clientWidth) follow(Math.max(0, Math.min(KINDS.length - 1, side.scrollLeft / step()))); clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = Math.round(side.scrollLeft / step()); if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
-  side.addEventListener('click', function (e) { if (e.target === side) choose(Math.max(0, Math.min(KINDS.length - 1, now + (e.clientX > innerWidth / 2 ? 1 : -1)))); });
-  side.addEventListener('touchstart', function () { load(now + 1); load(now - 1); }, { passive: true });
+  side.addEventListener('scroll', function () { if (!wide && side.clientWidth) follow(Math.max(0, Math.min(kinds().length - 1, side.scrollLeft / step()))); clearTimeout(rest); rest = setTimeout(function () { if (wide || !side.clientWidth) return; var i = kinds()[Math.round(side.scrollLeft / step())]; if (i !== now && pages[i]) turnTo(i, true); }, 90); }, { passive: true });
+  side.addEventListener('click', function (e) { if (e.target === side) var L = kinds(); choose(L[Math.max(0, Math.min(L.length - 1, at(now) + (e.clientX > innerWidth / 2 ? 1 : -1)))]); });
+  side.addEventListener('touchstart', function () { var L = kinds(), n = at(now); load(L[n + 1]); load(L[n - 1]); }, { passive: true });
   /* a turned phone keeps its page */
   var turned = 0, was = innerWidth; window.addEventListener('resize', function () { if (innerWidth === was) return; was = innerWidth; clearTimeout(turned); turned = setTimeout(fit, 200); });
-  function fit() { if (wide || !shell.isConnected) return; side.scrollLeft = Math.max(0, now) * step(); follow(Math.max(0, now)); if (map) map.resize(); }
+  function fit() { if (wide || !shell.isConnected) return; side.scrollLeft = at(now) * step(); follow(at(now)); if (map) map.resize(); }
 
   /* any place, store or address, nearest drive first */
   function find(q) {
@@ -297,7 +315,7 @@ function isgAreaMap(hm, d, back) {
       map = maps[id]; el = map.getContainer(); map.resize(); paint();
     })();
     /* each size keeps lists of its own, so a turned tablet fills the one it now shows */
-    if (now < 0 || mode !== id) choose(Math.max(now, 0)); mode = id;
+    if (now < 0 || mode !== id) choose(Math.max(now, 0)); mode = id; sweep();
   }
 
   /* ---- opening across the row, and closing ---- */
