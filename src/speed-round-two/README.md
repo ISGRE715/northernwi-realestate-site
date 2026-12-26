@@ -1,0 +1,63 @@
+# speed-round-two: the main script and two Body box blocks of the 12/26 speed pass
+
+Round two of the speed pass that began with "the site is egregiously slow on an iPhone" (2026-12-25). Round one is
+`src/phone-header`, the listing page hold is `src/page-hold`, the typeface block is `src/fonts-early`.
+
+Nothing here changes how a finished page looks. It changes when parts arrive and how often they are rebuilt on the way.
+
+## What is in the folder
+
+| Path | What it is |
+|---|---|
+| `fix/patch-min.js` | Applies exact text swaps to a built site script and names the result by its content (first 8 hex of sha256). Every swap must find its text exactly as often as stated, or nothing is written. |
+| `fix/site.patch.js`, `fix/site2.patch.js`, `fix/site4.extra.js`, `fix/site4.patch.js`, `fix/site6.extra.js`, `fix/site6.patch.js` | The swaps, each file building on the one before. `site6.patch.js` is the whole of round two: eight swaps. |
+| `fix/homephone/mk.js` | Builds the new text of Body box block `isg-homephone-js` from the live text, by exact swaps. |
+| `fix/homephone/isg-homephone-js.live.js` / `.new.js` | That block as it was live on 2026-12-26 and as round two leaves it, both as the page serves them (CRLF line ends, between the script tags). |
+| `fix/homephone/isg-homephone-js.html` | The new block as one whole element with plain line ends, the form the Scripts & Metas editor takes. |
+| `fix/jcap/mk-jcap.js`, `fix/jcap/isg-justify-cap.live.js` / `.new.js`, `fix/jcap/isg-justify-cap.html` | The same four for Body box block `isg-justify-cap`. |
+| `exp/djb.js` | The 8 hex hash the site's saves are checked with (djb2-xor over UTF-16 code units). |
+
+## The main script: `js/isg-site-340a8b5d.min.js`
+
+Made from the script that was live on 2026-12-26, `js/isg-site-a8a5a942.min.js` at commit b84737d0, by string swaps only
+(the rule for the bundle: hash the live file, patch the live text, never redeploy an older build over it):
+
+```
+node fix/patch-min.js <copy of js/isg-site-a8a5a942.min.js> <out dir> fix/site6.patch.js --name isg-site
+```
+
+737,308 bytes, sha256 340a8b5ddc3fa07064d1abb2a0c5580c66ec09160b5d5b26e4797904ef8267c1, djb2-xor 7bc8c55e.
+
+What the swaps do:
+
+1. **Listing rows are filled in one step.** A carousel was emptied and refilled one slide at a time, and each add made
+   the slider rebuild itself. All slides now go in with one call. Same homes, same order, same cards.
+2. **The home page asks for its map data when the script starts**, not after the page has been laid out.
+3. **The home page's area photo grid downloads each photo once, at the size it is shown.** Before, the grid fetched a
+   photo, measured, and fetched a larger one: 16 downloads for 8 photos, several of them two sizes larger than shown.
+4. **Shoreline answers are remembered** (`isgLandMemo`, home page only). The same few thousand "is this point water?"
+   questions were asked again on every layout pass.
+5. **The home page's stored copy of the standard header loses the side menu tab's endless animation.** It was taken
+   out of the real headers on 12/25; this copy was missed. Only the animation declaration and its keyframes go.
+
+## The two Body box blocks
+
+Three scripts wrote the same text on the home page at phone size for about 15 seconds after it showed, each undoing
+part of what the others did: `isg-homephone-js` (the phone layout), `isg-homesec-js` (the home section's pass, four
+times a second) and `isg-justify-cap` (word gaps and the office address). On an iPhone that is the "laggy" part, and in
+any browser it moved lines after the page was up.
+
+- `isg-homephone-js` (acts on "/" only): traces the shoreline once per map size, no longer sets the gap above the
+  office map (the section's own pass owns it), and ends by sizing the address exactly as that pass does. It exports
+  `window.ISG_HOMEPHONE = { lay, addr }`.
+- `isg-justify-cap` (every page): on the home page at phone size it follows the phone layout at once, and only when
+  something here changed, instead of on that layout's own timer up to three seconds later. The office address is sized
+  by `ISG_HOMEPHONE.addr`, so one function sizes it wherever it is called from. Off the home page the block's path is
+  the live one, unchanged.
+
+The two go live together. Either without the other brings the fight back.
+
+## Tests and figures
+
+The hand-over note (project files `site-release/speed-round-two.md`) has what was tested, on which copies of the pages,
+and what was not. The bench is in project files `speed-lab/` (README there).
