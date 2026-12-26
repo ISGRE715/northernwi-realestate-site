@@ -145,8 +145,11 @@ function isgLakeBig(svg, o) {
     function keep(i, size) { var a = full[i], z = full[i] + full[i + 2], under = Math.max(0, a - cur[i]) * by, over = Math.max(0, cur[i] + cur[i + 2] - z) * by; return Math.max(a - under, Math.min(z + over - size, v[i])); }
     return [keep(0, w), keep(1, h), w, h];
   }
+  /* sizes follow the zoom alone: a plain move leaves every name as it is */
+  var earth = isgGround(svg), sized = 0;
   function show(v) {
-    write(v); var z = v[2] / full[2]; sizes(z);
+    var from = cur && cur.slice(0, 4); write(v); var z = v[2] / full[2]; if (Math.abs(sized / cur[2] - 1) > 1e-5) { sizes(z); sized = cur[2]; }
+    if (!moving && from && from.join() !== v.slice(0, 4).join() && !calm()) earth.go(v, !!raf);
     var off = !resting(v); box.classList.toggle('is-in', off); if (phone && bar) bar.moved(off); minus.disabled = z > .995; plus.disabled = z < .126;
     if (!moving) { svg.__isgHold = true; stir(); }
   }
@@ -166,23 +169,24 @@ function isgLakeBig(svg, o) {
       counted = cur.slice(0, 4);
       if (!whole || !large) o.numbers(!large);
       if (whole && !large) { var k = o.keep(); large = k && { w: full.w, h: full.h, k: k }; }
+      earth.take(cur);
       return;
     }
     asked = want;
-    function on(old) { if (old) old.__fit = fit; fit = 1; asked = null; laid = want; write(at); sizes(cur[2] / full[2]); rest = setTimeout(stir, 50); }
+    function on(old) { if (old) old.__fit = fit; fit = 1; asked = null; laid = want; write(at); sizes(cur[2] / full[2]); sized = cur[2]; rest = setTimeout(stir, 50); }
     var at = cur;
     if (whole && large) o.home(large.k, on); else o.near(want, function (old) { at = cur; on(old); }, whole);
   }
   /* a wheel's steps run together into one glide */
   function glide() {
-    raf = 0; if (!open || moving || !goal) return;
+    if (!open || moving || !goal) { raf = 0; return; }
     var d = goal.map(function (g, i) { return g - cur[i]; }), near = Math.abs(d[2]) < goal[2] * .002 && Math.abs(d[0]) + Math.abs(d[1]) < goal[2] * .002;
     if (trip && !calm()) {
-      var t = Math.min(1, (performance.now() - trip.on) / 600); if (t >= 1) { trip = null; show(goal); goal = null; stir(); return; }
+      var t = Math.min(1, (performance.now() - trip.on) / 600); if (t >= 1) { trip = null; show(goal); goal = null; raf = 0; stir(); return; }
       show(between(trip.from, goal, t)); raf = requestAnimationFrame(glide); return;
     }
     show(near || calm() ? goal : cur.map(function (c, i) { return c + d[i] * .3; }));
-    if (near || calm()) { goal = null; stir(); } else raf = requestAnimationFrame(glide);
+    if (near || calm()) { goal = null; raf = 0; stir(); } else raf = requestAnimationFrame(glide);
   }
   function to(v, loose) { goal = clamp(v, loose); trip = loose ? { from: cur.slice(0, 4), on: performance.now() } : null; if (!raf) raf = requestAnimationFrame(glide); }
   /* the way to a home picked in the list: one even zoom and move together, slow at both ends, in the town map's time */
@@ -324,7 +328,7 @@ function isgLakeBig(svg, o) {
     }, FADE);
   }
   /* the large map stands: it can be used at once, while the places for its names are worked out */
-  function stand() { if (o.homes) { o.homes.picked = null; o.homes.wide(true); } o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; show(full.slice()); }
+  function stand() { if (o.homes) { o.homes.picked = null; o.homes.wide(true); } o.pin(false); moving = 0; goal = null; names(true); asked = laid = counted = null; sized = 0; show(full.slice()); }
   function grow() {
     if (open || moving || leaving || busy) return;
     if (!wide.matches && !window.isgMapBar) { isgBarFile(); if (!grow.wait) { grow.wait = setInterval(function () { if (window.isgMapBar || wide.matches) { clearInterval(grow.wait); grow.wait = 0; var f = grow.next || grow; grow.next = null; f(); } }, 60); setTimeout(function () { clearInterval(grow.wait); grow.wait = 0; }, 6000); } return; }
@@ -375,7 +379,7 @@ function isgLakeBig(svg, o) {
   }
   function close(now) {
     if (busy) { if (now) { busy.next = null; finishFade(); } else { busy.next = close; return; } }
-    clearTimeout(rest); o.drop(); asked = null; disarm(); o.shut();
+    clearTimeout(rest); earth.off(); o.drop(); asked = null; disarm(); o.shut();
     /* the step added for the phone's back button goes with the map */
     if (open && said) { said = false; history.back(); }
     if (!open || moving) { if (open && now) { moving++; o.pin(false); svg.getAnimations().concat(box.getAnimations(), panel.getAnimations(), dim.getAnimations(), riding).forEach(function (a) { a.cancel(); }); alone(false); if (small.y) window.scrollTo({ top: small.y[0], behavior: 'auto' }); put(); } return; }
@@ -406,7 +410,7 @@ function isgLakeBig(svg, o) {
     var l = leaving = { t: 0, sheet: document.createElement('div') }, from = Date.now(), was = small.y;
     /* the header comes back and the page returns to where it was, once, also when the visitor turns back at once */
     l.home = function () { l.home = function () {}; alone(false); if (was && (moving || Math.abs(scrollY - was[1]) < 4)) window.scrollTo({ top: was[0], behavior: calm() ? 'auto' : 'smooth' }); };
-    clearTimeout(rest); o.drop(); asked = null; panel.classList.add('is-bare');
+    clearTimeout(rest); earth.off(); o.drop(); asked = null; panel.classList.add('is-bare');
     (function go() {
       if (leaving !== l) return;
       /* still growing: it gets there first */
@@ -426,7 +430,7 @@ function isgLakeBig(svg, o) {
   window.addEventListener('resize', function () {
     if (!open || leaving) return;
     if (wide.matches === phone) return close(true);
-    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); fit *= full.w / at.w; full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
+    clearTimeout(late); late = setTimeout(function () { if (!open || moving) return; svg.__isgHold = true; earth.off(); box.style.cssText = small.css; alone(false); var at = room(); alone(at.alone); seat(at); fit *= full.w / at.w; full = Object.assign(o.view(at.w, at.h), { w: at.w, h: at.h }); write(full.slice()); o.wide(full); sizes(1); large = null; stand(); }, 160);
   });
 
   box.addEventListener('wheel', function (e) {
