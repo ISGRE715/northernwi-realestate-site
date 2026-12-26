@@ -134,10 +134,12 @@ function isgLakeMapDepth(get, chain, wtm) {
     rs.forEach(function (r) { for (var i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; });
     return c;
   }
-  function fine(r, step, open) {
+  /* skip(p, q): this edge is left out. Always one list that grows: joining a new list per edge stood still for a second on a large lake zoomed in (Chippewa, 2026-12-26) */
+  function fine(r, step, open, skip) {
     var o = [];
     for (var i = 0; i < r.length - (open ? 1 : 0); i++) {
-      var p = r[i], q = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step));
+      var p = r[i], q = r[(i + 1) % r.length]; if (skip && skip(p, q)) continue;
+      var n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step));
       for (var j = 0; j < n; j++) o.push([p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]);
     }
     return o;
@@ -435,11 +437,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       function all(rs) { return rs.map(function (r) { return r.map(px); }); }
       /* zoomed in, only what is in or near the frame is gone through */
       function off(p, q) { return p[0] < -60 && q[0] < -60 || p[1] < -60 && q[1] < -60 || p[0] > W + 60 && q[0] > W + 60 || p[1] > H + 60 && q[1] > H + 60; }
-      function dots(r, step, open) {
-        if (!into) return fine(r, step, open);
-        for (var i = 0, o = []; i < r.length - (open ? 1 : 0); i++) { var q = r[(i + 1) % r.length]; if (!off(r[i], q)) o = o.concat(fine([r[i], q], step, true)); }
-        return o;
-      }
+      function dots(r, step, open) { return fine(r, step, open, into && off); }
       function runs(l) {
         if (!into) return [l];
         for (var i = 1, o = [], c = null; i < l.length; i++) { if (off(l[i - 1], l[i])) c = null; else if (c) c.push(l[i]); else o.push(c = [l[i - 1], l[i]]); }
