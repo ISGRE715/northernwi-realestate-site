@@ -29,7 +29,10 @@ var sT=0;function sortSoon(){if(!sT){sT=setTimeout(function(){sT=0;me.sort()},90
 me.made=function(){var m=map();Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return rule()?1:0}});
   if(touch()){Ht.dragRotate.disable();Ht.touchZoomRotate.disableRotation();Ht.touchPitch.disable()}
   Ht.on('zoom',sortSoon);Ht.on('moveend',me.sort);Ht.on('move',moved);Ht.on('click',function(ev){if(me.on){tap(ev)}});
-  rest(m);plain();bring();[1000,3000,6000].forEach(function(n){setTimeout(plain,n)});W.addEventListener('resize',plain)};
+  rest(m);plain();bring();
+  /* the site's own "Tap for full screen" prompt stops looking for new maps after 30 seconds, and this one is made late */
+  if(W.ISG_PINCH){W.ISG_PINCH()}
+  [1000,3000,6000].forEach(function(n){setTimeout(plain,n)});W.addEventListener('resize',plain)};
 
 /* AT REST: a tap, a long press, two fingers or a sideways drag opens it. A swipe up or down is the page's */
 function rest(m){
@@ -52,7 +55,7 @@ function open(){
   if(me.on||!Ht||!Dt){return}
   if(!W.isgMapBar){bring();clearTimeout(open.w);if((open.n=(open.n||0)+1)<60){open.w=setTimeout(open,120)}return}
   open.n=0;var m=map();me.on=true;until=Date.now()+450;base=V.place;sy=W.pageYOffset;sel=null;openTab='';tabs={};
-  if(ae){ae.remove()}
+  if(ae){ae.remove()}[].forEach.call(m.querySelectorAll('.isg-pinch'),function(q){q.remove()});
   was={mz:Ht.getMinZoom(),page:V.page,sig:sig()};
   var name=V.place&&o[V.place]?(o[V.place].kind==='zip'||o[V.place].kind==='water'?o[V.place].name:o[V.place].name+', WI'):'Northern Wisconsin';
   box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',(e?'Our sales':'Buyers')+' map');
