@@ -15,6 +15,8 @@
   function mapToken() { return window.ISG_MAP_TOKEN || (window.ISG && ISG.MAP_TOKEN); }
   var BOT = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);
   function calm(a) { return a && a === a.toUpperCase() ? a.replace(/[A-Z]{3,}/g, function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); }) : a; }
+  /* a street as a reader writes it: 13080 N Red Deer Rd */
+  function street1(a) { return String(calm(a) || '').replace(/ (RD|LN|DR|ST|AVE|CT|TRL|BLVD|PL|CIR|WAY|HWY)(?= |$)/g, function (w) { return w.slice(0, 2) + w.slice(2).toLowerCase(); }); }
   var CSS = AREA_CSS + '.isg-near{color:#0C0F24;font-family:Roboto,Arial,sans-serif}.isg-near-off{display:none!important}' +
     /* the room the map stands in, kept from the start so nothing below it moves: on a phone what is left of the screen between the header and the bottom bar (fit()), to both edges */
     '.isg-near__at0{position:relative;min-height:600px;background:#eee}' +
@@ -32,6 +34,7 @@
   /* idx: its own font names, white panels with soft shadows on the gray page, white round arrows (Alex 2026-12-23: "Perfect. Good job"). site.css hides this section on phones,
      where Lofty's own map was no use */
   if (IDX) CSS = CSS.replace(/font:(400|800) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace(/font:(500) ([^;}]*?)Roboto,/g, 'font:400 $2font-Roboto-500,Roboto,') +
+    /* the full screen bar, in this site's own name for the typeface */ '.isg-mbar .isg-mbar__t{font-family:font-Manrope-800,Manrope,sans-serif!important;font-weight:400!important}' +
     '.md-map[data-isg-near][data-isg-near]{display:block!important}.md-map[data-isg-near]>.mg-container>*:not(.isg-near):not(.mg-title){display:none!important}' +
     '.isg-near{padding-bottom:10px}.md-map[data-isg-near] .mg-title{margin-bottom:0!important}.isg-amap__row b.isg-amap__min{font-family:font-Roboto-700,Roboto,sans-serif;font-weight:400}' +
     '.isg-near__at0,.isg-near .isg-areafs,.isg-near .isg-areafoot,.isg-areafull .isg-areafoot{background:none}.isg-areafull .isg-areafs{background:#eee}.isg-amap.is-dock{background:none}.is-dock .isg-amap__side{background:#fff}.is-dock .isg-amap__side,.is-dock .isg-amap__map{box-shadow:var(--isg-sh-2)}' +
@@ -80,7 +83,7 @@
     /* the full address for the full screen bar: the street as the page writes it */
     function place(line) {
       var e = [].filter.call(document.querySelectorAll(IDX ? '.address .street, .address-container .street' : '.isg-ld-head .lofty-address-text'), function (e) { return e.textContent.trim(); })[0], one = function (t) { return t.replace(/\s+/g, ' ').trim(); }, s = e ? one(e.textContent) : '', c = one(line);
-      if (c && s.slice(-c.length) === c) s = s.slice(0, -c.length); return calm(s.replace(/[, ]+$/, '')) || 'What’s Nearby';
+      if (c && s.slice(-c.length) === c) s = s.slice(0, -c.length); return street1(s.replace(/[, ]+$/, '')) || 'What’s Nearby';
     }
 
     /* ---- similar listings for sale nearby (Alex 2026-12-22): the same product first (type, water, price, then size), then the closest ---- */
@@ -132,7 +135,7 @@
             var at = [Number(x.longitude), Number(x.latitude)], b = shape(x), far = flat(at);
             var facts = land ? [b.acres ? (b.acres < 10 ? +b.acres.toFixed(2) : Math.round(b.acres)) + ' Acres' : ''] : [b.bedrooms ? b.bedrooms + (b.bedrooms === 1 ? ' Bed' : ' Beds') : '', num(x.bathrooms) ? num(x.bathrooms) + (num(x.bathrooms) === 1 ? ' Bath' : ' Baths') : '', b.sqft ? b.sqft.toLocaleString('en-US') + ' SqFt' : ''];
             if (b.wet) facts.push('Waterfront');
-            return { name: String(calm(x.streetAddress) || '').replace(/ (RD|LN|DR|ST|AVE|CT|TRL|BLVD|PL|CIR|WAY|HWY)(?= |$)/g, function (w) { return w.slice(0, 2) + w.slice(2).toLowerCase(); }) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), facts: facts.filter(Boolean), soon: /^coming/i.test(x.listingStatus || ''), town: x.city, pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
+            return { name: street1(x.streetAddress) || 'Address not given', at: at, far1: far, score: unlike(a, b, land, far), url: x.detailUrl, price: '$' + b.price.toLocaleString('en-US'), facts: facts.filter(Boolean), soon: /^coming/i.test(x.listingStatus || ''), town: x.city, pic: /^https:/.test(x.previewPicture || '') ? x.previewPicture.replace('/original_', '/w300_original_') : '', by: [x.agentName, x.agentOrganizationName].filter(Boolean).join(' of ') };
           }).sort(function (p, q) { return p.score - q.score; });
           var good = out.filter(function (p) { return p.score < 2.1; });
           if (good.length < 4 && rs.length > 1) return look(rs.slice(1));
