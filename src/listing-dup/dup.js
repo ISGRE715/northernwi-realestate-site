@@ -179,7 +179,7 @@
         var at = secs[r.s] || home, g = by.filter(function (x) { return x.at === at; })[0]; if (!g) by.push(g = { at: at, rows: [] }); g.rows.push(r);
       });
       by.forEach(function (g) {
-        if (g.at.querySelector('.isg-dup-more[data-n="' + i + '"]')) return;
+        var there = g.at.querySelector('.isg-dup-more[data-n="' + i + '"]'); if (there) { line2(there); return; } /* the page still settles after the first draw */
         var box = mk('div', 'isg-dup-more', g.at), l; box.setAttribute('data-n', i); mk('strong', '', box, 'Only on MLS ' + o.no);
         l = mk('dl', '', box); g.rows.forEach(function (r) { var q = mk('div', '', l); mk('dt', '', q, r.k); mk('dd', '', q, r.v); });
         line2(box);
@@ -193,6 +193,7 @@
     if (!own.length) return;
     var L = function (e) { return e.getBoundingClientRect().left; }, a = own[0], right = 0, v = a.querySelector(ROW.v), k = a.querySelector(ROW.k), x = L(v) + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - L(l);
     own.forEach(function (e) { if (L(e) > L(a) + 40) right = L(e) - L(l) + L(k) - L(a); });
+    var to = Math.max(90, Math.round(x)) + ' ' + Math.round(right); if (l.getAttribute('data-x') === to) return; l.setAttribute('data-x', to);
     l.style.setProperty('--isg-dup-x', Math.max(90, Math.round(x)) + 'px'); l.classList.toggle('isg-dup-two', !!right); l.style.setProperty('--isg-dup-c', Math.round(right) + 'px');
   }
   /* the public records part: its own block with its own source, apart from anything the MLS says */
