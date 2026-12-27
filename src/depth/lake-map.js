@@ -543,6 +543,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       }
       function write(rows, x, y, size, attrs) {
         if (!attrs.stroke && !/^#fff/.test(attrs.fill) && creek(x, y, isgWide(rows, size) * (attrs['letter-spacing'] ? 1.25 : 1), rows.length * size)) attrs = Object.assign({}, attrs, { stroke: '#eeeeee', 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'stroke-width': 6 / k });
+        /* Safari paints spaced letters one by one, so a letter's halo bites into the letter before it ("Second" read "Seccnd"). Names with a halo are not spaced, and spaced county names get a thin one */
+        if (attrs['paint-order']) { if (attrs['letter-spacing']) attrs['stroke-width'] = 2.5 / k; else attrs = Object.assign({}, attrs, { 'class': ((attrs['class'] || '') + ' isg-whl').trim() }); }
         var t = el('text', Object.assign({ 'text-anchor': 'middle', 'font-family': 'Roboto, sans-serif', 'font-size': size / k, x: x / k + home[0], y: y / k + home[1] }, attrs), names);
         rows.forEach(function (r, i) { el('tspan', { x: x / k + home[0], dy: (i ? 1.1 : .35 - (rows.length - 1) * .55) + 'em' }, t).textContent = r; });
         /* what the pinch zoom scales from */

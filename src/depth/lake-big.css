@@ -53,3 +53,4 @@ body .isg-lbfs .isg-wmap.is-big button.isg-lbgo{display:none}
 /* the ground's picture under the large map (lake-ground.js), almost a third of a frame wider on every side */
 .isg-wmap>svg.isg-wgp{position:absolute!important;left:-30%!important;top:-30%!important;width:160%!important;height:160%!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:-1;pointer-events:none;transform-origin:18.75% 18.75%;will-change:transform}
 .isg-wmap.is-glide>svg.isg-wmap__svg [data-gd]{visibility:hidden}
+.isg-wmap.is-big :is(.isg-wnm,.isg-wnew,.isg-wgone) text.isg-whl.isg-whl{letter-spacing:0}
