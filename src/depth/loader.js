@@ -6,7 +6,11 @@
   var ISG = /(^|[.])inter-state[.]realestate$/.test(location.hostname), HOME = 'https://northernwi.realestate';
   var early = {};
   function get(u) { return early[u] || load(u); }
-  function load(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return ISG && d && d.shore ? abroad(d) : d; }).catch(function () { return null; }); }
+  /* a file that fails on the way is asked for again, three times: without its file a lake is drawn plain, with no depths (Alex 2026-12-26). One that isn't there (404) is not */
+  function load(u, n) {
+    return fetch(BASE + u).then(function (r) { if (!r.ok && r.status !== 404) throw r.status; return r.ok ? r.json() : null; }).then(function (d) { return ISG && d && d.shore ? abroad(d) : d; })
+      .catch(function () { return n > 2 ? null : new Promise(function (go) { setTimeout(go, [400, 1500, 4000][n || 0]); }).then(function () { return load(u, (n || 0) + 1); }); });
+  }
   function abroad(d) {
     function to(p) { return p && p.charAt(0) === '/' ? HOME + p : p; }
     if (d.page) d.page = to(d.page);

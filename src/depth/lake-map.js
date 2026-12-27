@@ -403,7 +403,7 @@ function isgLakeMapDepth(get, chain, wtm) {
       function lid() {
         if (cover) return;
         cover = still; cover.setAttribute('aria-hidden', 'true'); cover.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;background:#eee';
-        [].forEach.call(cover.querySelectorAll('[id]'), function (e) { var old = 'url(#' + e.id + ')'; e.id += '-still'; [].forEach.call(cover.querySelectorAll('[mask],[clip-path],[fill]'), function (u) { ['mask', 'clip-path', 'fill'].forEach(function (k) { if (u.getAttribute(k) === old) u.setAttribute(k, 'url(#' + e.id + ')'); }); }); });
+        isgOwnIds(cover);
         svg.parentNode.insertBefore(cover, svg.nextSibling);
       }
       if (seen() && !svg.__isgBig) lid();
@@ -1150,4 +1150,9 @@ function isgChainLink(id) {
   /* the page hold (src/area-hold) waits for this line, or its words would show and then move down */
   function done() { if (c) put(); window.__isgLakeTop = 1; document.dispatchEvent(new Event('isg-lake-top')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', done); else done();
+}
+
+/* a copy of a map keeps its own clips and masks: with the same ids twice on a page, Safari may lose the depths of the one that stays */
+function isgOwnIds(copy) {
+  [].forEach.call(copy.querySelectorAll('[id]'), function (e) { var old = 'url(#' + e.id + ')'; e.id += '-still'; [].forEach.call(copy.querySelectorAll('[mask],[clip-path],[fill]'), function (u) { ['mask', 'clip-path', 'fill'].forEach(function (k) { if (u.getAttribute(k) === old) u.setAttribute(k, 'url(#' + e.id + ')'); }); }); });
 }

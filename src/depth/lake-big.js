@@ -92,7 +92,7 @@ function isgLakeBig(svg, o) {
     if (open || moving || busy) return false; if (!window.isgMapBar) { grow.next = openArea; grow(); return true; }
     phone = true; settleSmall();
     /* the page keeps its picture of the lake while the Area Map fades in over it */
-    var still = calm() ? null : box.cloneNode(true); lay(); stand();
+    var still = calm() ? null : box.cloneNode(true); if (still) isgOwnIds(still); lay(); stand();
     if (still) { still.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;margin:0'; still.inert = true; spot.appendChild(still); setTimeout(function () { still.remove(); }, 300); }
     toArea(true); if (!calm()) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease' }); return true;
   }

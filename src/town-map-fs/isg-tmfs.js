@@ -42,7 +42,9 @@ function fs(){
   D.documentElement.classList.toggle('tmf-on',ON);return ON}
 
 /* a lake page's Area Map is not a listings map and has a full screen of its own (src/community/area-map.js) */
-function lakePage(){return !county&&!!mapEl.parentNode&&!!mapEl.parentNode.querySelector('.isg-wmap')}
+/* a lake's own page stays one while its map is away in its large frame, or not drawn yet: the listings map under it never opens there (Alex 2026-12-26) */
+var lake=/^[/]wi[/](.*-[0-9]{6,}|[^/]+[/][^/]+-(chain|lakes))[/]?$/.test(location.pathname);
+function lakePage(){return !county&&(lake=lake||!!D.querySelector('.isg-lbfs')||!!mapEl.parentNode&&!!mapEl.parentNode.querySelector('.isg-wmap'))}
 var DESK=function(){return W.isgMapDesk&&W.isgMapDesk.on};
 function open(swap,view){
   var map=theMap(),desk=DESK();if(F||!fs()&&!desk||!map){return}
