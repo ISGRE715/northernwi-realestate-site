@@ -27,7 +27,7 @@
     if(!s){
       s=make("section");s.id="isg-mapreq";
       var t=make("div"),go=make("button","isg-mapreq__go","Request a Map"),via=make("div","isg-mapreq__via"),w=make("textarea","message-textarea"),b=make("button","get-touch-submit-btn");
-      t.appendChild(make("h2","","See where the property lines run"));t.appendChild(make("p"));
+      t.appendChild(make("h2","","See where the property lines run"));t.appendChild(make("p","","Get a good look at the land before you make the drive."));
       go.type=b.type="button";via.setAttribute("aria-hidden","true");via.appendChild(w);via.appendChild(b);
       b.focus=function(){go.focus();};
       go.addEventListener("click",function(){
@@ -37,8 +37,6 @@
       [t,go,via].forEach(function(e){s.appendChild(e);});
     }
     if(s.nextElementSibling!==map)map.parentNode.insertBefore(s,map);
-    var p=s.querySelector("p"),say="Ask us for a map of "+street()+" and we’ll send you the boundary from county parcel records drawn over an aerial photo, with the slopes and any mapped wetlands and streams marked, so you can see more of what you’d be buying before you make the drive.";
-    if(p.textContent!==say)p.textContent=say;
   }
   document.addEventListener("isg:lead",function(e){var q=e.detail;if(q&&q.kind==="message"&&q.payload&&String(q.payload.question).indexOf("Map request:")===0)q.formName="Map request";},true);
   timer=setInterval(function(){put();if(++n>120)clearInterval(timer);},500);put();
