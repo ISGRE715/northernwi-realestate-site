@@ -1,0 +1,1 @@
+module.exports=async({js,wait,shot,H})=>{await js("document.documentElement.style.scrollBehavior='auto'");let n=0;for(let y=0;n<14;y+=H-70){await js('scrollTo(0,'+y+')');await wait(700);await shot('s'+String(n).padStart(2,'0'));n++;if(await js('return scrollY+innerHeight>=document.documentElement.scrollHeight-2'))break}return n};
