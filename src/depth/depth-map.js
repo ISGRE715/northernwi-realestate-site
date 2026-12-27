@@ -10,6 +10,14 @@
 /* room: gives the height in px the whole section may take, so it is seen at once with no scrolling (left out: no limit) */
 function isgDepthMap(host, data, home, address, room) {
   var NS = 'http://www.w3.org/2000/svg';
+  /* a home the listing service places miles from its own road: the lake file says where it stands (put: [[number, street, x, y]]) */
+  (data.put || []).forEach(function (p) { if (home && String(address || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').indexOf(p[0] + ' ' + p[1] + ' ') === 0) home = [p[2], p[3]]; });
+  /* a very large, many-armed lake is only ever seen whole here: the calm outline and depths made for that distance (far.py), or its shores merge into a black tangle */
+  var CALM = data.far && data.far.shore.length ? 1 : 0;
+  if (CALM) {
+    var ring = function (f) { var r = []; for (var i = 0; i < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
+    data = Object.assign({}, data, { shore: data.far.shore.map(ring), lines: data.far.lines.map(function (l) { return [l[0], ring(l[1])]; }), open: [], bld: [] });
+  }
   /* surveys differ in line spacing, so a pattern belongs to a line's place (shallowest first), never to a depth */
   /* never a solid one: only the shoreline is solid */
   var STYLE = [['11 4', 1.1], ['5 3', 1.2], ['2 2.5', 1.4], ['0.1 4.5', 2.2], ['9 3 1.5 3', 1.3]];
@@ -44,6 +52,11 @@ function isgDepthMap(host, data, home, address, room) {
     return far > .35 * Math.max(x1 - x0, y1 - y0) ? [] : out;
   }
 
+  /* the shades of the lake pages (lake-map.js): deepest water #0C0F24, lighter with every step toward the shore. i: how many depth lines lie shallower */
+  function shade(i) {
+    var k = .6 * (1 - i / DEPTHS.length);
+    return '#' + [[12, 143], [15, 166], [36, 232]].map(function (c) { return ('0' + Math.round(c[0] + (c[1] - c[0]) * k).toString(16)).slice(-2); }).join('');
+  }
   function style(d) {
     var st = STYLE[DEPTHS.indexOf(d) % STYLE.length];
     return { 'stroke-width': st[1], 'stroke-dasharray': st[0], 'stroke-linecap': st[0] === '0.1 4.5' ? 'round' : 'butt' };
@@ -137,6 +150,7 @@ function isgDepthMap(host, data, home, address, room) {
   function pin(g, x, y) {
     var d = 'M0 0L-10.1 -18.8A11.5 11.5 0 1 1 10.1 -18.8Z', at = 'translate(' + x + ' ' + (y - 1) + ')';
     /* solid brand blue, no outline: only black and white things are outlined */
+    if (CALM) el('path', { d: d, transform: at, fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);   /* white behind it, or it is lost on shaded water */
     el('path', { d: d, transform: at, fill: '#283362' }, g);
     el('circle', { cx: x, cy: y - 25.3, r: 5, fill: '#fff' }, g);
   }
@@ -180,7 +194,10 @@ function isgDepthMap(host, data, home, address, room) {
   }
   [1, 2, 3].forEach(function (k) { if (TROUT.some(function (t) { return t[0] === k; })) key(troutKey(k), function (g) { el('path', { d: 'M0 10H26', fill: 'none', stroke: TONE[k], 'stroke-width': 6 }, g); }, 20); });
   if (!who.firstChild) who.remove();
-  DEPTHS.forEach(function (d) {
+  if (CALM) [0].concat(DEPTHS).forEach(function (d, i, a) {
+    key(a[i + 1] ? d + ' to ' + a[i + 1] + ' ft' : d + ' ft or more', function (g) { el('rect', { x: 1, y: 0, width: 24, height: 14, fill: shade(i) }, g); });
+  });
+  else DEPTHS.forEach(function (d) {
     key(d + ' ft', function (g) { el('path', Object.assign({ d: 'M1 7H25', stroke: '#000' }, style(d)), g); });
   });
   /* the deepest point is a row in the lake facts; a lake without facts yet has it under its depth lines */
@@ -912,14 +929,18 @@ function isgDepthMap(host, data, home, address, room) {
     /* a lake drawn very narrow gets a finer shore, so its two banks never merge */
     var per = 0, sum = 0;
     water.forEach(function (r) { sum += area(r); dense(r, 1e9).forEach(function (p, i, q) { var n = q[(i + 1) % q.length]; per += Math.hypot(n[0] - p[0], n[1] - p[1]); }); });
-    var pen = 2 * sum / per * s < 16 ? 1.5 : 2.2;
-    if (!solid) el('path', { d: water.map(function (r) {
+    var pen = CALM ? 1.4 : 2 * sum / per * s < 16 ? 1.5 : 2.2;
+    /* depth lines five to a hair's width cannot be read at this distance: the water is shaded by depth, as on its lake page */
+    if (CALM) [data.shore].concat(DEPTHS.map(function (d) { return data.lines.filter(function (l) { return l[0] === d; }).map(function (l) { return l[1]; }); })).forEach(function (rings, i) {
+      el('path', { d: rings.map(function (r) { return path(r); }).join(''), fill: shade(i), 'fill-rule': 'evenodd' }, svg);
+    });
+    else if (!solid) el('path', { d: water.map(function (r) {
       var i = data.shore.indexOf(r);
       return banks(r, (data.open || []).filter(function (o) { return o[0] === i; }).map(function (o) { return o[1]; }), X, Y);
     }).join(''), fill: 'none', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
     /* an island is white like the land around the lake, with the same bold shore, so it never reads as a depth line */
     var isl = islands.filter(function (r) { return Math.sqrt(area(r)) * s > 3; });
-    if (isl.length && !solid) el('path', { d: isl.map(path).join(''), fill: data.city ? 'none' : '#fff', stroke: data.river ? 'none' : '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
+    if (isl.length && !solid && !CALM) el('path', { d: isl.map(path).join(''), fill: data.city ? 'none' : '#fff', stroke: data.river ? 'none' : '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
 
     /* on a river an island can run off the map, so its shore is left open there like the banks */
     if (isl.length && data.river && !solid) el('path', { d: isl.map(function (r) { var i = data.shore.indexOf(r); return banks(r, (data.open || []).filter(function (o) { return o[0] === i; }).map(function (o) { return o[1]; }), X, Y); }).join(''), fill: 'none', stroke: '#000', 'stroke-width': pen, 'stroke-linejoin': 'round' }, svg);
@@ -932,7 +953,7 @@ function isgDepthMap(host, data, home, address, room) {
       for (var i = 0; i < list.length; i++) { var d = Math.hypot(list[i][0] - x, list[i][1] - y); if (d < m) m = d; }
       return m;
     }
-    data.lines.forEach(function (line, k) {
+    if (!CALM) data.lines.forEach(function (line, k) {
       /* a speck too small to read is left out, unless it is that depth's only line */
       if (len(k) < 48 && data.lines.some(function (o, i) { return o[0] === line[0] && len(i) >= 48; })) return;
       var p = el('path', Object.assign({ d: path(line[1], !!line[2]), fill: 'none', stroke: '#000', 'stroke-linejoin': 'round' }, style(line[0])), svg);
