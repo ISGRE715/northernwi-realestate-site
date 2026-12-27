@@ -205,7 +205,7 @@
   /* narrow screens: the records tag takes its own line under the status when the line is too short for it */
   function fit(h) {
     var w = h.querySelector('.isg-dup-tags'), t = w.lastElementChild; if (!state.rec || !t) return;
-    h.classList.remove('isg-dup-low'); h.style.setProperty('--isg-dup-w', Math.round(t.offsetLeft + (IDX ? w.offsetLeft : 0)) + 'px');
+    h.classList.remove('isg-dup-low'); h.style.setProperty('--isg-dup-w', Math.round(t.getBoundingClientRect().left - h.getBoundingClientRect().left - 10) + 'px');
     if (t.getBoundingClientRect().right > document.documentElement.clientWidth - 12) h.classList.add('isg-dup-low');
   }
   function draw() {
