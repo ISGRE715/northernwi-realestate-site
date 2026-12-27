@@ -41,11 +41,17 @@
     for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var a = ring[i], b = ring[j]; if ((+a.lat > y) !== (+b.lat > y) && x < (b.lng - a.lng) * (y - a.lat) / (b.lat - a.lat) + +a.lng) c = !c; }
     return c;
   }
+  /* a drawn shape goes to the server and comes back as a short name; the shape itself is kept here (and for a reload) */
+  var RING = {}; function ring(k) { if (typeof k !== 'string') return k; if (!RING[k]) try { RING[k] = JSON.parse(sessionStorage.getItem('isgRing' + k)); } catch (e) { } return RING[k]; }
+  function keep(k, l) { if (!k || !l || !l.length) return; RING[k] = l; try { sessionStorage.setItem('isgRing' + k, JSON.stringify(l)); } catch (e) { } }
+  function radius(v) { try { v = typeof v === 'string' ? JSON.parse(v) : v; return v && v.originPoint && +v.radius ? v : null; } catch (e) { return null; } }
+  function miles(a, s) { var q = Math.PI / 180, x = Math.pow(Math.sin((s.latitude - a.lat) * q / 2), 2) + Math.cos(a.lat * q) * Math.cos(s.latitude * q) * Math.pow(Math.sin((s.longitude - a.lng) * q / 2), 2); return 7917.6 * Math.asin(Math.sqrt(x)); }
   var PLACE = {
     state: function (v, s) { return has(v, s.state); }, zipCode: function (v, s) { return has(v, s.zipCode); }, city: function (v, s) { return has(v, s.city + ', ' + s.state); },
     county: function (v, s) { var c = String(s.county).replace(/ County$/i, ''); return has(v, c + ', ' + s.state) || has(v, c + ' County, ' + s.state); },
     streetAddress: function (v, s) { return [].concat(v).some(function (t) { return String(t).toLowerCase().indexOf(String(s.streetAddress).toLowerCase()) >= 0; }); },
-    mapPath: function (v, s) { return inside(v, s); }
+    mapPath: function (v, s) { return inside(ring(v), s); },
+    mapRadius: function (v, s) { return [].concat(v).some(function (t) { t = radius(t); return miles(t.originPoint, s) <= t.radius * (/^k/i.test(t.unit) ? .621371 : 1); }); }
   };
   var TEST = {
     price: function (v, s) { return range(v, +s.price); }, beds: function (v, s) { return range(v, s.bedrooms); }, baths: function (v, s) { return range(v, s.bathrooms); },
@@ -60,7 +66,7 @@
     each(c, function (k, v) {
       if (empty(v)) return;
       if (k === 'location') {
-        var any = false, some = false; each(v, function (p, t) { if (empty(t) || p === 'state') return; some = true; if (!PLACE[p] || (p === 'mapPath' && typeof t[0] !== 'object')) sure = false; else if (PLACE[p](t, s)) any = true; });
+        var any = false, some = false; each(v, function (p, t) { if (empty(t) || p === 'state') return; some = true; if (!PLACE[p] || (p === 'mapPath' && !(ring(t) && typeof ring(t)[0] === 'object')) || (p === 'mapRadius' && ![].concat(t).every(radius))) sure = false; else if (PLACE[p](t, s)) any = true; });
         if (some ? !any : v.state && !PLACE.state(v.state, s)) yes = false;
       } else if (!TEST[k]) sure = false; else if (!TEST[k](v, s)) yes = false;
     });
@@ -147,6 +153,7 @@
     var x = this, o = x.__tq; if (!o) return xs.apply(x, arguments);
     /* a GET's body is never sent, and the search app does pass one */
     if (!x.__tg && b && (typeof b === 'string' || b instanceof URLSearchParams)) o = Object.assign({}, o, read(b));
+    if (o.path === '/search/mapPath' && typeof b === 'string') x.addEventListener('load', function () { try { var d = JSON.parse(x.responseText).data; keep(d.regionId, JSON.parse(b).mapPointList); } catch (e) { } });
     if (!wants(o)) return xs.apply(x, arguments);
     if (x.__tg) x.setRequestHeader('Content-Type', FORM);
     plan(o).then(function (t) { if (x.__tx) return; x.__tf = t.fix; xs.call(x, form(t.p)); });
