@@ -35,7 +35,10 @@
     'html.lsp-on body .site-map>:is(.lsp-type,.lsp-price).is-open{z-index:12!important}:is(.lsp-type,.lsp-price) *{box-sizing:border-box}',
     'html.lsp-on body .site-map .lsp-type__btn{background:none!important;color:#191919!important;cursor:pointer;gap:8px;padding:0 6px!important;margin:0!important;border-radius:0!important}.lsp-type__btn b{font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lsp-type__btn i{flex:none;width:8px;height:8px;margin-top:-4px;border:solid #191919;border-width:0 1px 1px 0;transform:rotate(45deg)}.is-open>.lsp-type__btn i{margin-top:4px;transform:rotate(225deg)}',
     '.lsp-type__menu{display:none;position:absolute;left:-1px;top:43px;width:calc(var(--lsp-w)*2 + 8px);max-width:calc(100vw - 2*var(--lsp-x));max-height:calc(var(--lsp-h) - 64px);overflow-y:auto;padding:8px 0;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}html.lsp-crumb .lsp-type__menu{max-width:260px}.is-open>.lsp-type__menu{display:block}',
-    '.lsp-price .lsp-type__menu{left:auto;right:-1px;padding:16px;overflow:visible}html.lsp-crumb .lsp-price .lsp-type__menu{width:260px}.is-open>.lsp-price__menu{display:flex!important;gap:12px}.lsp-price__menu label{flex:1 1 0;min-width:0;margin:0;color:#191919;font:400 13px/1 Roboto,sans-serif}html body .lsp-price__menu select{display:block;width:100%;height:42px;margin:8px 0 0;padding:0 8px;border:0!important;border-radius:0;background:#eee;box-shadow:none;color:#191919;font:400 16px/1 Roboto,sans-serif}',
+    '.lsp-price .lsp-type__menu{left:auto;right:-1px;padding:16px;overflow:visible}html.lsp-crumb .lsp-price .lsp-type__menu{width:260px}.is-open>.lsp-price__menu{display:flex!important;gap:12px}.lsp-price__menu label{flex:1 1 0;min-width:0;margin:0;color:#191919;font:400 13px/1 Roboto,sans-serif}html body .lsp-price__menu select{-webkit-appearance:none!important;appearance:none!important;display:block;width:100%;height:42px!important;margin:8px 0 0!important;padding:0 26px 0 10px!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;text-overflow:ellipsis;background:#eee url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 7%27%3E%3Cpath fill=%27none%27 stroke=%27%23191919%27 d=%27M.7.7 6 6 11.3.7%27/%3E%3C/svg%3E") right 10px center/12px 7px no-repeat!important;color:#191919!important;-webkit-text-fill-color:#191919;opacity:1;font:400 16px/42px Roboto,sans-serif!important;letter-spacing:0!important}',
+    /* Safari draws its own look on any button or list left to it (Alex 2026-12-26, iPhone 18 Pro Max), so none is left to it; a tap leaves no grey flash, blue ring or underline */
+    'html body :is(.lsp-type__btn,.lsp-type__menu button){-webkit-appearance:none!important;appearance:none!important;outline:0!important;text-decoration:none!important}html body :is(.lsp-type__btn,.lsp-type__menu button):focus-visible,html body .lsp-price__menu select:focus-visible{outline:2px solid #0c0f24!important;outline-offset:-2px!important}',
+    'html:is(.lsp-on,.lsp-grid) body .lofty-listing-page :is(.isg-stsw,.isg-stsw-map,.lofty-mobile-filter,.lofty-sort-filter,.lofty-map-mobile-btn,.map-tool,.map-tool *,.lsp-type *,.lsp-price *){-webkit-tap-highlight-color:transparent;touch-action:manipulation}html.lsp-on body .isg-stsw-row .isg-stsw-map,html.lsp-on body .isg-stsw-row .isg-stsw-map:hover{color:#191919!important;background:#fff!important;text-decoration:none!important;white-space:nowrap!important}',
     'html body .lsp-type__menu button{display:flex!important;align-items:center;gap:12px;width:100%!important;height:42px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#191919!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important;text-transform:none!important;text-align:left!important}',
     '.lsp-type__menu i{flex:none;position:relative;width:18px;height:18px;background:#eee}.lsp-type__menu [aria-checked=true] i{background:#0c0f24}.lsp-type__menu [aria-checked=true] i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}',
     /* a home's card is never cut short by its own scroll box */
@@ -57,6 +60,8 @@
     'html.lsp-on body .site-map .draw .select-item{left:auto!important;right:48px!important;top:0!important;bottom:auto!important;width:120px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.2)!important}',
     'html.lsp-on body .site-map .draw .select-item p{margin:0!important;padding:0 16px!important;color:#191919!important;font:400 14px/42px Roboto,sans-serif!important;letter-spacing:.3px!important;text-align:left!important}',
     /* the bar along the foot of the map */
+    /* typing beside a chosen place keeps both on one line; the plugin's 220 px box pushed the place out of the search box */
+    'html body .lofty-listing-page .location-suggestion .lofty-input-tags{flex-wrap:nowrap!important;min-width:0}html body .lofty-listing-page .location-suggestion .lofty-input-tags input{min-width:40px!important}',
     'html.lsp-on body .site-map .lofty-search.map-tool{left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:52px!important;margin:0!important;padding:0!important;border:0!important;border-top:1px solid #0c0f24!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;display:flex!important;align-items:stretch!important}',
     'html.lsp-on body .site-map .lofty-search .search-text,html.lsp-on body .site-map .lofty-search .change-grid{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:0!important;height:51px!important;color:#0c0f24!important;font:500 14px/1 Roboto,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase}',
     'html.lsp-on body .site-map .lofty-search .change-grid span{font:inherit!important;letter-spacing:inherit!important}',
@@ -67,6 +72,8 @@
     'html.lsp-grid body .lofty-listing-top{display:flex!important;flex-flow:row wrap!important;gap:12px 8px!important;margin:12px 0 4px!important;padding:0!important}',
     'html.lsp-grid body .lofty-listing-top>.lofty-page-title{flex:1 0 100%!important;margin:0!important}',
     'html.lsp-grid body .lofty-listing-top>.lofty-sort-filter,html.lsp-grid body .lofty-listing-top>.isg-stsw{flex:1 1 0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:40px!important;margin:0!important;padding:0 4px!important;border:1px solid #ddd!important;background:#fff!important;font:400 14px/1 Roboto,sans-serif!important;letter-spacing:.3px!important}',
+    /* the words inside Sort carry the plugin's own outline: one box, not a box in a box */
+    'html.lsp-grid body .lofty-listing-top>.lofty-sort-filter :is(.trigger,.lofty-map-filter){display:flex!important;align-items:center;justify-content:center;width:100%!important;height:38px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;white-space:nowrap;font:inherit!important;letter-spacing:inherit!important}html.lsp-grid body .lofty-listing-top>.isg-stsw .lofty-filter-name{margin:0!important}',
     'html.lsp-grid body .lofty-listing-top>.lofty-map-mobile-btn{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;box-sizing:border-box!important;width:100%!important;height:52px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0c0f24!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px}',
     'html.lsp-grid body .lofty-map-mobile-btn *{color:#fff!important;margin:0!important;font-weight:500!important;letter-spacing:.08em!important;text-transform:uppercase}',
     /* the closed side menu casts no shadow over the page edge */
@@ -89,6 +96,9 @@
   ].join('') + '}';
   D.head.appendChild(css);
 
+  /* the height left when Safari's address bar is showing, so the bar at the map's foot never slides under it */
+  function screenH() { var e = D.createElement('div'); e.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden'; D.body.appendChild(e); var h = e.offsetHeight; e.remove(); return h > 200 ? Math.min(h, innerHeight) : innerHeight; }
+
   /* ---- layout ---- */
   function lay() {
     if (!small.matches) { R.classList.remove('lsp-on', 'lsp-grid', 'lsp-crumb', 'lsp-sold'); return; }
@@ -103,8 +113,10 @@
     R.classList.toggle('lsp-sold', /[?&]status=sold/.test(location.search)); R.classList.toggle('lsp-on', on); R.classList.toggle('lsp-grid', !seen && !!D.querySelector('.lofty-map-mobile-btn')); R.classList.toggle('lsp-crumb', crumb);
     /* the status switch builds its row only while the plugin's own top bar is hidden, so grid must be off before it looks; it looks on every change to the page, so give it one (live 2026-12-26: the row never came) */
     if (seen && !on && (lay.n = (lay.n || 0) + 1) < 40) setTimeout(function () { var c = D.createComment(''); D.body.appendChild(c); c.remove(); }, 50);
-    if (on && (lay.w !== innerWidth + '|' + crumb || !map.style.height)) {
-      var top = map.getBoundingClientRect().top + scrollY, h = Math.max(360, Math.round(innerHeight - top));
+    /* while the page is still coming in, a header that lands late moves the map down, so it is measured again (never after a scroll) */
+    var top = on ? Math.round(map.getBoundingClientRect().top + scrollY) : 0, late = on && lay.top !== top && !scrollY && performance.now() < 15000;
+    if (on && (lay.w !== innerWidth + '|' + crumb || !map.style.height || late)) {
+      var h = Math.max(360, Math.round(screenH() - top)); lay.top = top;
       lay.w = innerWidth + '|' + crumb; R.style.setProperty('--lsp-h', h + 'px');
       [box, map, map.querySelector('.map-box')].forEach(function (e) { if (e) ['height', 'max-height', 'min-height'].forEach(function (k) { e.style.setProperty(k, h + 'px', 'important'); }); });
     }
