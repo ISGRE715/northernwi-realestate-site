@@ -25,6 +25,12 @@ swap('i=e&&e.properties.k;if(i&&o[i]&&R(i)){V.place','i=e&&e.properties.k;if(!BF
 swap('Dt=1;le()})}else le()','Dt=1;le();BF.made()})}else le()')
 swap('function de(t){V.map=t',fs+'\nfunction de(t){V.map=t')
 swap('/home-valuation/','/evaluation/',1)  # the seller box's link went to a page that doesn't exist
+# the map library was asked for once per early redraw; a second copy arriving broke the first one's map (no fit, no full screen), seen on /our-sales/ first loads
+swap('function Ut(t){if(window.mapboxgl)return t();','function Ut(t){if(window.mapboxgl&&!Ut.q)return t();if(Ut.q){Ut.q.push(t);return}Ut.q=[t];')
+swap('e.onload=t;document.head.appendChild(e)}var Dt=0','e.onload=function(){var q=Ut.q;Ut.q=0;q.forEach(function(f){f()})};document.head.appendChild(e)}var Dt=0')
+swap('container:K(".isgb-mapbox")','container:BF.box(K(".isgb-mapbox"))')
+# a map whose last picture tile failed never said it had loaded, so it stayed empty: one more redraw lets it
+swap('Ht.on("load",function(){Ht.addSource("isgb-z"','Ht.on("error",function(){if(!Dt)setTimeout(function(){Ht.triggerRepaint()},300)});Ht.on("load",function(){Ht.addSource("isgb-z"')
 tmp='/tmp/isg-buyers-full.js';open(tmp,'w',encoding='utf-8').write(s)
 out=subprocess.run(['npx','--yes','terser',tmp,'--compress','--mangle','reserved=[]'],capture_output=True,text=True,check=True).stdout.strip()
 h=5381

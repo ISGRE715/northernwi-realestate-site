@@ -25,8 +25,10 @@ me.sort=function(){if(!touch()||!Ht){return}var lit=re().concat(V.place),got=[];
     .sort(function(x,y){return y.n-x.n}).forEach(function(x){var hit=got.some(function(g){return Math.abs(g.p.x-x.p.x)<(g.w+x.w)/2-1&&Math.abs(g.p.y-x.p.y)<29});x.q.classList.toggle('is-under',hit);if(!hit){got.push(x)}})};
 var sT=0;function sortSoon(){if(!sT){sT=setTimeout(function(){sT=0;me.sort()},90)}}
 
+/* the box, before the map is in it: the shared prompt asks this as soon as it sees a map, which can be before the map has loaded */
+me.box=function(m){Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return rule()?1:0}});return m};
 /* the map has just been made */
-me.made=function(){var m=map();Object.defineProperty(m,'__isgtapfs',{configurable:true,get:function(){return rule()?1:0}});
+me.made=function(){var m=map();
   if(touch()){Ht.dragRotate.disable();Ht.touchZoomRotate.disableRotation();Ht.touchPitch.disable()}
   Ht.on('zoom',sortSoon);Ht.on('moveend',me.sort);Ht.on('move',moved);Ht.on('click',function(ev){if(me.on){tap(ev)}});
   rest(m);plain();bring();
