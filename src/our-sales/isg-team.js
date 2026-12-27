@@ -107,22 +107,23 @@
   }
 
   /* ---- one request in: what to send in its place, and what to make of the answer ---- */
+  var WIDE = '47.5,-93.5,42,-86';
   function plan(p) {
     var c = {}; try { c = JSON.parse(p.condition || '{}') || {}; } catch (e) { }
     if (SOLD) p = Object.assign({}, p, { listingType: 'sold-listing' }); /* whichever block sees the request first */
     if (!SOLD) return listed().catch(function () { return []; }).then(function (ids) {
-      return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }), fix: function (j) { return j; } };
+      return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }, p.rect ? { rect: WIDE } : {}), fix: function (j) { return j; } };
     });
     return ours(c).catch(function () { return []; }).then(function (l) { return p.mapSearch === 'true' ? l : ranked(l, p.listingSort); }).then(function (l) {
-      var map = p.mapSearch === 'true', r, size = +p.pageSize || 12, page = +p.currPage || +p.page || 1, some;
+      var map = p.mapSearch === 'true', size = +p.pageSize || 12, page = +p.currPage || +p.page || 1, some;
       if (map) {
-        r = String(p.rect || '').split(',').map(Number);
-        some = l.filter(function (s) { return +s.latitude && +s.longitude && (r.length < 4 || (+s.latitude <= Math.max(r[0], r[2]) && +s.latitude >= Math.min(r[0], r[2]) && +s.longitude >= Math.min(r[1], r[3]) && +s.longitude <= Math.max(r[1], r[3]))); });
+        /* every one of them, not only the ones in view: the map asks before it moves to a drawn shape, and never again after a drag */
+        some = l.filter(function (s) { return +s.latitude && +s.longitude; });
       } else some = l.slice((page - 1) * size, page * size);
       /* the map draws from our file; one home is asked for, so its answer keeps the feed's own shape */
       var ids = (map ? some.slice(0, 1) : some).map(function (s) { return s.mlsListingId; });
       return {
-        p: Object.assign({}, p, { condition: JSON.stringify({ mlsListingId: ids.length ? ids : ['0'] }), listingSort: 'RELEVANCE' }, map ? {} : { page: '1', currPage: '1' }),
+        p: Object.assign({}, p, { condition: JSON.stringify({ mlsListingId: ids.length ? ids : ['0'] }), listingSort: 'RELEVANCE' }, map ? (p.rect ? { rect: WIDE } : {}) : { page: '1', currPage: '1' }),
         fix: function (j) {
           var d = j && j.data; if (!d) return j;
           if (map) { d.house = some; d.aggregation = []; d.counts = d.currentCount = some.length; return j; }
