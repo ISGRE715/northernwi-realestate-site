@@ -55,16 +55,17 @@
       if (nearest(at, R.m) > 3000) return '';
       var ring = []; for (var i = 0; i < R.r.length; i += 2) ring.push({ lat: R.r[i] / 1e5, lng: R.r[i + 1] / 1e5 });
       ring.push(ring[0]);
-      var c = { location: { mapPath: ring }, 'waterFrontY/N': ['Yes'] }, me = core(name);
+      var c = { location: { mapPath: ring }, 'waterFrontY/N': ['Yes'] }, me = core(name), mq = plain(name).match(/ (north|south|east|west|middle|little|big|upper|lower)( fork| branch)? /), mine = mq ? new RegExp(mq[0].trim() + ' (of )?(the )?' + me) : /^$/;
       return all(c).then(function (L) {
         var keep = 0, drop = [];
         L.forEach(function (x) {
           var p = [+x.latitude, +x.longitude], d = nearest(p, R.m), words = plain(x.detailsDescribe), front = x.waterfrontDescription || '';
-          var other = R.o.filter(function (o) { return away(p, o[1]) < d; }), ok = d <= 800 && /river|stream|creek/i.test(front);
-          if (ok && d > 150) {
-            var said = me && words.indexOf(' ' + me + ' ') >= 0;
-            ok = said || !other.length && !R.o.some(function (o) { var k = core(o[0]); return k && k !== me && words.indexOf(' ' + k + ' river ') >= 0; });
-          }
+          var ok = /river|stream|creek/i.test(front), said = me && words.indexOf(' ' + me + ' ') >= 0;
+          /* the remarks name one of its forks that is a river of its own (South Fork of the Flambeau) */
+          var fork = R.s.some(function (n) { var q = plain(n).match(/ (north|south|east|west|middle|little|big|upper|lower)( fork| branch)? /); return q && new RegExp(q[0].trim() + ' (of )?(the )?' + me).test(words); }) && !mine.test(words);
+          var closer = R.o.some(function (o) { return away(p, o[1]) < d; });
+          var rival = R.o.some(function (o) { var k = core(o[0]); return k && k !== me && words.indexOf(' ' + k + ' river ') >= 0; });
+          if (ok) ok = plain(x.waterBody || x.bodyOfWater) === plain(name) || d <= 150 && !fork || d <= 800 && !fork && (said || !closer && !rival) || d <= 1800 && said && !fork && !closer;
           if (ok) keep++; else if (x.mlsListingId) drop.push(String(x.mlsListingId));
         });
         if (!keep) return '';
