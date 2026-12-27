@@ -17,7 +17,9 @@
   /* ---- what is ours ---- */
   var file = null, active = null, near = {};
   function load() {
-    if (!file) file = nf(FILE).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return nf(FILE + '?r=1').then(function (r) { return r.json(); }); });
+    if (!file) file = nf(FILE).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return nf(FILE + '?r=1').then(function (r) { return r.json(); }); }).then(function (f) {
+      f.sales.forEach(function (s) { s.mlsOrg = s.mlsOrg || { id: s.mlsOrgId }; }); return f; /* the search app draws no map dots at all when one home lacks this */
+    });
     return file;
   }
   function post(p) { var q = new URLSearchParams(); each(p, function (k, v) { q.set(k, v); }); return nf('/wp-admin/admin-ajax.php?action=lofty_idx_api', { method: 'POST', headers: { 'Content-Type': FORM }, body: q.toString(), credentials: 'same-origin' }).then(function (r) { return r.json(); }); }
@@ -101,7 +103,7 @@
         some = l.filter(function (s) { return +s.latitude && +s.longitude && (r.length < 4 || (+s.latitude <= Math.max(r[0], r[2]) && +s.latitude >= Math.min(r[0], r[2]) && +s.longitude >= Math.min(r[1], r[3]) && +s.longitude <= Math.max(r[1], r[3]))); });
       } else some = order(l, p.listingSort).slice((page - 1) * size, page * size);
       /* the map draws from our file; one home is asked for, so its answer keeps the feed's own shape */
-      var ids = (map ? l.slice(0, 1) : some).map(function (s) { return s.mlsListingId; });
+      var ids = (map ? some.slice(0, 1) : some).map(function (s) { return s.mlsListingId; });
       return {
         p: Object.assign({}, p, { condition: JSON.stringify({ mlsListingId: ids.length ? ids : ['0'] }), listingSort: 'RELEVANCE' }, map ? {} : { page: '1', currPage: '1' }),
         fix: function (j) {
