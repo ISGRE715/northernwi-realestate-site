@@ -24,6 +24,7 @@ swap('i.addEventListener("click",function(e){e.stopPropagation();V.place=t.k;','
 swap('i=e&&e.properties.k;if(i&&o[i]&&R(i)){V.place','i=e&&e.properties.k;if(!BF.on&&i&&o[i]&&R(i)){V.place')
 swap('Dt=1;le()})}else le()','Dt=1;le();BF.made()})}else le()')
 swap('function de(t){V.map=t',fs+'\nfunction de(t){V.map=t')
+swap('/home-valuation/','/evaluation/',1)  # the seller box's link went to a page that doesn't exist
 tmp='/tmp/isg-buyers-full.js';open(tmp,'w',encoding='utf-8').write(s)
 out=subprocess.run(['npx','--yes','terser',tmp,'--compress','--mangle','reserved=[]'],capture_output=True,text=True,check=True).stdout.strip()
 h=5381
