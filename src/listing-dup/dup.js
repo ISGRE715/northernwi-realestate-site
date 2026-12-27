@@ -99,8 +99,8 @@
   /* ---- showing ---- */
   /* A mouse opens the box by resting on the i, and it closes when the mouse leaves. A click or tap keeps it open until the next one. */
   var held = false, later = 0;
-  function info(par) {
-    var b = mk('button', 'isg-dup-i', par); b.type = 'button'; b.setAttribute('aria-label', 'About duplicate listings'); b.setAttribute('aria-expanded', 'false');
+  function info(par, rec) {
+    var b = mk('button', 'isg-dup-i', par); b.type = 'button'; if (rec) b.setAttribute('data-rec', '1'); b.setAttribute('aria-label', rec ? 'About public records' : 'About duplicate listings'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 7v5" stroke="#fff" stroke-width="2"/><circle cx="8" cy="4.4" r="1.2" fill="#fff"/></svg>';
     b.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
@@ -116,10 +116,16 @@
   function pop(b) {
     if (b.getAttribute('aria-expanded') === 'true') return; shut();
     b.setAttribute('aria-expanded', 'true');
-    var p = mk('div', 'isg-dup-pop', document.body); p.addEventListener('pointerenter', function () { clearTimeout(later); }); p.addEventListener('pointerleave', leave); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'About duplicate listings');
+    var p = mk('div', 'isg-dup-pop', document.body); p.addEventListener('pointerenter', function () { clearTimeout(later); }); p.addEventListener('pointerleave', leave); p.setAttribute('role', 'dialog'); var rec = b.hasAttribute('data-rec'); p.setAttribute('aria-label', b.getAttribute('aria-label'));
+    if (rec) {
+      mk('strong', '', p, 'We check listings against public records');
+      mk('p', '', p, 'Listing details are entered in the MLS by the listing brokerage, and mistakes happen. We do not change them.');
+      mk('p', '', p, 'When county records say something different, Inter-State Group shows you both. Public records can be out of date too. If a detail here matters to you, ask us and we will look into it.');
+    } else {
     mk('strong', '', p, 'We check for duplicate listings');
     mk('p', '', p, 'The same property is sometimes entered in the MLS more than once, and the entries do not always agree. MLS data can also be incomplete.');
     mk('p', '', p, 'Inter-State Group finds likely duplicates, compares them detail by detail and shows you every difference, so you have the most complete information available. If a detail here matters to you, ask us and we will look into it.');
+    }
     var r = b.getBoundingClientRect(), w = Math.min(340, document.documentElement.clientWidth - 32), x = Math.max(16, Math.min(r.left - 24, document.documentElement.clientWidth - w - 16));
     p.style.width = w + 'px'; p.style.left = x + window.scrollX + 'px'; p.style.top = r.bottom + window.scrollY + 10 + 'px';
   }
@@ -127,14 +133,19 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
 
   function count(n) { return n ? n + (n === 1 ? ' detail differs' : ' details differ') : 'No details differ'; }
+  function jump(a, id) { a.href = '#' + id; a.addEventListener('click', function (e) { e.preventDefault(); var p = document.getElementById(id); if (p) window.scrollTo({ top: p.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' }); }); }
   function tag(host) {
-    var n = state.cmp[0].n, t = mk('span', 'isg-dup-tag'), a = mk('a', '', t, 'May be a duplicate'); if (state.cmp.length === 1) mk('span', '', a, ' · ' + (n ? n + (n === 1 ? ' difference' : ' differences') : 'no differences')); a.href = '#isg-dup';
-    a.addEventListener('click', function (e) { e.preventDefault(); var p = document.querySelector('.isg-dup'); if (p) window.scrollTo({ top: p.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' }); });
+    var w = mk('span', 'isg-dup-tags', host);
+    if (state.others.length) dupTag(w);
+    if (state.rec) { var t = mk('span', 'isg-dup-tag', w); jump(mk('a', '', t, 'May have incorrect information'), 'isg-rec'); info(t, 1); }
+  }
+  function dupTag(host) {
+    var n = state.cmp[0].n, t = mk('span', 'isg-dup-tag'), a = mk('a', '', t, 'May be a duplicate'); if (state.cmp.length === 1) mk('span', '', a, ' · ' + (n ? n + (n === 1 ? ' difference' : ' differences') : 'no differences')); jump(a, 'isg-dup');
     info(t); host.appendChild(t);
   }
   function panel(first) {
     var S = state, box = mk('div', 'isg-dup'); box.id = 'isg-dup';
-    var h = mk('div', 'isg-dup-h', box); mk('strong', '', h, 'This may be a duplicate listing'); info(h);
+    if (S.others.length) { var h = mk('div', 'isg-dup-h', box); mk('strong', '', h, 'This may be a duplicate listing'); info(h); }
     S.others.forEach(function (o, i) {
       var c = S.cmp[i], who = tidy(o.l.agentOrganizationName), p = mk('p', '', box);
       p.textContent = 'The same property appears to be listed as MLS ' + o.no + (who ? ', by ' + who : '') + '. ' + count(c.n) + ' between the two listings' + (c.n ? ', marked below with what the other one says.' : '.');
@@ -146,11 +157,31 @@
         b.addEventListener('click', function () { l.hidden = !l.hidden; S.open[i] = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); });
       }
     });
+    if (S.rec) records(box);
     if (IDX) { first.insertBefore(box, first.firstElementChild.nextSibling); return; }
     /* northernwi.realestate: above the first detail, at the full width of the details even when they sit in two columns */
     var at = first.querySelector(ROW.row);
     while (at.parentNode !== first && at.parentNode.offsetWidth < first.offsetWidth * 0.9) at = at.parentNode;
     at.parentNode.insertBefore(box, at);
+  }
+  /* the public records part: its own block with its own source, apart from anything the MLS says */
+  function theirs(o, d) {
+    if (d.id === 'zip') return String(o.l.zipCode || '').slice(0, 5);
+    var r = o.rows.filter(function (x) { return /^school district$/i.test(x.k); })[0]; return r ? r.v.replace(/ *[(].*| *#.*/g, '') : '';
+  }
+  function records(box) {
+    var S = state, R = S.rec, sec = mk('div', 'isg-rec', box), n = R.diffs.length; sec.id = 'isg-rec';
+    var h = mk('div', 'isg-dup-h', sec); mk('strong', '', h, 'This listing may have incorrect information'); info(h, 1);
+    mk('p', '', sec, n + (n === 1 ? ' detail differs' : ' details differ') + ' from public records.');
+    var also = S.others.filter(function (o) { return R.diffs.some(function (d) { return theirs(o, d); }); });
+    var t = mk('table', '', sec), hr = mk('tr', '', mk('thead', '', t)), tb = mk('tbody', '', t);
+    ['', 'This listing'].concat(also.map(function (o) { return S.others.length > 1 ? 'MLS ' + o.no : 'Other listing'; }), 'Public records').forEach(function (x) { mk('th', '', hr, x).scope = 'col'; });
+    R.diffs.forEach(function (d) {
+      var tr = mk('tr', '', tb); mk('th', '', tr, d.k).scope = 'row'; mk('td', '', tr, d.mine);
+      also.forEach(function (o) { mk('td', '', tr, theirs(o, d) || '–'); }); mk('b', '', mk('td', '', tr), d.rec);
+    });
+    var s = mk('p', 'isg-rec-s', sec, 'Public records: ' + R.src + '. Compared by Inter-State Group, not part of the MLS listing. ');
+    var a = mk('a', '', s, 'Report a mistake in this note'); a.href = 'mailto:ashland@northernwi.realestate?subject=' + encodeURIComponent('Public records note on MLS ' + S.no);
   }
   /* in a list, only the entries this listing does not have are bold */
   function said(r, v, par) {
@@ -165,16 +196,22 @@
     row.style.setProperty('--isg-dup-x', Math.round(v.getBoundingClientRect().left + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - row.getBoundingClientRect().left) + 'px');
     row.classList.add('isg-dup-row');
   }
+  /* the first column of the records table ends where the page's own values start, when there is room for that */
+  function lay(list) {
+    var t = document.querySelector('.isg-rec table'), v = list.length && list[0].el.querySelector(ROW.v); if (!t || !v) return;
+    var x = v.getBoundingClientRect().left + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - t.getBoundingClientRect().left;
+    t.style.setProperty('--isg-rec-x', (t.parentNode.offsetWidth > 480 && x > 90 && x < 260 ? Math.round(x) : 96) + 'px');
+  }
   function draw() {
     if (!state) return;
     if (!IDX) document.documentElement.classList.add('isg-dup-nw');
     if (!isgDupStyle.isConnected) document.head.appendChild(isgDupStyle); /* Inter-State clears styles it did not add while the page starts up */
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-key-detail');
-    if (first && first.firstElementChild && !document.querySelector('.isg-dup')) panel(first);
+    if (first && first.firstElementChild && !document.querySelector('.isg-dup')) { panel(first); lay(list); }
     [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
-      if (!h.querySelector('.isg-dup-tag')) tag(h);
+      if (!h.querySelector('.isg-dup-tags')) tag(h);
     });
-    if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); }
+    if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); lay(list); }
     list.forEach(function (r) {
       state.others.forEach(function (o, i) {
         var v = state.cmp[i].diff[r.k.toLowerCase()]; if (v == null || r.el.querySelector('.isg-dup-v[data-n="' + i + '"]')) return;
@@ -185,19 +222,32 @@
   }
 
   window.isgDup = { compare: compare, other: other }; /* for checking many pairs at once from the console */
+  /* one entry can carry a wrong zip code, so the search is by zip and also by county at this exact price */
+  function twins(me) {
+    var p = Number(me.price), c = tidy(me.county).replace(/ county$/i, ''); if (!me.zipCode || !p) return Promise.resolve([]);
+    return Promise.all([
+      search({ location: { zipCode: [String(me.zipCode).slice(0, 5)] }, price: Math.floor(p * 0.84) + ',' + Math.ceil(p * 1.19) }),
+      c ? search({ location: { county: [c + ', WI', c + ' County, WI'] }, price: p + ',' + p }).catch(function () { return []; }) : []
+    ]).then(function (r) {
+      var seen = {}, list = r[0].concat(r[1]).filter(function (l) { if (seen[l.id]) return false; seen[l.id] = 1; return true; });
+      return Promise.all(isgTwins(me, list).slice(0, 2).map(other)).then(function (o) { return o.filter(function (x) { return x.rows.length; }); });
+    });
+  }
   own().then(function (me) {
-    if (!me || !me.zipCode || !Number(me.price)) return;
-    var p = Number(me.price);
-    return search({ location: { zipCode: [String(me.zipCode).slice(0, 5)] }, price: Math.floor(p * 0.84) + ',' + Math.ceil(p * 1.19) }).then(function (list) {
-      var twins = isgTwins(me, list).slice(0, 2); if (!twins.length) return;
-      return Promise.all(twins.map(other)).then(function (o) {
-        o = o.filter(function (x) { return x.rows.length; }); if (!o.length) return;
-        (function ready() {
-          var mine = rows(document); if (!mine.length) { if (Date.now() - t0 < 30000) setTimeout(ready, 200); return; }
-          state = { others: o, open: {}, cmp: o.map(function (x) { return compare(mine, x, me); }) };
-          draw(); setInterval(draw, 1000); /* the site redraws parts of this page */
-        })();
-      });
+    if (!me) return;
+    var slow = new Promise(function (ok) { setTimeout(function () { ok(null); }, 8000); });
+    return Promise.all([twins(me).catch(function () { return []; }), Promise.race([isgRec(me), slow])]).then(function (got) {
+      var o = got[0], rec = got[1]; if (!o.length && !rec) return;
+      (function ready() {
+        var mine = rows(document); if (!mine.length) { if (Date.now() - t0 < 30000) setTimeout(ready, 200); return; }
+        state = { others: o, open: {}, rec: rec, no: tidy(me.mlsListingId), cmp: o.map(function (x) {
+          var d = compare(mine, x, me);
+          /* a district already in the records table is not marked a second time */
+          if (rec && d.diff['school district'] != null && rec.diffs.some(function (q) { return q.id === 'school'; })) { delete d.diff['school district']; d.n--; }
+          return d;
+        }) };
+        draw(); setInterval(draw, 1000); /* the site redraws parts of this page */
+      })();
     });
   }).catch(function () {});
 })();

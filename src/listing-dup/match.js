@@ -37,11 +37,13 @@ function isgFacts(l) {
 
 function isgSame(x, y) {
   var a = x.a ? x : isgFacts(x), b = y.a ? y : isgFacts(y), near = function (p, q, by) { return p && q ? Math.abs(p - q) <= by * Math.max(p, q) : null; };
-  if (!a.id || a.id === b.id || !a.price || !b.price || a.lease !== b.lease || a.zip !== b.zip) return false;
+  if (!a.id || a.id === b.id || !a.price || !b.price || a.lease !== b.lease) return false;
   var P = a.a, Q = b.a, price = a.price === b.price, lot = near(a.lot, b.lot, 0.05), one = a.mls === b.mls;
   if (!P.name || P.name !== Q.name || (P.type && Q.type && P.type !== Q.type)) return false;
   if (P.dir.length && Q.dir.length && !P.dir.some(function (d) { return Q.dir.indexOf(d) >= 0; })) return false;
   if ((P.unit && Q.unit && P.unit !== Q.unit) || (P.lot && Q.lot && P.lot !== Q.lot)) return false;
+  /* one of the two may carry a wrong zip code: then the house number, the exact price and the map point all have to agree */
+  if (a.zip !== b.zip && !(P.num && P.num === Q.num && price && lot !== false && a.lat && b.lat && Math.abs(a.lat - b.lat) < 0.02 && Math.abs(a.lng - b.lng) < 0.03)) return false;
   if (P.num && Q.num) {
     if (P.num !== Q.num || P.unit !== Q.unit && !price) return false;
     if (one) return price && lot !== false && a.kind !== b.kind; /* one MLS: only a second entry under another type */

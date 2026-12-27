@@ -3,7 +3,8 @@
 .isg-dup-tag a{color:#0c0f24;border:0;text-decoration:none}
 /* Inter-State: hangs off the status tag, so the header keeps its height on every layout */
 .detail-info-header .house-status{position:relative;overflow:visible}
-.house-status>.isg-dup-tag{position:absolute;left:100%;top:0;text-transform:none;letter-spacing:0}
+.isg-dup-tags{display:inline-flex;flex:none}
+.house-status>.isg-dup-tags{position:absolute;left:100%;top:0;text-transform:none;letter-spacing:0}
 @media (max-width:379px){.isg-dup-tag a span{display:none}}
 .isg-dup-tag a:hover{text-decoration:underline;text-underline-offset:3px}
 .isg-dup-i.isg-dup-i{box-sizing:border-box;display:block;flex:none;width:16px;height:16px;padding:0;margin:0;border:0;border-radius:50%;background:none;color:#666;line-height:0;cursor:pointer;position:relative}
@@ -43,3 +44,13 @@
 .isg-dup-nw .isg-dup{border-left-color:#ef9f27}
 .isg-dup-nw .isg-dup-row.isg-dup-row{box-shadow:inset 4px 0 0 #ef9f27}
 .isg-dup-nw .isg-dup-v b,.isg-dup-nw .isg-dup-price b{padding:1px 0;background:#ef9f27;box-shadow:-3px 0 0 #ef9f27,3px 0 0 #ef9f27;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.isg-dup>*+.isg-rec{margin-top:16px;padding-top:16px;border-top:1px solid #0c0f24}
+.isg-rec table{border-collapse:collapse;margin:10px 0;width:auto;background:none}
+.isg-rec th,.isg-rec td{padding:4px 28px 4px 0;border:0;background:none;text-align:left;vertical-align:top;font:400 14px/20px font-Roboto-400,Roboto,sans-serif;color:#111;text-transform:none;letter-spacing:0}
+.isg-rec tr>*:first-child{box-sizing:border-box;width:var(--isg-rec-x,96px);min-width:var(--isg-rec-x,96px);padding-right:10px}
+.isg-rec thead th{font-size:12px;color:#444}
+.isg-rec tr>*:last-child{padding-right:0}
+.isg-rec td b{font:700 14px/20px Roboto,font-Roboto-400,sans-serif;color:#0c0f24}
+.isg-dup .isg-rec-s{font-size:12px;line-height:18px;color:#444}
+.isg-rec-s a{color:#0c0f24;text-decoration:underline;text-underline-offset:3px}
+.isg-dup-nw .isg-rec td b{padding:1px 0;background:#ef9f27;box-shadow:-3px 0 0 #ef9f27,3px 0 0 #ef9f27}
