@@ -1,0 +1,21 @@
+<script id="isg-home-space-js">(function(){
+  /* Home page (Alex 2026-12-26, "Scrolling below the fold on the homepage on safari"). The main script's /wi/ code also
+     runs here and clears the space the first section holds for the search, office and map panel. When that comes after the
+     last layout pass (slow first visit, tab opened in the background), the reviews print on top of the panel.
+     This puts the space back before the next frame is drawn. It never writes when the space is there. Backslash-free. */
+  if(location.pathname!=='/')return;
+  var n=0,tries=0;
+  function keep(w){
+    if(w.style.paddingBottom!==''||w.classList.contains('is-faoff')||n>60)return;
+    var p=w.querySelector('.isg-hp');
+    if(!p||!p.offsetHeight||getComputedStyle(p).position!=='absolute')return;
+    var need=p.offsetTop+p.offsetHeight+48-w.offsetHeight;
+    if(need>0){n++;w.style.paddingBottom=Math.ceil(need)+'px';}
+  }
+  (function find(){
+    var w=document.querySelector('.isg-wi.is-home');
+    if(!w){if(++tries<900)setTimeout(find,100);return;}
+    new MutationObserver(function(){keep(w);}).observe(w,{attributes:true,attributeFilter:['style']});
+    keep(w);
+  })();
+})();</script>

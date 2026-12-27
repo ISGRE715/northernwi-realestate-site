@@ -1,0 +1,9 @@
+<style id="isg-safari-scroll-css">
+/* Scrolling in Safari (Alex 2026-12-26).
+   1. Home page: the shoreline map's hidden layers carry fades nobody sees there; Safari redrew all of them each time its toolbar slid.
+   2. Footer logos: the empty stand-in image is square, so the page shrank under the finger when the real logo came in. The stand-in now has the logo's shape. */
+body.home .isg-wi.is-home .isg-wi__svg>g:not(.isg-wi__lxs){-webkit-mask:none!important;mask:none!important}
+.sp-footer img.ll-image[src^="data:"][width="300"][height="60"]{aspect-ratio:300/60!important}
+.sp-footer img.ll-image[src^="data:"][width="140"][height="91"]{aspect-ratio:140/91!important}
+.sp-footer img.ll-image[src^="data:"][width="160"][height="48"]{aspect-ratio:160/48!important}
+</style>

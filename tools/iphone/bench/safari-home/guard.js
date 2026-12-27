@@ -1,0 +1,2 @@
+const fs=require('fs'),D='/home/claude/w/site/src/safari-scroll/';const hook=require('/home/claude/lab/hook_pb.js');
+module.exports=(h)=>{h=hook(h);if(process.env.NOFIX)return h;const i=h.indexOf('<style id="isg-steady-css"'),j=h.indexOf('<script id="isg-homephone-js"');if(i<0)throw new Error('anchor');if(j>0)h=h.slice(0,j)+fs.readFileSync(D+'isg-home-space-js.html','utf8')+h.slice(j);return h.slice(0,i)+fs.readFileSync(D+'isg-safari-scroll-css.html','utf8')+h.slice(i)};

@@ -1,0 +1,3 @@
+module.exports=async({js,wait})=>{const S="var w=document.querySelector('.isg-wi.is-home');return [Math.round(performance.now()),Math.round(scrollY),document.documentElement.scrollHeight,w&&w.style.getPropertyValue('padding-bottom')]";const r=[];
+await js("document.documentElement.style.scrollBehavior='auto'");r.push(await js(S));for(let y=0;y<6600;y+=600){await js('scrollTo(0,'+y+')');await wait(350);r.push(await js(S))}await wait(3000);r.push(await js(S));await js('scrollTo(0,0)');await wait(1200);r.push(await js(S));
+const t=await js('return __t');return {r:r.filter((x,i)=>i<2||i>r.length-3||x[3]!==r[i-1][3]),bad:t.filter(x=>x[2]===''||x[0]==='ERR'),n:t.length,last:t.slice(-2)}};
