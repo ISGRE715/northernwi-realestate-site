@@ -110,7 +110,7 @@
   /* the page arrives with other people's homes already in it: they and their count stay out of sight until ours are in */
   var H = D.documentElement, ready = null, hold = D.createElement('style');
   hold.textContent = '.isg-teamwait .lofty-page-title,.isg-teamwait .lofty-house-item{visibility:hidden!important}'; H.classList.add('isg-teamwait'); (D.head || H).appendChild(hold);
-  function got(l) { if (!ready) ready = { ids: l.map(function (h) { return String(h.id); }) }; }
+  function got(l) { ready = { ids: l.map(function (h) { return String(h.id); }) }; }
   function show() {
     if (!ready || !H.classList.contains('isg-teamwait')) return; var e = [].slice.call(D.querySelectorAll('.lofty-house-item'));
     if (e.length !== ready.ids.length || e.some(function (x) { return ready.ids.indexOf(x.getAttribute('house-id')) < 0; })) return; H.classList.remove('isg-teamwait');
