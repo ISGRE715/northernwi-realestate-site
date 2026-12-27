@@ -116,12 +116,21 @@
     if (!ready || !H.classList.contains('isg-teamwait')) return; var e = [].slice.call(D.querySelectorAll('.lofty-house-item'));
     if (e.length !== ready.ids.length || e.some(function (x) { return ready.ids.indexOf(x.getAttribute('house-id')) < 0; })) return; H.classList.remove('isg-teamwait');
   }
+  /* new dots stay blank until the map next redraws itself: after each map answer, move it by a hair until they are drawn */
+  var waking = 0;
+  function wake() {
+    clearInterval(waking); var n = 0, s = 1;
+    waking = setInterval(function () {
+      var m = window.__lsp && window.__lsp.map && window.__lsp.map(); if (++n > 24) return clearInterval(waking); if (!m || !D.querySelector('.marker-dom:empty')) return;
+      var c = m.getCenter(); s = -s; m.setCenter({ lat: c.lat + s * (n > 6 ? 1.4 : .1) / Math.pow(2, m.getZoom()), lng: c.lng }, false);
+    }, 200);
+  }
   var WIDE = '47.5,-93.5,42,-86';
   function plan(p) {
     var c = {}; try { c = JSON.parse(p.condition || '{}') || {}; } catch (e) { }
     if (SOLD) p = Object.assign({}, p, { listingType: 'sold-listing' }); /* whichever block sees the request first */
     if (!SOLD) return listed().catch(function () { return []; }).then(function (ids) {
-      return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }, p.rect ? { rect: WIDE } : {}), fix: function (j) { if (p.mapSearch !== 'true' && j && j.data) got(j.data.listings || []); return j; } };
+      return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }, p.rect ? { rect: WIDE } : {}), fix: function (j) { if (p.mapSearch === 'true') wake(); else if (j && j.data) got(j.data.listings || []); return j; } };
     });
     return ours(c).catch(function () { return []; }).then(function (l) { return p.mapSearch === 'true' ? l : ranked(l, p.listingSort); }).then(function (l) {
       var map = p.mapSearch === 'true', size = +p.pageSize || 12, page = +p.currPage || +p.page || 1, some;
@@ -135,7 +144,7 @@
         p: Object.assign({}, p, { condition: JSON.stringify({ mlsListingId: ids.length ? ids : ['0'] }), listingSort: 'RELEVANCE' }, map ? (p.rect ? { rect: WIDE } : {}) : { page: '1', currPage: '1' }),
         fix: function (j) {
           var d = j && j.data; if (!d) return j;
-          if (map) { d.house = some; d.aggregation = []; d.counts = d.currentCount = some.length; return j; }
+          if (map) { wake(); d.house = some; d.aggregation = []; d.counts = d.currentCount = some.length; return j; }
           var full = {}, html = {}, box = D.implementation.createHTMLDocument('').createElement('div');
           (d.listings || []).forEach(function (h) { full[h.id] = h; }); box.innerHTML = d.html || '';
           [].forEach.call(box.querySelectorAll('[house-id]'), function (e) { html[e.getAttribute('house-id')] = e.outerHTML; });
@@ -154,11 +163,12 @@
   function wants(o) { return o.action === 'lofty_idx_api' && o.path === '/search/realTimeListings'; }
   var AJAX = '/wp-admin/admin-ajax.php?action=lofty_idx_api';
   X.open = function (m, u) {
-    this.__tq = null; this.__tf = null; this.__tx = 0;
+    this.__tq = null; this.__tf = null; this.__tx = 0; this.__tb = null;
     if (call(u)) {
       var o = read(String(u).split('?')[1] || '');
       if (/^get$/i.test(m) && wants(o)) { this.__tq = o; this.__tg = 1; var a = [].slice.call(arguments); a[0] = 'POST'; a[1] = AJAX; return xo.apply(this, a); }
       if (/^post$/i.test(m)) { this.__tq = o; this.__tg = 0; }
+      if (o.path === '/search/mapPath') { var x = this; x.addEventListener('load', function () { try { var d = JSON.parse(x.responseText).data; if (d.regionId && x.__tb) RING[d.regionId] = JSON.parse(x.__tb).mapPointList; } catch (e) { } }); }
     }
     return xo.apply(this, arguments);
   };
@@ -166,7 +176,7 @@
     var x = this, o = x.__tq; if (!o) return xs.apply(x, arguments);
     /* a GET's body is never sent, and the search app does pass one */
     if (!x.__tg && b && (typeof b === 'string' || b instanceof URLSearchParams)) o = Object.assign({}, o, read(b));
-    if (o.path === '/search/mapPath' && typeof b === 'string') x.addEventListener('load', function () { try { var d = JSON.parse(x.responseText).data; if (d.regionId) RING[d.regionId] = JSON.parse(b).mapPointList; } catch (e) { } });
+    if (o.path === '/search/mapPath' && typeof b === 'string') x.__tb = b;
     if (!wants(o)) return xs.apply(x, arguments);
     if (x.__tg) x.setRequestHeader('Content-Type', FORM);
     plan(o).then(function (t) { if (x.__tx) return; x.__tf = t.fix; xs.call(x, form(t.p)); });
