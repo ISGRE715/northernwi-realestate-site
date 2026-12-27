@@ -135,7 +135,8 @@
   };
   X.send = function (b) {
     var x = this, o = x.__tq; if (!o) return xs.apply(x, arguments);
-    if (b && (typeof b === 'string' || b instanceof URLSearchParams)) o = Object.assign({}, o, read(b));
+    /* a GET's body is never sent, and the search app does pass one */
+    if (!x.__tg && b && (typeof b === 'string' || b instanceof URLSearchParams)) o = Object.assign({}, o, read(b));
     if (!wants(o)) return xs.apply(x, arguments);
     if (x.__tg) x.setRequestHeader('Content-Type', FORM);
     plan(o).then(function (t) { if (x.__tx) return; x.__tf = t.fix; xs.call(x, form(t.p)); });
