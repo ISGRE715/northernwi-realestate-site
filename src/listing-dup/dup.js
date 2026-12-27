@@ -191,10 +191,13 @@
     var sec = box.parentNode, own = [].slice.call(sec.querySelectorAll(ROW.row)).filter(function (e) { return e.offsetWidth && !e.classList.contains('isg-dup-row'); }), l = box.querySelector('dl');
     if (!own.length) own = [].slice.call(sec.querySelectorAll(ROW.row)).filter(function (e) { return e.offsetWidth; });
     if (!own.length) return;
-    var L = function (e) { return e.getBoundingClientRect().left; }, a = own[0], right = 0, v = a.querySelector(ROW.v), k = a.querySelector(ROW.k), x = L(v) + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - L(l);
-    own.forEach(function (e) { if (L(e) > L(a) + 40) right = L(e) - L(l) + L(k) - L(a); });
-    var to = Math.max(90, Math.round(x)) + ' ' + Math.round(right); if (l.getAttribute('data-x') === to) return; l.setAttribute('data-x', to);
-    l.style.setProperty('--isg-dup-x', Math.max(90, Math.round(x)) + 'px'); l.classList.toggle('isg-dup-two', !!right); l.style.setProperty('--isg-dup-c', Math.round(right) + 'px');
+    var L = function (e) { return e.getBoundingClientRect().left; }, a = own[0], right = 0, x2 = 0, v = a.querySelector(ROW.v), k = a.querySelector(ROW.k), x = L(v) + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - L(l);
+    own.forEach(function (e) {
+      if (L(e) <= L(a) + 40) return;
+      var k2 = e.querySelector(ROW.k), v2 = e.querySelector(ROW.v); right = L(k2) - L(l); x2 = L(v2) + (parseFloat(getComputedStyle(v2).paddingLeft) || 0) - L(k2);
+    });
+    var to = Math.max(90, Math.round(x)) + ' ' + Math.round(right) + ' ' + Math.round(x2); if (l.getAttribute('data-x') === to) return; l.setAttribute('data-x', to);
+    l.style.setProperty('--isg-dup-x', Math.max(90, Math.round(x)) + 'px'); l.classList.toggle('isg-dup-two', !!right); l.style.setProperty('--isg-dup-c', Math.round(right) + 'px'); l.style.setProperty('--isg-dup-x2', Math.max(90, Math.round(x2)) + 'px');
   }
   /* the public records part: its own block with its own source, apart from anything the MLS says */
   function theirs(o, d) {
