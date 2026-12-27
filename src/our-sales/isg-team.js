@@ -109,7 +109,8 @@
   /* ---- one request in: what to send in its place, and what to make of the answer ---- */
   /* the page arrives with other people's homes already in it: they and their count stay out of sight until ours are in */
   var H = D.documentElement, ready = null, hold = D.createElement('style');
-  hold.textContent = '.isg-teamwait .lofty-page-title,.isg-teamwait .lofty-house-item{visibility:hidden!important}'; H.classList.add('isg-teamwait'); (D.head || H).appendChild(hold);
+  /* a saved search would hold the whole state, not the team's homes: no Save Search here */
+  hold.textContent = '.isg-teamwait .lofty-page-title,.isg-teamwait .lofty-house-item{visibility:hidden!important}.lofty-btn.save-search{display:none!important}'; H.classList.add('isg-teamwait'); (D.head || H).appendChild(hold);
   function got(l) { ready = { ids: l.map(function (h) { return String(h.id); }) }; }
   function show() {
     if (!ready || !H.classList.contains('isg-teamwait')) return; var e = [].slice.call(D.querySelectorAll('.lofty-house-item'));
