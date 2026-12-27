@@ -17,6 +17,8 @@
     /* the page's side margins are the logo square's own edge */
     'html body .lofty-listing-page.lofty-listing-page{padding:6px 0 0!important}html body .lofty-listing-page>#lofty-listing-search,html body .lofty-listing-page>#lofty_filter_container,html body .lofty-listing-page>.lofty-result-listing{padding-left:0!important;padding-right:0!important;margin-left:var(--lsp-x)!important;margin-right:var(--lsp-x)!important;width:auto!important;max-width:none!important}',
     'html body .lofty-listing-page #lofty-listing-search .lofty-listing-search{margin:0!important;padding:0!important;width:100%!important}',
+    /* 600 to 991 wide the plugin holds the map to 55% and adds 20 px above it */
+    'html.lsp-on body .lofty-listing-page .has-map #lofty-map-container{max-width:none!important}html.lsp-on body .lofty-listing-page .lofty-result-listing.has-map{padding-top:0!important}',
     'html body .lofty-listing-page .has-map #lofty-map-container{width:100%!important;margin:0!important;padding:0!important}',
     /* the row of tools: the switch is in the page, Type and Price are ours, lifted onto the same row */
     'html.lsp-on body .isg-stsw-row{margin:0!important;padding:0!important;height:40px;display:block!important}',
