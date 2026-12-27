@@ -1,0 +1,126 @@
+<style id="isg-ld-fold-css">
+/* Save and Share: one line weight (Alex 2026-12-22: "line weight of the save and share icons are inconsistent"). The heart's line is .050em and the
+   arrow's .038em, and the arrow was also thickened by a bold weight; both are now drawn at .078em, 1.25px at 16px. */
+.isg-ld-head .lofty-btn-item .lofty-icon-heart,.isg-ld-head .lofty-btn-item .lofty-icon-heart::before,.isg-ld-head .lofty-btn-item .lofty-icon-big-normal-share,.isg-ld-head .lofty-btn-item .lofty-icon-big-normal-share::before{font-weight:400 !important}
+.isg-ld-head .lofty-btn-item .lofty-icon-heart::before{-webkit-text-stroke:.028em currentColor !important}
+.isg-ld-head .lofty-btn-item .lofty-icon-big-normal-share::before{-webkit-text-stroke:.040em currentColor !important}
+/* First screen: see the script below */
+html.isg-ldw body{opacity:0 !important}
+html.isg-ldf .lofty-listing-detail .isg-ld-mosaic.isg-ld-mosaic{height:var(--isg-mh) !important}
+/* photo arrangements, picked by the script below for the space there is */
+html.isg-ldf .isg-ld-mosaic.isg-ld-mosaic{box-sizing:border-box !important}
+html.isg-ldf .isg-ld-mosaic .isg-ld-right{display:contents !important}
+html.isg-ldf .isg-ld-mosaic .isg-ld-tile{min-width:0 !important;min-height:0 !important;height:100% !important}
+html.isg-l5a .isg-ld-mosaic.isg-n5{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+html.isg-l5a .isg-ld-mosaic.isg-n5 > .isg-ld-tile{grid-row:1/-1 !important;grid-column:1 !important}
+html.isg-l5a .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+html.isg-l5a .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+html.isg-l5a .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:2 !important;grid-column:2 !important}
+html.isg-l5a .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(4){grid-row:2 !important;grid-column:3 !important}
+html.isg-l5c .isg-ld-mosaic.isg-n5{grid-template-columns:minmax(0,6fr) minmax(0,6fr) minmax(0,2fr) minmax(0,2fr) !important;grid-template-rows:minmax(0,2fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+html.isg-l5c .isg-ld-mosaic.isg-n5 > .isg-ld-tile{grid-row:1/-1 !important;grid-column:1 !important}
+html.isg-l5c .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+html.isg-l5c .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1 !important;grid-column:3/-1 !important}
+html.isg-l5c .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+html.isg-l5c .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(4){grid-row:2 !important;grid-column:4 !important}
+html.isg-l5d .isg-ld-mosaic.isg-n5{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+html.isg-l5d .isg-ld-mosaic.isg-n5 > .isg-ld-tile{grid-row:1/-1 !important;grid-column:1 !important}
+html.isg-l5d .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+html.isg-l5d .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1/-1 !important;grid-column:3 !important}
+html.isg-l5d .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+html.isg-l5d .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(4){grid-row:2 !important;grid-column:4 !important}
+html.isg-l5e .isg-ld-mosaic.isg-n5{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p5,0px) !important}
+html.isg-l5e .isg-ld-mosaic.isg-n5 > .isg-ld-tile{grid-row:1 !important;grid-column:1 !important}
+html.isg-l5e .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+html.isg-l5e .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+html.isg-l5e .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+html.isg-l5e .isg-ld-mosaic.isg-n5 .isg-ld-right > .isg-ld-tile:nth-child(4){grid-row:1 !important;grid-column:5 !important}
+html.isg-l4a .isg-ld-mosaic.isg-n4{grid-template-columns:minmax(0,6fr) minmax(0,2fr) minmax(0,2fr) !important;grid-template-rows:minmax(0,2fr) minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+html.isg-l4a .isg-ld-mosaic.isg-n4 > .isg-ld-tile{grid-row:1/-1 !important;grid-column:1 !important}
+html.isg-l4a .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2/-1 !important}
+html.isg-l4a .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:2 !important;grid-column:2 !important}
+html.isg-l4a .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+html.isg-l4d .isg-ld-mosaic.isg-n4{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+html.isg-l4d .isg-ld-mosaic.isg-n4 > .isg-ld-tile{grid-row:1/-1 !important;grid-column:1 !important}
+html.isg-l4d .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1/-1 !important;grid-column:2 !important}
+html.isg-l4d .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+html.isg-l4d .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:2 !important;grid-column:3 !important}
+html.isg-l4e .isg-ld-mosaic.isg-n4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p4,0px) !important}
+html.isg-l4e .isg-ld-mosaic.isg-n4 > .isg-ld-tile{grid-row:1 !important;grid-column:1 !important}
+html.isg-l4e .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+html.isg-l4e .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+html.isg-l4e .isg-ld-mosaic.isg-n4 .isg-ld-right > .isg-ld-tile:nth-child(3){grid-row:1 !important;grid-column:4 !important}
+html.isg-l3a .isg-ld-mosaic.isg-n3{grid-template-columns:minmax(0,2fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr) !important;padding:0 var(--isg-p3,0px) !important}
+html.isg-l3a .isg-ld-mosaic.isg-n3 > .isg-ld-tile{grid-row:1/-1 !important;grid-column:1 !important}
+html.isg-l3a .isg-ld-mosaic.isg-n3 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+html.isg-l3a .isg-ld-mosaic.isg-n3 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:2 !important;grid-column:2 !important}
+html.isg-l3e .isg-ld-mosaic.isg-n3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p3,0px) !important}
+html.isg-l3e .isg-ld-mosaic.isg-n3 > .isg-ld-tile{grid-row:1 !important;grid-column:1 !important}
+html.isg-l3e .isg-ld-mosaic.isg-n3 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+html.isg-l3e .isg-ld-mosaic.isg-n3 .isg-ld-right > .isg-ld-tile:nth-child(2){grid-row:1 !important;grid-column:3 !important}
+html.isg-l2e .isg-ld-mosaic.isg-n2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p2,0px) !important}
+html.isg-l2e .isg-ld-mosaic.isg-n2 > .isg-ld-tile{grid-row:1 !important;grid-column:1 !important}
+html.isg-l2e .isg-ld-mosaic.isg-n2 .isg-ld-right > .isg-ld-tile:nth-child(1){grid-row:1 !important;grid-column:2 !important}
+html.isg-l1e .isg-ld-mosaic.isg-n1{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) !important;padding:0 var(--isg-p1,0px) !important}
+html.isg-l1e .isg-ld-mosaic.isg-n1 > .isg-ld-tile{grid-row:1 !important;grid-column:1 !important}
+/* active and sold alike, on every screen this covers: 24px above and below the beds and baths row, 28px under the breadcrumb (each row adds
+   10px of its own). Alex 2026-12-22: "breadcrumb is a bit tight under here now. do a consistency pass between active and sold on both sites" */
+html.isg-ldf .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{margin-top:14px !important;margin-bottom:14px !important}
+html.isg-ldf .isg-ld-head.isg-ld-head > .isg-crumbs{margin-bottom:18px !important}
+/* short screens: tighter space between the lines before the photos get any smaller */
+html.isg-ldc .isg-ld-head{margin-top:20px !important}
+html.isg-ldc .isg-ld-head > .lofty-update-time,html.isg-ldc .isg-ld-head > .lofty-mls-info{margin-bottom:8px !important}
+html.isg-ldc .isg-ld-head > .isg-ld-status{margin-bottom:8px !important}
+</style>
+<script id="isg-ld-fold">
+/* Listing and sold pages, desktop layout on landscape screens (Alex 2026-12-22: "adjust listing page images on desktop landscape screens to adjust to
+   everything above the line above key details appears above the fold always"). The photo height is whatever is left of the first screen
+   after the header and every line down to the rule above Key Details, which sits just below the fold ("make that line fall just below the
+   fold rather than just above"). At most 40% of the width, so very tall windows keep normal photos.
+   Under 300px the lines close up first (html.isg-ldc). A lake map under the
+   breadcrumb is not counted: the first screen then ends at the breadcrumb. The page stays hidden (html.isg-ldw) until the photos have
+   their final size, at most 4 s, so nothing moves after it shows; later only when the window changes. Phones and portrait tablets are isg-ld-mobile's. Backslash-free. Rollback: delete both blocks. */
+(function(){
+  if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
+  var H = document.documentElement, W = 0, V = 0, t0 = Date.now(), touch = navigator.maxTouchPoints > 1 && !window.matchMedia('(hover: hover)').matches;
+  /* Whole photos, never slices (Alex 2026-12-22: "youre just cropping them to be fucking narrow"): for this height and width pick the
+     arrangement of the page's photos that leaves each one closest to its own 3 to 2 shape. The number is the row's width, in photo
+     widths, when nothing is cut. With too few photos to fill the row they sit centered instead of being cut to a strip. */
+  var LAY = { 5: { a: 2, c: 2.667, d: 3.5, e: 5 }, 4: { a: 1.667, d: 2.5, e: 4 }, 3: { a: 1.5, e: 3 }, 2: { e: 2 }, 1: { e: 1 } };
+  function lay(h, w){
+    for (var n = 1; n <= 5; n++) {
+      var best = '', gap = 9, k;
+      for (k in LAY[n]) { var d = Math.abs(Math.log(w / h / LAY[n][k] / 1.5)); if (d < gap) { gap = d; best = k; } }
+      for (k in LAY[n]) H.classList.toggle('isg-l' + n + k, k === best);
+      H.style.setProperty('--isg-p' + n, Math.max(0, Math.round((w - 1.8 * h * LAY[n][best]) / 2)) + 'px');
+    }
+  }
+  function off(){ H.classList.remove('isg-ldf', 'isg-ldc'); for (var n in LAY) for (var k in LAY[n]) H.classList.remove('isg-l' + n + k); } /* the arrangement goes too, or a window made taller than wide keeps half of it */
+  function under(){ /* from the bottom of the photos to the rule above Key Details */
+    var g = document.querySelector('.isg-ld-mosaic'), head = document.querySelector('.isg-ld-head'); if (!g || !head) return null;
+    var c = head.querySelector(':scope > .isg-crumbs'), last = c && c.getBoundingClientRect().height > 2 ? c : head.querySelector(':scope > .lofty-baseinfo-detail'); if (!last) return null;
+    var lb = last.getBoundingClientRect().bottom, rule = lb + 28, ti = head.querySelectorAll(':scope > .lofty-info-title');
+    for (var i = 0; i < ti.length; i++) { var t = ti[i].getBoundingClientRect(); if (t.height > 2 && t.top >= lb) { if (t.top - lb < 70) rule = t.top; break; } }
+    return { g: g, top: g.getBoundingClientRect().top + window.scrollY, rest: rule - 2 - g.getBoundingClientRect().bottom };
+  }
+  function put(h, w){ h = Math.floor(Math.max(120, Math.min(w * 0.4, h))); H.style.setProperty('--isg-mh', h + 'px'); H.classList.add('isg-ldf'); lay(h, w); return h + 'px'; }
+  function fit(){
+    var w = window.innerWidth, v = window.innerHeight; W = w; V = v;
+    if (w < 992 || w <= v || document.querySelector('.lofty-request-tour-mobile')) { off(); return 'off'; }
+    H.classList.remove('isg-ldc'); var m = under(); if (!m) { if (window.innerHeight - 514 < 300) H.classList.add('isg-ldc'); return ''; }
+    var h = v - m.top - m.rest;
+    if (h < 300) { H.classList.add('isg-ldc'); m = under(); h = v - m.top - m.rest; }
+    return put(h, w);
+  }
+  /* a close guess before anything is drawn, so even a very slow page has nothing to jump to */
+  (function(){ var w = window.innerWidth, v = window.innerHeight; if (w < 992 || w <= v) return; var h = v - 514; if (h < 300) { h += 32; H.classList.add('isg-ldc'); } put(h, w); })();
+  var last = '', since = 0, seen = 0, held = H.classList.contains('isg-ldf'); if (held) H.classList.add('isg-ldw');
+  function show(){ if (!held) return; held = false; H.classList.add('isg-ldo'); H.classList.remove('isg-ldw'); setTimeout(function(){ H.classList.remove('isg-ldo'); }, 400); }
+  setTimeout(show, 4000);
+  (function loop(){ if (window.scrollY > 40) { show(); return; } var s = fit(), now = Date.now();
+    if (s && !seen) seen = now; if (s !== last) { last = s; since = now; }
+    if ((s && now - since >= 200 && !H.classList.contains('isg-ldh')) || (!s && now - t0 > 2600 && document.readyState === 'complete')) show();
+    if (now - (seen || t0) < (seen ? 8000 : 30000)) setTimeout(loop, held || !seen || now - seen < 1500 ? 40 : 400); })();
+  var tm = []; window.addEventListener('resize', function(){ if (touch && window.innerWidth === W) return; [80, 700, 2000].forEach(function (d, i) { clearTimeout(tm[i]); tm[i] = setTimeout(fit, d); }); });
+})();
+</script>
