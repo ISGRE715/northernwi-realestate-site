@@ -56,7 +56,9 @@ function open(){
   if(!W.isgMapBar){bring();clearTimeout(open.w);if((open.n=(open.n||0)+1)<60){open.w=setTimeout(open,120)}return}
   open.n=0;var m=map();me.on=true;until=Date.now()+450;base=V.place;sy=W.pageYOffset;sel=null;openTab='';tabs={};
   if(ae){ae.remove()}[].forEach.call(m.querySelectorAll('.isg-pinch'),function(q){q.remove()});
-  was={mz:Ht.getMinZoom(),page:V.page,sig:sig()};
+  was={mz:Ht.getMinZoom(),page:V.page,sig:sig(),fit:a.popFit};
+  /* the site nudges every card on a phone back into view, which would undo me.card's own centering */
+  a.popFit=function(m){if(m!==Ht&&was.fit){return was.fit.apply(this,arguments)}};
   var name=V.place&&o[V.place]?(o[V.place].kind==='zip'||o[V.place].kind==='water'?o[V.place].name:o[V.place].name+', WI'):'Northern Wisconsin';
   box=el('div','cmf',D.body);box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',(e?'Our sales':'Buyers')+' map');
   sw=W.isgMapBar(box,{title:name,reset:reset,close:close});
@@ -123,7 +125,7 @@ function fillPlaces(p,kind){p.textContent='';var n={};
     var r=line(p,k,function(){place(k)}),w=kind==='zip'&&o[k].town&&o[o[k].town],q;el('span','',r,o[k].name);if(w){el('em','',r,w.name)}q=el('i','',r,n[k]);q.setAttribute('aria-label',n[k]+' buyers');if(V.place===k){r.classList.add('is-on')}});
   if(!p.firstChild){el('div','cmf__no',p,'Nothing matches the filters.')}}
 function fillSales(p){p.textContent='';var fix=W.ISG_addrCase||function(x){return x};
-  _t().filter(pinOf).forEach(function(l){var r=line(p,l,function(){tab('');var m=pinOf(l);if(m){Ht.jumpTo({zoom:Math.max(Ht.getZoom(),Math.min(12,Ht.getMaxZoom()))});m.getElement().__open()}}),s=el('span','',r),v=+(l.soldPrice||l.price||0),ac=Number(l.lotSize)/43560,x;
+  _t().filter(pinOf).forEach(function(l){var r=line(p,l,function(){tab('');/* the site closes every card just after a finger lifts */setTimeout(function(){var m=pinOf(l);if(me.on&&m){Ht.jumpTo({zoom:Math.max(Ht.getZoom(),Math.min(12,Ht.getMaxZoom()))});m.getElement().__open()}},40)}),s=el('span','',r),v=+(l.soldPrice||l.price||0),ac=Number(l.lotSize)/43560,x;
     el('b','',s,v?'$'+Math.round(v).toLocaleString('en-US'):'Price not listed');x=el('small','isg-facts',s);
     [fix(String(l.streetAddress||'')),l.bedrooms>0?l.bedrooms+' bd':'',l.bathrooms>0?l.bathrooms+' ba':'',ac>0?(ac>=10?Math.round(ac):Math.round(ac*100)/100)+' ac':''].forEach(function(q){el('span','',x,q)});
     el('em','isg-st is-sold',r,'Sold')});
@@ -148,7 +150,7 @@ var after=null;
 function close(f){if(!me.on){return}after=typeof f==='function'?f:null;if(history.state&&history.state.isgMap){history.back();setTimeout(bye,250)}else{bye()}}
 function bye(){if(!me.on){return}tab('');hint(true);sel=null;if(ae){ae.remove()}Ht.stop();
   var m=map(),to=after;after=null;mark.parentNode.replaceChild(m,mark);me.on=false;home0=null;
-  W.removeEventListener('popstate',bye);W.removeEventListener('resize',onSize);D.removeEventListener('keydown',onKey);box.remove();box=null;D.documentElement.classList.remove('isg-mapfs');
+  W.removeEventListener('popstate',bye);W.removeEventListener('resize',onSize);D.removeEventListener('keydown',onKey);box.remove();box=null;D.documentElement.classList.remove('isg-mapfs');a.popFit=was.fit;
   Ht.setMinZoom(was.mz);Ht.resize();V.place=base;V.page=sig()===was.sig?was.page:1;Qt='';yt();plain();
   W.scrollTo(0,sy);if(to){to();setTimeout(to,450)}}
 var css=el('style');css.id='isg-bfs-css';css.textContent='__CSS__';D.head.appendChild(css);
