@@ -107,12 +107,20 @@
   }
 
   /* ---- one request in: what to send in its place, and what to make of the answer ---- */
+  /* the page arrives with other people's homes already in it: they and their count stay out of sight until ours are in */
+  var H = D.documentElement, ready = null, hold = D.createElement('style');
+  hold.textContent = '.isg-teamwait .lofty-page-title,.isg-teamwait .lofty-house-item{visibility:hidden!important}'; H.classList.add('isg-teamwait'); (D.head || H).appendChild(hold);
+  function got(l) { if (!ready) ready = { ids: l.map(function (h) { return String(h.id); }) }; }
+  function show() {
+    if (!ready || !H.classList.contains('isg-teamwait')) return; var e = [].slice.call(D.querySelectorAll('.lofty-house-item'));
+    if (e.length !== ready.ids.length || e.some(function (x) { return ready.ids.indexOf(x.getAttribute('house-id')) < 0; })) return; H.classList.remove('isg-teamwait');
+  }
   var WIDE = '47.5,-93.5,42,-86';
   function plan(p) {
     var c = {}; try { c = JSON.parse(p.condition || '{}') || {}; } catch (e) { }
     if (SOLD) p = Object.assign({}, p, { listingType: 'sold-listing' }); /* whichever block sees the request first */
     if (!SOLD) return listed().catch(function () { return []; }).then(function (ids) {
-      return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }, p.rect ? { rect: WIDE } : {}), fix: function (j) { return j; } };
+      return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }, p.rect ? { rect: WIDE } : {}), fix: function (j) { if (p.mapSearch !== 'true' && j && j.data) got(j.data.listings || []); return j; } };
     });
     return ours(c).catch(function () { return []; }).then(function (l) { return p.mapSearch === 'true' ? l : ranked(l, p.listingSort); }).then(function (l) {
       var map = p.mapSearch === 'true', size = +p.pageSize || 12, page = +p.currPage || +p.page || 1, some;
@@ -132,7 +140,7 @@
           [].forEach.call(box.querySelectorAll('[house-id]'), function (e) { html[e.getAttribute('house-id')] = e.outerHTML; });
           d.listings = some.map(function (s) { return full[s.id] || s; });
           if (typeof d.html === 'string' && some.length) d.html = some.map(function (s) { return html[s.id] || card(s); }).join('');
-          d.counts = l.length; d.totalPage = Math.ceil(l.length / size); d.currentCount = some.length; return j;
+          d.counts = l.length; d.totalPage = Math.ceil(l.length / size); d.currentCount = some.length; got(d.listings); return j;
         }
       };
     });
@@ -196,6 +204,7 @@
 
   /* ---- the count above the cards says whose they are ---- */
   function name() {
+    show();
     [].forEach.call(D.querySelectorAll('.lofty-page-title'), function (t) {
       var w = D.createTreeWalker(t, 4), n, all = []; while ((n = w.nextNode())) all.push(n);
       var s = all.map(function (x) { return x.nodeValue; }).join('').replace(/[ ]+/g, ' ').trim(), m = s.match(/^([0-9,]+) .*?Propert(y|ies)[^]*?( In (.+))?$/i); if (!m || / Our Team/.test(s)) return;
