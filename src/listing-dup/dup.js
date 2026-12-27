@@ -87,7 +87,7 @@
     x = x.split(/[| ]+/); y = y.split(/[| ]+/); var hit = x.filter(function (w) { return y.indexOf(w) >= 0; }).length;
     return hit >= 0.8 * Math.max(x.length, y.length);
   }
-  var TWICE = [['style', 'architectural style'], ['other rooms', 'additional building'], ['acres', 'lot size']];
+  var TWICE = [['style', 'architectural style'], ['other rooms', 'additional building'], ['acres', 'lot size'], ['story', 'stories', 'level or stories', 'levels']];
   function compare(mine, him, me) {
     var map = {}, seen = {}, d = { diff: {}, n: 0, only: [], price: '' };
     him.rows.forEach(function (r) { var k = r.k.toLowerCase(); if (!map[k]) map[k] = r; });
