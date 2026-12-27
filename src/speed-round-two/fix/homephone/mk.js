@@ -64,6 +64,20 @@ const swaps = [
     why: 'the address sizing is offered to isg-justify-cap',
     find: "  window.ISG_HOMEPHONE={lay:lay};",
     put: "  window.ISG_HOMEPHONE={lay:lay,addr:addrFit};"
+  },
+  {
+    // Found 12/26 evening by the walk of site rule 169 at 393 wide in Safari's engine: the top text was spread with word gaps of
+    // 1.6em in every load with round two's text gap block, which calls this layout right after it tightens that text.
+    why: 'the top text keeps the spacing the text gap block gave it',
+    find: "    ['font-family','font-size','font-weight','line-height','letter-spacing'].forEach(function(k){p.style.setProperty(k,s.getPropertyValue(k),'important');});" + NL,
+    put: "    ['font-family','font-size','font-weight','line-height'].forEach(function(k){p.style.setProperty(k,s.getPropertyValue(k),'important');});" + NL +
+      "    /* 2026-12-26: the letter spacing is no longer set over a paragraph the text gap block (isg-justify-cap) has tightened." + NL +
+      "       That block draws the top text a little tighter where its word gaps would open wide, and marks it: data-isg-jl holds the" + NL +
+      "       spacing it goes back to. This layout set the office paragraph's spacing over it on every run, so the wide gaps came" + NL +
+      "       back until that block's next pass, and stayed whenever this layout ran last. A marked paragraph keeps its spacing" + NL +
+      "       here; only the spacing it goes back to follows the office paragraph. */" + NL +
+      "    var lsp=s.getPropertyValue('letter-spacing');" + NL +
+      "    if(p.hasAttribute('data-isg-jl'))p.setAttribute('data-isg-jl',lsp);else p.style.setProperty('letter-spacing',lsp,'important');" + NL
   }
 ];
 let out = src;

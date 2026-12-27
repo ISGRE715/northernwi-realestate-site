@@ -78,7 +78,14 @@
     /* hero text set like the office paragraph so the two read as one voice */
     var p=hero.querySelector('.bigger-hero-text');p=p&&p.parentNode;if(!p||!tx)return;
     var s=getComputedStyle(tx);
-    ['font-family','font-size','font-weight','line-height','letter-spacing'].forEach(function(k){p.style.setProperty(k,s.getPropertyValue(k),'important');});
+    ['font-family','font-size','font-weight','line-height'].forEach(function(k){p.style.setProperty(k,s.getPropertyValue(k),'important');});
+    /* 2026-12-26: the letter spacing is no longer set over a paragraph the text gap block (isg-justify-cap) has tightened.
+       That block draws the top text a little tighter where its word gaps would open wide, and marks it: data-isg-jl holds the
+       spacing it goes back to. This layout set the office paragraph's spacing over it on every run, so the wide gaps came
+       back until that block's next pass, and stayed whenever this layout ran last. A marked paragraph keeps its spacing
+       here; only the spacing it goes back to follows the office paragraph. */
+    var lsp=s.getPropertyValue('letter-spacing');
+    if(p.hasAttribute('data-isg-jl'))p.setAttribute('data-isg-jl',lsp);else p.style.setProperty('letter-spacing',lsp,'important');
   }
   function clear(){
     var d=document.documentElement;if(!d.classList.contains('isg-ph'))return;

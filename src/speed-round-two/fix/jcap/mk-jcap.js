@@ -15,14 +15,15 @@ const swaps = [
       "  /* Home page on phones (2026-12-26). The phone layout there sets the top text like the paragraph under the search bar and",
       "     places the first screen by their heights, so a change made here moves the first screen. It used to follow on that",
       "     layout's own timer, up to three seconds later, after the page had shown. Now it follows at once, and only when",
-      "     something here changed. */",
+      "     something here changed. This block then looks once more, because the layout may have handed the top text a new",
+      "     spacing, and it stops as soon as a look changes nothing (three rounds at most; the last word is this block's). */",
       "  var HOME=location.pathname==='/',SEL='main p, .cbl__widget p, .isg-hsb__tx, .isg-wi-intro p, .isg-wi-intro';",
       "  function state(){var s='';[].forEach.call(document.querySelectorAll(SEL),function(p){s+=p.style.letterSpacing+'/'+p.style.textAlign+';';});return s;}",
       "  function home(){if(!HOME||window.innerWidth>=768)return;try{if(window.ISG_HOMEPHONE)window.ISG_HOMEPHONE.lay();}catch(e){}}",
       "  /* The office address in the home page's phone layout is sized by that layout's own function, so this block, the layout and",
       "     the home section all land on the same size. Before, each run here left it a hair different and the next pass put it back. */",
       "  function addr(a){var h=window.ISG_HOMEPHONE;if(HOME&&h&&h.addr&&window.innerWidth<768&&document.documentElement.classList.contains('isg-ph')&&a.closest&&a.closest('.isg-wi.is-home')){h.addr(a);return;}window.ISG_FITADDR(a);}",
-      "  function run(){var s0=HOME?state():'';[].forEach.call(document.querySelectorAll('.pvc__ad'),addr);capAll();if(HOME&&state()!==s0)home();}",
+      "  function run(){var i,s0;[].forEach.call(document.querySelectorAll('.pvc__ad'),addr);for(i=0;i<3;i++){s0=HOME?state():'';capAll();if(!HOME||state()===s0)return;home();}capAll();}",
       ""
     ].join(NL)
   },
