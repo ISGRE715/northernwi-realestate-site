@@ -46,7 +46,20 @@ K.can=function(){return W.innerWidth>=992&&!W.matchMedia('(hover: none)').matche
 K.button=function(host,label,f){var b=el('button','isg-mgo',host);b.title=label;b.setAttribute('aria-label',label);
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg>';
   ['mousedown','pointerdown','dblclick'].forEach(function(n){b.addEventListener(n,function(e){e.stopPropagation()})});
-  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f()});return b};
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f()});tone(host,b);return b};
+/* over dark water the button is only its white corners, no box; anywhere else it keeps its white box (Alex 2026-12-27, Iron County with Lake Superior under it: "should just be
+   white instead of getting that box"). The drawing itself is asked what lies under the button's middle and four corners, again whenever the map zooms or the window changes */
+function tone(host,b){var t=0,k=0,m;
+  function dark(x,y){var l=D.elementsFromPoint(x,y),i,e,c;for(i=0;i<l.length;i++){e=l[i];if(!host.contains(e)||b.contains(e)||!e.ownerSVGElement||/^text|tspan|^g$/i.test(e.tagName)){continue}
+    c=getComputedStyle(e);if(c.fill==='none'||+c.fillOpacity<.5||+c.opacity<.5){continue}c=c.fill.match(/[\d.]+/g);if(!c||(c.length>3&&+c[3]<.5)){continue}return .21*c[0]+.72*c[1]+.07*c[2]<110}return false}
+  function look(){t=0;var r=b.getBoundingClientRect();if(!r.width||host.classList.contains('is-lmap')||r.top<0||r.bottom>W.innerHeight){return}
+    var w=b.offsetWidth,h=b.offsetHeight,x=r.left+r.width/2+(b.classList.contains('is-w')?k:0),y=r.top+r.height/2,p=w/2-2,q=h/2-2,n,ok=false;
+    /* where the water stops short of the map's side (Douglas County), the button moves in, up to 40px, to stand on it whole */
+    for(n=0;n<=40&&!ok;n+=n?4:10){ok=[[0,0],[-p,-q],[p,-q],[-p,q],[p,q]].every(function(o){return dark(x-n+o[0],y+o[1])});if(ok){k=n;b.style.setProperty('--in',n+'px')}}
+    b.classList.toggle('is-w',ok)}
+  function soon(){if(!t){t=setTimeout(look,120)}}
+  look();if(W.IntersectionObserver){new IntersectionObserver(soon,{threshold:1}).observe(b)}W.addEventListener('resize',soon);
+  if(W.MutationObserver){m=new MutationObserver(soon);m.observe(host,{childList:true,attributes:true,attributeFilter:['class']});[].forEach.call(host.querySelectorAll('svg'),function(s){if(!b.contains(s)){m.observe(s,{attributes:true,attributeFilter:['viewBox']})}})}}
 /* its place on the screen: the page's column wide, its map level with where the small one's top stands with the page scrolled up, down to the bottom of the screen */
 /* where the small map's top stands. Town and county maps are the page's own map, moved into the large box while it is open, so then it is read from
    the place they left: read from the map itself, every resize event moved the large map 48px down (Iron River, 2026-12-25) */
