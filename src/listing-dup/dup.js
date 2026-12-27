@@ -172,6 +172,7 @@
   function records(box) {
     var S = state, R = S.rec, sec = mk('div', 'isg-rec', box), n = R.diffs.length; sec.id = 'isg-rec';
     var h = mk('div', 'isg-dup-h', sec); mk('strong', '', h, 'This listing may have incorrect information'); info(h, 1);
+    if (!S.full) { hook(sec); source(sec); return; }
     mk('p', '', sec, n + (n === 1 ? ' detail differs' : ' details differ') + ' from public records.');
     var also = S.others.filter(function (o) { return R.diffs.some(function (d) { return theirs(o, d); }); });
     var t = mk('table', '', sec), hr = mk('tr', '', mk('thead', '', t)), tb = mk('tbody', '', t);
@@ -180,8 +181,24 @@
       var tr = mk('tr', '', tb); mk('th', '', tr, d.k).scope = 'row'; mk('td', '', tr, d.mine);
       also.forEach(function (o) { mk('td', '', tr, theirs(o, d) || '–'); }); mk('b', '', mk('td', '', tr), d.rec);
     });
-    var s = mk('p', 'isg-rec-s', sec, 'Public records: ' + R.src + '. Compared by Inter-State Group, not part of the MLS listing. ');
+    source(sec);
+  }
+  function source(sec) {
+    var S = state, s = mk('p', 'isg-rec-s', sec, 'Public records: ' + S.rec.src + '. Compared by Inter-State Group, not part of the MLS listing. ');
     var a = mk('a', '', s, 'Report a mistake in this note'); a.href = 'mailto:ashland@northernwi.realestate?subject=' + encodeURIComponent('Public records note on MLS ' + S.no);
+  }
+  /* What the records say is for people registered on the Inter-State site (Alex 2026-12-27). northernwi.realestate and signed-out visitors there
+     see which detail is off, the source, and a button to the answer. */
+  function member() { try { var u = window.$pinia.state._rawValue.user.user; return !!(u && u.id); } catch (e) { return false; } }
+  function hook(sec) {
+    var k = state.rec.diffs.map(function (d) { return d.k.toLowerCase(); });
+    mk('p', '', sec, 'The ' + k.join(' and ') + (k.length === 1 ? ' differs' : ' differ') + ' from public records.');
+    var act = mk('div', 'isg-dup-a', sec), a = mk('a', '', act, 'See what the records say');
+    a.href = 'https://idx.inter-state.realestate' + location.pathname + '#isg-rec';
+    if (IDX) a.addEventListener('click', function (e) {
+      var b = [].filter.call(document.querySelectorAll('header a, header button, header span, header div'), function (x) { return !x.children.length && x.getClientRects().length && /^(sign ?in|log ?in|sign ?up|register)$/i.test(tidy(x.textContent)); })[0];
+      if (b) { e.preventDefault(); b.click(); }
+    });
   }
   /* in a list, only the entries this listing does not have are bold */
   function said(r, v, par) {
@@ -208,12 +225,17 @@
     h.classList.remove('isg-dup-low'); h.style.setProperty('--isg-dup-w', Math.round(t.getBoundingClientRect().left - h.getBoundingClientRect().left - 10) + 'px');
     if (t.getBoundingClientRect().right > document.documentElement.clientWidth - 12) h.classList.add('isg-dup-low');
   }
+  /* the button on northernwi.realestate lands here: go to the answer once */
+  var came = location.hash === '#isg-rec';
+  function arrive() { var p = document.getElementById('isg-rec'); if (came && p) { came = false; window.scrollTo(0, p.getBoundingClientRect().top + window.scrollY - 110); } }
   function draw() {
     if (!state) return;
+    var now = IDX && member();
+    if (now !== state.full) { state.full = now; var old = document.querySelector('.isg-dup'); if (old) old.remove(); }
     if (!IDX) document.documentElement.classList.add('isg-dup-nw');
     if (!isgDupStyle.isConnected) document.head.appendChild(isgDupStyle); /* Inter-State clears styles it did not add while the page starts up */
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-key-detail');
-    if (first && first.firstElementChild && !document.querySelector('.isg-dup')) { panel(first); lay(list); }
+    if (first && first.firstElementChild && !document.querySelector('.isg-dup')) { panel(first); lay(list); arrive(); }
     [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
       if (!h.querySelector('.isg-dup-tags')) { tag(h); fit(h); }
     });
@@ -246,10 +268,10 @@
       var o = got[0], rec = got[1]; if (!o.length && !rec) return;
       (function ready() {
         var mine = rows(document); if (!mine.length) { if (Date.now() - t0 < 30000) setTimeout(ready, 200); return; }
-        state = { others: o, open: {}, rec: rec, no: tidy(me.mlsListingId), cmp: o.map(function (x) {
+        state = { others: o, open: {}, rec: rec, full: IDX && member(), no: tidy(me.mlsListingId), cmp: o.map(function (x) {
           var d = compare(mine, x, me);
           /* a district already in the records table is not marked a second time */
-          if (rec && d.diff['school district'] != null && rec.diffs.some(function (q) { return q.id === 'school'; })) { delete d.diff['school district']; d.n--; }
+          if (IDX && rec && d.diff['school district'] != null && rec.diffs.some(function (q) { return q.id === 'school'; })) { delete d.diff['school district']; d.n--; }
           return d;
         }) };
         draw(); setInterval(draw, 1000); /* the site redraws parts of this page */
