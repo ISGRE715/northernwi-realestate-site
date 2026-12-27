@@ -219,9 +219,9 @@
     var x = v.getBoundingClientRect().left + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - t.getBoundingClientRect().left;
     t.style.setProperty('--isg-rec-x', (t.parentNode.offsetWidth > 480 && x > 90 && x < 260 ? Math.round(x) : 96) + 'px');
   }
-  /* northernwi.realestate: Save and Share share the status line on phones; tags that would run under them move to the line below, and the line grows by that much */
+  /* northernwi.realestate: Save and Share share the status line on phones, and the tour box sits beside the column on tablets; tags that would run under either move to the line below, and the line grows by that much */
   function below(h, w) {
-    var all = [].slice.call(h.parentNode.children), a = h.getBoundingClientRect(), lim = document.documentElement.clientWidth - 12, mates = [];
+    var all = [].slice.call(h.parentNode.children), a = h.getBoundingClientRect(), lim = Math.min(document.documentElement.clientWidth - 12, h.parentNode.getBoundingClientRect().right + 1), mates = [];
     all.forEach(function (e) { e.classList.remove('isg-dup-grow'); }); w.classList.remove('isg-dup-below');
     if (!a.width) return;
     all.forEach(function (e) {
