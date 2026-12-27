@@ -80,6 +80,14 @@
     var by = SORT[how]; return l.slice().sort(function (a, b) { return (by && (a[by[0]] - b[by[0]]) * by[1]) || (a.soldDateStr < b.soldDateStr ? 1 : a.soldDateStr > b.soldDateStr ? -1 : 0); });
   }
 
+  /* year built and list date are not in our file: the feed ranks the sales it has, the rest follow by sale date */
+  var ranks = {};
+  function ranked(l, how) {
+    var o = order(l, how); if (how !== 'BUILT_YEAR_DESC' && how !== 'MLS_LIST_DATE_L_DESC') return o;
+    if (!ranks[how]) ranks[how] = load().then(function (f) { return post(base({ listingType: 'sold-listing', pageSize: '200', listingSort: how, condition: JSON.stringify({ mlsListingId: f.sales.map(function (s) { return s.mlsListingId; }) }) })); }).then(function (r) { return ((r.data || {}).listings || []).map(function (h) { return h.id; }); });
+    return ranks[how].then(function (ids) { var at = function (s) { var i = ids.indexOf(s.id); return i < 0 ? 1e6 : i; }; return o.sort(function (a, b) { return at(a) - at(b); }); }).catch(function () { return o; });
+  }
+
   /* a card for a sale the feed doesn't carry; the site's own card is drawn over it like over every other */
   function card(s) {
     var b = D.createElement('div'), e = D.createElement('div'); e.className = 'lofty-house-item lofty-reset-style'; e.setAttribute('house-id', s.id);
@@ -96,12 +104,12 @@
     if (!SOLD) return listed().catch(function () { return []; }).then(function (ids) {
       return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }), fix: function (j) { return j; } };
     });
-    return ours(c).catch(function () { return []; }).then(function (l) {
+    return ours(c).catch(function () { return []; }).then(function (l) { return p.mapSearch === 'true' ? l : ranked(l, p.listingSort); }).then(function (l) {
       var map = p.mapSearch === 'true', r, size = +p.pageSize || 12, page = +p.currPage || +p.page || 1, some;
       if (map) {
         r = String(p.rect || '').split(',').map(Number);
         some = l.filter(function (s) { return +s.latitude && +s.longitude && (r.length < 4 || (+s.latitude <= Math.max(r[0], r[2]) && +s.latitude >= Math.min(r[0], r[2]) && +s.longitude >= Math.min(r[1], r[3]) && +s.longitude <= Math.max(r[1], r[3]))); });
-      } else some = order(l, p.listingSort).slice((page - 1) * size, page * size);
+      } else some = l.slice((page - 1) * size, page * size);
       /* the map draws from our file; one home is asked for, so its answer keeps the feed's own shape */
       var ids = (map ? some.slice(0, 1) : some).map(function (s) { return s.mlsListingId; });
       return {
