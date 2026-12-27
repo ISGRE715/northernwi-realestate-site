@@ -5,6 +5,8 @@
 .detail-info-header .house-status{position:relative;overflow:visible}
 .isg-dup-tags{display:inline-flex;flex:none}
 .house-status>.isg-dup-tags{position:absolute;left:100%;top:0;text-transform:none;letter-spacing:0}
+.isg-dup-low{margin-bottom:30px!important}
+.isg-dup-low .isg-dup-tag:last-child{position:relative;top:30px;left:calc(-1*var(--isg-dup-w,0px));margin-left:0}
 @media (max-width:379px){.isg-dup-tag a span{display:none}}
 .isg-dup-tag a:hover{text-decoration:underline;text-underline-offset:3px}
 .isg-dup-i.isg-dup-i{box-sizing:border-box;display:block;flex:none;width:16px;height:16px;padding:0;margin:0;border:0;border-radius:50%;background:none;color:#666;line-height:0;cursor:pointer;position:relative}

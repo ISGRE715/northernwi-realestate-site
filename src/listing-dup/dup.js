@@ -202,6 +202,12 @@
     var x = v.getBoundingClientRect().left + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - t.getBoundingClientRect().left;
     t.style.setProperty('--isg-rec-x', (t.parentNode.offsetWidth > 480 && x > 90 && x < 260 ? Math.round(x) : 96) + 'px');
   }
+  /* narrow screens: the records tag takes its own line under the status when the line is too short for it */
+  function fit(h) {
+    var w = h.querySelector('.isg-dup-tags'), t = w.lastElementChild; if (!state.rec || !t) return;
+    h.classList.remove('isg-dup-low'); h.style.setProperty('--isg-dup-w', Math.round(t.offsetLeft + (IDX ? w.offsetLeft : 0)) + 'px');
+    if (t.getBoundingClientRect().right > document.documentElement.clientWidth - 12) h.classList.add('isg-dup-low');
+  }
   function draw() {
     if (!state) return;
     if (!IDX) document.documentElement.classList.add('isg-dup-nw');
@@ -209,9 +215,9 @@
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-key-detail');
     if (first && first.firstElementChild && !document.querySelector('.isg-dup')) { panel(first); lay(list); }
     [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
-      if (!h.querySelector('.isg-dup-tags')) tag(h);
+      if (!h.querySelector('.isg-dup-tags')) { tag(h); fit(h); }
     });
-    if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); lay(list); }
+    if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); lay(list); [].forEach.call(document.querySelectorAll('.isg-dup-tags'), function (w) { fit(w.parentNode); }); }
     list.forEach(function (r) {
       state.others.forEach(function (o, i) {
         var v = state.cmp[i].diff[r.k.toLowerCase()]; if (v == null || r.el.querySelector('.isg-dup-v[data-n="' + i + '"]')) return;
