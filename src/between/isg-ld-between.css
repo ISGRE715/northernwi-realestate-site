@@ -1,0 +1,50 @@
+/* Listing and sold pages on computers in windows narrower than 1180px (2026-12-27). html.isg-pc is set by the script isg-ld-between: a computer, or a
+   landscape tablet showing the computer version. Phones and upright tablets never carry it. Rollback: delete both blocks. */
+/* a long address breaks into even lines, never one word on its own */
+html.isg-pc body .isg-ld-head .lofty-address-text{text-wrap:balance}
+@media (max-width:1179.98px){
+/* address on its own full row, then price left and old price right, as on idx.inter-state.realestate */
+html.isg-pc body .lofty-detail-info-content.isg-ld-head.isg-ld-head{grid-template-columns:minmax(0,1fr) auto !important;column-gap:16px !important;grid-template-areas:"mls mls" "upd upd" "status status" "addr addr" "price price" "base btns" "crumbs crumbs" !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-mls-info{margin-bottom:4px !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-update-time{justify-self:start !important;text-align:left !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-detail-address{width:auto !important;max-width:none !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-mls-price{justify-self:start !important;text-align:left !important;margin-top:12px !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-price-box{justify-self:stretch !important;flex-direction:row !important;flex-wrap:wrap !important;justify-content:space-between !important;align-items:baseline !important;column-gap:16px !important;margin-top:12px !important;text-align:left !important}
+html.isg-pc body .isg-ld-head.isg-ld-head .lofty-initial-price{margin-top:0 !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{column-gap:16px !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-detail-btns{column-gap:14px !important}
+}
+@media (max-width:991.98px){
+/* Save and Share move up beside the status, as on phones: beside the facts they would push them onto two rows */
+html.isg-pc body .lofty-detail-info-content.isg-ld-head.isg-ld-head{grid-template-areas:"mls mls" "upd upd" "status btns" "addr addr" "price price" "base base" "crumbs crumbs" !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .isg-ld-status{align-self:center !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-detail-btns{align-self:center !important;justify-self:end !important}
+/* one fact per line: two columns left 40px for a value and cut prices and words in half */
+html.isg-pc body .lofty-listing-detail-page .lofty-detail-key-detail-item.lofty-detail-key-detail-item{width:100% !important;max-width:none !important;flex:0 0 100% !important}
+html.isg-pc body .lofty-detail-key-detail-item .lofty-key.lofty-key{flex:0 0 160px !important;width:160px !important;max-width:160px !important;margin-right:16px !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important}
+html.isg-pc body .lofty-detail-key-detail-item .lofty-value.lofty-value{flex:1 1 0 !important;width:auto !important;max-width:none !important;min-width:0 !important;margin-left:0 !important;padding-left:0 !important;text-align:left !important;overflow-wrap:break-word}
+}
+@media (min-width:768px) and (max-width:991.98px){
+html.isg-pc body .lofty-listing-detail-page .lofty-detail-info.lofty-flex > div:not(.lofty-detail-info-content){flex:0 0 300px !important;width:300px !important;margin-left:32px !important}
+html.isg-pc body .lofty-listing-detail-page .lofty-right-panel,html.isg-pc body .lofty-listing-detail-page .lofty-right-container{width:100% !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important}
+/* the side card stops just under the header (which grows with the window here), never behind it */
+html.isg-pc body .lofty-listing-detail-page .lofty-right-panel{position:sticky !important;top:calc(18.75vw + 16px) !important}
+html.isg-pc body .lofty-listing-detail-page .lofty-detail-info.lofty-flex > div:not(.lofty-detail-info-content){align-self:stretch !important}
+}
+@media (max-width:767.98px){
+/* one column: the forms sit under the first facts, at full width */
+html.isg-pc body .lofty-listing-detail-page .lofty-detail-info.lofty-flex{display:grid !important;grid-template-columns:minmax(0,1fr) auto !important;column-gap:16px !important;grid-template-areas:"status btns" "addr addr" "price price" "base base" "crumbs crumbs" "mls mls" "upd upd" "side side" !important}
+html.isg-pc body .lofty-listing-detail-page .lofty-detail-info.lofty-flex > .lofty-detail-info-content.isg-ld-head{display:contents !important}
+html.isg-pc body .lofty-listing-detail-page .lofty-detail-info.lofty-flex > div:not(.lofty-detail-info-content){grid-area:side !important;width:auto !important;margin:20px 0 32px !important}
+html.isg-pc body .lofty-listing-detail-page .lofty-right-panel,html.isg-pc body .lofty-listing-detail-page .lofty-right-container{width:100% !important;min-width:0 !important;max-width:none !important;box-sizing:border-box !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .isg-ld-status{margin:20px 0 8px !important}
+html.isg-pc body .isg-ld-head.isg-ld-head > .lofty-detail-btns{margin:20px 0 8px !important}
+}
+@media (min-width:768px) and (max-width:1179.98px){
+/* the accessibility button covered the Schedule a Tour button: smaller, in the page's own margin */
+html.isg-pc body .mdp-readabler-trigger-button-box{transform:scale(.5) !important;transform-origin:right center !important;right:0 !important;margin-right:0 !important}
+}
+@media (min-width:1280px) and (max-width:1439.98px){
+/* long labels wrap instead of ending in three dots; narrower windows already do this (isg-ld-narrow) */
+html.isg-pc body .lofty-detail-key-detail-item .lofty-key.lofty-key{white-space:normal !important;overflow:visible !important;text-overflow:clip !important}
+}

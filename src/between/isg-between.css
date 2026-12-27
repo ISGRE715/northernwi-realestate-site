@@ -1,0 +1,12 @@
+/* Every page: windows resized across phone width, and phones turned sideways (2026-12-27). Rollback: delete this block. */
+@media (min-width:768px){
+/* the small scroll arrow under the first screen is for phones; left behind after a resize it lost its size and filled the page */
+html body :is(.isg-fold-cue,.isg-afcue,.isg-lfcue,.isg-pfcue){display:none !important}
+}
+@media (min-width:768px) and (max-width:991.98px){
+/* the map switch sat against the buttons above it */
+html body:has(.isg-wtabs) .cbl__widget--button:has(> .isg-cta2),html body:has(.isg-wtabs) .cbl__widget--button:has(.isg-cta2){margin-bottom:18px !important}
+}
+/* home page: the line under the name was stretched to fill its box, and the search hint was cut mid-letter */
+@media (min-width:768px) and (max-width:919.98px){html body .isg-wi.is-home .isg-wi-home .cbl__text p{font-size:14.4px !important}}
+@media (min-width:768px) and (max-width:1279.98px){html body input.isg-hx__i::placeholder{text-overflow:ellipsis}html body input.isg-hx__i:placeholder-shown{text-overflow:ellipsis}}
