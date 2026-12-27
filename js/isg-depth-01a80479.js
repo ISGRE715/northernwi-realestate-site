@@ -2265,7 +2265,14 @@ function isgLakeMapDepth(get, chain, wtm) {
       function free(x, y, w, h) { return (lax || !crossed(x, y, w, h)) && x - w / 2 > 6 && x + w / 2 < W - 6 && y - h / 2 > 6 && y + h / 2 < H - 6 && !taken.some(function (r) { return x + w / 2 > r[0] - 4 && x - w / 2 < r[2] + 4 && y + h / 2 > r[1] - 4 && y - h / 2 < r[3] + 4; }); }
       function edge(x, y, w, h) { for (var i = 0, o = []; i <= 6; i++) { var t = i / 6 - .5; o.push([x + w * t, y - h / 2], [x + w * t, y + h / 2], [x - w / 2, y + h * t], [x + w / 2, y + h * t]); } return o; }
       function rowsOf(name) { var w = name.split(' '), f = [[name]]; for (var i = 1; i < w.length; i++) f.push([w.slice(0, i).join(' '), w.slice(i).join(' ')]); return f; }
+      /* every river and creek: a name that has to lie over one breaks the line behind its letters (Alex 2026-12-27: a lake's "label has a line through it") */
+      var streams = null;
+      function creek(x, y, w, h) {
+        if (!streams) streams = isgSpots([[].concat.apply([], (map.st || []).map(function (s) { return [].concat.apply([], rings(s[1]).map(function (l) { return dots(l.map(px), 4, true); })); }))]);
+        return streams(x, y, w, h, 1) < 1;
+      }
       function write(rows, x, y, size, attrs) {
+        if (!attrs.stroke && !/^#fff/.test(attrs.fill) && creek(x, y, isgWide(rows, size) * (attrs['letter-spacing'] ? 1.25 : 1), rows.length * size)) attrs = Object.assign({}, attrs, { stroke: '#eeeeee', 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'stroke-width': 6 / k });
         var t = el('text', Object.assign({ 'text-anchor': 'middle', 'font-family': 'Roboto, sans-serif', 'font-size': size / k, x: x / k + home[0], y: y / k + home[1] }, attrs), names);
         rows.forEach(function (r, i) { el('tspan', { x: x / k + home[0], dy: (i ? 1.1 : .35 - (rows.length - 1) * .55) + 'em' }, t).textContent = r; });
         /* what the pinch zoom scales from */
@@ -2530,7 +2537,8 @@ function isgLakeMapDepth(get, chain, wtm) {
           /* only the page's own lake may be named across a border, when it has no other place */
           if (!at && o.own) { lax = true; at = inside(o.rings, forms, 12, 1) || along(o.rings, forms, 12) || along(o.rings, forms, 10.5); lax = false; }
           var wetName = !!at;
-          [0, 1].forEach(function (tight) { if (!at) forms.forEach(function (rows, two) {
+          /* clear of every creek first, its own included; over one only when nothing else is left */
+          function beside(any) { [0, 1].forEach(function (tight) { if (!at) forms.forEach(function (rows, two) {
             var w = Math.max.apply(0, rows.map(function (t) { return t.length; })) * 6.7, h = rows.length * 13.2;
             o.seen.forEach(function (q) { [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (d) {
               var x = q[0] + d[0] * (w / 2 + 5), y = q[1] + d[1] * (h / 2 + 5);
@@ -2538,11 +2546,12 @@ function isgLakeMapDepth(get, chain, wtm) {
               var gap = seen(x, y, w, h, 13);
               if (gap < 3 || gap > 12) return;
               var far = shores(x, y, w, h, 30, me);
-              if (far < gap * 2 + (tight ? 1 : 4)) return;
+              if (far < gap * 2 + (tight ? 1 : 4) || (!any && (creek(x, y, w + 2, h + 2) || calm(x, y, w + 2, h + 2, 1) < 1))) return;
               var score = 30 - gap - Math.abs(d[0] ? y - c[1] : x - c[0]) * .4 + (d[1] ? 4 : 0) - (two ? 4 : 0) - (calm(x, y, w + 2, h + 2, 1) < 1 ? 60 : 0);
               if (!at || score > at.score) at = { rows: rows, x: x, y: y, w: w, h: h, score: score };
             }); });
-          }); });
+          }); }); }
+          beside(false); beside(true);
           if (!at) { at = inside(o.rings, forms, 12, 1); wetName = !!at; }
           /* a small lake hemmed in by roads: its name stands in the nearest open land, tied to the lake by a thin line, like a road's */
           /* zoomed in, a lake that only shows a corner takes no line */
