@@ -113,11 +113,11 @@ function isgLakeMapDepth(get, chain, wtm) {
       return best;
     }
     /* no straight stretch long enough: level, in its own county, close to the line and never across one */
-    function level(c, tight, only) {
+    function level(c, tight, only, short) {
       /* a ZIP area whose town has its own point on the map is not named a second time out in the open, only along its line */
-      if (c.town) return null;
+      if (c.town && !short) return null;
       var best = null, seen = only || c.seen, words = c.holds ? [c.name.slice(0, -6), c.name.slice(-5)] : c.name.split(' ');
-      [[c.name], words].forEach(function (rows, two) {
+      [[c.name], words].concat(short ? [[words[0]]] : []).forEach(function (rows, two) {
         var w = Math.max.apply(0, rows.map(function (r) { return r.length; })) * wide, h = rows.length * 13;
         seen.forEach(function (p, i) {
           var q = seen[Math.min(seen.length - 1, i + 3)], r = seen[Math.max(0, i - 3)], long = Math.hypot(q[0] - r[0], q[1] - r[1]);
@@ -159,26 +159,42 @@ function isgLakeMapDepth(get, chain, wtm) {
     function stretches() {
       var most = W < 600 ? 700 : 420, apart = 260, near1 = all.map(function (c) { return isgSpots([c.seen]); });
       fair = true;
-      function lacks(c, seg) { return !o.posts.some(function (t) { return t[0] === c.name && seg.some(function (p) { return Math.hypot(p[0] - t[1], p[1] - t[2]) < 45; }); }); }
+      function lacks(c, seg, far) { return !o.posts.some(function (t) { return t[0] === c.name && seg.some(function (p) { return Math.hypot(p[0] - t[1], p[1] - t[2]) < (far || 45); }); }); }
       /* never the same name twice side by side */
-      function fresh(at, names) { return at && at.spots.every(function (s, i) { return !o.posts.some(function (t) { return t[0] === names[i].name && Math.hypot(s.x - t[1], s.y - t[2]) < apart; }); }) ? at : null; }
+      function fresh(at, names, apart1) { return at && at.spots.every(function (s, i) { return !o.posts.some(function (t) { return t[0] === names[i].name && Math.hypot(s.x - t[1], s.y - t[2]) < (apart1 || apart); }); }) ? at : null; }
       all.forEach(function (a, i) { all.forEach(function (b, j) {
         if (j <= i) return;
         var segs = [], seg = null;
         a.runs.forEach(function (run) { seg = null; run.forEach(function (p) {
-          if (p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H || near1[j](p[0], p[1], 0, 0, 5) > 4) { seg = null; return; }
+          /* under the lake itself a line is not seen: each piece of it on land is a line of its own (the ZIP line through Turtle-Flambeau was named only past its far end) */
+          if (p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H || o.zips && o.own(p[0], p[1]) || near1[j](p[0], p[1], 0, 0, 5) > 4) { seg = null; return; }
           /* a border that turns a corner is two lines to the eye */
           var n = seg ? seg.length : 0, u = n > 16 && seg[n - 9], v = n > 16 && seg[n - 17];
           if (u && ((p[0] - u[0]) * (u[0] - v[0]) + (p[1] - u[1]) * (u[1] - v[1])) / (Math.hypot(p[0] - u[0], p[1] - u[1]) * Math.hypot(u[0] - v[0], u[1] - v[1]) || 1) < .35) seg = null;
           if (!seg) segs.push(seg = []); seg.push(p);
         }); });
         segs.forEach(function (l) {
-          if (l.length * step < 40) return;
+          if (l.length * step < (o.zips ? 15 : 40)) return;
           var n = Math.max(1, Math.round(l.length * step / most)), size = Math.ceil(l.length / n);
           for (var q = 0; q < n; q++) {
             var part = l.slice(q * size, (q + 1) * size), left = [a, b].filter(function (c) { return lacks(c, part); });
             if (left.length === 2) { var two = fresh(along(a, [a, b], false, [part]), [a, b]); if (two) { set(two, [a, b]); continue; } }
             left.forEach(function (c) { set(fresh(along(c, [c], false, [part]), [c]) || fresh(level(c, false, part), [c]) || fresh(along(c, [c], true, [part]), [c]) || fresh(level(c, true, part), [c]), [c]); });
+            /* a straight piece still bare on a side, often between two arms of the lake: a name that stands near another piece may come again, or the town alone */
+            if (o.zips && n < 2 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) > l.length * step * .9) [a, b].forEach(function (c) { if (lacks(c, part)) set(fresh(level(c, false, part, true) || level(c, true, part, true), [c], 110), [c]); });
+            /* no room for any name on either side: that piece is left out of the drawing until the visitor zooms in. A piece along a creek reads as the creek and stays */
+            if (o.zips && o.bare) {
+              var dry = [], cut = null; part.forEach(function (p) { if (flow(p[0], p[1], 0, 0, 6) < 5) cut = null; else { if (!cut) dry.push(cut = []); cut.push(p); } });
+              if (dry.length < 2 && dry[0] && dry[0].length > part.length * .7) dry = [part];
+              dry.forEach(function (d) {
+                if (d.length * step < 15) return;
+                var far = d.length * step < 100 ? 65 : 85;
+                if (!lacks(a, d, far) || !lacks(b, d, far)) return;
+                /* only a long straight piece earns a name here: a short one, or one that wanders, would leave the name out in the open (Alex: "just kind of out there randomly") */
+                if (d.length * step > 90 && Math.hypot(d[0][0] - d[d.length - 1][0], d[0][1] - d[d.length - 1][1]) > d.length * step * .9) [a, b].forEach(function (c) { if (lacks(c, d)) set(fresh(along(c, [c], true, [d]) || level(c, false, d, true) || level(c, true, d, true), [c], 110), [c]); });
+                if (lacks(a, d, far) && lacks(b, d, far)) o.bare(d);
+              });
+            }
           }
         });
       }); });
@@ -228,6 +244,11 @@ function isgLakeMapDepth(get, chain, wtm) {
     function tidy(n) { return /^negro /i.test(n || '') ? '' : (n || '').replace(/ \d{3}$/, ''); }
     var crew = map.mb.map(function (m) { return { name: tidy(m[0]), rings: rings(m[3]), own: true }; });
     crew.forEach(function (m) { own = own.concat(m.rings); });
+    /* land inside a lake (its rings run the other way round). A border can cross a large island and is named there: Turtle-Flambeau's arms close round some 2,300 acres */
+    var isles = [].concat.apply([], crew.map(function (m) {
+      var a = m.rings.map(function (r) { for (var i = 0, j = r.length - 1, t = 0; i < r.length; j = i++) t += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return t; }), big = a.reduce(function (p, q) { return Math.abs(q) > Math.abs(p) ? q : p; }, 0);
+      return m.rings.filter(function (r, i) { return a[i] * big < 0; });
+    }));
     var next = [].concat.apply([], lakes.map(function (d) { return (d.next || []).map(function (n) {
       for (var i = 0, p = []; i < n[2].length; i += 2) p.push([n[2][i], n[2][i + 1]]);
       return { name: n[0], ring: ring(d, p, pj) };
@@ -517,6 +538,8 @@ function isgLakeMapDepth(get, chain, wtm) {
       var mine = all(own), near = others.map(function (o) { return { name: o.name, rings: all(o.rings) }; }), taken = corners(W, H), put1 = {}, posts = [];
       var mineWet = isgWithin(mine, W, H), nearWet = isgWithin([].concat.apply([], near.map(function (o) { return o.rings; })), W, H);
       function wet(x, y) { return mineWet(x, y) || nearWet(x, y); }
+      var onIsle = isles.length && isgWithin(all(isles), W, H);
+      function openWet(x, y) { return mineWet(x, y) && !(onIsle && onIsle(x, y)); }
       names.textContent = '';
       /* the map may be on the move while a view is worked out: where something on show will stand in that view. Its size on screen stays; `grow` for what is drawn in the map's own units */
       var live = svg.getScreenCTM(), corner = svg.getBoundingClientRect();
@@ -705,7 +728,8 @@ function isgLakeMapDepth(get, chain, wtm) {
         }
         before = walls.length;
         var zips = kind === 'zip' ? places.zips.map(function (z) { return { name: z.name, town: places.towns.some(function (t) { var q = px(t.p); return t.zip && t.name + ' ' + t.zip === z.name && q[0] > 4 && q[0] < W - 4 && q[1] > 4 && q[1] < H - 4; }), lines: z.lines, holds: function (x, y) { return z.holds([x / k + home[0], y / k + home[1]]); } }; }) : null;
-        var none = countyNames({ map: map, px: px, W: W, H: H, taken: walls, own: mineWet, near: nearWet, only: only, named: put1, posts: posts, places: places, zips: zips, bars: zips ? rim : zipRim, put: function (rows, x, y, turn) {
+        var bare = [];
+        var none = countyNames({ bare: zips && function (l) { bare.push(l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; })); }, map: map, px: px, W: W, H: H, taken: walls, own: kind ? openWet : mineWet, near: nearWet, only: only, named: put1, posts: posts, places: places, zips: zips, bars: zips ? rim : zipRim, put: function (rows, x, y, turn) {
           var t = write(rows, x, y, 10.5, { fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' });
           if (turn) t.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + t.getAttribute('x') + ' ' + t.getAttribute('y') + ')');
           if (!svg.__isgBig) return;
@@ -713,6 +737,7 @@ function isgLakeMapDepth(get, chain, wtm) {
           while (used['county ' + who + n]) n++;
           pin(t, { key: 'county ' + who + n, kind: 'county', name1: (kind ? places.zips.map(function (z) { return z.name; }) : (map.cl || []).concat(ISG_OUTER).map(function (c) { return c[0]; })).filter(function (n) { return n.toUpperCase() === who; })[0] || who, at: [x, y], a: line || [x, y], turn: turn || 0, rows: rows, size: 10.5, attrs: { fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' }, cells: strip(x, y, Math.max.apply(0, rows.map(function (q) { return q.length; })) * 8.5, turn || 0, rows.length) });
         } });
+        if (zips) { var hide = function () { places.draw(bare, 3 / k); }; if (Z) Z.then.push(hide); else hide(); }
         taken = taken.concat(walls.slice(before));
         return none;
       }

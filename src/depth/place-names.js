@@ -79,6 +79,25 @@ function isgPlaces(svg, map, wtm) {
     Object.keys(by).forEach(function (n) { me.zips.push({ name: n, lines: by[n], holds: function (p) { var z = area(p); return !!z && z.name + ' ' + z.zip === n; } }); });
     return me;
   };
+  /* the lines again, without the pieces that found no name (step: 3 px on screen, in the map's units) */
+  me.draw = function (bare, step) {
+    var key = bare.map(function (l) { return l[0].map(Math.round) + ' ' + l[l.length - 1].map(Math.round); }).join(), e = svg.querySelector('.isg-wzl'); if (!e || !me.pts.length || key === (me.bare || '')) return;
+    me.bare = key;
+    var gone = {}, g = step * 2;
+    function cell(p) { return Math.floor(p[0] / g) + ' ' + Math.floor(p[1] / g); }
+    bare.forEach(function (l) { l.forEach(function (p) { (gone[cell(p)] = gone[cell(p)] || []).push(p); }); });
+    function hit(p) { for (var x = -1; x < 2; x++) for (var y = -1; y < 2; y++) if ((gone[cell([p[0] + x * g, p[1] + y * g])] || []).some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < step * 1.2; })) return true; return false; }
+    var d = '';
+    me.pts.forEach(function (l) {
+      if (!bare.length) { d += 'M' + l.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); return; }
+      var pen = false;
+      for (var i = 0; i < l.length; i++) {
+        var p = l[i], q = l[i + 1] || p, n = q === p ? 1 : Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step)), was = false;
+        for (var j = 0; j < n; j++) { var c = [p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n], h = hit(c); if (h) { pen = false; } else if (!pen || j === 0 || was) { d += (pen ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); pen = true; } was = h; if (!h && j < n - 1 && hit([p[0] + (q[0] - p[0]) * (j + 1) / n, p[1] + (q[1] - p[1]) * (j + 1) / n])) d += 'L' + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
+      }
+    });
+    e.setAttribute('d', d || 'M0 0'); me.had = [].map.call(svg.querySelectorAll('.isg-wzl'), function (e) { return e.getAttribute('d').length; }).join();
+  };
   /* the county a spot lies in, by its ZIP code areas (each county's areas end at its own line). '' where the page has no areas */
   me.county = function (p) { var z = areas && area(p); return z ? z.county : ''; };
   /* the county over an outer line, for a spot well past it */
