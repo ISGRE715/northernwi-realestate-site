@@ -24,7 +24,7 @@ function townsFor(all) {
 }
 /* What a page may add to d, all optional (listing pages, src/listing-more/area.js, use them): home [lng, lat] in place of box, at and k; gl() the map library when the page
    has another copy of its own; style the background map; say the words a screen reader hears for the place; wi false outside Wisconsin, whose schools these are; district the
-   words shown when the state's school list has nothing; island a home that is reached by ferry; keep a place found with the search box stays in Drive Times for the visit.
+   words shown when the state's school list has nothing; island a home that is reached by ferry; keep a place found with the search box stays in Drive Times for the visit; route the color of the drives and the picked dot (amber when left out).
    Such a page has no map of its own under this one, so there it stands in the page: dock(parent) on a computer, rest(slot, open) on a phone */
 function isgAreaMap(hm, d, back) {
   /* Which towns Drive Times lists (Alex 2026-12-26: "they need to have better logic to be more accurate on their own"). The last number is what people drive there for, each kind
@@ -331,10 +331,10 @@ function isgAreaMap(hm, d, back) {
     /* the drive lies on the roads and lakes and under every name and highway sign (the first of them in the background map, whose slots stand between the signs and the names: Alex 2026-12-25, "dont lets the routes cover up highway indicia"); amber, as blue is lost among the navy lakes (Alex 2026-12-25: "either brand blue or amber depending on visibility against the white") */
     var L = m.getStyle().layers, under = (L.filter(function (l) { return l.type === 'symbol'; })[0] || {}).id;
     m.addLayer({ id: 'isg-area-case', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 6 } }, under);
-    m.addLayer({ id: 'isg-area-way', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#EF9F27', 'line-width': 3 } }, under);
+    m.addLayer({ id: 'isg-area-way', type: 'line', source: 'isg-area-way', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': d.route || '#EF9F27', 'line-width': 3 } }, under);
     /* dots are brand blue, solid, no outline: never navy or white (Alex 2026-12-22). The community is the pin from
        the lake maps, never a dot (Alex: "the subject property and map items need to have different icons"), and its name wins any clash */
-    m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', layout: { 'circle-sort-key': ['case', ['get', 'on'], 1, 0] }, paint: { 'circle-radius': 8, 'circle-color': ['case', ['get', 'on'], '#EF9F27', '#506caa'] } });
+    m.addLayer({ id: 'isg-area-pts', type: 'circle', source: 'isg-area-pts', layout: { 'circle-sort-key': ['case', ['get', 'on'], 1, 0] }, paint: { 'circle-radius': 8, 'circle-color': ['case', ['get', 'on'], d.route || '#EF9F27', '#506caa'] } });
     if (!m.hasImage('isg-area-pin')) m.addImage('isg-area-pin', pin(), { pixelRatio: 3 });
     [['isg-area-names', 'isg-area-pts'], ['isg-area-homename', 'isg-area-home']].forEach(function (q) {
       var own = q[1] === 'isg-area-home';

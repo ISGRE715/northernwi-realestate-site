@@ -182,7 +182,7 @@
     function stand() { if (screen.on()) return; fit(); if (big.matches) area.dock(slot); else area.rest(slot, function (then) { screen.open(then); }); }
     function start() {
       if (started) return; started = 1; isgBarFile(); gl(function () { });
-      area = isgAreaMap(slot, { home: home, name: 'This property', say: street, town: town, wi: st === 'WI', island: zip === '54850', keep: true, style: mapStyle(), gl: function () { return window.__isgGL; }, district: keyOfDistrict ? 'School district: ' + keyOfDistrict : '' }, function () { });
+      area = isgAreaMap(slot, { home: home, name: 'This property', say: street, town: town, wi: st === 'WI', island: zip === '54850', keep: true, /* amber is northernwi.realestate's alone (Alex 2026-12-23) */ route: IDX ? '#0C0F24' : '', style: mapStyle(), gl: function () { return window.__isgGL; }, district: keyOfDistrict ? 'School district: ' + keyOfDistrict : '' }, function () { });
       screen = isgAreaScreen(area, { title: street, guard: true, gone: stand }); stand(); setTimeout(fit, 1200);
       big.addEventListener('change', function () { stand(); });
     }
