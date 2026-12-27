@@ -221,7 +221,7 @@
     });
   }
 
-  window.isgDup = { compare: compare, other: other }; /* for checking many pairs at once from the console */
+  window.isgDup = { compare: compare, other: other, record: isgRec }; /* for checking many pairs at once from the console */
   /* one entry can carry a wrong zip code, so the search is by zip and also by county at this exact price */
   function twins(me) {
     var p = Number(me.price), c = tidy(me.county).replace(/ county$/i, ''); if (!me.zipCode || !p) return Promise.resolve([]);
