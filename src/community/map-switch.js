@@ -29,6 +29,35 @@ function isgWholeTap(el, can, go) {
 }
 /* the page's prompt (isg-pinch) does not come along into the full screen map */
 function isgNoPrompt(el) { [].forEach.call(el.querySelectorAll('.isg-pinch'), function (p) { p.remove(); }); }
+/* THE AREA MAP FULL SCREEN, on a phone, over whatever page it belongs to: the shared top bar, then the map, its names and its cards. Used by the switch below and by
+   listing pages (src/listing-more/area.js). o: title; bar what else the top bar gets (the map names); gone() the screen has closed and the map is free again.
+   open(then): then() runs once it stands. Back, Escape, the X and a turn to computer width all close it */
+function isgAreaScreen(area, o) {
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, layer = null, said = false, tries = 0, me = {};
+  me.on = function () { return !!layer; };
+  me.open = function (then) {
+    if (layer || tries) return; if (window.isgMapBar) return build(then); isgBarFile(); tries = 100;
+    (function wait() { if (window.isgMapBar) { tries = 0; return build(then); } if (--tries) setTimeout(wait, 60); else if (o.gone) o.gone(); })();
+  };
+  function build(then) {
+    layer = document.createElement('div'); layer.className = 'isg-sec isg-areafull'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Area map of ' + o.title);
+    document.body.appendChild(layer); var stage = document.createElement('div'); stage.className = 'isg-areafull__map';
+    var bar = window.isgMapBar(layer, Object.assign({ title: o.title, reset: area.reset, close: function () { me.shut(); } }, o.bar));
+    layer.appendChild(stage); document.documentElement.classList.add('isg-mapfs'); history.pushState({ isgMap: 1 }, ''); said = true;
+    layer.addEventListener('touchmove', function (e) { if (e.cancelable && !e.target.closest('.isg-areafs')) e.preventDefault(); }, { passive: false });
+    area.into(stage, function (b) { bar.moved(b); }); if (then) then(); if (!calm) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease' });
+    /* a second tap, or the finger that opened it, never presses something in the map that has just come up */
+    if (o.guard) { var g = document.createElement('div'); g.className = 'isg-areaguard'; layer.appendChild(g); setTimeout(function () { g.remove(); }, 450); }
+  }
+  me.shut = function () {
+    if (!layer) return; var l = layer; layer = null; if (said) { said = false; history.back(); }
+    document.documentElement.classList.remove('isg-mapfs'); l.style.pointerEvents = 'none'; function end() { if (!layer) { area.out(); if (o.gone) o.gone(); } l.remove(); }
+    if (calm) return end(); l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', fill: 'both' }); setTimeout(end, 270);
+  };
+  window.addEventListener('popstate', function () { if (layer) { said = false; me.shut(); } }); matchMedia('(min-width: 992px)').addEventListener('change', function () { me.shut(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') me.shut(); });
+  return me;
+}
 function isgMapSwitch(o) {
   var hm = o.hm, row = o.row, tabs = o.tabs, on = o.on, big = matchMedia('(min-width: 992px)'), turn = 0, since = 0, ripe = null, me = {};
   function mark(i) { [].forEach.call(on, function (b, j) { b.classList.toggle('is-on', i === j); b.setAttribute('aria-pressed', i === j); }); slide(); }
@@ -64,34 +93,17 @@ function isgMapSwitch(o) {
       if (tall) large.leave(FADE, GROW, function () { if (t === turn) hm.classList.add('is-gone'); });
       else setTimeout(function () { if (t === turn) hm.classList.add('is-gone'); }, FADE + 70);
     }
-    else { e.stopImmediatePropagation(); if (!o.full || !o.full()) alone(); }
+    else { e.stopImmediatePropagation(); if (!o.full || !o.full()) screen.open(); }
   }, true);
   on[0].addEventListener('click', function () { area.close(); });
   /* the Area Map in a full screen of its own */
-  var layer = null, said = false;
-  function alone() {
-    if (layer) return; if (!window.isgMapBar) { isgBarFile(); if (!alone.n) alone.n = 100; if (--alone.n) setTimeout(alone, 60); return; } alone.n = 0;
-    layer = document.createElement('div'); layer.className = 'isg-sec isg-areafull'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Area map of ' + o.title);
-    document.body.appendChild(layer); var stage = document.createElement('div'); stage.className = 'isg-areafull__map';
-    var bar = window.isgMapBar(layer, { title: o.title, reset: area.reset, close: function () { shut(); }, cur: 'area', modes: [['page', on[0].textContent.trim()], ['area', on[1].textContent.trim()]],
-      go: function (k) { if (k === 'page') { shut(); if (o.page) onward(); } } });
-    layer.appendChild(stage); document.documentElement.classList.add('isg-mapfs'); history.pushState({ isgMap: 1 }, ''); said = true;
-    layer.addEventListener('touchmove', function (e) { if (e.cancelable && !e.target.closest('.isg-areafs')) e.preventDefault(); }, { passive: false });
-    area.into(stage, function (b) { bar.moved(b); }); if (!calm) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease' });
-  }
+  var screen = isgAreaScreen(area, { title: o.title, bar: { cur: 'area', modes: [['page', on[0].textContent.trim()], ['area', on[1].textContent.trim()]], go: function (k) { if (k === 'page') { screen.shut(); if (o.page) onward(); } } } });
   /* on to the page's own map, full screen too: once this one's step back is done, or that step would close the new one; the map may still be getting ready */
   function onward() {
     var n = 0, off = false; function go() { if (off) return; off = true; window.removeEventListener('popstate', go); setTimeout(look, 0); }
-    function look() { if (layer || big.matches || o.page() || n++ > 40) return; setTimeout(look, 100); }
+    function look() { if (screen.on() || big.matches || o.page() || n++ > 40) return; setTimeout(look, 100); }
     window.addEventListener('popstate', go); setTimeout(go, 350);
   }
-  function shut() {
-    if (!layer) return; var l = layer; layer = null; if (said) { said = false; history.back(); }
-    document.documentElement.classList.remove('isg-mapfs'); l.style.pointerEvents = 'none'; function end() { if (!layer) area.out(); l.remove(); }
-    if (calm) return end(); l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', fill: 'both' }); setTimeout(end, 270);
-  }
-  window.addEventListener('popstate', function () { if (layer) { said = false; shut(); } }); big.addEventListener('change', function () { shut(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
   slide(); if (window.ResizeObserver) new ResizeObserver(slide).observe(tabs);
   me.slide = slide; me.mark = mark; me.area = area; return me;
 }
