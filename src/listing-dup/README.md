@@ -6,6 +6,8 @@ differs with what the other listing says, and links to the other listing. MLS va
 - match.js: are two listings the same property? `isgSame(a, b)` and `isgTwins(own, list)`. The lake maps use a copy of `isgAddr`
   (src/depth/addr.js): change both together.
 - dup.js: reads the two pages, compares them field by field (`MEANS` holds the words each MLS uses for the same thing) and shows the result.
+  What only the other listing says goes at the foot of the section it sits in on the other page, under "Only on MLS ..." (Alex 2026-12-27);
+  a section this page does not have goes to the foot of Key Details. `TWICE` holds facts an MLS keeps under two names.
 - rec.js: the "May have incorrect information" part. `isgRec` compares the zip code and school district with the statewide parcel layer
   and Census zip areas. A zip flag needs three to agree: the Census area at the map point, the county parcel record, and the usual zip of
   the listing's own town (the TOWN table, made from towns.txt: each town's zips counted over the active listings). It runs only on boards

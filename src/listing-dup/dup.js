@@ -14,10 +14,13 @@
 
   /* ---- reading the two sites ---- */
   var ROW = IDX ? { row: '.key-info .info-content', k: '.info-title', v: '.info-data' } : { row: '.lofty-listing-detail-page .lofty-detail-key-detail-item', k: '.lofty-key', v: '.lofty-value' };
+  /* the page's sections: Key Details, Interior, Exterior and so on */
+  var SEC = IDX ? '.key-info' : '.lofty-key-detail';
+  function heading(sec) { var h = sec && (IDX ? sec.querySelector('.detail-title') : sec.previousElementSibling); return tidy(h && h.textContent).toLowerCase(); }
   function rows(root) {
     return [].map.call(root.querySelectorAll(ROW.row), function (r) {
       var k = r.querySelector(ROW.k), v = r.querySelector(ROW.v);
-      return { el: r, k: tidy(k && k.textContent).replace(/:$/, ''), v: tidy(v && v.textContent) };
+      return { el: r, k: tidy(k && k.textContent).replace(/:$/, ''), v: tidy(v && v.textContent), s: heading(r.closest(SEC)) };
     }).filter(function (x) { return x.k && x.v && !SKIP.test(x.k); });
   }
   function search(cond) {
@@ -84,6 +87,7 @@
     x = x.split(/[| ]+/); y = y.split(/[| ]+/); var hit = x.filter(function (w) { return y.indexOf(w) >= 0; }).length;
     return hit >= 0.8 * Math.max(x.length, y.length);
   }
+  var TWICE = [['style', 'architectural style'], ['other rooms', 'additional building'], ['acres', 'lot size']];
   function compare(mine, him, me) {
     var map = {}, seen = {}, d = { diff: {}, n: 0, only: [], price: '' };
     him.rows.forEach(function (r) { var k = r.k.toLowerCase(); if (!map[k]) map[k] = r; });
@@ -91,7 +95,12 @@
       var k = r.k.toLowerCase(), o = map[k]; if (seen[k]) return; seen[k] = 1;
       if (o && !same(r.k, r.v, o.v)) { d.diff[k] = o.v; d.n++; }
     });
-    him.rows.forEach(function (r) { var k = r.k.toLowerCase(); if (!seen[k]) { seen[k] = 1; d.only.push(r); } });
+    him.rows.forEach(function (r) {
+      var k = r.k.toLowerCase(), g = TWICE.filter(function (t) { return t.indexOf(k) >= 0; })[0]; if (seen[k]) return; seen[k] = 1;
+      /* one fact that an MLS keeps under two names is shown once */
+      if (g && mine.concat(d.only).some(function (o) { return g.indexOf(o.k.toLowerCase()) >= 0 && same(r.k, o.v, r.v); })) return;
+      d.only.push(r);
+    });
     var p = Number(him.l.price), q = Number(me.price); if (p && q && p !== q) { d.price = '$' + p.toLocaleString('en-US'); d.n++; }
     return d;
   }
@@ -151,11 +160,6 @@
       p.textContent = 'The same property appears to be listed as MLS ' + o.no + (who ? ', by ' + who : '') + '. ' + count(c.n) + ' between the two listings' + (c.n ? ', marked below with what the other one says.' : '.');
       if (c.price) { var pr = mk('p', 'isg-dup-price', box); mk('span', '', pr, 'MLS ' + o.no + ' price'); mk('b', '', pr, c.price); }
       var act = mk('div', 'isg-dup-a', box), a = mk('a', '', act, 'View MLS ' + o.no); a.href = o.url + (/isPopup=0/.test(location.search) ? '?isPopup=0' : '');
-      if (c.only.length) {
-        var b = mk('button', '', act, c.only.length + (c.only.length === 1 ? ' detail' : ' details') + ' only on MLS ' + o.no), l = mk('div', 'isg-dup-only', box); b.type = 'button'; l.hidden = !S.open[i]; b.setAttribute('aria-expanded', String(!l.hidden));
-        c.only.forEach(function (r) { var q = mk('div', '', l); mk('span', '', q, r.k); mk('span', '', q, r.v); });
-        b.addEventListener('click', function () { l.hidden = !l.hidden; S.open[i] = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); });
-      }
     });
     if (S.rec) records(box);
     if (IDX) { first.insertBefore(box, first.firstElementChild.nextSibling); return; }
@@ -163,6 +167,33 @@
     var at = first.querySelector(ROW.row);
     while (at.parentNode !== first && at.parentNode.offsetWidth < first.offsetWidth * 0.9) at = at.parentNode;
     at.parentNode.insertBefore(box, at);
+  }
+  /* what only the other listing says goes at the foot of the section it sits in there, named as the other listing's.
+     A section this page does not have: the foot of Key Details. */
+  function extras(list) {
+    var secs = {}, S = state, home = list[0].el.closest(SEC);
+    list.forEach(function (r) { if (!secs[r.s]) secs[r.s] = r.el.closest(SEC); });
+    S.others.forEach(function (o, i) {
+      var by = [];
+      S.cmp[i].only.forEach(function (r) {
+        var at = secs[r.s] || home, g = by.filter(function (x) { return x.at === at; })[0]; if (!g) by.push(g = { at: at, rows: [] }); g.rows.push(r);
+      });
+      by.forEach(function (g) {
+        if (g.at.querySelector('.isg-dup-more[data-n="' + i + '"]')) return;
+        var box = mk('div', 'isg-dup-more', g.at), l; box.setAttribute('data-n', i); mk('strong', '', box, 'Only on MLS ' + o.no);
+        l = mk('dl', '', box); g.rows.forEach(function (r) { var q = mk('div', '', l); mk('dt', '', q, r.k); mk('dd', '', q, r.v); });
+        line2(box);
+      });
+    });
+  }
+  /* its labels, values and second column start where the section's own do */
+  function line2(box) {
+    var sec = box.parentNode, own = [].slice.call(sec.querySelectorAll(ROW.row)).filter(function (e) { return e.offsetWidth && !e.classList.contains('isg-dup-row'); }), l = box.querySelector('dl');
+    if (!own.length) own = [].slice.call(sec.querySelectorAll(ROW.row)).filter(function (e) { return e.offsetWidth; });
+    if (!own.length) return;
+    var L = function (e) { return e.getBoundingClientRect().left; }, a = own[0], right = 0, v = a.querySelector(ROW.v), k = a.querySelector(ROW.k), x = L(v) + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - L(l);
+    own.forEach(function (e) { if (L(e) > L(a) + 40) right = L(e) - L(l) + L(k) - L(a); });
+    l.style.setProperty('--isg-dup-x', Math.max(90, Math.round(x)) + 'px'); l.classList.toggle('isg-dup-two', !!right); l.style.setProperty('--isg-dup-c', Math.round(right) + 'px');
   }
   /* the public records part: its own block with its own source, apart from anything the MLS says */
   function theirs(o, d) {
@@ -233,10 +264,11 @@
     if (!isgDupStyle.isConnected) document.head.appendChild(isgDupStyle); /* Inter-State clears styles it did not add while the page starts up */
     var list = rows(document), first = list.length && list[0].el.closest(IDX ? '.key-info' : '.lofty-key-detail');
     if (first && first.firstElementChild && !document.querySelector('.isg-dup')) { panel(first); lay(list); arrive(); }
+    if (first) extras(list);
     [].forEach.call(document.querySelectorAll(IDX ? '.detail-info-header .house-status' : '.isg-ld-status'), function (h) {
       if (!h.querySelector('.isg-dup-tags')) { tag(h); fit(h); }
     });
-    if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); lay(list); [].forEach.call(document.querySelectorAll('.isg-dup-tags'), function (w) { fit(w.parentNode); }); }
+    if (wide !== window.innerWidth) { wide = window.innerWidth; [].forEach.call(document.querySelectorAll('.isg-dup-row'), line); lay(list); [].forEach.call(document.querySelectorAll('.isg-dup-more'), line2); [].forEach.call(document.querySelectorAll('.isg-dup-tags'), function (w) { fit(w.parentNode); }); }
     list.forEach(function (r) {
       state.others.forEach(function (o, i) {
         var v = state.cmp[i].diff[r.k.toLowerCase()]; if (v == null || r.el.querySelector('.isg-dup-v[data-n="' + i + '"]')) return;
@@ -265,13 +297,13 @@
       var o = got[0], rec = got[1]; if (!o.length && !rec) return;
       (function ready() {
         var mine = rows(document); if (!mine.length) { if (Date.now() - t0 < 30000) setTimeout(ready, 200); return; }
-        state = { others: o, open: {}, rec: rec, no: tidy(me.mlsListingId), cmp: o.map(function (x) {
+        state = { others: o, rec: rec, no: tidy(me.mlsListingId), cmp: o.map(function (x) {
           var d = compare(mine, x, me);
           /* a district already in the records table is not marked a second time */
           if (rec && d.diff['school district'] != null && rec.diffs.some(function (q) { return q.id === 'school'; })) { delete d.diff['school district']; d.n--; }
           return d;
         }) };
-        draw(); setInterval(draw, 1000); /* the site redraws parts of this page */
+        window.isgDup.state = state; draw(); setInterval(draw, 1000); /* the site redraws parts of this page */
       })();
     });
   }).catch(function () {});
