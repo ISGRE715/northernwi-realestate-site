@@ -20,7 +20,7 @@ function isgPlaces(svg, map, wtm) {
   function load() {
     var rec = window.ISG && ISG.water && ISG.water.rec, all = [], C = window.ISG && ISG.COUNTIES;
     if (!rec || !C || !wtm) return null;
-    var ready = (rec.counties || []).map(function (c) { return C[c.toLowerCase().replace(/ /g, '-') + '-county']; }).filter(function (c) { return c && c.m && c.m.pj; });
+    var ready = (rec.counties || []).map(function (c) { var o = C[c.toLowerCase().replace(/ /g, '-') + '-county']; if (o) o.isgName = c.replace(/ County$/, '') + ' County'; return o; }).filter(function (c) { return c && c.m && c.m.pj; });
     if (!ready.length) return null;
     ready.forEach(function (c) {
       var n = c.m.pj, a = n[3] / 111320;
@@ -28,7 +28,7 @@ function isgPlaces(svg, map, wtm) {
       (c.m.z || []).forEach(function (z) {
         var rs = steps(z[2]).map(function (r) { return r.map(at); }), b = [1e9, 1e9, -1e9, -1e9];
         rs.forEach(function (r) { r.forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }); });
-        if (b[0] < W && b[2] > 0 && b[1] < H && b[3] > 0) all.push({ name: z[1], zip: z[0], rings: rs, b: b });
+        if (b[0] < W && b[2] > 0 && b[1] < H && b[3] > 0) all.push({ name: z[1], zip: z[0], county: c.isgName, rings: rs, b: b });
       });
     });
     return all;
@@ -79,6 +79,8 @@ function isgPlaces(svg, map, wtm) {
     Object.keys(by).forEach(function (n) { me.zips.push({ name: n, lines: by[n], holds: function (p) { var z = area(p); return !!z && z.name + ' ' + z.zip === n; } }); });
     return me;
   };
+  /* the county a spot lies in, by its ZIP code areas (each county's areas end at its own line). '' where the page has no areas */
+  me.county = function (p) { var z = areas && area(p); return z ? z.county : ''; };
   /* the county over an outer line, for a spot well past it */
   me.outer = function (p) { var x = p[0] / pj[2] + pj[0], y = pj[1] - p[1] / pj[2]; return ISG_OUTER.filter(function (o) { return x > o[1] && x < o[3] && y > o[2] && y < o[4]; })[0]; };
   return me;
