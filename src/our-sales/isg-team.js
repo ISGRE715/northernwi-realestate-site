@@ -90,7 +90,8 @@
   /* ---- one request in: what to send in its place, and what to make of the answer ---- */
   function plan(p) {
     var c = {}; try { c = JSON.parse(p.condition || '{}') || {}; } catch (e) { }
-    if (p.listingType !== 'sold-listing') return listed().catch(function () { return []; }).then(function (ids) {
+    if (SOLD) p = Object.assign({}, p, { listingType: 'sold-listing' }); /* whichever block sees the request first */
+    if (!SOLD) return listed().catch(function () { return []; }).then(function (ids) {
       return { p: Object.assign({}, p, { condition: JSON.stringify(Object.assign({}, c, { mlsListingId: ids.length ? ids : ['0'] })) }), fix: function (j) { return j; } };
     });
     return ours(c).catch(function () { return []; }).then(function (l) {
