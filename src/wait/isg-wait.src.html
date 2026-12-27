@@ -1,0 +1,38 @@
+<style id="isg-wait-css">
+/* a map or list that is still being made: its space stands at its final size with the ISG grid in it (Alex 2026-12-24) */
+.isg-heromap.isg-lkv>*:not(.isg-wait):not(.isg-wtabs){opacity:0!important;transition:none!important;}
+/* three classes, so the site's own hold on the map box (.isg-hmw > *) does not hide the icon as well */
+.isg-heromap>.isg-wait.isg-wait,.isg-wait.isg-wait{position:absolute!important;left:0;top:0;right:0;bottom:0;z-index:6;opacity:1!important;pointer-events:none;}
+.isg-wait__in{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#eee;transition:opacity .3s ease;}
+.isg-wait__in svg{width:24%;min-width:92px;max-width:190px;height:auto;opacity:0;animation:isgWin .2s ease forwards;}
+/* the letters go first, then the gray, so they never lie over the finished map */
+.isg-wait--out .isg-wait__in{opacity:0;transition-delay:.12s;}
+.isg-wait--out .isg-wait__in svg{animation:none;opacity:0;}
+@keyframes isgWin{to{opacity:1}}
+/*MOVE*/
+@media (prefers-reduced-motion:reduce){.isg-wait path,.isg-wait rect{animation:none!important;opacity:1!important;}}
+</style>
+<script id="isg-wait">
+/* ISG_WAIT.on(box): the grid icon fills the box, which must already have its final size; it starts as the full logo, at once.
+   ISG_WAIT.off(box) fades it out. A lake map box (class isg-lkv) lets go by itself when the lake map is finished, or after 12 s. */
+(function(){
+  var SVG=/*SVG*/;
+  function off(box){
+    var w=box&&box.__isgWait;if(!w)return;
+    box.__isgWait=null;w.classList.add('isg-wait--out');
+    setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},460);
+  }
+  function on(box){
+    if(!box||box.__isgWait)return;
+    if(getComputedStyle(box).position==='static')box.style.position='relative';
+    var w=document.createElement('div');w.className='isg-wait';w.setAttribute('aria-hidden','true');
+    w.innerHTML='<div class="isg-wait__in">'+SVG+'</div>';
+    box.__isgWait=w;box.appendChild(w);
+    if(!box.classList.contains('isg-lkv'))return;
+    var eye=new MutationObserver(function(){if(!box.classList.contains('isg-lkv')){eye.disconnect();off(box);}});
+    eye.observe(box,{attributes:true,attributeFilter:['class']});
+    var n=34;(function late(){setTimeout(function(){if(window.ISG_LAKE_BUSY&&n-->0)return late();box.classList.remove('isg-lkv');},n===34?12000:1000);})();
+  }
+  window.ISG_WAIT={on:on,off:off};
+})();
+</script>
