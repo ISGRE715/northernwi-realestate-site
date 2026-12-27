@@ -68,8 +68,10 @@ html.isg-l1e .isg-ld-mosaic.isg-n1 > .isg-ld-tile{grid-row:1 !important;grid-col
 html.isg-ldf .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail{margin-top:14px !important;margin-bottom:14px !important}
 html.isg-ldf .isg-ld-head.isg-ld-head > .isg-crumbs{margin-bottom:18px !important}
 /* short screens: tighter space between the lines before the photos get any smaller */
+/* status label: the same space above it as below it (Alex 2026-12-27) */
+@media (min-width:768px){html .isg-ld-head > .lofty-update-time,html .isg-ld-head > .lofty-mls-info{margin-bottom:10px !important}}
 html.isg-ldc .isg-ld-head{margin-top:20px !important}
-html.isg-ldc .isg-ld-head > .lofty-update-time,html.isg-ldc .isg-ld-head > .lofty-mls-info{margin-bottom:8px !important}
+html.isg-ldc .isg-ld-head > .lofty-update-time,html.isg-ldc .isg-ld-head > .lofty-mls-info{margin-bottom:6px !important}
 html.isg-ldc .isg-ld-head > .isg-ld-status{margin-bottom:8px !important}
 </style>
 <script id="isg-ld-fold">
@@ -107,13 +109,13 @@ html.isg-ldc .isg-ld-head > .isg-ld-status{margin-bottom:8px !important}
   function fit(){
     var w = window.innerWidth, v = window.innerHeight; W = w; V = v;
     if (w < 992 || w <= v || document.querySelector('.lofty-request-tour-mobile')) { off(); return 'off'; }
-    H.classList.remove('isg-ldc'); var m = under(); if (!m) { if (window.innerHeight - 514 < 300) H.classList.add('isg-ldc'); return ''; }
+    H.classList.remove('isg-ldc'); var m = under(); if (!m) { if (window.innerHeight - 508 < 300) H.classList.add('isg-ldc'); return ''; }
     var h = v - m.top - m.rest;
     if (h < 300) { H.classList.add('isg-ldc'); m = under(); h = v - m.top - m.rest; }
     return put(h, w);
   }
   /* a close guess before anything is drawn, so even a very slow page has nothing to jump to */
-  (function(){ var w = window.innerWidth, v = window.innerHeight; if (w < 992 || w <= v) return; var h = v - 514; if (h < 300) { h += 32; H.classList.add('isg-ldc'); } put(h, w); })();
+  (function(){ var w = window.innerWidth, v = window.innerHeight; if (w < 992 || w <= v) return; var h = v - 508; if (h < 300) { h += 28; H.classList.add('isg-ldc'); } put(h, w); })();
   var last = '', since = 0, seen = 0, held = H.classList.contains('isg-ldf'); if (held) H.classList.add('isg-ldw');
   function show(){ if (!held) return; held = false; H.classList.add('isg-ldo'); H.classList.remove('isg-ldw'); setTimeout(function(){ H.classList.remove('isg-ldo'); }, 400); }
   setTimeout(show, 4000);
