@@ -219,9 +219,22 @@
     var x = v.getBoundingClientRect().left + (parseFloat(getComputedStyle(v).paddingLeft) || 0) - t.getBoundingClientRect().left;
     t.style.setProperty('--isg-rec-x', (t.parentNode.offsetWidth > 480 && x > 90 && x < 260 ? Math.round(x) : 96) + 'px');
   }
+  /* northernwi.realestate: Save and Share share the status line on phones; tags that would run under them move to the line below, and the line grows by that much */
+  function below(h, w) {
+    var all = [].slice.call(h.parentNode.children), a = h.getBoundingClientRect(), lim = document.documentElement.clientWidth - 12, mates = [];
+    all.forEach(function (e) { e.classList.remove('isg-dup-grow'); }); w.classList.remove('isg-dup-below');
+    if (!a.width) return;
+    all.forEach(function (e) {
+      if (e === h) return; var b = e.getBoundingClientRect();
+      if (b.width && b.left > a.left + 4 && b.top < a.bottom && b.bottom > a.top) { mates.push(e); lim = Math.min(lim, b.left - 8); }
+    });
+    if (w.getBoundingClientRect().right <= lim) return;
+    w.style.setProperty('--isg-dup-w', h.parentNode.clientWidth + 'px'); w.classList.add('isg-dup-below');
+    mates.concat(h).forEach(function (e) { e.style.setProperty('--isg-dup-g', w.offsetHeight + 18 + 'px'); e.classList.add('isg-dup-grow'); });
+  }
   /* narrow screens: the records tag takes its own line under the status when the line is too short for it */
   function fit(h) {
-    var w = h.querySelector('.isg-dup-tags'), t = w.lastElementChild; if (!state.rec || !t) return;
+    var w = h.querySelector('.isg-dup-tags'), t = w.lastElementChild; if (!IDX) { below(h, w); return; } if (!state.rec || !t) return;
     h.classList.remove('isg-dup-low'); h.style.setProperty('--isg-dup-w', Math.round(t.getBoundingClientRect().left - h.getBoundingClientRect().left - 10) + 'px');
     if (t.getBoundingClientRect().right > document.documentElement.clientWidth - 12) h.classList.add('isg-dup-low');
   }
