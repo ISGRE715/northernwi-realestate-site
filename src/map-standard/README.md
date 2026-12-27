@@ -32,12 +32,11 @@ northernwi.realestate: town, county, community and home page listing maps; the s
 
 idx.inter-state.realestate: the search and sold search maps; the maps on listing pages; homes on What's Nearby.
 
-Both sites: the status word on listing cards.
+Both sites: the status word on listing cards, and at the top of listing and sold pages (idx since 2026-12-27; it was a white square there).
 
 ## Left as they are
 
 - Shops, schools and other places on What's Nearby and Area Maps. They are not listings, so they keep their own color.
-- The plain white status square at the top of a listing page.
 - The /wi/ map. It has no listing bubbles.
 - The numbered circles on the Buyers page. They count buyers, not homes.
 

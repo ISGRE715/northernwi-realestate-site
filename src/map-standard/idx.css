@@ -3,9 +3,12 @@
 :root { --isg-f-text: font-Roboto-400, Roboto, Arial, sans-serif; --isg-f-bub: font-Roboto-500, Roboto, Arial, sans-serif; --isg-f-head: font-Manrope-800, Manrope, Arial, sans-serif; --isg-f-fact: font-Manrope-700, Manrope, Arial, sans-serif; }
 /* this site puts a space in front of the price, inside the bubble */
 html body .marker-house .marker-shape.marker-shape::before { margin: 0 -.28em 0 0 !important; }
-/* status words on listing cards; the listing page's own header badge stays the plain white square */
-html body .house-status.house-status:is(.active, .comingsoon, .coming-soon):not(.detail-info-header .house-status) { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
-html body .house-status.house-status:is(.Pending, .pending, .Contingent, .contingent, [class*="Under"], [class*="under"]):not(.detail-info-header .house-status) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+/* status words on listing cards and at the top of a listing or sold page, colored as on northernwi.realestate (Alex 2026-12-27: "status bubble colors on idx.isg
+   have not been kept up with our recolors for nwire, they should"). Anything not under contract or sold is for sale, so New, Open House and Back on Market are amber too */
+html body .house-status.house-status:not(.detail-info-header .house-status), html body .detail-info-header.detail-info-header .house-status.house-status { background: var(--isg-bub) !important; color: var(--isg-chip-ink) !important; }
+html body .house-status.house-status:is(.Pending, .pending, .Contingent, .contingent, [class*="Under"], [class*="under"], [class*="bump" i]):not(.detail-info-header .house-status), html body .detail-info-header.detail-info-header .house-status.house-status:is([class*="pending" i], [class*="contingent" i], [class*="under" i], [class*="bump" i]) { background: var(--isg-bub-held) !important; color: var(--isg-bub-held-ink) !important; }
+html body .detail-info-header.detail-info-header .house-status.house-status .status-text { color: inherit !important; }
+html .listing-detail-sold .md-sold-detail .sold-date.sold-date { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
 html body .marker-pop .house-status.house-status:is(.sold, .Sold, .closed, .Closed):not(.detail-info-header .house-status) { background: var(--isg-bub-sold) !important; color: var(--isg-bub-sold-ink) !important; }
 /* the card a bubble opens: Lofty's photo on top, then the shared card's text (idx.js) */
 .marker-pop[data-isg-full] { overflow: hidden; background: #fff; box-shadow: var(--isg-card-lift) !important; border: 0 !important; border-radius: 0 !important; animation: isg-calm .16s ease-out; }
