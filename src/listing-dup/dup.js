@@ -193,7 +193,7 @@
   function hook(sec) {
     var k = state.rec.diffs.map(function (d) { return d.k.toLowerCase(); });
     mk('p', '', sec, 'The ' + k.join(' and ') + (k.length === 1 ? ' differs' : ' differ') + ' from public records.');
-    var act = mk('div', 'isg-dup-a', sec), a = mk('a', '', act, 'See what the records say');
+    var a = mk('a', 'isg-rec-go', sec, 'See what the records say');
     a.href = 'https://idx.inter-state.realestate' + location.pathname + '#isg-rec';
     if (IDX) a.addEventListener('click', function (e) {
       var b = [].filter.call(document.querySelectorAll('header a, header button, header span, header div'), function (x) { return !x.children.length && x.getClientRects().length && /^(sign ?in|log ?in|sign ?up|register)$/i.test(tidy(x.textContent)); })[0];
