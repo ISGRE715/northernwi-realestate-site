@@ -27,7 +27,7 @@
     if(!s){
       s=make("section");s.id="isg-mapreq";
       var t=make("div"),go=make("button","isg-mapreq__go","Request a Map"),via=make("div","isg-mapreq__via"),w=make("textarea","message-textarea"),b=make("button","get-touch-submit-btn");
-      t.appendChild(make("h2","","See where the property lines run"));t.appendChild(make("p","","Get a good look at the land before you make the drive."));
+      t.appendChild(make("h2","","Want a map of this property?"));t.appendChild(make("p","","We’ll send you an aerial map with the property lines drawn on it."));
       go.type=b.type="button";via.setAttribute("aria-hidden","true");via.appendChild(w);via.appendChild(b);
       b.focus=function(){go.focus();};
       go.addEventListener("click",function(){
