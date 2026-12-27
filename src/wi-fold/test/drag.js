@@ -1,0 +1,12 @@
+// node drag.js fold tag w h  : slides over the whole map at 3 zooms, recording what the names canvas draws
+(async()=>{const [f,o,w,h,slow]=process.argv.slice(2);const {b,pg}=await require('./srv').open({fold:f,bundle:'/tmp/w/site.js',data:'/tmp/w/isg-mapdata-1ae379bb.json',wait:9200,vp:{width:+w,height:+h},dsf:2.06});
+await pg.evaluate(()=>{const e=document.querySelector('.isg-wi__svg');document.body.style.paddingBottom='900px';scrollTo(0,e.getBoundingClientRect().top+scrollY-60);
+const P=CanvasRenderingContext2D.prototype,d=P.drawImage,c=P.clearRect;window.R=[];P.clearRect=function(){if((this.canvas.className||'').includes('pzl'))R=[];return c.apply(this,arguments)};
+P.drawImage=function(i,x,y){if((this.canvas.className||'').includes('pzl'))R.push([x,y,i.width,i.height,this.globalAlpha,this.canvas.width,this.canvas.height]);return d.apply(this,arguments)}});
+await pg.waitForTimeout(400);await pg.touchscreen.tap(w*.62|0,h/2|0);await pg.waitForTimeout(1500);
+const res=await pg.evaluate(async()=>{const s=document.querySelector('.isg-wi__svg'),F=s.__isgfs,zz=t=>new Promise(r=>setTimeout(r,t)),raf=()=>new Promise(requestAnimationFrame),W=innerWidth,H=innerHeight;const out={cut:0,half:0,views:0,frames:0,ms:0,blink:0,ex:[],n:[]};
+const cut=()=>{let n=0;for(const r of R){if(r[4]<.05)continue;const L=r[0]<-0&&r[0]+r[2]>4,Rr=r[0]+r[2]>r[5]&&r[0]<r[5]-4,T=r[1]<-12&&r[1]+r[3]>8,B=r[1]+r[3]>r[6]+8&&r[1]<r[6]-8;if(L||Rr||T||B)n++}return n};
+const pinch=async(k)=>{F.ev('touchstart',[[W/2-60,H/2],[W/2+60,H/2]]);for(let i=1;i<=6;i++){const d=60*(1+(k-1)*i/6);F.ev('touchmove',[[W/2-d,H/2],[W/2+d,H/2]]);await raf()}F.ev('touchend',[[W/2-60*k,H/2],[W/2+60*k,H/2]]);await zz(500)};
+const drag=async(dx,dy,n)=>{F.ev('touchstart',[[W/2,H/2]]);for(let i=1;i<=n;i++){const t=performance.now();F.ev('touchmove',[[W/2+dx*i/n,H/2+dy*i/n]]);await raf();out.frames++;out.ms+=performance.now()-t;out.cut+=cut()}F.ev('touchend',[[W/2+dx,H/2+dy]]);await zz(450);out.views++;const c=cut();if(c)out.ex.push([c,s.getAttribute('viewBox').slice(0,8),R.filter(r=>r[4]>=.05&&(r[0]<0||r[0]+r[2]>r[5]||r[1]<-8||r[1]+r[3]>r[6]+8)).map(r=>r.map(n=>+n.toFixed(1)))]);out.half+=R.filter(r=>r[4]>.02&&r[4]<.7).length};
+for(const k of [1,1.9,1.9]){if(k>1)await pinch(k);await drag(W*.9,H*.5,6);await drag(W*.9,H*.5,6);for(let y=0;y<3;y++){for(let x=0;x<4;x++)await drag((y%2?1:-1)*W*.45,0,10);await drag(0,-H*.4,8)}out.n.push(R.length)}
+return out});console.log(o,JSON.stringify(res));await b.close()})()

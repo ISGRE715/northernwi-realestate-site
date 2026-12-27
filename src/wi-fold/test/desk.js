@@ -1,0 +1,1 @@
+(async()=>{const S=require('./srv');const one=async f=>{const {b,pg}=await S.open({phone:false,bundle:'/tmp/w/site.js',data:'/tmp/w/isg-mapdata-1ae379bb.json',fold:'/tmp/w/'+f+'.html',wait:9500});await pg.mouse.move(700,700);await pg.waitForTimeout(1200);await pg.screenshot({path:'/tmp/w/desk-'+f+'.png'});await b.close()};await Promise.all(['zm','zn'].map(one))})()
