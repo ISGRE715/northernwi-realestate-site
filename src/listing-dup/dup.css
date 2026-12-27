@@ -60,5 +60,3 @@
 .isg-dup .isg-rec-s{font-size:12px;line-height:18px;color:#444}
 .isg-rec-s a{color:#0c0f24;text-decoration:underline;text-underline-offset:3px}
 .isg-dup-nw .isg-rec td b{padding:1px 0;background:#ef9f27;box-shadow:-3px 0 0 #ef9f27,3px 0 0 #ef9f27}
-.isg-dup .isg-rec-go{display:inline-block;margin:12px 0;padding:0 18px;background:#0c0f24;color:#fff;font:500 14px/40px Roboto,font-Roboto-400,sans-serif;text-decoration:none;cursor:pointer}
-.isg-dup .isg-rec-go:hover{background:#fff;color:#0c0f24;box-shadow:0 1px 4px rgba(12,15,36,.35)}
