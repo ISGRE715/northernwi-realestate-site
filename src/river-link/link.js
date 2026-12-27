@@ -65,7 +65,7 @@
           var fork = R.s.some(function (n) { var q = plain(n).match(/ (north|south|east|west|middle|little|big|upper|lower)( fork| branch)? /); return q && new RegExp(q[0].trim() + ' (of )?(the )?' + me).test(words); }) && !mine.test(words);
           var closer = R.o.some(function (o) { return away(p, o[1]) < d; });
           var rival = R.o.some(function (o) { var k = core(o[0]); return k && k !== me && words.indexOf(' ' + k + ' river ') >= 0; });
-          if (ok) ok = plain(x.waterBody || x.bodyOfWater) === plain(name) || d <= 150 && !fork || d <= 800 && !fork && (said || !closer && !rival) || d <= 1800 && said && !fork && !closer;
+          if (ok) ok = plain(x.waterBody || x.bodyOfWater) === plain(name) || d <= 150 && !fork || d <= 800 && !fork && (said || !closer && !rival) || d <= 3000 && said && !fork && !closer;
           if (ok) keep++; else if (x.mlsListingId) drop.push(String(x.mlsListingId));
         });
         if (!keep) return '';
