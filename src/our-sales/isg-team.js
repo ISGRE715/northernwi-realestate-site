@@ -41,9 +41,12 @@
     for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var a = ring[i], b = ring[j]; if ((+a.lat > y) !== (+b.lat > y) && x < (b.lng - a.lng) * (y - a.lat) / (b.lat - a.lat) + +a.lng) c = !c; }
     return c;
   }
-  /* a drawn shape goes to the server and comes back as a short name; the shape itself is kept here (and for a reload) */
-  var RING = {}; function ring(k) { if (typeof k !== 'string') return k; if (!RING[k]) try { RING[k] = JSON.parse(sessionStorage.getItem('isgRing' + k)); } catch (e) { } return RING[k]; }
-  function keep(k, l) { if (!k || !l || !l.length) return; RING[k] = l; try { sessionStorage.setItem('isgRing' + k, JSON.stringify(l)); } catch (e) { } }
+  /* a drawn shape goes to the server and comes back as a short name; the server gives the shape back for the name */
+  var RING = {}; function ring(k) { if (typeof k !== 'string') return k; return RING[k]; }
+  function shape(c) {
+    var k = c.location && c.location.mapPath; if (typeof k !== 'string' || !k || RING[k]) return Promise.resolve();
+    return nf(AJAX + '&path=' + encodeURIComponent('/search/mapPath') + '&regionId=' + encodeURIComponent(k), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) { var l = j.data && j.data.pointList; if (l && l.length) RING[k] = l; }).catch(function () { });
+  }
   function radius(v) { try { v = typeof v === 'string' ? JSON.parse(v) : v; return v && v.originPoint && +v.radius ? v : null; } catch (e) { return null; } }
   function miles(a, s) { var q = Math.PI / 180, x = Math.pow(Math.sin((s.latitude - a.lat) * q / 2), 2) + Math.cos(a.lat * q) * Math.cos(s.latitude * q) * Math.pow(Math.sin((s.longitude - a.lng) * q / 2), 2); return 7917.6 * Math.asin(Math.sqrt(x)); }
   var PLACE = {
@@ -74,8 +77,8 @@
   }
   var asked = {};
   function ours(c) {
-    return load().then(function (f) {
-      var all = f.sales; if (all.length && fits(c, all[0]) !== null) return all.filter(function (s) { return fits(c, s); });
+    return Promise.all([load(), shape(c)]).then(function (a) {
+      var f = a[0], all = f.sales; if (all.length && fits(c, all[0]) !== null) return all.filter(function (s) { return fits(c, s); });
       var k = JSON.stringify(c);
       if (!asked[k]) asked[k] = post(base({ listingType: 'sold-listing', pageSize: '200', condition: JSON.stringify(Object.assign({}, c, { mlsListingId: all.map(function (s) { return s.mlsListingId; }) })) })).then(function (r) { return ((r.data || {}).listings || []).map(function (h) { return h.id; }); });
       return asked[k].then(function (ids) { return all.filter(function (s) { return ids.indexOf(s.id) >= 0; }); });
@@ -153,7 +156,7 @@
     var x = this, o = x.__tq; if (!o) return xs.apply(x, arguments);
     /* a GET's body is never sent, and the search app does pass one */
     if (!x.__tg && b && (typeof b === 'string' || b instanceof URLSearchParams)) o = Object.assign({}, o, read(b));
-    if (o.path === '/search/mapPath' && typeof b === 'string') x.addEventListener('load', function () { try { var d = JSON.parse(x.responseText).data; keep(d.regionId, JSON.parse(b).mapPointList); } catch (e) { } });
+    if (o.path === '/search/mapPath' && typeof b === 'string') x.addEventListener('load', function () { try { var d = JSON.parse(x.responseText).data; if (d.regionId) RING[d.regionId] = JSON.parse(b).mapPointList; } catch (e) { } });
     if (!wants(o)) return xs.apply(x, arguments);
     if (x.__tg) x.setRequestHeader('Content-Type', FORM);
     plan(o).then(function (t) { if (x.__tx) return; x.__tf = t.fix; xs.call(x, form(t.p)); });
