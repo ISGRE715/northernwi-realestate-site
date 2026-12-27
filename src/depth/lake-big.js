@@ -43,7 +43,7 @@ function isgLakeBig(svg, o) {
   /* the part of the large map nothing lies over, on the screen: above the open list on a phone, beside it on a computer */
   function clear4() {
     var b = box.getBoundingClientRect(), q = lists && lists.el.getBoundingClientRect(), side = !phone && lists && lists.open() && b.right - q.right > 340;
-    return { l: side ? q.right : b.left, r: b.right, t: Math.max(0, b.top), b: Math.min(phone && lists ? o.homes.floor() : b.bottom, innerHeight), x: b.left, y: b.top };
+    return { l: side ? q.right : b.left, r: b.right, mid: (b.left + b.right) / 2, t: Math.max(0, b.top), b: Math.min(phone && lists ? o.homes.floor() : b.bottom, innerHeight), x: b.left, y: b.top };
   }
   /* A home picked in the list (Alex 2026-12-25: "position the card center in the map area on screen with the point for the property directly below. Same for all listings.
      Move the map to fit"): the map goes to it, close enough for its price to stand; card, point and price together stand in the middle of the clear part.
@@ -52,16 +52,19 @@ function isgLakeBig(svg, o) {
   function find(l, stay) {
     var h = o.homes.list.filter(function (q) { return q.all.some(function (s) { return s.id === l.id; }); })[0], me = ++find.n; if (!h || moving) return;
     o.shut(); o.homes.picked = h;
-    var w = stay ? (goal || cur)[2] : Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), c = clear4(), under = 34, room = c.b - c.t - under - o.homes.gap - 12, tall = o.homes.tall(l, room);
+    var w = stay ? (goal || cur)[2] : Math.min((goal || cur)[2], full[2] / 2.4), k = full.h / (w * full[3] / full[2]), c = clear4(), across = c.mid, under = 34, room = c.b - c.t - under - o.homes.gap - 12, tall = o.homes.tall(l, room);
     var y = c.t + Math.max(6, (c.b - c.t - tall - o.homes.gap - under) / 2) + tall + o.homes.gap;
+    /* the middle is the middle of the whole map wherever the card clears the open list there, which it does on any computer screen of ordinary width; only on a narrow
+       one is it the middle of what the list leaves (Alex 2026-12-27: "selecting the listings in the for sale tab still does not center them despite having ample room") */
+    if (c.mid - o.homes.broad(l, room) / 2 - 12 < c.l) across = (c.l + c.r) / 2;
     /* the view's left side: the point centered, then no ground past the map's sides in the clear part, then the point and its price whole on the screen */
-    var L = (c.l - c.x) / k, R = (c.r - c.x) / k, side = 40 / k, x = Math.max(full[0] - L, Math.min(full[0] + full[2] - R, h.p[0] - (L + R) / 2));
+    var L = (c.l - c.x) / k, R = (c.r - c.x) / k, side = 40 / k, x = Math.max(full[0] - (across === c.mid ? 0 : L), Math.min(full[0] + full[2] - R, h.p[0] - (across - c.x) / k));
     x = Math.max(h.p[0] - R + side, Math.min(h.p[0] - L - side, x));
     to([x, h.p[1] - (y - c.y) / k, w, 0], true);
     /* the price of a home picked where the map already stands moves under its point too */
     if (goal && same(goal, laid)) { laid = null; }
     /* a slow phone may need longer for the way there: the card waits for the map to stand, then up to 3.6 s for the prices */
-    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l, room, (c.l + c.r) / 2); })(60);
+    (function look(n) { if (!open || me !== find.n || face !== 'lake') return; if (raf || goal) return setTimeout(function () { look(n); }, 60); if (n && (asked || !same(cur, laid))) return setTimeout(function () { look(n - 1); }, 60); o.homes.show(l, room, across); })(60);
   }
   find.n = 0;
   if (o.homes) o.homes.press = function (l) { if (!open || moving || !lists) return false; lists.light(l, true); find(l, true); return true; };

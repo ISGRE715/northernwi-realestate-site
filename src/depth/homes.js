@@ -122,9 +122,10 @@ function isgLakeHomes(svg, map, wtm) {
   /* a card too tall for the room it has gets a shorter photo */
   function trim(c, room) { var p = c.querySelector('.isg-mc__photo'), over = c.offsetHeight - room; if (p && over > 0) p.style.setProperty('height', Math.max(36, p.offsetHeight - over) + 'px', 'important'); }
   /* how tall this home's card will stand, in at most this much room */
+  me.broad = function (l, room) { me.tall(l, room); return me.tall.wide || 0; };
   me.tall = function (l, room) {
     var h = me.list.filter(function (q) { return q.all.some(function (o) { return o.id === l.id; }); })[0]; if (!h || !window.ISG || !ISG.popCard) return 0;
-    var c = el('div', 'isg-whc is-touch isg-fading', document.body), n; c.style.visibility = 'hidden'; c.style.left = c.style.top = 0; c.innerHTML = ISG.popCard(h.all); trim(c, room); n = c.offsetHeight; c.remove(); return n;
+    var c = el('div', 'isg-whc is-touch isg-fading', document.body), n; c.style.visibility = 'hidden'; c.style.left = c.style.top = 0; c.innerHTML = ISG.popCard(h.all); trim(c, room); n = c.offsetHeight; me.tall.wide = c.offsetWidth; c.remove(); return n;
   };
   function shut() { clearTimeout(off); if (card) { card.remove(); card = null; } [].forEach.call(layer ? layer.querySelectorAll('.is-on') : [], function (a) { a.classList.remove('is-on'); }); }
   me.shut = shut;

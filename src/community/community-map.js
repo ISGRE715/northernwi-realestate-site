@@ -602,12 +602,14 @@ function isgCommunityMap(host, data, feed, state_sales) {
     var o = holds(l)[0], n = 0, me = ++find.n; if (!o) return; if (open) pick(null); peek(null);
     var c = heart(o.ring), h = home(), low = large && large.floor ? large.floor() : H, left = large && large.left ? large.left() : 0, room = low - 21 - 12 - 12, s = Math.max(aim ? aim.s : view.s, stay ? 0 : h.s * 2.4); aim = null;
     var b = holders(l, o); pop.innerHTML = window.ISG && ISG.popCard ? ISG.popCard(b) : ''; trim(room); var tall = Math.min(room, pop.offsetHeight), y = Math.max(8, (low - tall - 33) / 2) + tall + 21;
+    /* the middle of the whole map wherever the card clears the open list there; on a narrow map the middle of what the list leaves (Alex 2026-12-27) */
+    var whole = W / 2 - pop.offsetWidth / 2 - 12 >= left, across = whole ? W / 2 : (left + W) / 2;
     var L = (left - W / 2) / s, R = W / 2 / s, side = 40 / s, r = data.relief || [0, 0, 0, 0];
     /* the map may move as far as its hills are drawn, not only as far as the resting view shows */
-    var x = Math.max(Math.min(h.x - W / 2 / h.s, r[0]) - L, Math.min(Math.max(h.x + W / 2 / h.s, r[0] + r[2]) - R, c[0] - (L + R) / 2));
+    var x = Math.max(Math.min(h.x - W / 2 / h.s, r[0]) - (whole ? -R : L), Math.min(Math.max(h.x + W / 2 / h.s, r[0] + r[2]) - R, c[0] - (across - W / 2) / s));
     x = Math.max(c[0] - R + side, Math.min(c[0] - L - side, x));
     glide({ s: s, x: x, y: c[1] - (y - H / 2) / s });
-    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b, room, (left + W) / 2); })();
+    (function look() { if (me !== find.n || open || n++ > 60) return; if (trip) return setTimeout(look, 40); var b = seen.filter(function (q) { return q.lots.indexOf(o) >= 0; })[0]; if (b) peek(b, room, across); })();
   }
   function holders(l, o) { return o.now ? [o.now] : o.then.length ? o.then : [l]; }
   /* a card too tall for the room it has gets a shorter photo */

@@ -255,6 +255,8 @@ function isgCurve(pts) {
 function* isgRoadTry(list, o, first, sea) {
   var FW = o.box[2], FH = o.box[3];
   if (!o.kept) o.kept = { shore: isgNearest(o.shore, o.reach ? o.reach + 62 : 48, FW, FH), bank: isgNearest(o.banks || [], 24, FW, FH), wet: o.wet, over: o.over, road: {} };
+  if (!o.kept.rule && o.rule && o.rule.length) o.kept.rule = isgNearest(o.rule, 24, FW, FH);
+  var ruled = false;   /* ruled: no letter on a county or ZIP code line (Alex 2026-12-27) */
   var K = o.kept, named = isgNearest([], 24, FW, FH);   /* named: how far the names already placed are */
   var SIDES = [];
   [1, 1.6, 2.4, 3.2].forEach(function (far) { [[-1, 0], [1, 0], [0, -1], [0, 1], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1], [-.9, -.7], [.9, -.7], [-.9, .7], [.9, .7]].forEach(function (d) { SIDES.push([d[0] * (d[1] ? 1 : 1 + (far - 1) / 4), d[1] * far, far]); }); });
@@ -268,7 +270,7 @@ function* isgRoadTry(list, o, first, sea) {
       var x = cells[t][0], y = cells[t][1];
       if (x < o.box[0] + hh || x > o.box[2] - hh || y < o.box[1] + hh || y > o.box[3] - hh || (!afloat && K.wet(x, y)) || (o.over && (loose > 1 ? false : loose ? K.bank(x, y) < hh + 1 : K.over(x, y) || K.bank(x, y) < hh - (snug ? 1 : 0))) ||
         o.walls.some(function (r) { return x > r[0] - hh && x < r[2] + hh && y > r[1] - hh && y < r[3] + hh; }) ||
-        named(x, y) < 2.2 * hh + 6) return -1;
+        named(x, y) < 2.2 * hh + 6 || (ruled && K.rule(x, y) < hh + 1)) return -1;
       var d = toShore(x, y);
       if (d < hh + air || (o.reach && !far && d > o.reach + 60)) return -1;
       room = Math.min(room, d);
@@ -352,7 +354,7 @@ function* isgRoadTry(list, o, first, sea) {
     });
     return best;
   }
-  for (var turn = 0; turn < order.length; turn++) { yield; place(order[turn]); }
+  for (var turn = 0; turn < order.length; turn++) { yield; var had = out.length; ruled = !!K.rule; place(order[turn]); if (ruled && out.length === had) { ruled = false; place(order[turn]); } }
   function place(e) {
     if (out.length >= o.max || out.some(function (t) { return t.name === e.name; })) return;
     var best = null, words = e.name.split(' '), forms = [[e.name]];
