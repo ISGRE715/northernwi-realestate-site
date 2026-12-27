@@ -1,7 +1,0 @@
-ALL=[]
-ALL+=clip('Lake map to full screen (Lake Nebagamon)','h6gude',[(60,'dpf4e7'),(120,'lu0rrb'),(180,'gandrt'),(240,'rr2s8j'),(300,'ttgphi'),(360,'h5dy64'),(420,'s3r7y9'),(500,'59cpf4'),(580,'4pjy4e'),(660,'yilshj'),(740,'8a5imd'),(820,'3v94y0'),(900,'jw6khs'),(980,'f760fo')])
-ALL+=clip('Full screen lake map to Area Map','f760fo',[(60,'ziqoyn'),(120,'q89zjp'),(200,'to3fre'),(280,'dvhu29'),(360,'utk53h'),(440,'15nild'),(520,'bcj5g0'),(600,'qx3mu4'),(680,'10pin0'),(760,'wu5k43'),(840,'rxidpc'),(920,'qke5ca')],lead=.3)
-ALL+=clip('Community map to full screen (Bolder Pointe)','gtkv0v',[(60,'3dz4ze'),(120,'0xmfb9'),(180,'hsopox'),(240,'t1cjta'),(280,'zb79w3'),(320,'6s4u7x'),(360,'0fwvb4'),(400,'0h34ru'),(460,'smg284'),(540,'rqdwe7'),(620,'01oft6'),(680,'3td7th'),(740,'2hyuwc'),(800,'u4clxr'),(880,'xn6drt'),(960,'nboytb')])
-ALL+=clip('Full screen community map to Area Map','nboytb',[(80,'t6k82i'),(160,'v5blir'),(1220,'0yfcrs'),(1300,'vn82dl'),(1380,'lxslne'),(1460,'xm6emq'),(1540,'9t4j0l')],lead=.3)
-ALL+=clip('Town map to full screen (Iron River)','yj3g87',list(zip(list(range(40,841,40))+[920,1000],'kd9je1 9q4kxx cnclb9 lahrtk kc0daw 8d4u2g sbuplt yp2lyk qk97rr 7qkx2m 4as9c0 wjd6nq 6dzsjg q3tth8 hjknmr 82y6uk ervclo wmx1p2 57osbr y9ygn5 xly9di 10dijc 93mmt5'.split())))
-ALL+=clip('County map to full screen (Bayfield County)','zn6c80',[(80,'o5ek5w'),(160,'1cw6gr'),(240,'ifimns'),(320,'iku2w1'),(400,'4zc3em'),(480,'h9rsxl'),(600,'o980o0'),(680,'60h658'),(760,'99j4aj'),(840,'ji2779'),(920,'3i0028'),(1000,'c5he2d')],hold=1.8)
