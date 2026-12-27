@@ -71,7 +71,7 @@
         if (!keep) return '';
         if (drop.length) c.excludeMlsListingID = drop;
         var q = encodeURIComponent(JSON.stringify(c));
-        return IDX ? '/listing?listingSource=all%20listings&condition=' + q + '&page=1' : '/listing/?condition=' + q;
+        return IDX ? '/listing?listingSource=all%20listings&condition=' + q + '&page=1' : '/listing/?condition=' + q + '&water=' + encodeURIComponent(name);
       });
     });
   }

@@ -68,6 +68,14 @@
     return o;
   }
 
+  /* a search opened from a river's name on a listing page (src/river-link) is a ring with no place in it: the river's name stands in the breadcrumb
+     until the visitor searches somewhere else */
+  function ringAt() {
+    try { return JSON.stringify(JSON.parse(new URLSearchParams(location.search).get('condition')).location.mapPath[0]); } catch (e) { return ''; }
+  }
+  var WATER = null;
+  try { var wn = new URLSearchParams(location.search).get('water'); if (isSearch && wn && wn.length < 60 && ringAt()) { WATER = [wn, ringAt()]; } } catch (e) { WATER = null; }
+
   function link(t, u) { return u ? '<a href="' + u + '">' + esc(t) + '</a>' : '<span>' + esc(t) + '</span>'; }
   function cName(c) { return title(c.split('-').join(' ')); }
 
@@ -86,7 +94,7 @@
       named.forEach(function (n) { T.forEach(function (r) { if (r[1] === n) { cs.push(r[2]); } }); });
     }
     cs = uniq(cs).sort();
-    if (!cs.length && !s.towns.length && !s.zips.length) { return ''; }
+    if (!cs.length && !s.towns.length && !s.zips.length) { return WATER && ringAt() === WATER[1] ? link('WI', '/wi/') + '<span class="sep">›</span>' + link(WATER[0], '') : ''; }
     var out = [link('WI', '/wi/')];
     if (cs.length > 1 && cs.length < 4) {
       out.push('<span class="isg-crumb__stack">' + cs.map(function (c) { return link(cName(c), '/wi/' + c + '/'); }).join('') + '</span>');
