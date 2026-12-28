@@ -1,5 +1,6 @@
 /* ISG market report pages: /wi/{place}/report/ and /wi/{place}/{land|condos}/report/. One script draws every one of them.
-   The page holds only <div id="isg-report" data-county="bayfield-county"></div>. Place and type come from the address.
+   The page holds only <div id="isg-report" data-county="bayfield-county"></div>. Place and type come from the address;
+   data-path="/wi/bayfield/report/" stands in for it on an unpublished draft, whose preview address names no place.
    Figures: closed sales from the site's own sold feed, medians only (live rule 153), counted once when two MLSs carry a sale.
    Days to sell = list date to closing. The feed's own daysOnList runs to TODAY for a sold home, so it is never used.
    Sign-up: a registration, sent through isg-lead-capture's "isg:lead" event. data-auto="1" on the div only once the
@@ -8,7 +9,7 @@
   var W = window, D = document, host = D.getElementById('isg-report');
   if (!host || host.dataset.on) { return; }
   var I = W.ISG = W.ISG || {}, DAY = 864e5, MIN = 5, CAP = 10;
-  var seg = location.pathname.split('/').filter(Boolean), slug = (seg[1] || '').toLowerCase(), kind = seg.length > 3 ? seg[2].toLowerCase() : 'homes';
+  var seg = (host.dataset.path || location.pathname).split('/').filter(Boolean), slug = (seg[1] || '').toLowerCase(), kind = seg.length > 3 ? seg[2].toLowerCase() : 'homes';
   var K = {
     homes: { t: ['Single Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Mobile Home', 'Manufactured Home'], is: /./, no: /land|commercial|business/i, one: 'a home', many: 'homes', cap: 'Homes', h: '' },
     land: { t: ['Vacant Land'], is: /land/i, one: 'land', many: 'parcels', cap: 'Parcels', h: 'Land ' },
