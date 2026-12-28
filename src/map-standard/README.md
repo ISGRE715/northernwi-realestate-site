@@ -24,7 +24,7 @@ One look for every listing bubble, and the card it opens, on both sites. To chan
 
 ## A new map
 
-Give each bubble the class `isg-bub` and its state, and make the card with `ISG.popCard`. Write no colors. On the sold search the card is laid out in `northernwi.js` (`soldCard`), because the site's own card code does not run there. Maps drawn by a map library read the color with `getComputedStyle(document.documentElement).getPropertyValue('--isg-bub')`.
+Give each bubble the class `isg-bub` and its state, and make the card with `ISG.popCard`. Write no colors. On the sold search the card is laid out in `northernwi.js` (`soldCard`), because the site's own card code does not run there. On the search vendor's own maps the color of a numbered circle comes from what the search asks for (`many.js`), read from the address: `/sold-listing` and every place under it on idx, `status=sold` on northernwi.realestate, or only Contingent and Pending picked. Maps drawn by a map library read the color with `getComputedStyle(document.documentElement).getPropertyValue('--isg-bub')`.
 
 ## Maps it covers
 

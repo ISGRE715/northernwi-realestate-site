@@ -138,6 +138,8 @@
   var soon = 0;
   var results = /^\/(listing|sold-listing)\/?$/.test(location.pathname), sold = /^\/sold-listing/.test(location.pathname);
   if (sold) document.documentElement.setAttribute('data-isg-map', 'sold');
+  __MANY__
+  if (results) circles();
   function search(wait) { clearTimeout(soon); soon = setTimeout(function () {
     var dot = px('-dot'), set = [], all = [].map.call(document.querySelectorAll('.marker-house > .marker-shape'), function (e) { e.classList.remove('is-dot'); return { e: e, k: state(e.className) ? 1 : 0 }; });
     all.forEach(function (s) { var r = s.e.getBoundingClientRect(); s.w = r.width; s.x = r.left + r.width / 2; s.y = r.top + r.height / 2; s.r = [r.left, r.top, r.right, r.bottom]; });
@@ -347,7 +349,7 @@
   }
   /* the /wi/ map has no listing bubbles and its hover is frame-sensitive: nothing watches that page */
   if (/^\/wi\/?$/.test(location.pathname)) return;
-  new MutationObserver(function (list) { wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); if (results && m.removedNodes.length && m.target.matches && m.target.matches('[data-isg-own]') && !m.target.querySelector(':scope > .isg-lpop')) m.target.removeAttribute('data-isg-own'); if (m.removedNodes.length) gone(m); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(function (list) { if (results) circles(); wrap(); lib(window.mapboxgl); lib(window.__isgGL); list.forEach(function (m) { [].forEach.call(m.addedNodes, look); if (results && m.removedNodes.length && m.target.matches && m.target.matches('[data-isg-own]') && !m.target.querySelector(':scope > .isg-lpop')) m.target.removeAttribute('data-isg-own'); if (m.removedNodes.length) gone(m); }); }).observe(document.documentElement, { childList: true, subtree: true });
   /* town maps draw the moment the map library arrives, before the timer below can look: this runs ahead of the page's own load handler */
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { wrap(); lib(window.mapboxgl); lib(window.__isgGL); } }, true);
   var n = 0, t = setInterval(function () { wrap(); lib(window.mapboxgl); lib(window.__isgGL); if (++n > 600 || (window.ISG && ISG.popCard && ISG.popCard.__std && window.__isgGL && window.__isgGL.__isgStd)) clearInterval(t); }, 50);

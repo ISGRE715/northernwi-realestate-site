@@ -82,13 +82,11 @@
       return layer.apply(this, arguments);
     };
   }
+  __MANY__
   function look() {
     queued = 0;
+    circles();
     nearby(window.__isgGL);
-    var root = document.documentElement, sold = /^\/sold-listing\/?$/.test(location.pathname);
-    if (sold !== (root.getAttribute("data-isg-map") === "sold")) {
-      if (sold) root.setAttribute("data-isg-map", "sold"); else root.removeAttribute("data-isg-map");
-    }
     // the map's own buttons step aside for an open card on phones
     document.querySelectorAll(".site-map").forEach(function (s) { s.toggleAttribute("data-isg-open", !!s.querySelector(".marker-house.active .marker-pop")); });
     document.querySelectorAll(".marker-house").forEach(function (m) {
