@@ -1,13 +1,13 @@
 <script id="isg-rpt-fwd">
 /* Market reports. /report/ is the search page with a report drawn in; /wi/{place}/report/ and /wi/{place}/{homes|land|condos}/report/ open it set to that place.
    Hidden from visitors until Alex says yes: works only with look=1. To open it to everyone, delete the line marked HIDDEN.
-   Link tags (utm_): AgentFire's server takes them off every address and keeps them in a cookie; here they go back for Analytics and the lead form. Source: site repo src/market-report/v2. */
+   Link tags: AgentFire's server takes utm_ names off an address before any page script runs, so a card's link carries them as isg_source, isg_medium, isg_campaign, isg_term, isg_content; here they become utm_ for Analytics and the lead form. Source: site repo src/market-report/v2. */
 (function () {
-  var s = location.pathname.split("/").filter(Boolean), n = s.length, q = new URLSearchParams(location.search), C = "_af_lm_utm", cut = false;
+  var s = location.pathname.split("/").filter(Boolean), n = s.length, q = new URLSearchParams(location.search), C = "_af_lm_utm", N = ["source", "medium", "campaign", "term", "content", "id"], own = N.some(function (k) { return q.has("isg_" + k); }), cut = false;
   try { cut = performance.getEntriesByType("navigation")[0].redirectCount > 0; } catch (e) {}
   if (n === 1 && s[0] === "listing" && q.get("report") === "1") {
-    if (!cut && q.get("tags") !== "1") return;
-    q.delete("tags");
+    if (!own && !cut && q.get("tags") !== "1") return;
+    q.delete("tags"); N.forEach(function (k) { var v = q.get("isg_" + k); if (v) q.set("utm_" + k, v); q.delete("isg_" + k); });
     try {
       var c = document.cookie.split("; ").filter(function (x) { return x.indexOf(C + "=") === 0; })[0], t = c ? JSON.parse(decodeURIComponent(c.slice(C.length + 1))) : {};
       Object.keys(t).forEach(function (k) { if (k.indexOf("utm_") === 0 && t[k] && !q.get(k)) q.set(k, String(t[k])); });

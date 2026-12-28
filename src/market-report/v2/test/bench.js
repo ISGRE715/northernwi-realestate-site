@@ -73,7 +73,7 @@ o.typed=document.querySelector('.isgr__f input[name=first]').value;scrollTo(0,do
     if (u.pathname.startsWith('/li/')) { const f = LI + u.pathname.slice(3); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('css') ? 'text/css' : 'text/javascript' }) : r.abort(); }
     if (u.pathname === '/wp-admin/admin-ajax.php') {
       const p = Object.fromEntries(u.searchParams); if (q.method() === 'POST') { try { Object.assign(p, Object.fromEntries(new URLSearchParams(q.postData() || ''))); } catch (e) { } }
-      if (process.env.DOWN && /realTimeListings/.test(p.path)) return r.fulfill({ status: 500, body: '' }); if (/realTimeListings/.test(p.path)) { await new Promise(s => setTimeout(s, 250)); return r.fulfill({ json: answer(p) }); }
+      if (process.env.DOWN && /realTimeListings/.test(p.path)) return r.fulfill({ status: 500, body: '' }); if (/realTimeListings/.test(p.path)) { await new Promise(s => setTimeout(s, +process.env.SLOW || 250)); return r.fulfill({ json: answer(p) }); }
       if (/center.conditions/.test(p.path)) return r.fulfill({ json: { status: { code: 0 }, data: { configs: CONF } } });
       if (/options/.test(p.path)) return r.fulfill({ json: { status: { code: 0 }, data: TY.map(x => ({ label: x, value: x })) } });
       return r.fulfill({ json: { status: { code: 0 }, data: {} } });
@@ -82,7 +82,7 @@ o.typed=document.querySelector('.isgr__f input[name=first]').value;scrollTo(0,do
     const e = idx[u.href]; if (e) return r.fulfill({ path: S + e.f, contentType: e.ct, headers: { 'access-control-allow-origin': '*' } });
     miss[u.host] = (miss[u.host] || 0) + 1; return r.abort();
   });
-  await g.goto(O + url, { waitUntil: 'load' }); await g.waitForTimeout(3500);
+  await g.goto(O + url, { waitUntil: 'load' }); await g.waitForTimeout(3500 + (+process.env.SLOW || 0) * 1.6);
   const out = {}; if (steps) out.steps = await require(path.resolve(steps))(g, asks, state, shot);
   out.state = await g.evaluate(state); await g.screenshot({ path: shot, fullPage: true });
   console.log(JSON.stringify({ ...out, errs: errs.slice(0, 8), asks: asks.map(a => [a.listingType, a.page, a.pageSize, (a.condition || '').slice(0, 90)]).slice(0, 14), miss }, null, 1)); await b.close();

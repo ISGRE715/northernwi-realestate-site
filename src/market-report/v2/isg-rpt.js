@@ -268,7 +268,7 @@
     '.isg-rpt .lofty-btn.save-search,.isg-rpt .isg-stsw,.isg-rpt .isg-stsw-row,.isg-rpt .isg-crumb{display:none!important}',
     'html.isg-rpt .lofty-listing-top .lofty-sort-filter{margin-left:auto!important}',
     'html.isg-rptnomap .lofty-result-listing.has-map>div:first-child{display:none!important}html.isg-rptnomap .lofty-result-listing.has-map>div:last-child{display:block!important;flex:1 1 100%!important;width:100%!important;max-width:none!important}',
-    '#isg-rpt{box-sizing:border-box;padding:28px var(--isgr-r,0) 44px var(--isgr-l,0);background:#fff;color:#000}#isg-rpt *{box-sizing:border-box}',
+    '#isg-rpt{box-sizing:border-box;padding:28px var(--isgr-r,12px) 44px var(--isgr-l,12px);background:#fff;color:#000}#isg-rpt *{box-sizing:border-box}',
     '.isgr__top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}',
     '#isg-rpt .isg-kicker{margin:0!important;font-size:34px!important;letter-spacing:4px!important;line-height:1.2!important;color:#686672!important;text-transform:uppercase!important;text-align:left!important}',
     '#isg-rpt .isg-kicker a{color:inherit!important;text-decoration:none}#isg-rpt .isg-kicker a:hover,#isg-rpt .isg-kicker a:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}',
@@ -300,7 +300,7 @@
     'html.isg-rpt.lsp-on body .site-map .lsp-type,html.isg-rpt.lsp-on body .site-map .lsp-price{width:calc((100vw - 2*var(--lsp-x) - 8px)/2)!important}html.isg-rpt.lsp-on body .site-map .lsp-type{left:0!important}html.isg-rpt.lsp-on body .site-map .lsp-price{left:calc((100vw - 2*var(--lsp-x) + 8px)/2)!important}',
     '@media(max-width:1399px){.isgr__top{gap:36px}.isgr__st div{padding:8px 16px}.isgr__st b{font-size:26px}.isgr__form{padding:28px}#isg-rpt .isg-kicker{font-size:24px!important;letter-spacing:3px!important}.isgr__yr{gap:36px}}',
     '@media(max-width:1099px){.isgr__top,.isgr__yr.two{grid-template-columns:minmax(0,1fr)}}',
-    '@media(max-width:767px){#isg-rpt{padding-top:18px;padding-bottom:28px}.isgr__top{gap:24px}#isg-rpt .isg-kicker{font-size:18px!important;letter-spacing:2.5px!important}#isg-rpt h1.cb-title{margin:0 0 10px -2px!important;font-size:36px!important;line-height:1.15!important}.isgr__p{font-size:16px;line-height:1.55}',
+    '@media(max-width:767px){#isg-rpt{padding-top:18px;padding-bottom:28px}.isgr__top{gap:24px}#isg-rpt .isg-kicker{font-size:20px!important;letter-spacing:3.5px!important}#isg-rpt h1.cb-title{margin:0 0 10px -2px!important;font-size:min(40px,10.2vw)!important;letter-spacing:.125em!important;line-height:1.2!important}.isgr__p{font-size:16px;line-height:1.55}',
     '.isgr__st{justify-content:space-between;margin-top:20px;min-height:46px}.isgr__st div{padding:4px 0 4px 10px}.isgr__st span{font-size:10px;letter-spacing:.03em;margin-bottom:7px}.isgr__st b{font-size:20px;letter-spacing:.3px}#isg-rpt .isgr__note{font-size:13px;margin-top:12px!important;min-height:62px}',
     '.isgr__form{padding:24px 20px 26px}#isg-rpt .isgr__form h2{font-size:25px!important}.isgr__f{gap:12px;margin-top:16px}.isgr__f .w{grid-column:1/-1}',
     '.isgr__yr{margin-top:36px;gap:32px}#isg-rpt .isgr__yr h2{font-size:25px!important;margin-bottom:14px!important}.isgr__bar{grid-template-columns:78px minmax(0,1fr) 62px;gap:10px;font-size:14px}.isgr__bar>b,.isgr__tr em{font-size:15px}}',
@@ -309,8 +309,8 @@
 
   /* the report's edges are the cards' own edges, whatever the window */
   function edges() {
-    if (!host) return; var pg = host.getBoundingClientRect(), t = D.querySelector('.lofty-listing-top'), r = t && t.getBoundingClientRect(); if (!r || r.width < 200) return;
-    host.style.setProperty('--isgr-l', Math.max(0, r.left - pg.left) + 'px'); host.style.setProperty('--isgr-r', Math.max(0, pg.right - r.right) + 'px');
+    if (!host) return; var pg = host.getBoundingClientRect(), r = null; ['.lofty-listing-top', '#lofty-listing-search'].some(function (s) { var t = D.querySelector(s); r = t && t.getBoundingClientRect(); return r && r.width >= 200; }); if (!r || r.width < 200) return;
+    host.style.setProperty('--isgr-l', Math.max(12, r.left - pg.left) + 'px'); host.style.setProperty('--isgr-r', Math.max(12, pg.right - r.right) + 'px');
   }
   function signup() {
     var f = $('form'), er = $('.isgr__er'), v = function (n) { return f.elements[n].value.trim(); };
@@ -326,7 +326,7 @@
         payload: { firstName: v('first'), lastName: v('last'), email: em, phone: v('phone'), question: 'Form: Market report sign-up; Area: ' + area + '; Type: ' + type, report: { place: now.place.name, area: area, type: now.kind, condition: c } } };
       D.dispatchEvent(new CustomEvent('isg:lead', { detail: d })); if (!d.sent) return fail();
       d.sent.then(function () {
-        var b = $('.isgr__form'); b.innerHTML = '<div role="status" tabindex="-1" style="outline:0"><h2>You are signed up</h2><p class="isgr__p">We have your sign-up for the ' + esc(area) + ' report. It goes to ' + esc(em) + '.</p></div>'; b.firstChild.focus({ preventScroll: true });
+        var b = $('.isgr__form'); b.innerHTML = '<div role="status" tabindex="-1" style="outline:0"><h2>You are signed up</h2><p class="isgr__p">We have your sign-up for the ' + esc(area) + ' report.</p></div>'; b.firstChild.focus({ preventScroll: true });
         if (W.innerWidth < 1100) b.scrollIntoView({ block: 'center' });
       }).catch(fail);
     });
@@ -337,7 +337,7 @@
     host.innerHTML = '<div class="isgr__top"><div><p class="cb-title h2 isg-kicker"></p><h1 class="cb-title h1">Market Report</h1><p class="isgr__p isgr__lead"></p><div class="isgr__st"></div><p class="isgr__note"></p></div>' +
       '<div class="isgr__form"><h2>Get this report by email</h2><p class="isgr__p isgr__ask"></p><form class="isgr__f" novalidate><label>First name<input name="first" autocomplete="given-name"></label><label>Last name<input name="last" autocomplete="family-name"></label><label class="w">Email<input name="email" type="email" inputmode="email" autocomplete="email"></label><label class="w">Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>' +
       '<input class="isgr__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="isgr__er" role="alert"></p><button type="submit" class="btn btn-spark btn-spark--square isg-noarrow">Email Me the Report</button></form></div></div><div class="isgr__yr"></div>';
-    bar.parentNode.insertBefore(host, bar); signup(); hero(); edges(); [300, 1500, 4000].forEach(function (t) { setTimeout(edges, t); }); W.addEventListener('resize', edges);
+    bar.parentNode.insertBefore(host, bar); signup(); hero(); (function again(n) { edges(); if (n < 40) setTimeout(function () { again(n + 1); }, n < 10 ? 300 : 1500); })(0); /* a slow phone draws the cards well after 4 seconds */ W.addEventListener('resize', edges);
     host.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-county]'); if (!a) return; e.preventDefault(); var c = JSON.parse(JSON.stringify(now.c)), n = a.getAttribute('data-county'); delete c.excludeLocation; c.location = { county: [n + ' County, WI', n + ', WI'] }; var q = new URLSearchParams(location.search); q.delete('in'); q.set('condition', JSON.stringify(c)); q.set('currPage', '1'); q.set('report', '1'); q.set('status', 'sold'); location.href = '/listing/?' + q.toString(); });
     if (now.turn) report(now.c, now.turn); return true;
   }
@@ -355,7 +355,7 @@
   setTimeout(function () { H.classList.remove('isg-rptwait'); }, 15000);
   /* the report stays out of Google (Alex 2026-12-28: "this is not really a page I care to rank"), on the page itself too */
   if (!D.querySelector('meta[name="robots"][content*="noindex"]')) { var rb = D.createElement('meta'); rb.name = 'robots'; rb.content = 'noindex'; (D.head || H).appendChild(rb); }
-  /* AgentFire's client.js keeps a link's utm_ tags in this cookie and its server never replaces them, so an old card would hide the next one's: once read, they go */
+  /* when the server does keep a link's utm_ tags in this cookie, client.js never replaces them, so an old card would hide the next one's: once read, they go. Card links carry isg_ names instead (fwd.html) */
   function untag() { D.cookie = '_af_lm_utm=; path=/; max-age=0'; }
   if (D.readyState === 'complete') untag(); else W.addEventListener('load', function () { setTimeout(untag, 500); });
   /* never on pagehide: that runs after the next page's answer has set its own cookie, and would delete the new card's tags */
