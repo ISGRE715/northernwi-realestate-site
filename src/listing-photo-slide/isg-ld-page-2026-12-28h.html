@@ -1,0 +1,10 @@
+<script id="isg-ld-page">
+/* ISG listing photo paging (2026-12-28h). One file for this site and the Inter-State Group Portal, src/listing-photo-slide in the site repo: change
+   the address here and in the Portal's site.js together. Alex 2026-12-28: "dont fork what need not be forked between the two". */
+(function () {
+  var p = location.pathname; if (p.indexOf('/listing-detail/') !== 0 && p.indexOf('/sold-listing/detail/') !== 0) return;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@a6cdec58b679ce2f7a93f14fb9408be0665f7860/js/isg-photo-pages-acdad65c.js';
+  document.head.appendChild(s);
+})();
+</script>
