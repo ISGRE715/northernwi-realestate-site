@@ -137,12 +137,14 @@
     last: function (m) { var v = m.swiper.virtual, n = v && v.slides && v.slides.length; return (n || m.swiper.slides.length) - 1; },
     warm: function (m, p) { if (m.isgLoad) m.isgLoad(p); },
     load: function (m, p) {
-      return Promise.resolve(m.isgLoad && m.isgLoad(p)).then(function () {
+      return Promise.resolve(m.isgLoad && m.isgLoad(p)).then(function (files) {
         return new Promise(function (r) {
           var t0 = Date.now();
           (function look() { /* the slider makes the next page a moment after it stops */
             var all = m.querySelectorAll('.swiper-slide'), s = m.querySelector('.swiper-slide[data-swiper-slide-index="' + p + '"]') || (all.length > lofty.last(m) ? all[p] : null);
             var i = s ? Array.prototype.slice.call(s.querySelectorAll('.swiper-img img')) : [];
+            /* Lofty starts each photo at a guessed size: put in the loaded one instead of waiting for a second download */
+            if (files && files.length === i.length) i.forEach(function (x, n) { if (files[n] && !(x.complete && x.naturalWidth) && x.src !== files[n]) x.src = files[n]; });
             if (i.length && i.every(function (x) { return x.complete && x.naturalWidth; }) || Date.now() - t0 > 6000) r(); else setTimeout(look, 16);
           })();
         });
