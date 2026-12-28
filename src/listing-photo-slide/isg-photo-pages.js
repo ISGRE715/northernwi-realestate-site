@@ -6,6 +6,10 @@
 (function () {
   if (window.__isgLdPage) return; window.__isgLdPage = 1;
 
+  /* what the photo count says on both sites: how many there are on the first page, then which ones are showing */
+  function words(first, n, of) { return first > 0 ? (first + 1) + '-' + (first + n) + ' of ' + of + ' photos' : of + ' photos'; }
+  window.isgPhotoWords = words; document.dispatchEvent(new Event('isg-photo-words'));
+
   /* A.box, A.arrow: selectors. A.back(arrow): is it the left one. A.at(m), A.last(m): page numbers from 0. A.load(m, p): resolves when page p
      can be painted. A.move(m, p, dir, ms, ease): shows page p, resolves when it has stopped. A.warm(m, p): start loading page p. */
   function pager(A) {
@@ -111,7 +115,7 @@
       var nb = m.querySelector('.isg-ld-all:not(.isg-ld-prev)'), pb = m.querySelector('.isg-ld-prev'), cnt = m.querySelector('.isg-ld-count');
       if (nb) nb.hidden = p >= last;
       if (pb) pb.hidden = p <= 0;
-      if (cnt) cnt.textContent = p > 0 ? (N.a + 1) + '-' + (N.a + N.n) + ' of ' + N.of + ' photos' : N.of + ' photos';
+      if (cnt) cnt.textContent = words(N.a, N.n, N.of);
       if (!ms || !N.first.animate) return;
       m.appendChild(out);
       var o = { duration: ms, easing: ease, fill: 'both' };
