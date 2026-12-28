@@ -24,6 +24,16 @@ rows+=[['/wi/','Wisconsin','State'],['/wi/lake-superior/','Lake Superior','Great
 [B+'condos/','Bayfield Condos','Condominiums in Bayfield']]
 for s,n in {'waterford-on-the-bay':'Waterford on the Bay','schoolhouse':'Bayfield Schoolhouse','reiten-boat-yard':'Reiten Boatyard','port-superior':'Port Superior Village','first-washington':'First & Washington','brookside-hideaway':'Brookside Hideaway','boatworks':'Boatworks','bayfield-on-the-lake':'Bayfield on the Lake','andrew-tate':'Andrew Tate','ada-oday':"Ada O'Day"}.items():
     rows.append([B+'condos/%s/'%s,n,'Condominium in Bayfield'])
-o={'asOf':'2026-12-22T00:00:00','guides':sorted(rows)}
+# Pages added after the first build (2026-12-28). Towns and acres from the lake records (isg-waters-*.json); a lake with no town in its record is placed by county, like its neighbors.
+rows+=[['/wi/cable/lakewoods/','Lakewoods','Community in Cable'],['/wi/cable/telemark-village/','Telemark Village','Community in Cable'],
+[B+'port-superior/','Port Superior','Community in Bayfield'],['/wi/cornucopia/sawgrass/','Sawgrass','Community in Cornucopia'],
+['/wi/weyerhaeuser/island-chain/','Island Chain of Lakes','Lakes near Weyerhaeuser'],['/wi/hayward/round-little-round-lakes/','Round and Little Round Lakes','Lakes near Hayward'],
+['/wi/hayward/lost-land-teal-lakes/','Lost Land and Teal Lakes','Lakes near Hayward'],['/wi/birchwood/red-cedar-chain/','Red Cedar Chain of Lakes','Lakes near Birchwood'],
+['/wi/birchwood/big-chetac-birch-lakes/','Big Chetac and Birch Lakes','Lakes near Birchwood'],['/wi/chetek/chetek-chain/','Chetek Chain of Lakes','Lakes near Chetek'],
+['/wi/park-falls/pike-lake-chain/','Pike Lake Chain','Lakes near Park Falls'],['/wi/phillips/phillips-chain/','Phillips Chain of Lakes','Lakes near Phillips'],
+['/wi/radisson-flowage-2397400/','Radisson Flowage','Lake near Radisson, 178 acres'],['/wi/moose-ear-lake-2089700/','Moose Ear Lake','Lake in Barron County, 25 acres'],
+['/wi/amik-lake-2268600/','Amik Lake','Lake near Park Falls, 141 acres'],['/wi/shell-lake-2496300/','Shell Lake','Lake in Washburn County, 2,513 acres'],
+['/wi/duroy-lake-2240100/','Duroy Lake','Lake near Phillips, 350 acres'],['/wi/solberg-lake-2242500/','Solberg Lake','Lake near Phillips, 844 acres']]
+o={'asOf':'2026-12-28T00:00:00','guides':sorted(rows)}
 json.dump(o,open(R+'data/area-guides.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(rows),len(set(r[0] for r in rows)),len(json.dumps(o)))
