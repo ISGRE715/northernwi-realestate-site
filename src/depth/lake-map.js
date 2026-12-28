@@ -64,7 +64,10 @@ function isgLakeMapDepth(get, chain, wtm) {
     var line = isgSpots(all.map(function (c) { return c.seen; }));
     /* fair: off rivers, creeks and other lakes. Only a county with no such spot anywhere may stand on one (Minong: "Washburn County" lay on the Totagatic River) */
     var fair = true, flow = isgSpots([[].concat.apply([], (o.map.st || []).map(function (s) { return [].concat.apply([], rings(s[1]).map(function (l) { return fine(l.map(o.px), step, true); })); })).filter(function (p) { return p[0] > -9 && p[0] < W + 9 && p[1] > -9 && p[1] < H + 9; })]);
-    function wet(x, y, w, h) { return fair && (flow(x, y, w, h, 4) < 3 || over(x, y, w, h, o.near)); }
+    function wet(x, y, w, h) { return fair && (flow(x, y, w - ink * 6, h - ink * 5, 4) < 3 - ink * 2 || over(x, y, w - ink * 6, h - ink * 5, o.near)); }
+    /* clean 2: off every road too. 1: off the highways. 0: neither, when a name has no other place (the coordinator's list of 2026-12-27: "Park Falls 54552" lay on Highway 182) */
+    var clean = 2, ink = 0; /* ink 1: measured on the letters alone, for a county among many small lakes */
+    function road(x, y, w, h) { return clean > 0 && !!o.paved && ((clean > 1 ? o.paved : o.main)(x, y, w, h, 4) < 3); }
     /* tight: a county that is only a strip at the edge of the view may stand closer to the frame and the line */
     function open(x, y, w, h, tight) {
       var rim = tight ? 2 : 6;
@@ -102,7 +105,7 @@ function isgLakeMapDepth(get, chain, wtm) {
             var w = l * Math.abs(ux) + 12 * Math.abs(uy), h = l * Math.abs(uy) + 12 * Math.abs(ux);
             if (!open(x, y, w, h, tight) || over(x, y, w, h, o.own) || wet(x, y, w, h)) return null;
             /* no border runs through a border's name, its own or another */
-            for (var q = -l / 2; q <= l / 2; q += 6) if (line(x + ux * q, y + uy * q, 0, 0, 7) < 5 || o.bars && o.bars(x + ux * q, y + uy * q, 0, 0, 8) < 7) return null;
+            for (var q = -l / 2; q <= l / 2; q += 6) if (line(x + ux * q, y + uy * q, 0, 0, 7) < 5 || o.bars && o.bars(x + ux * q, y + uy * q, 0, 0, 8) < 7 || road(x + ux * q, y + uy * q, 8, 8)) return null;
             score += rate(x, y, w, h);
             return { rows: [n.name], x: x, y: y, w: w, h: h, turn: turn };
           });
@@ -127,13 +130,30 @@ function isgLakeMapDepth(get, chain, wtm) {
           if (unsure(c, p[0], p[1], nx, ny)) return;
           (c.holds ? tight ? [3, 28] : [5, 9, 14, 20] : tight ? [3, 50, 70, 95, 125] : [5, 12, 22, 34]).forEach(function (gap) {
             var far = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + gap, x = p[0] + nx * far, y = p[1] + ny * far;
-            if (!open(x, y, w, h, tight) || line(x, y, w, h, 4) < (tight ? 2.5 : 4) || o.bars && o.bars(x, y, w, h, 4) < 3 || over(x, y, w, h, o.own) || wet(x, y, w, h)) return;
+            if (!open(x, y, w, h, tight) || line(x, y, w, h, 4) < (tight ? 2.5 : 4) || o.bars && o.bars(x, y, w, h, 4) < 3 || over(x, y, w, h, o.own) || wet(x, y, w, h) || road(x, y, w, h)) return;
             for (var s = 8; s < gap; s += 3) if (line(p[0] + nx * s, p[1] + ny * s, 0, 0, 4) < 4) return;
             if (c.holds && !c.holds(x, y)) return;
             var score = rate(x, y, w, h) - gap - two * 4 - (!fair && flow(x, y, w, h, 4) < 3 ? 25 : 0) - (c.holds && flow(p[0], p[1], 0, 0, 5) < 4 ? 40 : 0);
             if (!best || score > best.score) best = { spots: [{ rows: rows, x: x, y: y, w: w, h: h, turn: 0 }], score: score };
           });
         });
+      });
+      return best;
+    }
+    /* no spot beside the line itself: the nearest clear ground in its own county, a little way in */
+    function inland(c) {
+      if (c.holds || !o.places || !c.seen.length) return null;
+      var best = null, seen = isgSpots([c.seen]), b = [1e9, 1e9, -1e9, -1e9];
+      c.seen.forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; });
+      [[c.name], c.name.split(' ')].forEach(function (rows, two) {
+        var w = Math.max.apply(0, rows.map(function (r) { return r.length; })) * wide, h = rows.length * 13;
+        for (var x = Math.max(w / 2 + 3, b[0] - w / 2 - 80); x <= Math.min(W - w / 2 - 3, b[2] + w / 2 + 80); x += 6) for (var y = Math.max(h / 2 + 3, b[1] - h / 2 - 80); y <= Math.min(H - h / 2 - 3, b[3] + h / 2 + 80); y += 5) {
+          if (!open(x, y, w, h, true) || road(x, y, w, h) || line(x, y, w, h, 4) < 3 || o.bars && o.bars(x, y, w, h, 4) < 3) continue;
+          var gap = seen(x, y, w, h, 80); if (gap > 79 || best && -gap - two * 4 <= best.score) continue;
+          var side = county(x, y), f = side ? side === c.name : (o.places.outer([(x - at0[0]) / ks0, (y - at0[1]) / ks0]) || [])[0] === c.name;
+          if (!f || over(x, y, w, h, o.own) || wet(x, y, w, h)) continue;
+          best = { spots: [{ rows: rows, x: x, y: y, w: w, h: h, turn: 0 }], score: -gap - two * 4 };
+        }
       });
       return best;
     }
@@ -149,16 +169,19 @@ function isgLakeMapDepth(get, chain, wtm) {
       if (W < 600 ? named[a.name] || named[b.name] : named[a.name] && named[b.name] && (o.posts && !o.only || a.seen.length + b.seen.length < 300)) return;
       set(along(a, [a, b]), [a, b]);
     }); });
-    [true, false].forEach(function (f) {
-      fair = f;
-      all.forEach(function (c) { if (!named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0)) set(along(c, [c]) || level(c) || along(c, [c], true) || level(c, true), [c]); });
+    /* full screen sets its names again after every drag, so it takes the short way there */
+    (o.paved && o.big ? [[true, 1, 0], [true, 0, 0], [false, 0, 0]] : o.paved ? [[true, 2, 0], [true, 1, 0], [true, 2, 1], [true, 1, 1], [true, 0, 0], [false, 1, 0], [false, 0, 0]] : [[true, 0, 0], [false, 0, 0]]).forEach(function (f) {
+      fair = f[0]; clean = f[1]; ink = f[2];
+      /* on the small map a county with no clear spot left asks for its place ahead of the other names in the next try; an area named along its line never stands on a highway */
+      if (o.paved && (!fair || !clean || ink) && (o.zips || o.again)) return;
+      all.forEach(function (c) { if (!named[c.name] && (!o.only || o.only.indexOf(c.name) >= 0)) set(along(c, [c]) || level(c) || along(c, [c], true) || level(c, true) || !o.big && inland(c), [c]); });
     });
     if (o.posts && !o.only) stretches();
     /* a border can run into the view more than once, or a long way: every stretch says what lies on both its sides (Alex 2026-12-27: "the dotted line on the map is not
        labeled. this goes for all maps"). Only what a stretch still lacks is added, off rivers and lakes */
     function stretches() {
       var most = W < 600 ? 700 : 420, apart = 260, near1 = all.map(function (c) { return isgSpots([c.seen]); });
-      fair = true;
+      fair = true; clean = 2; ink = 0;
       function lacks(c, seg, far) { return !o.posts.some(function (t) { return t[0] === c.name && seg.some(function (p) { return Math.hypot(p[0] - t[1], p[1] - t[2]) < (far || 45); }); }); }
       /* never the same name twice side by side */
       function fresh(at, names, apart1) { return at && at.spots.every(function (s, i) { return !o.posts.some(function (t) { return t[0] === names[i].name && Math.hypot(s.x - t[1], s.y - t[2]) < (apart1 || apart); }); }) ? at : null; }
@@ -179,8 +202,12 @@ function isgLakeMapDepth(get, chain, wtm) {
           for (var q = 0; q < n; q++) {
             var part = l.slice(q * size, (q + 1) * size), left = [a, b].filter(function (c) { return lacks(c, part); });
             if (left.length === 2) { var two = fresh(along(a, [a, b], false, [part]), [a, b]); if (two) { set(two, [a, b]); continue; } }
-            left.forEach(function (c) { set(fresh(along(c, [c], false, [part]), [c]) || fresh(level(c, false, part), [c]) || fresh(along(c, [c], true, [part]), [c]) || fresh(level(c, true, part), [c]), [c]); });
+            (o.paved ? o.big ? [1] : [2, 1] : [0]).forEach(function (f) {
+              clean = f;
+              left.forEach(function (c) { if (lacks(c, part)) set(fresh(along(c, [c], false, [part]), [c]) || fresh(level(c, false, part), [c]) || fresh(along(c, [c], true, [part]), [c]) || fresh(level(c, true, part), [c]), [c]); });
+            });
             /* a straight piece still bare on a side, often between two arms of the lake: a name that stands near another piece may come again, or the town alone */
+            if (o.paved) clean = 1;
             if (o.zips && n < 2 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) > l.length * step * .9) [a, b].forEach(function (c) { if (lacks(c, part)) set(fresh(level(c, false, part, true) || level(c, true, part, true), [c], 110), [c]); });
             /* no room for any name on either side: that piece is left out of the drawing until the visitor zooms in. A piece along a creek reads as the creek and stays */
             if (o.zips && o.bare) {
@@ -195,6 +222,7 @@ function isgLakeMapDepth(get, chain, wtm) {
                 if (lacks(a, d, far) && lacks(b, d, far)) o.bare(d);
               });
             }
+            clean = 2;
           }
         });
       }); });
@@ -657,7 +685,7 @@ function isgLakeMapDepth(get, chain, wtm) {
         });
         return best;
       }
-      var lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return dots(l.map(px), 5, true); })), paved = isgSpots([lines]);
+      var lines = [].concat.apply([], roads.map(function (r) { return r.p; }).concat([].concat.apply([], badges.map(function (g) { return g.line; }))).map(function (l) { return dots(l.map(px), 5, true); })), paved = isgSpots([lines]), main = [].concat.apply([], [].concat.apply([], map.rd.map(function (r) { return rings(r[2]); })).map(function (l) { return dots(l.map(px), 5, true); })), every1 = isgSpots([lines, main]); main = isgSpots([main]);
       /* the page writes its town names in the middle of each ZIP code area; here a town is named at its own point and an area along its line */
       function tuck() { [].forEach.call(svg.querySelectorAll('text.isg-wl--zn'), function (t) { t.setAttribute('data-isgoff', ''); }); }
       if (Z) Z.then.push(tuck); else tuck();
@@ -691,6 +719,8 @@ function isgLakeMapDepth(get, chain, wtm) {
           function abs(l) { return l && l.map(function (q) { return [q[0] + a[0], q[1] + a[1]]; }); }
           if (at[0] < 6 || at[0] > W - 6 || at[1] < 8 || at[1] > H - 8 || p.tie && (z > 1.5 || a[0] < 0 || a[0] > W || a[1] < 0 || a[1] > H) || !p.within && !p.on && z > 2.6) return;
           var cells = abs(p.cells), hh = p.size * .55, rs = p.w ? [[at[0] - p.w / 2, at[1] - p.h / 2, at[0] + p.w / 2, at[1] + p.h / 2]] : cells.filter(function (q, i) { return i % (p.skip || 1) === 0 || i === cells.length - 1; }).map(function (q) { return [q[0] - hh, q[1] - hh, q[0] + hh, q[1] + hh]; });
+          /* a name the frame would cut is let go, and set again where it is whole */
+          if (rs.some(function (r) { return r[0] < 2 || r[2] > W - 2 || r[1] < 2 || r[3] > H - 2; })) return;
           if (!rs.every(function (r) { return clear(r, 2); })) return;
           if (p.kind !== 'road' && p.kind !== 'county' && !(many && p.within && p.no < crew.length) && rs.some(function (r) { return crossed((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r[2] - r[0], r[3] - r[1]); })) return;
           if (p.kind === 'lake') {
@@ -702,7 +732,7 @@ function isgLakeMapDepth(get, chain, wtm) {
             var no = lane(p.road);
             if (!p.afloat && cells.some(function (q) { return wet(q[0], q[1]); })) return;
             if (p.on ? cells.some(function (q) { return lanes(q[0], q[1], 0, 0, hh + 1, no) < hh + 1; }) || p.road && cells.some(function (q) { return own1(q) > 5; }) : cells.some(function (q) { return paved(q[0], q[1], 0, 0, hh + 2) < hh; })) return;
-          } else if (cells.some(function (q) { return wet(q[0], q[1]); })) return;
+          } else if (cells.some(function (q) { return wet(q[0], q[1]); }) || p.kind === 'county' && !p.over && rs.some(function (r) { return every1((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 8, 8, 4) < 2; })) return;
           function own1(q) { var m = 9; roads.forEach(function (r) { if (r.name !== p.road && r.name.replace(/^[NSEW] /, '') !== p.road) return; for (var i = 1; i < r.p.length && m > 5; i++) { var u = px(r.p[i - 1]), v = px(r.p[i]), dx = v[0] - u[0], dy = v[1] - u[1], f = Math.max(0, Math.min(1, ((q[0] - u[0]) * dx + (q[1] - u[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(u[0] + dx * f - q[0], u[1] + dy * f - q[1])); } }); return m; }
           rs.forEach(function (r) { walls.push(r); taken.push(r); });
           held[p.key] = { p: p, a: a, at: at, cells: cells, tie: abs(p.tie), path: abs(p.path) };
@@ -729,13 +759,13 @@ function isgLakeMapDepth(get, chain, wtm) {
         before = walls.length;
         var zips = kind === 'zip' ? places.zips.map(function (z) { return { name: z.name, town: places.towns.some(function (t) { var q = px(t.p); return t.zip && t.name + ' ' + t.zip === z.name && q[0] > 4 && q[0] < W - 4 && q[1] > 4 && q[1] < H - 4; }), lines: z.lines, holds: function (x, y) { return z.holds([x / k + home[0], y / k + home[1]]); } }; }) : null;
         var bare = [];
-        var none = countyNames({ bare: zips && function (l) { bare.push(l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; })); }, map: map, px: px, W: W, H: H, taken: walls, own: kind ? openWet : mineWet, near: nearWet, only: only, named: put1, posts: posts, places: places, zips: zips, bars: zips ? rim : zipRim, put: function (rows, x, y, turn) {
+        var none = countyNames({ bare: zips && function (l) { bare.push(l.map(function (p) { return [p[0] / k + home[0], p[1] / k + home[1]]; })); }, map: map, px: px, W: W, H: H, taken: walls, own: kind ? openWet : mineWet, near: nearWet, paved: every1, main: main, big: !!svg.__isgBig, again: !svg.__isgBig && !only, only: only, named: put1, posts: posts, places: places, zips: zips, bars: zips ? rim : zipRim, put: function (rows, x, y, turn) {
           var t = write(rows, x, y, 10.5, { fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' });
           if (turn) t.setAttribute('transform', 'rotate(' + turn.toFixed(1) + ' ' + t.getAttribute('x') + ' ' + t.getAttribute('y') + ')');
           if (!svg.__isgBig) return;
           var who = rows.join(' '), n = 0, line = nearest(kind ? dashes : borders, x, y);
           while (used['county ' + who + n]) n++;
-          pin(t, { key: 'county ' + who + n, kind: 'county', name1: (kind ? places.zips.map(function (z) { return z.name; }) : (map.cl || []).concat(ISG_OUTER).map(function (c) { return c[0]; })).filter(function (n) { return n.toUpperCase() === who; })[0] || who, at: [x, y], a: line || [x, y], turn: turn || 0, rows: rows, size: 10.5, attrs: { fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' }, cells: strip(x, y, Math.max.apply(0, rows.map(function (q) { return q.length; })) * 8.5, turn || 0, rows.length) });
+          pin(t, { key: 'county ' + who + n, kind: 'county', name1: (kind ? places.zips.map(function (z) { return z.name; }) : (map.cl || []).concat(ISG_OUTER).map(function (c) { return c[0]; })).filter(function (n) { return n.toUpperCase() === who; })[0] || who, at: [x, y], a: line || [x, y], turn: turn || 0, rows: rows, over: strip(x, y, Math.max.apply(0, rows.map(function (q) { return q.length; })) * 8.5, turn || 0, rows.length).some(function (q) { return every1(q[0], q[1], 8, 8, 4) < 2; }), size: 10.5, attrs: { fill: '#686672', 'letter-spacing': '.14em', 'class': 'isg-wnc' }, cells: strip(x, y, Math.max.apply(0, rows.map(function (q) { return q.length; })) * 8.5, turn || 0, rows.length) });
         } });
         if (zips) { var hide = function () { places.draw(bare, 3 / k); }; if (Z) Z.then.push(hide); else hide(); }
         taken = taken.concat(walls.slice(before));
