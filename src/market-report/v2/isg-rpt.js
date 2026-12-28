@@ -261,6 +261,7 @@
   var css = [
     '.isg-rptwait .lofty-page-title,.isg-rptwait .lofty-house-item{visibility:hidden!important}',
     '.isg-rpt .lofty-btn.save-search,.isg-rpt .isg-stsw,.isg-rpt .isg-stsw-row,.isg-rpt .isg-crumb{display:none!important}',
+    'html.isg-rpt .lofty-listing-top .lofty-sort-filter{margin-left:auto!important}',
     'html.isg-rptnomap .lofty-result-listing.has-map>div:first-child{display:none!important}html.isg-rptnomap .lofty-result-listing.has-map>div:last-child{display:block!important;flex:1 1 100%!important;width:100%!important;max-width:none!important}',
     '#isg-rpt{box-sizing:border-box;padding:28px var(--isgr-r,0) 44px var(--isgr-l,0);background:#fff;color:#000}#isg-rpt *{box-sizing:border-box}',
     '.isgr__top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}',
