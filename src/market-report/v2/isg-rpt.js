@@ -79,12 +79,17 @@
       var m = [12, 24, 36].filter(function (x) { return since(L, x).length >= MIN; })[0] || 36, S = since(L, m);
       return { S: S, months: m, short: from > Date.now() - m * 365.25 / 12 * DAY ? from : 0 };
     }
+    /* one page after another took about 14 seconds to reach the charts (seen live 2026-12-28): the first page's dates say about how many are needed, so up to four more are asked for together */
+    var got = {};
+    function get(p) { return got[p] || (got[p] = post({ action: 'lofty_idx_api', path: '/search/realTimeListings', condition: k, pageSize: '100', page: String(p), currPage: String(p), listingSort: 'SOLD_DATE_L_DESC', listingType: 'sold-listing', timezone: 'GMT-0600' })); }
+    function ahead(last) { var n = Math.min(5, CAP, Math.ceil((Date.now() - stop) / Math.max(DAY, Date.now() - last))), i; for (i = 2; i <= n; i++) get(i).catch(function () { }); }
     function go(p) {
-      return post({ action: 'lofty_idx_api', path: '/search/realTimeListings', condition: k, pageSize: '100', page: String(p), currPage: String(p), listingSort: 'SOLD_DATE_L_DESC', listingType: 'sold-listing', timezone: 'GMT-0600' }).then(function (j) {
+      return get(p).then(function (j) {
         if (!j.data) throw new Error('feed empty');
         var L = j.data.listings || []; raw = raw.concat(L); L.forEach(function (h) { h.mlsOrg = h.mlsOrg || { id: h.mlsOrgId }; });
         var last = L.length ? at(L[L.length - 1]) : 0, end = L.length < 100, from = end ? 0 : last, over = end || p >= CAP, u = once(raw);
         if (!told && (over || (last < Date.now() - 366 * DAY && since(u, 12).length >= MIN) || last < Date.now() - 1097 * DAY)) { told = 1; tell(window_(u, from)); }
+        if (p === 1 && !over && last >= stop) ahead(last);
         return over || last < stop ? { L: u, from: from } : go(p + 1);
       });
     }
@@ -348,5 +353,11 @@
   }
   var st = D.createElement('style'); st.id = 'isg-rpt-css'; st.textContent = css; (D.head || H).appendChild(st);
   setTimeout(function () { H.classList.remove('isg-rptwait'); }, 15000);
+  /* the report stays out of Google (Alex 2026-12-28: "this is not really a page I care to rank"), on the page itself too */
+  if (!D.querySelector('meta[name="robots"][content*="noindex"]')) { var rb = D.createElement('meta'); rb.name = 'robots'; rb.content = 'noindex'; (D.head || H).appendChild(rb); }
+  /* AgentFire's client.js keeps a link's utm_ tags in this cookie and its server never replaces them, so an old card would hide the next one's: once read, they go */
+  function untag() { D.cookie = '_af_lm_utm=; path=/; max-age=0'; }
+  if (D.readyState === 'complete') untag(); else W.addEventListener('load', function () { setTimeout(untag, 500); });
+  /* never on pagehide: that runs after the next page's answer has set its own cookie, and would delete the new card's tags */
   new MutationObserver(name).observe(H, { childList: true, subtree: true, characterData: true });
 })();
