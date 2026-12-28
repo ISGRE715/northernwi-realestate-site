@@ -9,3 +9,4 @@
 @media (max-width:991px){ #isg-pg .pg-check .pg-wrap{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:767px){ #isg-pg .pg-check h2{font-size:46px !important}
 #isg-pg .pg-check p{font-size:17px}}
+@media (min-width:1200px){ #isg-pg .pg-check .pg-wrap{grid-template-columns:minmax(max-content,1fr) minmax(0,1fr)}}
