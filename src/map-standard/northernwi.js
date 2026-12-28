@@ -3,7 +3,7 @@
   if (window.__isgMapStd) return;
   window.__isgMapStd = 1;
   var st = document.createElement('style'); st.id = 'isg-mapstd-css'; st.textContent = '__CSS__';
-  if (/^\/(listing|sold-listing)\/?$/.test(location.pathname)) st.textContent += '__SEARCH__';
+  if (/^\/(listing|sold-listing|report)\/?$/.test(location.pathname)) st.textContent += '__SEARCH__';
   /* last in the page's order of styles, so it is moved to the end once the page has loaded */
   document.head.appendChild(st);
   window.addEventListener('load', function () { document.head.appendChild(st); });
@@ -136,7 +136,7 @@
   }
   /* THE SEARCH PAGES draw Lofty's own bubbles. Same rule: a price where it fits, a dot where it does not, homes for sale first. */
   var soon = 0;
-  var results = /^\/(listing|sold-listing)\/?$/.test(location.pathname), sold = /^\/sold-listing/.test(location.pathname);
+  var results = /^\/(listing|sold-listing|report)\/?$/.test(location.pathname), sold = /^\/sold-listing/.test(location.pathname);
   if (sold) document.documentElement.setAttribute('data-isg-map', 'sold');
   __MANY__
   if (results) circles();
