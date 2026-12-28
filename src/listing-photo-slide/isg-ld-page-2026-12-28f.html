@@ -1,0 +1,104 @@
+<script id="isg-ld-page">
+/* ISG listing photo mosaic paging (2026-12-28f). Alex 2026-12-28: "the arrows on the mosais on nwire are working like shit. and the
+   mosaic does not animate as I believe it once did". The five photos slide again (.45s, as from 2026-11-16 to 2026-12-22), now with the
+   next photos loaded and decoded before they move, so nothing flashes. Every press counts: quick presses play page by page, faster. */
+(function () {
+  if (window.__isgLdPage) return; window.__isgLdPage = 1;
+  function el(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
+  function shots(m) {
+    return Array.prototype.slice.call(m.parentElement.querySelectorAll('swiper-slide img')).map(function (i) {
+      return { img: i, src: i.currentSrc || i.src || i.getAttribute('data-src') || '' };
+    });
+  }
+  var kept = {};
+  function warm(list) { list.forEach(function (s) { if (!s.src || kept[s.src]) return; var i = new Image(); i.decoding = 'async'; i.src = s.src; kept[s.src] = i; }); }
+  function shown(m) {
+    var c = m.querySelector('.isg-ld-count'), x = /^([0-9]+)-/.exec(c ? c.textContent : '');
+    return x ? Math.ceil((parseInt(x[1], 10) - 1) / 5) : 0;
+  }
+  function tile(s, ims) {
+    var t = el('div', 'isg-ld-tile'), im = el('img'); im.alt = ''; im.decoding = 'sync'; im.src = s.src;
+    t.appendChild(im); t.addEventListener('click', function () { s.img.click(); }); ims.push(im); return t;
+  }
+  function pages(m) { return Math.ceil(shots(m).length / 5) - 1; }
+  function five(list, p) { var a = Math.max(0, Math.min(p * 5, list.length - 5)); return list.slice(a, a + 5); } /* the last page backs up so it is always full */
+  /* A press moves the goal one page and the photos walk there one page at a time, so no press is lost and no page is skipped. */
+  function turn(m, dir) {
+    var to = (m.__isgGoal == null ? shown(m) : m.__isgGoal) + dir, list = shots(m);
+    if (to < 0 || to > pages(m)) return;
+    m.__isgGoal = to;
+    warm(five(list, to));
+    if (!m.__isgBusy) walk(m);
+  }
+  function walk(m) {
+    var at = shown(m), goal = m.__isgGoal;
+    if (goal == null || goal === at) { m.__isgBusy = false; m.__isgGoal = null; return; }
+    m.__isgBusy = true;
+    step(m, goal > at ? 1 : -1, at).then(function () { walk(m); }, function () { m.__isgBusy = false; m.__isgGoal = null; });
+  }
+  function step(m, dir, at) {
+    var list = shots(m), last = pages(m), to = at + dir, set = five(list, to), n = set.length, a = list.indexOf(set[0]),
+        ims = [], first = tile(set[0], ims), right = null;
+    if (n > 1) { right = el('div', 'isg-ld-right'); for (var k = 1; k < n; k++) right.appendChild(tile(set[k], ims)); }
+    var ready = Promise.all(ims.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); }));
+    var cap = new Promise(function (r) { setTimeout(r, 5000); });
+    return Promise.race([ready, cap]).then(function () {
+      var old = Array.prototype.slice.call(m.children).filter(function (c) { return c.classList.contains('isg-ld-tile') || c.classList.contains('isg-ld-right'); });
+      var w = m.clientWidth + 4, still = !first.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      /* the old five move into a layer of the same shape and slide out while the new five slide in beside them */
+      var out = el('div', m.className + ' isg-ld-out');
+      old.forEach(function (c) { out.appendChild(c); });
+      m.className = 'isg-ld-mosaic isg-n' + n;
+      m.insertBefore(first, m.firstChild);
+      if (right) m.insertBefore(right, first.nextSibling);
+      var nb = m.querySelector('.isg-ld-all:not(.isg-ld-prev)'), pb = m.querySelector('.isg-ld-prev'), cnt = m.querySelector('.isg-ld-count');
+      if (nb) nb.hidden = to >= last;
+      if (pb) pb.hidden = to <= 0;
+      if (cnt) cnt.textContent = to > 0 ? (a + 1) + '-' + (a + n) + ' of ' + list.length + ' photos' : list.length + ' photos';
+      warm(five(list, Math.min(last, to + 1)).concat(five(list, Math.max(0, to - 1)), five(list, Math.min(last, to + 2))));
+      if (still) return;
+      m.appendChild(out);
+      var more = Math.abs(m.__isgGoal - to), o = { duration: more ? 200 : 450, easing: more ? 'linear' : 'cubic-bezier(.22,.61,.36,1)', fill: 'both' };
+      var go = [out.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-dir * w) + 'px)' }], o)];
+      Array.prototype.forEach.call(m.querySelectorAll(':scope > .isg-ld-tile, :scope > .isg-ld-right > .isg-ld-tile'), function (t) {
+        go.push(t.animate([{ transform: 'translateX(' + (dir * w) + 'px)' }, { transform: 'translateX(0)' }], o));
+      });
+      return new Promise(function (r) { go[0].onfinish = r; setTimeout(r, o.duration + 300); }).then(function () {
+        go.forEach(function (x) { x.cancel(); });
+        if (out.parentNode) out.parentNode.removeChild(out);
+      });
+    });
+  }
+  var pressed = null; /* where and when an arrow was last pressed: at the last page it goes away, and one more press there must not open a photo */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.isg-ld-mosaic .isg-ld-all');
+    if (!b) {
+      if (pressed && e.detail && Date.now() - pressed.t < 1000 && Math.abs(e.clientX - pressed.x) < 40 && Math.abs(e.clientY - pressed.y) < 40 && e.target.closest && e.target.closest('.isg-ld-mosaic')) { pressed.t = Date.now(); e.stopImmediatePropagation(); e.preventDefault(); }
+      return;
+    }
+    if (e.detail) pressed = { x: e.clientX, y: e.clientY, t: Date.now() };
+    e.stopImmediatePropagation(); e.preventDefault();
+    turn(b.closest('.isg-ld-mosaic'), b.classList.contains('isg-ld-prev') ? -1 : 1);
+  }, true);
+  /* tablets: a sideways swipe turns the page too; up and down still scrolls (Alex 2026-12-22) */
+  var ts = document.createElement('style'); ts.textContent = '.isg-ld-mosaic{touch-action:pan-y pinch-zoom}.isg-ld-mosaic .isg-ld-mosaic.isg-ld-out{position:absolute !important;left:0;top:0;width:100% !important;height:100% !important;margin:0 !important;z-index:1;pointer-events:none}.isg-ld-mosaic .isg-ld-all::after{content:"";position:absolute;top:-20px;bottom:-20px;left:-20px;right:0}.isg-ld-mosaic .isg-ld-prev::after{left:0;right:-20px}'; document.head.appendChild(ts);
+  var sx = 0, sy = 0, on = null;
+  document.addEventListener('touchstart', function (e) { var m = e.target.closest && e.target.closest('.isg-ld-mosaic'); on = m && e.touches.length === 1 ? m : null; if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!on || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy, m = on; on = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(m, dx < 0 ? 1 : -1);
+  }, { passive: true });
+  /* the next five load early, the five after them once the page is done, so quick presses have nothing to wait for */
+  var tries = 0, iv = setInterval(function () {
+    var m = document.querySelector('.isg-ld-mosaic'); tries++;
+    if (m) {
+      clearInterval(iv); warm(shots(m).slice(5, 10));
+      var rest = function () { setTimeout(function () { warm(shots(m).slice(10, 15)); }, 1500); };
+      if (document.readyState === 'complete') rest(); else window.addEventListener('load', rest);
+      m.addEventListener('pointerenter', function () { warm(five(shots(m), Math.min(pages(m), shown(m) + 1)).concat(five(shots(m), Math.min(pages(m), shown(m) + 2)))); }, { passive: true });
+    }
+    else if (tries > 60) clearInterval(iv);
+  }, 250);
+})();
+</script>
