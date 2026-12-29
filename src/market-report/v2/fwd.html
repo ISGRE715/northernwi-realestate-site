@@ -1,6 +1,6 @@
 <script id="isg-rpt-fwd">
 /* Market reports. /report/ is the search page with a report drawn in; /wi/{place}/report/ and /wi/{place}/{homes|land|condos}/report/ open it set to that place.
-   Hidden from visitors until Alex says yes: works only with look=1. To open it to everyone, delete the line marked HIDDEN.
+   Open to everyone since 2026-12-28 (Alex). To hide it again, put back after the "report" line: if (q.get("look") !== "1") return;
    Link tags: AgentFire's server takes utm_ names off an address before any page script runs, so a card's link carries them as isg_source, isg_medium, isg_campaign, isg_term, isg_content; here they become utm_ for Analytics and the lead form. Source: site repo src/market-report/v2. */
 (function () {
   var s = location.pathname.split("/").filter(Boolean), n = s.length, q = new URLSearchParams(location.search), C = "_af_lm_utm", N = ["source", "medium", "campaign", "term", "content", "id"], own = N.some(function (k) { return q.has("isg_" + k); }), cut = false;
@@ -18,7 +18,6 @@
     return;
   }
   if (s[n - 1] !== "report" || !(n === 1 || (s[0] === "wi" && (n === 3 || n === 4)))) return;
-  if (q.get("look") !== "1") return; /* HIDDEN */
   if (n > 1) { q.set("place", s[1].toLowerCase()); if (n === 4) q.set("kind", s[2].toLowerCase()); }
   if (cut) q.set("tags", "1");
   q.set("report", "1"); q.set("status", "sold"); if (!q.get("hideMap")) q.set("hideMap", "1"); if (!q.get("pageSize")) q.set("pageSize", "24"); if (!q.get("currPage")) q.set("currPage", "1");
