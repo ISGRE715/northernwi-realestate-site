@@ -235,7 +235,7 @@
     if (row.length === 1) row.push(['Median price', money(price(S))]);
     var days = S.filter(function (l) { return Number(l.mlsListDateL) > 0; }).map(function (l) { return Math.round((at(l) - l.mlsListDateL * 1000) / DAY); }).filter(function (d) { return d >= 0; });
     if (days.length) row.push(['Days to sell', num(Math.round(med(days)))]);
-    cells(row); note.textContent = 'Closed MLS sales ' + span + ', every one of them listed below. The median is the middle price. Days to sell run from listing to closing.';
+    cells(row); note.innerHTML = 'Closed MLS sales ' + span + ', every one of them listed below.<span class="isgr__def"> The median is the middle price. Days to sell run from listing to closing.</span>'; fit();
   }
   function rows(L, from) {
     var d = new Date(), y = d.getFullYear(), out = [];
@@ -248,18 +248,41 @@
   function charts(r) {
     var k = now.kind, sets = [], by = function (g) { return r.L.filter(function (l) { return group(l) === g; }); };
     if (k === 'all') sets = [['Median Home Price', rows(by('homes'), r.from)], ['Median Land Price', rows(by('land'), r.from)]]; else sets = [['Median Price', rows(r.L, r.from)]];
-    sets = sets.filter(function (s) { return s[1].length; }); var box = $('.isgr__yr'); box.hidden = !sets.length; box.classList.toggle('two', sets.length > 1);
-    box.innerHTML = sets.map(function (s) {
-      var top = Math.max.apply(null, s[1].map(function (x) { return x[1]; }));
-      return '<section><h2 class="cb-title h2">' + s[0] + '</h2><div class="isgr__bars">' + s[1].map(function (x) {
-        return '<div class="isgr__bar" title="' + esc(x[0] + ': median ' + money(x[1]) + ', ' + num(x[2]) + ' sold') + '"><b>' + x[0] + '</b><span class="isgr__tr"><i style="width:calc((100% - 104px)*' + (x[1] / top).toFixed(3) + ')"></i><em>' + money(x[1]) + '</em></span><span>' + num(x[2]) + ' sold</span></div>';
-      }).join('') + '</div></section>';
-    }).join('');
+    graphs = sets.filter(function (s) { return s[1].length; });
+    /* too few sales for a yearly chart: the latest sales themselves stand in its place */
+    if (!graphs.length && r.L.length) graphs = [['Latest Sales', r.L.slice().sort(function (x, y) { return at(y) - at(x); }).slice(0, 8).map(function (l) { return [l.streetAddress || l.city || 'Address not given', Number(l.soldPrice), new Date(at(l)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })]; }), 1]];
+    fit();
   }
+  function chart(s) {
+    if (s[2]) return '<section><h2 class="cb-title h2">' + s[0] + '</h2><div class="isgr__li" style="--k:' + s[1].length + '">' + s[1].map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + x[2] + '</span><em>' + money(x[1]) + '</em></div>'; }).join('') + '</div></section>';
+    var top = Math.max.apply(null, s[1].map(function (x) { return x[1]; }));
+    return '<section><h2 class="cb-title h2">' + s[0] + '</h2><div class="isgr__bars">' + s[1].map(function (x) {
+      return '<div class="isgr__bar" title="' + esc(x[0] + ': median ' + money(x[1]) + ', ' + num(x[2]) + ' sold') + '"><b>' + x[0] + '</b><span class="isgr__tr"><i style="width:calc((100% - 104px)*' + (x[1] / top).toFixed(3) + ')"></i><em>' + money(x[1]) + '</em></span><span>' + num(x[2]) + ' sold</span></div>';
+    }).join('') + '</div></section>';
+  }
+  /* ---- the first screen is one finished picture at every size (Alex 2026-12-28: "Everything always above the fold needs to be a nice complete image").
+     Computers: figures and charts on the left, the form on the right, both ending at the bottom of the window. Phones and upright tablets: figures, charts and
+     one button to the form, which starts the next screen. A chart that does not fit whole goes below; it is never cut. ---- */
+  var graphs = [], wide = 0, drawn = '';
+  function fit() {
+    if (!host || !host.offsetWidth) return; var w = wide = W.innerWidth, two = w >= 1100, ph = !two, top = $('.isgr__top'), pic = $('.isgr__pic'), a = $('.isgr__a');
+    var h = Math.round(W.innerHeight - (top.getBoundingClientRect().top + W.pageYOffset) - (ph ? 16 : 28)); if (h < 200) return; h = Math.min(h, two ? 1000 : 1100);
+    host.style.setProperty('--h', h + 'px'); host.classList.toggle('tight', two && h < 440); host.classList.toggle('tall', two && h >= 600); host.classList.toggle('roomy', h >= (two ? 600 : 800)); host.classList.remove('slim', 'side', 'few'); pill();
+    var gap = ph ? 18 : 24, room = h - a.offsetHeight - gap - (ph ? $('.isgr__go').offsetHeight + gap : 0), side = pic.offsetWidth >= 600, need = function (g) { return w < 768 ? 28 + g[1].length * 19 : 34 + g[1].length * 21; }, n = 0, used = 0, show = graphs;
+    if (graphs[0] && graphs[0][2]) { n = Math.min(graphs[0][1].length, Math.floor((room - 34) / 46)); show = n > 0 ? [[graphs[0][0], graphs[0][1].slice(0, n), 1]] : []; n = show.length; }
+    else if (side && ph && graphs.reduce(function (t, g) { return t + need(g) + 22; }, -22) <= room) { side = false; n = graphs.length; }
+    else if (side) n = graphs.length && room >= Math.max.apply(null, graphs.map(need)) ? graphs.length : 0;
+    else graphs.every(function (g) { used += need(g) + (n ? 18 : 0); if (used > room) return false; n++; return true; });
+    var put_ = function (box, l) { box.hidden = !l.length; box.classList.toggle('two', l.length > 1); box.innerHTML = l.map(chart).join(''); }, key = [n, w, h, a.offsetHeight].join() + JSON.stringify(show); host.classList.toggle('side', ph && side); host.classList.toggle('few', !graphs.length || !!(ph && graphs[0][2] && n && show[0][1].length < 8 && a.offsetHeight + 40 + show[0][1].length * 60 + 34 + $('.isgr__form').offsetHeight <= h)); if (key === drawn) { host.classList.toggle('slim', $('.isgr__in').hidden); return; }
+    for (;; n = side ? 0 : n - 1) { host.classList.toggle('slim', !n); put_($('.isgr__in'), show.slice(0, n)); put_($('.isgr__more'), show.slice(n)); if (!n || (two ? top : pic).offsetHeight <= h + 2) break; }
+    drawn = key;
+  }
+  /* the phone's Map button floats over the cards it belongs to, never over the report */
+  function pill() { if (host) H.classList.toggle('isg-rpttop', host.getBoundingClientRect().bottom > W.innerHeight - 40); }
   function report(c, me) {
     now.c = c; now.turn = me; if (!host) return; hero();
     var a = sales(c), mine_ = function () { return me === now.turn; }; host.classList.add('busy');
-    a.now.then(function (r) { if (mine_()) { figures(r); host.classList.remove('busy'); } }).catch(function () { if (mine_()) { cells([]); $('.isgr__note').textContent = 'The sales figures could not be loaded just now. You can still sign up for the report.'; $('.isgr__yr').hidden = true; host.classList.remove('busy'); } });
+    a.now.then(function (r) { if (mine_()) { figures(r); host.classList.remove('busy'); } }).catch(function () { if (mine_()) { cells([]); $('.isgr__note').textContent = 'The sales figures could not be loaded just now. You can still sign up for the report.'; graphs = []; fit(); host.classList.remove('busy'); } });
     a.all.then(function (r) { if (mine_()) charts(r); }).catch(function () { });
   }
 
@@ -268,8 +291,8 @@
     '.isg-rpt .lofty-btn.save-search,.isg-rpt .isg-stsw,.isg-rpt .isg-stsw-row,.isg-rpt .isg-crumb{display:none!important}',
     'html.isg-rpt .lofty-listing-top .lofty-sort-filter{margin-left:auto!important}',
     'html.isg-rptnomap .lofty-result-listing.has-map>div:first-child{display:none!important}html.isg-rptnomap .lofty-result-listing.has-map>div:last-child{display:block!important;flex:1 1 100%!important;width:100%!important;max-width:none!important}',
-    '#isg-rpt{box-sizing:border-box;padding:28px var(--isgr-r,var(--isgr-d,0px)) 44px var(--isgr-l,var(--isgr-d,0px));background:#fff;color:#000}#isg-rpt *{box-sizing:border-box}',
-    '.isgr__top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:start}',
+    '#isg-rpt{box-sizing:border-box;padding:28px var(--isgr-r,var(--isgr-d,0px)) 28px var(--isgr-l,var(--isgr-d,0px));background:#fff;color:#000}#isg-rpt *{box-sizing:border-box}',
+    '.isgr__top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;min-height:var(--h,0)}.isgr__pic,.isgr__form,.isgr__f{display:flex;flex-direction:column}.isgr__a{flex:0 0 auto}#isg-rpt .isgr__go{display:none}',
     '#isg-rpt .isg-kicker{margin:0!important;font-size:34px!important;letter-spacing:4px!important;line-height:1.2!important;color:#686672!important;text-transform:uppercase!important;text-align:left!important}',
     '#isg-rpt .isg-kicker a{color:inherit!important;text-decoration:none}#isg-rpt .isg-kicker a:hover,#isg-rpt .isg-kicker a:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}',
     '#isg-rpt h1.cb-title{margin:0 0 20px -3px!important;text-align:left!important}#isg-rpt h2.cb-title{margin:0 0 20px!important;text-align:left!important}',
@@ -283,28 +306,41 @@
     '.isgr__form{background:#eee;padding:32px 36px 36px}',
     '#isg-rpt .isgr__form h2{font-family:Manrope,sans-serif!important;font-size:30px!important;font-weight:800!important;letter-spacing:1px!important;line-height:1.2!important;text-transform:none!important;color:#000!important;margin:0 0 10px!important;text-align:left!important}',
     '.isgr__form .isgr__p{font-size:16px;line-height:1.6}',
-    '.isgr__f{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 0}',
+    '.isgr__f{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 0;flex:1 1 auto;align-content:space-between}',
     '.isgr__f label{display:block;margin:0;font:500 12px/1.3 Roboto,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#000}',
-    '#isg-rpt .isgr__f input{display:block;width:100%;height:48px;margin:7px 0 0;padding:0 14px;border:0;border-radius:0;background:#fff;box-shadow:none;outline:0;font:400 16px Roboto,sans-serif;letter-spacing:0;color:#000;-webkit-appearance:none;appearance:none}',
+    '#isg-rpt .isgr__f input{display:block;width:100%;height:var(--in,48px);margin:7px 0 0;padding:0 14px;border:0;border-radius:0;background:#fff;box-shadow:none;outline:0;font:400 16px Roboto,sans-serif;letter-spacing:0;color:#000;-webkit-appearance:none;appearance:none}',
     '#isg-rpt .isgr__f input:focus-visible{box-shadow:inset 0 -2px 0 #0c0f24}#isg-rpt .isgr__f input.bad{box-shadow:inset 0 -3px 0 #b3261e}',
     '.isgr__er{grid-column:1/-1;font:400 14px/1.4 Roboto,sans-serif;color:#b3261e;margin:0}.isgr__er:empty{display:none}',
     '#isg-rpt .isgr__f .btn{grid-column:1/-1;width:100%;height:56px;margin:4px 0 0;padding:0!important;border:0!important;border-radius:0!important;background:#0c0f24!important;color:#fff!important;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}',
     '#isg-rpt .isgr__f .btn:hover,#isg-rpt .isgr__f .btn:focus-visible{background:#283362!important}#isg-rpt .isgr__f .btn:before,#isg-rpt .isgr__f .btn:after{display:none!important}',
     '#isg-rpt .isgr__f .isgr__hp{position:absolute;left:-9999px;width:1px}',
-    '.isgr__yr{display:grid;grid-template-columns:minmax(0,1100px);gap:56px;margin:48px 0 0;min-height:250px}.isgr__yr[hidden]{display:none}.isgr__yr.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#isg-rpt .isgr__yr h2{font-size:30px!important}.isgr__bars{display:grid;gap:14px}',
+    '.isgr__yr{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;margin:40px 0 0}.isgr__yr[hidden]{display:none}.isgr__yr.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#isg-rpt .isgr__more h2{font-size:30px!important}.isgr__bars{display:grid;gap:14px}',
     '.isgr__bar{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;gap:16px;align-items:center;font:400 16px/1.3 Roboto,sans-serif}',
     '.isgr__bar>b{font:700 17px/1.2 Manrope,sans-serif}.isgr__bar>span:last-child{text-align:right;white-space:nowrap}',
     '.isgr__tr{display:flex;align-items:center;gap:12px;height:30px}.isgr__tr i{display:block;height:22px;background:#283362;border-radius:0 4px 4px 0;flex:0 0 auto}.isgr__tr em{font:700 17px/1 Manrope,sans-serif;font-style:normal;white-space:nowrap}',
     /* on a phone the map takes the whole screen: the report steps aside while it is open, and Type and Price share the row the switch had */
     'html.isg-rpt.lsp-on #isg-rpt{display:none}html.isg-rpt.lsp-on body .lofty-result-listing.has-map{margin-top:60px!important}',
     'html.isg-rpt.lsp-on body .site-map .lsp-type,html.isg-rpt.lsp-on body .site-map .lsp-price{width:calc((100vw - 2*var(--lsp-x) - 8px)/2)!important}html.isg-rpt.lsp-on body .site-map .lsp-type{left:0!important}html.isg-rpt.lsp-on body .site-map .lsp-price{left:calc((100vw - 2*var(--lsp-x) + 8px)/2)!important}',
+    '.isgr__in{flex:1 1 auto;margin:24px 0 0;gap:36px}.isgr__in section{display:flex;flex-direction:column;min-height:0}.isgr__in .isgr__bars{flex:1 1 auto;gap:0;grid-auto-rows:1fr;max-height:320px}#isg-rpt .isgr__in h2{font-size:20px!important;margin:0 0 8px!important;line-height:1.3!important}.isgr__in .isgr__bar{grid-template-columns:76px minmax(0,1fr);gap:10px}.isgr__in .isgr__bar>b{font-size:15px;white-space:nowrap}.isgr__in .isgr__bar>span:last-child{display:none}.isgr__in .isgr__tr{height:100%;min-height:21px}.isgr__in .isgr__tr i{height:72%;min-height:15px;max-height:38px}.isgr__in .isgr__tr em{font-size:15px}',
+    '.isgr__li{max-height:calc(var(--k)*var(--row,96px));flex:1 1 auto;display:grid;grid-auto-rows:minmax(46px,1fr);border-top:1px solid #000}.isgr__li div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:16px;border-bottom:1px solid #000}.isgr__li b{font:700 16px/1.25 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.isgr__li span{grid-row:2;font:400 13px/1.3 Roboto,sans-serif}.isgr__li em{grid-column:2;grid-row:1/3;align-self:center;font:700 18px/1 Manrope,sans-serif}',
     '@media(max-width:1399px){.isgr__top{gap:36px}.isgr__st div{padding:8px 16px}.isgr__st b{font-size:26px}.isgr__form{padding:28px}#isg-rpt .isg-kicker{font-size:24px!important;letter-spacing:3px!important}.isgr__yr{gap:36px}}',
-    '@media(max-width:1099px){.isgr__top,.isgr__yr.two{grid-template-columns:minmax(0,1fr)}}',
-    '@media(max-width:767px){#isg-rpt{padding-top:18px;padding-bottom:28px}.isgr__top{gap:24px}#isg-rpt .isg-kicker{font-size:20px!important;letter-spacing:3.5px!important}#isg-rpt h1.cb-title{margin:0 0 10px -2px!important;font-size:min(40px,10.2vw)!important;letter-spacing:.125em!important;line-height:1.2!important}.isgr__p{font-size:16px;line-height:1.55}',
-    '.isgr__st{justify-content:space-between;margin-top:20px;min-height:46px}.isgr__st div{padding:4px 0 4px 10px}.isgr__st span{font-size:10px;letter-spacing:.03em;margin-bottom:7px}.isgr__st b{font-size:20px;letter-spacing:.3px}#isg-rpt .isgr__note{font-size:13px;margin-top:12px!important;min-height:62px}',
+    /* computers: the fields grow with the window; with no room for a chart the figures take the space */
+    '@media(min-width:1100px){#isg-rpt{--in:clamp(42px,calc((var(--h,0px) - 300px)/3),72px)}#isg-rpt.tall{--in:clamp(46px,calc((var(--h,0px) - 242px)/4 - 40px),64px)}.tall .isgr__f{grid-template-columns:minmax(0,1fr)}}',
+    '@media(min-width:768px){#isg-rpt:not(.slim):not(.roomy) .isgr__lead{display:none}#isg-rpt.side .isgr__in.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.slim .isgr__a{flex:1 1 auto;display:flex;flex-direction:column}.slim .isgr__st{margin:auto 0;padding:12px 0}.slim .isgr__st b{font-size:clamp(26px,2.7vw,46px)}.slim .isgr__st span{font-size:13px}.slim .isgr__st div{padding:12px clamp(14px,1.5vw,28px)}.slim .isgr__st div:first-child{padding-left:0}#isg-rpt.slim .isgr__note{font-size:16px;margin:0!important}}',
+    '@media(min-width:1100px){.tight .isgr__form{padding:20px 26px 22px}#isg-rpt.tight .isgr__form h2{font-size:24px!important;margin-bottom:6px!important}.tight .isgr__form .isgr__p{font-size:14.5px;line-height:1.5}.tight .isgr__f{gap:9px 14px;margin-top:10px}#isg-rpt.tight{padding-top:18px}#isg-rpt.tight .isgr__f .btn{height:48px;margin-top:2px}#isg-rpt.tight .isgr__f input{height:40px;margin-top:5px}}',
+    '@media(max-width:1099px){.isgr__top{display:block;min-height:0}.isgr__pic{min-height:var(--h,0)}.isgr__form{margin-top:34px}.isgr__in{padding-right:30px;gap:22px}.isgr__in.two{grid-template-columns:minmax(0,1fr)!important}.isgr__in .isgr__bars{max-height:none}#isg-rpt .isgr__note{min-height:0;padding-right:30px}',
+    '#isg-rpt .isgr__go{display:flex;align-items:center;justify-content:center;width:100%;height:52px;flex:0 0 auto;margin:auto 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:#0c0f24!important;color:#fff!important;font-size:14px;-webkit-appearance:none;appearance:none}#isg-rpt .isgr__go:before,#isg-rpt .isgr__go:after{display:none!important}#isg-rpt.slim .isgr__go,#isg-rpt .isgr__in:not([hidden])+.isgr__go{margin-top:18px!important}#isg-rpt.few .isgr__pic{min-height:0}#isg-rpt.few .isgr__go{display:none}}',
+    /* an upright tablet: the place box is too narrow for its two names, so it takes its own row */
+    '@media(min-width:768px) and (max-width:1099px){.isgr__li{--row:180px}}@media(min-width:768px) and (max-width:991px){html.isg-rpt body .lofty-listing-search{flex-wrap:wrap;row-gap:10px}html.isg-rpt body .lofty-listing-search .location-suggestion{flex:1 1 100%;max-width:none;width:100%;margin-right:0}}',
+    'html.isg-rpt.isg-rpttop:not(.lsp-on) .lofty-map-mobile-btn{display:none!important}html.isg-rpt.isg-menushut .sp-menu-mobile{box-shadow:none!important}',
+    /* the open filters pane: Save Search and the count belong to a home search (Alex 2026-12-28), one button closes it on the report */
+    'html.isg-rpt .lofty-mobile-search-wrapper .lofty-mobile-search-btn:not(.more-search){display:none!important}html.isg-rpt .lofty-mobile-search-wrapper{height:auto!important;padding:12px 15px 16px!important}html.isg-rpt .lofty-mobile-search-wrapper .more-search{font-size:0!important;height:52px!important;background:#0c0f24!important;border:0!important;border-radius:0!important;color:#fff!important;display:flex!important;align-items:center;justify-content:center}html.isg-rpt .lofty-mobile-search-wrapper .more-search i{display:none!important}html.isg-rpt .lofty-mobile-search-wrapper .more-search:after{content:"Show Report";font:500 14px/1 Roboto,sans-serif;letter-spacing:.12em;text-transform:uppercase}',
+    '@media(max-width:767px){html.isg-rpt .lofty-listing-search .lofty-input-tags{flex-wrap:nowrap!important;overflow:hidden!important}html.isg-rpt .lofty-listing-search .lofty-suggestion-tag{flex:0 0 auto}html.isg-rpt .lofty-listing-search .lofty-search-input{min-width:0!important}#isg-rpt{padding-top:14px;padding-bottom:28px}#isg-rpt .isg-kicker{font-size:20px!important;letter-spacing:3.5px!important}#isg-rpt h1.cb-title{margin:0 0 0 -2px!important;font-size:min(40px,10.2vw)!important;letter-spacing:.125em!important;line-height:1.2!important}.isgr__p{font-size:16px;line-height:1.55}.isgr__lead,.isgr__def{display:none}.slim .isgr__a{flex:1 1 auto;display:flex;flex-direction:column}.slim .isgr__st{flex:1 1 auto;grid-auto-rows:minmax(0,1fr);max-height:220px}.slim .isgr__st div{display:flex;flex-direction:column;justify-content:center}.slim .isgr__st b{font-size:28px}',
+    '.isgr__st{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;gap:12px 0;min-height:0;padding-right:22px}.isgr__st div,.isgr__st div:first-child{padding:2px 0 2px 14px;border-left:2.4px solid #000}.isgr__st span{font-size:11px;letter-spacing:.08em;margin-bottom:5px}.isgr__st b{font-size:25px;letter-spacing:.3px}#isg-rpt .isgr__note{font-size:14px;line-height:1.45;margin-top:12px!important;min-height:0;padding-right:26px}',
+    '.isgr__in{margin-top:18px;gap:18px;padding-right:26px}#isg-rpt .isgr__in h2{font-size:18px!important;margin-bottom:4px!important}.isgr__in.two{grid-template-columns:minmax(0,1fr)!important}.isgr__in .isgr__bar{grid-template-columns:72px minmax(0,1fr)}.isgr__in .isgr__bars{max-height:none}.isgr__in .isgr__tr{min-height:19px}.isgr__in .isgr__tr i{max-height:34px}',
     '.isgr__form{padding:24px 20px 26px}#isg-rpt .isgr__form h2{font-size:25px!important}.isgr__f{gap:12px;margin-top:16px}.isgr__f .w{grid-column:1/-1}',
-    '.isgr__yr{margin-top:36px;gap:32px}#isg-rpt .isgr__yr h2{font-size:25px!important;margin-bottom:14px!important}.isgr__bar{grid-template-columns:78px minmax(0,1fr) 62px;gap:10px;font-size:14px}.isgr__bar>b,.isgr__tr em{font-size:15px}}',
-    '@media(max-width:600px){#isg-rpt{--isgr-d:12px}}@media(max-width:374px){.isgr__st b{font-size:17px}.isgr__st span{font-size:9px}}'
+    '.isgr__more{margin-top:34px;gap:32px}.isgr__more.two{grid-template-columns:minmax(0,1fr)!important}#isg-rpt .isgr__more h2{font-size:25px!important;margin-bottom:14px!important}.isgr__more .isgr__bar{grid-template-columns:78px minmax(0,1fr) 62px;gap:10px;font-size:14px}.isgr__bar>b,.isgr__tr em{font-size:15px}}',
+    '@media(max-width:600px){#isg-rpt{--isgr-d:12px}}'
   ].join('');
 
   /* the report's edges are the cards' own edges, whatever the window */
@@ -332,13 +368,16 @@
       }).catch(fail);
     });
   }
+  /* the closed side menu casts no shadow on the page's right edge, as on /buyers/ */
+  var mm = setInterval(function () { var m = D.querySelector('.sp-menu-mobile'); if (!m || !W.IntersectionObserver) return; clearInterval(mm); new IntersectionObserver(function (e) { H.classList.toggle('isg-menushut', !(e[e.length - 1].intersectionRatio > 0)); }, { threshold: [0, .01] }).observe(m); }, 200);
   function draw() {
     var bar = D.getElementById('lofty_filter_container'); if (host || !bar) return !!host;
     host = D.createElement('div'); host.id = 'isg-rpt';
-    host.innerHTML = '<div class="isgr__top"><div><p class="cb-title h2 isg-kicker"></p><h1 class="cb-title h1">Market Report</h1><p class="isgr__p isgr__lead"></p><div class="isgr__st"></div><p class="isgr__note"></p></div>' +
+    host.innerHTML = '<div class="isgr__top"><div class="isgr__pic"><div class="isgr__a"><p class="cb-title h2 isg-kicker"></p><h1 class="cb-title h1">Market Report</h1><p class="isgr__p isgr__lead"></p><div class="isgr__st"></div><p class="isgr__note"></p></div><div class="isgr__yr isgr__in" hidden></div><button type="button" class="btn btn-spark btn-spark--square isg-noarrow isgr__go">Email Me This Report</button></div>' +
       '<div class="isgr__form"><h2>Get this report by email</h2><p class="isgr__p isgr__ask"></p><form class="isgr__f" novalidate><label>First name<input name="first" autocomplete="given-name"></label><label>Last name<input name="last" autocomplete="family-name"></label><label class="w">Email<input name="email" type="email" inputmode="email" autocomplete="email"></label><label class="w">Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>' +
-      '<input class="isgr__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="isgr__er" role="alert"></p><button type="submit" class="btn btn-spark btn-spark--square isg-noarrow">Email Me the Report</button></form></div></div><div class="isgr__yr"></div>';
-    bar.parentNode.insertBefore(host, bar); signup(); hero(); (function again(n) { edges(); if (n < 40) setTimeout(function () { again(n + 1); }, n < 10 ? 300 : 1500); })(0); /* a slow phone draws the cards well after 4 seconds */ W.addEventListener('resize', edges);
+      '<input class="isgr__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="isgr__er" role="alert"></p><button type="submit" class="btn btn-spark btn-spark--square isg-noarrow">Email Me the Report</button></form></div></div><div class="isgr__yr isgr__more" hidden></div>';
+    bar.parentNode.insertBefore(host, bar); signup(); hero(); fit(); $('.isgr__go').addEventListener('click', function () { var y = $('.isgr__form').getBoundingClientRect().top + W.pageYOffset - 84; W.scrollTo({ top: y, behavior: 'smooth' }); });
+    (function again(n) { edges(); if (n < 12 && W.pageYOffset < 5) fit(); if (n < 40) setTimeout(function () { again(n + 1); }, n < 10 ? 300 : 1500); })(0); /* a slow phone draws the cards well after 4 seconds */ W.addEventListener('resize', function () { edges(); if (W.innerWidth !== wide || W.innerWidth >= 1100) fit(); }); W.addEventListener('scroll', pill, { passive: true }); pill();
     host.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-county]'); if (!a) return; e.preventDefault(); var c = JSON.parse(JSON.stringify(now.c)), n = a.getAttribute('data-county'); delete c.excludeLocation; c.location = { county: [n + ' County, WI', n + ', WI'] }; var q = new URLSearchParams(location.search); q.delete('in'); q.set('condition', JSON.stringify(c)); q.set('currPage', '1'); q.set('report', '1'); q.set('status', 'sold'); location.href = '/listing/?' + q.toString(); });
     if (now.turn) report(now.c, now.turn); return true;
   }
