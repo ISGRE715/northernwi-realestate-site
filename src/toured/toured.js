@@ -1,5 +1,5 @@
-/* "We toured this property" / "We sold this property" on listing and sold pages of both sites (Alex 2026-12-29). Names every one of our
-   agents who toured it, or who sold it, and has one Contact Us button. The button opens the page's own question form, which is routed inside:
+/* "We toured this property" / "We sold this property" on listing and sold pages of both sites (Alex 2026-12-29). Shows the photo of every one
+   of our agents who toured it, or who sold it, never a name (Alex: "No names"), and one Contact Us button. The button opens the page's own question form, which is routed inside:
    nothing here or in the form says who will answer. The data file has hashed property keys and agent letters only. If anything fails, no note. */
 (function () {
   var SOLD = /^[/]sold-listing[/]detail[/]/.test(location.pathname);
@@ -7,7 +7,7 @@
   window.isgTby = 1;
   var IDX = /^idx[.]/.test(location.hostname), D = document, data = null, who = '', sold = false, n = 0, PATH = location.pathname;
   var FILE = window.isgTbyFile || 'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@main/data/toured.json', UP = 'https://assets.agentfire3.com/uploads/sites/2744/2026/12/';
-  var PEOPLE = { a: ['Alexander Dempsey', 'alexander-dempsey-headshot-150x150.jpg'], g: ['Giselle Smith', 'giselle-smith-headshot-150x150.jpg'], d: ['Dave Shaffer', 'dave-shaffer-headshot-150x150.jpg'] };
+  var PHOTO = { a: 'alexander-dempsey-headshot-150x150.jpg', g: 'giselle-smith-headshot-150x150.jpg', d: 'dave-shaffer-headshot-150x150.jpg' };
   function all(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
   function mk(t, c, x) { var e = D.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
   function tidy(s) { return String(s || '').split(String.fromCharCode(160)).join(' ').split(String.fromCharCode(10)).join(' ').replace(/ +/g, ' ').trim(); }
@@ -61,7 +61,6 @@
   function fresh() { /* another listing opened without a page load */
     PATH = location.pathname; SOLD = /^[/]sold-listing[/]detail[/]/.test(PATH); who = ''; sold = false; var b = D.getElementById('isg-tby'); if (b) b.remove(); D.body.classList.remove('isg-tby-ask');
   }
-  function names(l) { return l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
   function put() {
     var at = spot(), a, box = D.getElementById('isg-tby'); if (!at || !data) return false;
     if (!who) { a = lines(); if (a) decide(a); if (!who) return false; }
@@ -69,8 +68,8 @@
     a = lines(); if (!a) return false;
     var l = 'agd'.split('').filter(function (x) { return who.indexOf(x) >= 0; }), pics = mk('div', 'isg-tby__pics'), t = mk('div', 'isg-tby__t'), go = mk('button', 'isg-tby__go', 'Contact Us');
     box = mk('section', IDX ? 'is-idx' : ''); box.id = 'isg-tby'; go.type = 'button';
-    l.forEach(function (x) { var i = mk('img'); i.alt = ''; i.width = i.height = 60; i.src = UP + PEOPLE[x][1]; pics.appendChild(i); });
-    t.appendChild(mk('h2', '', sold ? 'We sold this property' : 'We toured this property')); t.appendChild(mk('p', '', names(l.map(function (x) { return PEOPLE[x][0]; }))));
+    l.forEach(function (x) { var i = mk('img'); i.alt = ''; i.width = i.height = 60; i.src = UP + PHOTO[x]; pics.appendChild(i); });
+    t.appendChild(mk('h2', '', sold ? 'We sold this property' : 'We toured this property'));
     [pics, t, go].forEach(function (e) { box.appendChild(e); });
     var words = 'Please contact me about ' + (/undisclosed|not disclosed/i.test(a.street) ? 'this property' : a.street) + '.';
     go.addEventListener('click', IDX ? function () { ask(words); } : via(box, go, words));
