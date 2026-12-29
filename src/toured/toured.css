@@ -7,6 +7,8 @@
 #isg-tby .isg-tby__t{flex:1;min-width:0}
 #isg-tby h2{margin:0;padding:0;font:800 20px/1.25 Manrope,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#0c0f24;text-align:left}
 #isg-tby.is-idx h2{font:400 20px/1.25 font-Manrope-800,Manrope,sans-serif}
+#isg-tby p{margin:2px 0 0;padding:0;font:400 16px/1.45 Roboto,Arial,sans-serif;color:#111;text-align:left}
+#isg-tby.is-idx p{font:400 16px/1.45 font-Roboto-400,Roboto,sans-serif}
 #isg-tby .isg-tby__go{flex:none;height:48px;margin:0;padding:0 32px;border:0;border-radius:0;background:#0c0f24;color:#fff;font:700 16px/1 Manrope,Arial,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}
 #isg-tby.is-idx .isg-tby__go{font:700 16px/1 font-Manrope-400,Manrope,sans-serif}
 body.isg-tby-ask .md-form .info-agent{display:none!important}
