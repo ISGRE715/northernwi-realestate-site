@@ -143,7 +143,7 @@ function isgRiver(get, P, reach, town) {
       rows('r', function (r, o) { var k = r[0] + '|' + r[1]; ways[k] = ways[k] || { n: 0, l: [] }; ways[k].n += r[2]; trim(pairs(r[3], o), wide).forEach(function (l) { ways[k].l.push(l); }); });
       Object.keys(ways).forEach(function (k) {
         var q = k.split('|');
-        join(ways[k].l, 1.9).forEach(function (l) { if (+q[1] || l.some(function (p) { return shoreAway(p) < 550; })) road.push([q[0], +q[1], flat(l), ways[k].n]); });
+        join(ways[k].l, 1.9).forEach(function (l) { road.push([q[0], +q[1], flat(l), +q[1] || l.some(function (p) { return shoreAway(p) < 550; }) ? ways[k].n : 0]); });   /* the far ones are not drawn unless a shown road needs them to reach the rest */
       });
       road.sort(function (a, b) { return b[1] - a[1] || b[3] - a[3]; });
       var next = [], bld = [], land = [], lots = null, ld = 1e9;
@@ -197,7 +197,7 @@ function isgRiver(get, P, reach, town) {
           info.push(['Ownership here', ['Owner Occupant', 'Elsewhere in ' + (town || 'town'), 'Elsewhere in Wisconsin', 'Out of State'].map(function (t, i) { return [pc[i] + '%', t]; }).filter(function (r) { return r[0] !== '0%'; }), 1]);
         }
       }
-      return { m: best.m, h: home, d: { name: V[0], wbic: 'river', at: at, shore: shore, lines: dl, max: 0, land: land, open: open, page: '', grade: whole, next: next, river: 1, size: 2 * R, trout: trout, flow: flow, road: road, bld: bld, info: info } };
+      return { m: best.m, h: home, d: { name: V[0], wbic: 'river', at: at, shore: shore, lines: dl, max: 0, land: land, open: open, page: '', grade: whole, next: next, river: 1, size: 2 * R, trout: trout, flow: flow, span: wide, road: road, bld: bld, info: info } };
     });
   });
 }

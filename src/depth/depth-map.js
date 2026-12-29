@@ -30,9 +30,17 @@ function isgDepthMap(host, data, home, address, room) {
   var marks = LAND.map(function (p) { return [p, BADGE]; });
   if (home) marks.push([home, PIN]);
   /* the property's own road, and the stretch of it nearest the property: the map always has room for both */
-  var OWN = isgOwnRoad(data.road, address), stretch = [], WAY = OWN && data.way && data.way[OWN] || [],
+  var OWN = isgOwnRoad((data.road || []).filter(function (r) { return data.city || !r[4]; }), address), stretch = [], WAY = OWN && data.way && data.way[OWN] || [],
     ROADS = (data.road || []).filter(function (r) { return r[0] === OWN && (OWN || !data.city) || !r[4] && (r[1] || r[3] > 1); })
-      .concat(WAY.map(function (p) { return ['', 0, p, 0]; }));   /* r[4]: a highway that is neither a main road nor a way to the lake (superior-roads.py) */
+      .concat(WAY.map(function (p) { return ['', 0, p, 0]; }));   /* r[4]: on Lake Superior a highway that is neither a main road nor a way to the lake (superior-roads.py); on other lakes a far piece, drawn only as a join (roads4.py) */
+  /* no road is an island: the real roads that join a shown one to the rest are drawn too, and one that nothing reaches is left out. win: the piece of land the map shows */
+  var SHOWN = ROADS, NET = data.city ? null : isgWhole(data.road || [], SHOWN);
+  function whole(win) {
+    if (data.city) return;
+    var B = data.span; if (B) win = [Math.max(win[0], B[0]), Math.max(win[1], B[1]), Math.min(win[2], B[2]), Math.min(win[3], B[3])];   /* a river's roads are only read this far: a road that reaches there runs on */
+    var net = NET(win);
+    ROADS = SHOWN.filter(function (r) { return net.loose.indexOf(r) < 0; }).concat(net.link.map(function (r) { return ['', r[1], r[2], 0, 0, r[0] || ' ']; }));   /* r[5]: a joining stretch and its name */
+  }
   if (home && OWN) stretch = nearestStretch(data.road.filter(function (r) { return r[0] === OWN; }), home, 160, 700);
   var HANG = [];
   var stay = marks.concat(stretch.map(function (p) { return [p, [18, 26, 18, 18]]; }));
@@ -706,7 +714,7 @@ function isgDepthMap(host, data, home, address, room) {
     var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', stroke: '#eee', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
     var list = ROADS.map(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);
-      return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 5 : 4 }, pens), lots: r[3] || 0, p: p };
+      return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 5 : 4 }, pens), lots: r[3] || 0, p: p, link: r[5] };
     });
     marks.forEach(function (k) { var b = k[1], x = X(k[0]), y = Y(k[0]); walls.push([x - b[0] - 3, y - b[1] - 3, x + b[2] + 3, y + b[3] + 3]); });
     walls = walls.concat(nameBoxes);
@@ -782,12 +790,18 @@ function isgDepthMap(host, data, home, address, room) {
     });
     keep[' names'] = names; KEPT[KEY] = held || keep;
     written = [].concat.apply([], names.map(function (t) { return t.cells; }));
-    var out = isgLeaveOut(list, names.scraps);
-    list.forEach(function (r) { if (r.name && out.indexOf(r.name) >= 0) r.pen.remove(); });
+    /* what may go: a road too short for its name, a loose stub of a road that is drawn elsewhere, a joining stretch nobody needs any more. None goes that would leave another road cut off */
+    function run(p) { return p.reduce(function (n, q, i) { return i ? n + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0; }, 0); }
+    list.forEach(function (r, i) {
+      r.key = r.link ? '#' + i : r.name && names.scraps.indexOf(r.name) < 0 && run(r.p) < 18 && list.some(function (o) { return o !== r && o.name === r.name && run(o.p) >= 18; }) ? '#' + i : r.name;
+    });
+    var out = isgLeaveOut(list.map(function (r) { return { name: r.key, p: r.p }; }), names.scraps.filter(function (n) { return data.city || n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), data.span ? [Math.max(0, X([data.span[0], 0])), Math.max(0, Y([0, data.span[1]])), Math.min(W, X([data.span[2], 0])), Math.min(L.M, Y([0, data.span[3]]))] : [0, 0, W, L.M]);
+    list = list.filter(function (r) { if (!r.key || out.indexOf(r.key) < 0) return true; r.pen.remove(); return false; });
     /* a short road kept only because another one hangs on it gets its name last, in the room the other names left; none of them moves */
     var kept = held ? names.scraps.filter(function (n) { return n && out.indexOf(n) < 0; }) : [];
+    if (held) list.forEach(function (r) { if (r.link && r.link !== ' ' && kept.indexOf(r.link) < 0 && !names.some(function (t) { return t.name === r.link; }) && !list.some(function (o) { return o.name === r.link; })) kept.push(r.link); });
     if (kept.length) {
-      var late = isgRoadNames(list.map(function (r) { return Object.assign({}, r, { name: kept.indexOf(r.name) >= 0 ? r.name : '' }); }), {
+      var late = isgRoadNames(list.map(function (r) { return Object.assign({}, r, { name: kept.indexOf(r.name || r.link) >= 0 ? r.name || r.link : '' }); }), {
         size: 12, least: 12, box: [2, 2, W - 2, L.M - 2], walls: walls.concat(written.map(function (c) { return [c[0] - 5, c[1] - 5, c[0] + 5, c[1] + 5]; })), shore: shore, reach: 0, every: true, max: 99, stretch: [],
         wet: inLake(X, Y, W, L.M), over: nextWet, banks: rims
       });
@@ -795,11 +809,6 @@ function isgDepthMap(host, data, home, address, room) {
       written = [].concat.apply([], names.map(function (t) { return t.cells; }));
     }
     host.setAttribute('data-bare', names.bare.concat(spare, unnamed).join(', '));
-    /* a loose stub of a road that is drawn elsewhere says nothing */
-    list.forEach(function (r) {
-      function run(p) { return p.reduce(function (n, q, i) { return i ? n + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0; }, 0); }
-      if (r.name && run(r.p) < 18 && list.some(function (o) { return o !== r && o.name === r.name && run(o.p) >= 18; })) r.pen.remove();
-    });
     signs.forEach(function (t) {
       var x = t[1].x, y = t[1].y, w = t[1].w, h = t[1].h;
       if (t[1].tie) el('path', { d: 'M' + t[1].tie.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'), stroke: '#8e8e96', 'stroke-width': 1, 'class': 'isg-dm-tie' }, g);
@@ -899,6 +908,7 @@ function isgDepthMap(host, data, home, address, room) {
     host.setAttribute('data-arrange', L.lg + ' ' + L.al);
     function X(p) { return L.ox + (p[0] - x0) * s; }
     function Y(p) { return L.oy + (p[1] - y0) * s; }
+    whole([x0 - L.ox / s, y0 - L.oy / s, x0 + (W - L.ox) / s, y0 + (L.M - L.oy) / s]);
     function path(r, cut) { return 'M' + r.map(function (p) { return X(p).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L') + (cut === true ? '' : 'Z'); }
     svg = el('svg', { width: W, height: L.H, viewBox: '0 0 ' + W + ' ' + L.H, role: 'img',
       'aria-label': data.river ? 'Map of the ' + data.name + ' at this property' : 'Depth map of ' + data.name + ', deepest point ' + data.max + ' feet' }, frame);
