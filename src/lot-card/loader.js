@@ -58,7 +58,8 @@
      EVERY opens the look-up to everybody's listings */
   var EVERY = false;
   function ours() {
-    var t = all('.lofty-mls-info,.mls-info,[class*="listing-provided"],[class*="listed-by"],[class*="attribution"]').filter(function (e) { return !e.closest('.lofty-house-item,.house-item'); }).map(function (e) { return e.textContent.trim().toLowerCase(); }).filter(function (v) { return v.indexOf('listed by') === 0; })[0] || '';
+    /* the page's own line only: the cards of similar homes further down carry one too */
+    var t = all(ISG ? '.mls-provided' : '.lofty-detail-info .lofty-mls-info').filter(function (e) { return !e.closest('.lofty-house-item,.house-item'); }).map(function (e) { return e.textContent.trim().toLowerCase(); }).filter(function (v) { return v.indexOf('listed by') === 0; })[0] || '';
     return /\bdempsey\b/.test(t) && /\bale/.test(t) || /\bshaffer\b/.test(t) && /\bdav/.test(t) || /\bsmith\b/.test(t) && /\bgis/.test(t);
   }
   function parcel(x) {
