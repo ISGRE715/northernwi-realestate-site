@@ -5,7 +5,7 @@
   var SOLD = /^[/]sold-listing[/]detail[/]/.test(location.pathname);
   if ((!SOLD && !/^[/]listing-detail[/][0-9]+/.test(location.pathname)) || window.isgTby) return;
   window.isgTby = 1;
-  var IDX = /^idx[.]/.test(location.hostname), D = document, data = null, who = '', sold = false, n = 0;
+  var IDX = /^idx[.]/.test(location.hostname), D = document, data = null, who = '', sold = false, n = 0, PATH = location.pathname;
   var FILE = window.isgTbyFile || 'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@main/data/toured.json', UP = 'https://assets.agentfire3.com/uploads/sites/2744/2026/12/';
   var PEOPLE = { a: ['Alexander Dempsey', 'alexander-dempsey-headshot-150x150.jpg'], g: ['Giselle Smith', 'giselle-smith-headshot-150x150.jpg'], d: ['Dave Shaffer', 'dave-shaffer-headshot-150x150.jpg'] };
   function all(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
@@ -58,6 +58,9 @@
     }
     who = isgTourFind(data.toured, keys); return !!who;
   }
+  function fresh() { /* another listing opened without a page load */
+    PATH = location.pathname; SOLD = /^[/]sold-listing[/]detail[/]/.test(PATH); who = ''; sold = false; var b = D.getElementById('isg-tby'); if (b) b.remove(); D.body.classList.remove('isg-tby-ask');
+  }
   function names(l) { return l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
   function put() {
     var at = spot(), a, box = D.getElementById('isg-tby'); if (!at || !data) return false;
@@ -94,6 +97,6 @@
   }
   fetch(FILE).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     data = j; var s = mk('style'); s.id = 'isg-tby-css'; s.textContent = isgTourStyle; D.head.appendChild(s);
-    (function look() { put(); if (++n < 80 || IDX) setTimeout(look, n < 40 ? 250 : 1000); })();
+    (function look() { if (location.pathname !== PATH) fresh(); put(); if (++n < 80 || IDX) setTimeout(look, n < 40 ? 250 : 1000); })();
   }).catch(function () { });
 })();

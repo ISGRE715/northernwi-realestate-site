@@ -1,7 +1,8 @@
 /* One property, one set of keys, in the data file and on the page. Needs isgAddr from addr.js. No backslashes. */
 function isgTourKeys(street, city, zip, mls) {
   var a = isgAddr(street), out = [], tail = [String(zip || '').slice(0, 5), String(city || '').toUpperCase().replace(/[^A-Z]/g, '')];
-  if (a.num && a.name) tail.forEach(function (t) { if (t) out.push({ k: isgTourHash(['a', a.num, a.name, a.unit, a.lot, t].join('|')), t: a.type, d: a.dir.join(''), n: /^[0-9]/.test(a.name) }); });
+  /* '10 Acres Denver Rd' has no house number: only its MLS number counts */
+  if (a.num && a.name && !/^(ACRES?|AC)( |$)/.test(a.name) && !/[0-9] *(acres?|ac)( |$)/i.test(String(street))) tail.forEach(function (t) { if (t) out.push({ k: isgTourHash(['a', a.num, a.name, a.unit, a.lot, t].join('|')), t: a.type, d: a.dir.join(''), n: /^[0-9]/.test(a.name) }); });
   var n = String(mls || '').replace(/[^0-9]/g, '');
   if (n.length > 4 && tail[0]) out.push({ k: isgTourHash(['m', n, tail[0]].join('|')), t: '', d: '' });
   return out;

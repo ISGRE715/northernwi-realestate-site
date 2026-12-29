@@ -17,7 +17,7 @@ rd(A[2]).forEach(function (t) {
   isgTourKeys(m[1], m[2], m[4], t.id).forEach(function (q) { put(toured, q, t.ag); });
 });
 rd(A[3]).sales.forEach(function (s) {
-  var ag = Object.keys(IDS).filter(function (k) { return IDS[k].indexOf(String(s.agentId)) >= 0 || IDS[k].indexOf(String(s.sellingAgentId)) >= 0; }).join('');
+  var ag = Object.keys(IDS).filter(function (k) { return [s.agentId, s.coAgentId, s.sellingAgentId, s.coSellingAgentId].some(function (i) { return IDS[k].indexOf(String(i)) >= 0; }); }).join('');
   if (ag) isgTourKeys(s.streetAddress, s.city, s.zipCode, s.mlsListingId).forEach(function (q) { put(sold, q, ag, s.soldDateStr.slice(0, 10)); });
 });
 var ours = {}, o = rd(A[4]); Object.keys(o).forEach(function (k) { ours[isgTourHash('s|' + k)] = o[k]; });
