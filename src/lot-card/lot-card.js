@@ -1,0 +1,146 @@
+/* The lot map on listing and sold pages: the lake card's sister for a home in one of our subdivisions (Alex 2026-12-29).
+   Black and white linework, the home's own lot in the bold line, and only what the lot files hold.
+   isgLotCard(host, data, {lot: index or -1, at: [x, y], page: address, sales: state sales by tax number, room: function})  */
+function isgLotCard(host, d, o) {
+  var NS = 'http://www.w3.org/2000/svg', own = o.lot >= 0 ? d.lots[o.lot] : null;
+  function mk(c, p, t, tag) { var e = document.createElement(tag || 'div'); if (c) e.className = c; if (t != null) e.textContent = t; if (p) p.appendChild(e); return e; }
+  function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function pts(r) { for (var q = [], i = 0; i < r.length; i += 2) q.push([r[i], r[i + 1]]); return q; }
+  function comma(n) { return Math.round(n).toLocaleString('en-US'); }
+  host.className = 'isg-lt'; host.innerHTML = '';
+  var top = mk('isg-lt__top', host); mk('isg-lt__name', top, d.name);
+  var go = mk('isg-lt__go', top, 'See More', 'a'); go.href = o.page; go.setAttribute('aria-label', 'See more of ' + d.name);
+  var box = mk('isg-lt__map', host), svg = el('svg', { role: 'img', 'aria-label': 'Map of the lots at ' + d.name }, box), key = mk('isg-lt__key', box);
+  var facts = mk('isg-lt__facts', host);
+  function part(h, rows) { rows = rows.filter(function (r) { return r[1]; }); if (!rows.length) return; var p = mk('isg-lt__part', facts); mk('isg-lt__head', p, h); rows.forEach(function (r) { var f = mk('isg-lt__fact', p); mk('isg-lt__k', f, r[0]); mk('', f, r[1]); }); }
+  var water = d.waterName || 'Lake Superior', hi = function (f) { return /above/i.test(f[0]); };
+  if (own) part('This property', [['Lot', own.n && own.n + (own.s && own.s !== d.name ? ', ' + own.s : '')], ['Lot size', own.ac && own.ac.toFixed(2) + ' acres'], ['Elevation', own.up && comma(own.up) + ' ft above ' + water], ['Last sold', last(own)]]);
+  part('The subdivision', [['Built on', built()]].concat(d.facts || []).sort(function (a, b) { return (b[0] === 'Lots') - (a[0] === 'Lots'); }).map(function (f) { return hi(f) ? ['Elevation', f[1] + ' above ' + water] : f; }));
+  part('Sales, last five years', tally());
+  var more = mk('isg-lt__more', facts, 'More facts', 'button'); more.type = 'button';
+  more.onclick = function () { var on = host.classList.toggle('is-open'); more.textContent = on ? 'Fewer facts' : 'More facts'; if (!on) draw(); };
+
+  function sold(l) {
+    var a = (l.sales || []).map(function (s) { return [s[0], s[1]]; });
+    ((o.sales || {})[l.pid] || []).forEach(function (q) { if (!a.some(function (s) { return Math.abs(new Date(s[0]) - new Date(q[0])) <= 75 * 864e5 && Math.abs(s[1] - q[1]) <= q[1] * .03; })) a.push([q[0], q[1]]); });
+    return a.sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
+  }
+  function when(s) { return 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+  function last(l) { var s = sold(l)[0]; return s && '$' + comma(s[1]) + ', ' + when(s[0]); }
+  /* one deed for several lots is one sale */
+  function tally() {
+    var from = new Date(); from.setFullYear(from.getFullYear() - 5); from = from.toISOString().slice(0, 10); var seen = [];
+    d.lots.forEach(function (l) { sold(l).forEach(function (s) { if (s[0] >= from && !seen.some(function (q) { return q[1] === s[1] && Math.abs(new Date(q[0]) - new Date(s[0])) <= 10 * 864e5; })) seen.push(s); }); });
+    if (seen.length < 3) return []; seen.sort(function (a, b) { return a[1] - b[1]; });
+    var n = seen.length, late = seen.reduce(function (a, b) { return a[0] > b[0] ? a : b; });
+    return [['Sold', String(n)], ['Most recent', when(late[0])]];
+  }
+
+  /* lots with a building of house size on them, from the county's outlines */
+  function built() {
+    var n = d.lots.filter(function (l) { var q = pts(l.r); return (d.bld || []).some(function (b) { var p = pts(b), a = 0, c = [0, 0]; p.forEach(function (u, i) { var v = p[(i + 1) % p.length]; a += u[0] * v[1] - v[0] * u[1]; c[0] += u[0] / p.length; c[1] += u[1] / p.length; }); return Math.abs(a) / 2 > 60 && inside(c, q); }); }).length;
+    return n && !d.lots.some(function (l) { return l.u; }) ? n + ' of ' + d.lots.length + ' lots' : '';
+  }
+
+  function draw() {
+    if (host.classList.contains('is-open')) return;
+    var all = host.clientWidth, wide = all >= 680; host.classList.toggle('is-wide', wide);
+    var W = box.clientWidth; if (!W) return;
+    var b = d.box, spare = 26, most = Math.max(220, (o.room ? o.room() : 700) - (wide ? 16 + 40 + 40 : 16 + 40 + 36 + facts.offsetHeight + 24));
+    var tall = Math.min(most, wide ? 560 : 480);
+    var s = Math.min((W - 2 * spare) / (b[2] - b[0]), (tall - 2 * spare) / (b[3] - b[1])), H = Math.round(Math.min(tall, (b[3] - b[1]) * s + 2 * spare));
+    var ox = W / 2 - (b[0] + b[2]) / 2 * s, oy = H / 2 - (b[1] + b[3]) / 2 * s;
+    function X(p) { return [p[0] * s + ox, p[1] * s + oy]; }
+    function path(r, z) { return pts(r).map(function (p, i) { p = X(p); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + (z ? 'Z' : ''); }
+    svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    var id = 'isg-lt-' + (d.slug || 'm'), defs = el('defs', {}, svg), fade = 22;
+    /* everything thins out at the frame, never a cut edge */
+    [['x', W], ['y', H]].forEach(function (q) { var g = el('linearGradient', q[0] === 'x' ? { id: id + 'x' } : { id: id + 'y', x2: 0, y2: 1 }, defs); [[0, 0], [fade / q[1], 1], [1 - fade / q[1], 1], [1, 0]].forEach(function (c) { el('stop', { offset: c[0], 'stop-color': '#fff', 'stop-opacity': c[1] }, g); }); });
+    var m1 = el('mask', { id: id + 'mx' }, defs), m2 = el('mask', { id: id + 'my' }, defs); el('rect', { width: W, height: H, fill: 'url(#' + id + 'x)' }, m1); el('rect', { width: W, height: H, fill: 'url(#' + id + 'y)' }, m2);
+    var land = el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
+    var g = d.golf;
+    if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#ededf0' }, land); });
+    (d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
+    if (g) (g.w || []).forEach(function (r) { var c = pts(r).map(X), wide = Math.max.apply(0, c.map(function (p) { return p[0]; })) - Math.min.apply(0, c.map(function (p) { return p[0]; })); if (wide < 13) return; el('path', { d: path(r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, land); });
+    /* each road once, in one weight, then the lots over it */
+    var hwy = function (n) { return /highway|hwy/i.test(n); };
+    d.lots.forEach(function (l) { if (l !== own) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
+    d.roads.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#e2e2e6', 'stroke-width': hwy(r[0]) ? 6 : 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
+    (d.bld || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
+    if (own) el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
+    if (own) (d.bld || []).forEach(function (r) { var p = pts(r), c = p.reduce(function (a, q) { return [a[0] + q[0] / p.length, a[1] + q[1] / p.length]; }, [0, 0]); if (inside(c, pts(own.r))) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
+
+    /* names: nothing may stand on the pin, the lot, another name or out of the frame */
+    var took = [], names = el('g', {}, svg), pin = null;
+    if (own) { var q = pts(own.f || own.r).map(X), xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; }); took.push([Math.min.apply(0, xs) - 3, Math.min.apply(0, ys) - 3, Math.max.apply(0, xs) + 3, Math.max.apply(0, ys) + 3]); pin = middle(pts(own.f || own.r)); }
+    else if (o.at) pin = o.at;
+    if (pin) { pin = X(pin); took.push([pin[0] - 10, pin[1] - 27, pin[0] + 10, pin[1] + 2]); }
+    if (pin) marker(svg, pin[0], pin[1], 1);
+    function free(b) { return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); }
+    var meter = document.createElement('canvas').getContext('2d');
+    function shot(n) { return n.replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Drive$/, ' Dr').replace(/ Road$/, ' Rd').replace(/ Lane$/, ' Ln').replace(/ Street$/, ' St').replace(/ Trail$/, ' Trl').replace(/ Circle$/, ' Cir'); }
+    var rows = {}; d.roads.forEach(function (r) { (rows[r[0]] = rows[r[0]] || []).push(pts(r[2])); });
+    function serves(n) { return rows[n].reduce(function (c, line) { return c + d.lots.filter(function (l) { return l !== own && line.some(function (p) { return pts(l.r).some(function (q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 30; }); }); }).length; }, 0); }
+    var mine = o.road ? Object.keys(rows).filter(function (n) { return shot(n).toLowerCase() === o.road.toLowerCase() || n.toLowerCase() === o.road.toLowerCase(); })[0] : null;
+    var list = Object.keys(rows).map(function (n) { return [n, n === mine ? 1e6 : serves(n)]; }).filter(function (r) { return r[1] > 0 || hwy(r[0]); }).sort(function (a, b) { return b[1] - a[1]; });
+    var missed = [], lines = d.roads.map(function (r) { return [r[0], pts(r[2]).map(X)]; });
+    /* a level name never lies across another road, where it would read as that road's */
+    function others(n, q) { return lines.some(function (r) { return r[0] !== n && cross(r[1], q); }); }
+    function gap(l, m) { for (var i = 1, g = 1e9; i < l.length; i++) { var a = l[i - 1], b = l[i], x = b[0] - a[0], y = b[1] - a[1], q = x * x + y * y, t = q ? Math.max(0, Math.min(1, ((m[0] - a[0]) * x + (m[1] - a[1]) * y) / q)) : 0; g = Math.min(g, Math.hypot(a[0] + x * t - m[0], a[1] + y * t - m[1])); } return g; }
+    function nearest(n, m) { var mineAt = 1e9, near = 1e9; lines.forEach(function (r) { var g = gap(r[1], m); if (r[0] === n) mineAt = Math.min(mineAt, g); else near = Math.min(near, g); }); return mineAt < near; }
+    function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
+    list.forEach(function (r) {
+      var n = r[0], text = shot(n), size = 12, best = null;
+      if (hwy(n)) return sign(n);
+      (W < 500 && n !== mine ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === mine ? 6 : 4)).forEach(function (go) { if (best) return; size = go[0]; var pass = go[1];
+      meter.font = (n === mine ? '700 ' : '400 ') + size + 'px Roboto, sans-serif'; var w = meter.measureText(text).width;
+      rows[n].forEach(function (line) {
+        var px = line.map(X), run = walk(px);
+        for (var at = w / 2; at <= run.long - w / 2; at += 6) {
+          var a = run.at(at - w / 2), z = run.at(at + w / 2), c = run.at(at), t = Math.atan2(z[1] - a[1], z[0] - a[0]);
+          var bow = 0; for (var k = 0; k <= 8; k++) { var p = run.at(at - w / 2 + w * k / 8); bow = Math.max(bow, Math.abs((p[0] - a[0]) * Math.sin(t) - (p[1] - a[1]) * Math.cos(t))); }
+          if (bow > 5) continue; if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI;
+          var mid = [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2], cells = tiles(mid, t, w); if (!cells.every(free)) continue;
+          var cost = bow * 2 + Math.abs(t) * 4 + Math.abs(at - run.long / 2) / run.long * 6; if (!best || cost < best.c) best = { c: cost, m: mid, t: t, k: cells, s: size };
+        }
+      });
+      /* too short or too bent to carry its name: level beside it */
+      if (!best) rows[n].forEach(function (line) {
+        var px = line.map(X), run = walk(px);
+        for (var at = 0; at <= run.long; at += 5) { var c = run.at(at); [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11]].forEach(function (v, i) { var mid = [c[0] + v[0], c[1] + v[1]], cells = tiles(mid, 0, w); if (cells.every(free) && (!best || 40 + i < best.c)) { var over = cells.some(function (q) { return others(n, q); }); if (pass < 3 && (!nearest(n, mid) || over && pass < 2)) return;  best = { c: 40 + i, m: mid, t: 0, k: cells, s: size }; } }); }
+      });
+      });
+      if (!best) { missed.push(n); return; }
+      took = took.concat(best.k);
+      var e = el('text', { 'class': 'isg-lt__road' + (n === mine ? ' is-own' : ''), 'text-anchor': 'middle', transform: 'translate(' + best.m[0].toFixed(1) + ' ' + best.m[1].toFixed(1) + ') rotate(' + (best.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + best.s + 'px' }, names); e.textContent = text;
+    });
+    svg.setAttribute('data-missed', missed.join(', '));
+    function sign(n) {
+      var t = (n.match(/([A-Z]{1,2}|[0-9]+)$/) || [])[1]; if (!t) return; var b = null, w = t.length > 1 ? 24 : 18;
+      rows[n].forEach(function (line) { var run = walk(line.map(X)); for (var at = 20; at < run.long - 20; at += 8) { var c = run.at(at), q = [c[0] - w / 2 - 3, c[1] - 12, c[0] + w / 2 + 3, c[1] + 12]; if (!b && c[0] > 26 && c[0] < W - 26 && c[1] > 15 && c[1] < H - 15 && free(q)) { b = c; took.push(q); } } });
+      if (!b) return; el('rect', { x: b[0] - w / 2, y: b[1] - 9, width: w, height: 18, fill: '#0c0f24' }, names); var e = el('text', { x: b[0], y: b[1] + 4, 'text-anchor': 'middle', fill: '#fff', style: 'font:700 12px Roboto,sans-serif' }, names); e.textContent = t;
+    }
+    /* hole numbers stand where there is room once the roads are named */
+    var holes = 0; if (g) (g.n || []).forEach(function (h) { var c = X([h[1], h[2]]), q = [c[0] - 9, c[1] - 9, c[0] + 9, c[1] + 9]; if (!free(q)) return; took.push(q); holes++;
+      var e = el('text', { 'class': 'isg-lt__hole', x: c[0], y: c[1] + 4, 'text-anchor': 'middle' }, names); e.textContent = h[0]; });
+    key.innerHTML = '';
+    if (pin) legend(own ? 'This property' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
+    if (g) { legend('Golf course © OpenStreetMap', function (v) { el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: '#e2e2e6' }, v); }, 30, 22); }
+  }
+  function legend(t, f, w, h) { var s = document.createElement('span'), v = el('svg', { width: w, height: h, style: 'width:' + w + 'px;flex:none', 'aria-hidden': 'true' }, s); f(v); s.appendChild(document.createTextNode(t)); key.appendChild(s); }
+  function marker(p, x, y, k) { var m = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + k + ')' }, p); el('path', { d: 'M0 0C-3-6-9-10-9-17A9 9 0 1 1 9-17C9-10 3-6 0 0Z', fill: '#283362' }, m); el('circle', { cx: 0, cy: -17, r: 3.4, fill: '#fff' }, m); }
+  function inside(p, r) { for (var i = 0, j = r.length - 1, c = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
+  /* the roomiest point of a lot, so the pin never stands on its line */
+  function middle(r) {
+    var xs = r.map(function (p) { return p[0]; }), ys = r.map(function (p) { return p[1]; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys), best = [-1];
+    for (var i = 1; i < 16; i++) for (var j = 1; j < 16; j++) { var p = [x0 + (x1 - x0) * i / 16, y0 + (y1 - y0) * j / 16]; if (!inside(p, r)) continue;
+      for (var m = 1e9, a = 0; a < r.length; a++) { var u = r[a], v = r[(a + 1) % r.length], dx = v[0] - u[0], dy = v[1] - u[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / l)) : 0; m = Math.min(m, Math.hypot(u[0] + dx * t - p[0], u[1] + dy * t - p[1])); }
+      if (m > best[0]) best = [m, p]; }
+    return best[1] || r[0];
+  }
+  function walk(p) { var L = [0]; for (var i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { long: L[L.length - 1], at: function (d) { for (var i = 1; i < L.length - 1 && L[i] < d; i++); var t = L[i] > L[i - 1] ? (d - L[i - 1]) / (L[i] - L[i - 1]) : 0; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; } }; }
+  function tiles(m, t, w) { for (var a = [], n = Math.max(1, Math.ceil(w / 12)), i = 0; i < n; i++) { var u = -w / 2 + w * (i + .5) / n, c = [m[0] + u * Math.cos(t), m[1] + u * Math.sin(t)], h = 8; a.push([c[0] - h, c[1] - h, c[0] + h, c[1] + h]); } return a; }
+  draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  var was = innerWidth; window.addEventListener('resize', function () { if (innerWidth !== was) { was = innerWidth; draw(); } });
+  return { draw: draw };
+}
