@@ -266,12 +266,14 @@
   var graphs = [], wide = 0, drawn = '';
   /* a window taller than the report: whole rows of sales fill the rest on computers, the whole form on tablets */
   function tallest(h, two, pic) {
-    var f = $('.isgr__form'), c = [].filter.call(document.querySelectorAll('.lofty-house-item'), function (e) { return e.offsetHeight > 100; }).map(function (e) { return e.getBoundingClientRect(); }), end, next, x;
+    var f = $('.isgr__form'), top = $('.isgr__top'), c, card, gap, row, x;
     if (!two) { x = h - f.offsetHeight - Math.max(0, f.getBoundingClientRect().top - pic.getBoundingClientRect().bottom); return Math.min(x >= 620 ? x : h, 1100); }
-    if (h <= 1000) return h; if (!c.length) return 700;
-    end = $('.isgr__top').getBoundingClientRect().bottom; next = c.filter(function (r) { return r.top > c[0].top + 50; })[0]; x = h + 12 - (c[0].top - end) - c[0].height;
-    while (x > 1000 && next) x -= next.top - c[0].top;
-    return Math.max(600, Math.min(x, 1000));
+    if (h <= 1000) return h;
+    /* before the site restyles them (class isgx) the cards are taller: work with the finished size, so the page never jumps */
+    c = [].filter.call(document.querySelectorAll('.lofty-house-item.isgx'), function (e) { return e.offsetHeight > 100; }).map(function (e) { return e.getBoundingClientRect(); });
+    card = c.length ? c[0].height : (top.offsetWidth - 60) / 4 * .7 + 90; gap = c.length ? c[0].top - top.getBoundingClientRect().bottom : 104; row = card + 20; x = h + 12 - gap - card;
+    while (x > 1000) x -= row;
+    return Math.max(600, x);
   }
   function fit() {
     if (!host || !host.offsetWidth) return; var w = wide = W.innerWidth, two = w >= 1100, ph = !two, top = $('.isgr__top'), pic = $('.isgr__pic'), a = $('.isgr__a');
@@ -386,7 +388,7 @@
       '<div class="isgr__form"><h2>Get this report by email</h2><p class="isgr__p isgr__ask"></p><form class="isgr__f" novalidate><label>First name<input name="first" autocomplete="given-name"></label><label>Last name<input name="last" autocomplete="family-name"></label><label class="w">Email<input name="email" type="email" inputmode="email" autocomplete="email"></label><label class="w">Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>' +
       '<input class="isgr__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="isgr__er" role="alert"></p><button type="submit" class="btn btn-spark btn-spark--square isg-noarrow">Email Me the Report</button></form></div></div><div class="isgr__yr isgr__more" hidden></div>';
     bar.parentNode.insertBefore(host, bar); signup(); hero(); fit(); $('.isgr__go').addEventListener('click', function () { var y = $('.isgr__form').getBoundingClientRect().top + W.pageYOffset - 84; W.scrollTo({ top: y, behavior: 'smooth' }); });
-    (function again(n) { edges(); if (n < 12 && W.pageYOffset < 5) fit(); if (n < 40) setTimeout(function () { again(n + 1); }, n < 10 ? 300 : 1500); })(0); /* a slow phone draws the cards well after 4 seconds */ W.addEventListener('resize', function () { edges(); if (W.innerWidth !== wide || W.innerWidth >= 1100) fit(); }); W.addEventListener('scroll', pill, { passive: true }); pill();
+    (function again(n) { edges(); if ((n < 12 || W.innerWidth >= 1100) && W.pageYOffset < 5) fit(); if (n < 40) setTimeout(function () { again(n + 1); }, n < 10 ? 300 : 1500); })(0); /* a slow phone draws the cards well after 4 seconds */ W.addEventListener('resize', function () { edges(); if (W.innerWidth !== wide || W.innerWidth >= 1100) fit(); }); W.addEventListener('scroll', pill, { passive: true }); pill();
     host.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-county]'); if (!a) return; e.preventDefault(); var c = JSON.parse(JSON.stringify(now.c)), n = a.getAttribute('data-county'); delete c.excludeLocation; c.location = { county: [n + ' County, WI', n + ', WI'] }; var q = new URLSearchParams(location.search); q.delete('in'); q.set('condition', JSON.stringify(c)); q.set('currPage', '1'); q.set('report', '1'); q.set('status', 'sold'); location.href = '/listing/?' + q.toString(); });
     if (now.turn) report(now.c, now.turn); return true;
   }
