@@ -65,13 +65,15 @@ function isgLotCard(host, d, o) {
       var bits = [], kept = [], more = true;
       d.roads.forEach(function (r) {
         var p = pts(r[2]), run = [];
-        function end() { if (run.length > 1) bits.push([r[0], r[1], [].concat.apply([], run), run]); run = []; }
+        function end() { if (run.length > 1) bits.push([r[0], r[1], [].concat.apply([], run), run.filter(clear)]); run = []; }
         p.forEach(function (b, i) {
           if (!i) return; var a = p[i - 1], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6));
           for (var j = i > 1 ? 1 : 0; j <= k; j++) { var q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], x = X(q); if (x[0] > -4 && x[0] < W + 4 && x[1] > -4 && x[1] < H + 4) run.push(q); else end(); }
         });
         end();
       });
+      /* a join at the very edge can't be seen, so it doesn't count */
+      function clear(q) { var x = X(q); return x[0] > 8 && x[0] < W - 8 && x[1] > 8 && x[1] < H - 8; }
       function near(a, b, m) { return a.some(function (p) { return b.some(function (q) { return Math.abs(p[0] - q[0]) < m && Math.abs(p[1] - q[1]) < m; }); }); }
       var lots = d.lots.map(function (l) { return pts(l.r); });
       bits = bits.filter(function (b) { if (lots.some(function (l) { return near(b[3], l, 30); })) { kept.push(b); return false; } return true; });
@@ -106,6 +108,8 @@ function isgLotCard(host, d, o) {
     var missed = [], lines = d.roads.map(function (r) { return [r[0], pts(r[2]).map(X)]; });
     /* a level name never lies across another road, where it would read as that road's */
     function others(n, q) { return lines.some(function (r) { return r[0] !== n && cross(r[1], q); }); }
+    /* a name that covers most of its own short road reads as the next road's */
+    function hides(run, cells) { for (var j = 0, c = 0; j <= 20; j++) { var p = run.at(run.long * j / 20); if (cells.some(function (q) { return p[0] > q[0] && p[0] < q[2] && p[1] > q[1] && p[1] < q[3]; })) c++; } return c > 10; }
     function gap(l, m) { for (var i = 1, g = 1e9; i < l.length; i++) { var a = l[i - 1], b = l[i], x = b[0] - a[0], y = b[1] - a[1], q = x * x + y * y, t = q ? Math.max(0, Math.min(1, ((m[0] - a[0]) * x + (m[1] - a[1]) * y) / q)) : 0; g = Math.min(g, Math.hypot(a[0] + x * t - m[0], a[1] + y * t - m[1])); } return g; }
     function nearest(n, m) { var mineAt = 1e9, near = 1e9; lines.forEach(function (r) { var g = gap(r[1], m); if (r[0] === n) mineAt = Math.min(mineAt, g); else near = Math.min(near, g); }); return mineAt < near; }
     function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
@@ -127,7 +131,7 @@ function isgLotCard(host, d, o) {
       /* too short or too bent to carry its name: level beside it */
       if (!best) rows[n].forEach(function (line) {
         var px = line.map(X), run = walk(px);
-        for (var at = 0; at <= run.long; at += 5) { var c = run.at(at); [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11]].forEach(function (v, i) { var mid = [c[0] + v[0], c[1] + v[1]], cells = tiles(mid, 0, w); if (cells.every(free) && (!best || 40 + i < best.c)) { var over = cells.some(function (q) { return others(n, q); }); if (pass < 3 && (!nearest(n, mid) || over && pass < 2)) return;  best = { c: 40 + i, m: mid, t: 0, k: cells, s: size }; } }); }
+        for (var at = 0; at <= run.long; at += 5) { var c = run.at(at); [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11]].forEach(function (v, i) { var mid = [c[0] + v[0], c[1] + v[1]], cells = tiles(mid, 0, w); if (cells.every(free) && (!best || 40 + i < best.c)) { var over = cells.some(function (q) { return others(n, q); }); if (pass < 3 && (!nearest(n, mid) || over && pass < 2)) return; if (n !== mine && hides(run, cells)) return;  best = { c: 40 + i, m: mid, t: 0, k: cells, s: size }; } }); }
       });
       });
       if (!best) { missed.push(n); return; }
