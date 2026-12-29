@@ -1122,7 +1122,7 @@ if(was){var old=mp.querySelector('.isg-wi__reset');if(old){old.click()}}
 ;['touchstart','touchmove','touchend','touchcancel'].forEach(function(t,i){mp.addEventListener(t,[ts,tm,te,te][i],{capture:true,passive:false})})
 W.addEventListener('resize',onsize);W.history.pushState({isgMap:1},'');W.addEventListener('popstate',close);O=svg;if(!M){menus()}}
 var asked=0
-function load(){if(asked||W.isgWiMenus){return}asked=1;var s=D.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@89dd6bc5e2bc269f404f82be4df02cdd7e9e968c/js/isg-wi-menus-13553c76.js';s.onerror=function(){asked=0;s.remove()};D.head.appendChild(s)}
+function load(){if(asked||W.isgWiMenus){return}asked=1;var s=D.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@f8a13e2aea53f78d5868c88101347006d547c042/js/isg-wi-menus-6dae2271.js';s.onerror=function(){asked=0;s.remove()};D.head.appendChild(s)}
 var mi=0,miv=setInterval(function(){if(W.ISG&&!W.ISG.wiMenusLoad){W.ISG.wiMenusLoad=load}if(mob()&&D.documentElement.classList.contains('isg-wi-ready')){clearInterval(miv);load()}else if(++mi>120){clearInterval(miv)}},500)
 W.addEventListener('click',function(e){if(O||!mob()||!e.target.closest){return}var s=e.target.closest('svg.isg-wi__svg')
 if(!s||!s.__isgdrv||!W.isgMapBar||!s.closest('.isg-wi')||s.closest('.isg-wi.is-home')||!W.ISG.wiCrop){return}
