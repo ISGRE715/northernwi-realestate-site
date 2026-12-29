@@ -96,7 +96,7 @@
     f.scrollIntoView({ block: 'center' });
     var e = all('input', f).filter(function (i) { return i.offsetWidth && !i.value && /^(text|email|tel|)$/.test(i.type); })[0]; if (e) e.focus({ preventScroll: true });
   }
-  fetch(FILE).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+  fetch(FILE, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     data = j; var s = mk('style'); s.id = 'isg-tby-css'; s.textContent = isgTourStyle; D.head.appendChild(s);
     (function look() { if (location.pathname !== PATH) fresh(); put(); if (++n < 80 || IDX) setTimeout(look, n < 40 ? 250 : 1000); })();
   }).catch(function () { });
