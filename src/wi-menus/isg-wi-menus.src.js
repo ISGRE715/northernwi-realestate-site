@@ -98,7 +98,7 @@ W.isgWiMenus=function(api){
   /* COUNTIES */
   var sc=el('div','isg-wim__sc no-n',pans.c),rows={},built=0;
   function list(){if(!built){built=1;var all=rows.all=el('button','isg-wim__r isg-wim__all',sc);el('span','',all,'All of Northern Wisconsin');
-      all.addEventListener('click',function(){setScope(null);api.dark();show(null,1);api.whole()});
+      all.addEventListener('click',function(){setScope(null);light();api.dark();show(null,1);api.whole()});
       Object.keys(S.c).sort().forEach(function(c){var C=S.c[c],b=el('button','isg-wim__r isg-wim__co',sc),w=el('div','isg-wim__zs',sc),d=el('div','',w);
         el('span','',b,cname(c));var e=el('em','',b);b.setAttribute('aria-expanded','false');
         var a=el('button','isg-wim__r',d);el('span','',a,'All of '+cname(c));a.addEventListener('click',function(){go({c:c,z:null})});
@@ -108,7 +108,8 @@ W.isgWiMenus=function(api){
           if(on){setScope({c:c,z:null});light();api.fit(C.b,0);marks();setTimeout(function(){if(!dead){sc.scrollTo({top:b.offsetTop===0?0:topOf(b),behavior:'smooth'})}},300)}})});
       getStats().then(function(s){if(dead){return}sc.classList.toggle('no-n',!Object.keys(s.d).length);Object.keys(rows).forEach(function(c){var r=rows[c],n;if(c==='all'){return}n=(s.d[c]||{}).t;r.e.textContent=n?n.toLocaleString('en-US')+' for sale':'';
         Object.keys(r.z).forEach(function(z){n=(s.zc[c+'|'+z]||{}).t;r.z[z][1].textContent=n||''})})})}
-    unfold(scope?scope.c:null);marks();if(scope){setTimeout(function(){if(open==='c'){sc.scrollTop=topOf(rows[scope.c].b)}},0)}else{sc.scrollTop=0}}
+    /* the list opens with its county already open or shut; only a tap folds it */
+    sc.classList.add('is-q');unfold(scope?scope.c:null);void sc.offsetHeight;requestAnimationFrame(function(){sc.classList.remove('is-q')});marks();if(scope){setTimeout(function(){if(open==='c'){sc.scrollTop=topOf(rows[scope.c].b)}},0)}else{sc.scrollTop=0}}
   /* where a county's row stands in the list, whether or not it is held at the top just now */
   function topOf(b){var y=0,e=sc.firstChild;while(e&&e!==b){y+=e.classList.contains('isg-wim__zs')?0:e.offsetHeight;e=e.nextSibling}return y}
   function unfold(c){Object.keys(rows).forEach(function(k){if(k==='all'){return}var on=k===c;rows[k].b.setAttribute('aria-expanded',on?'true':'false');rows[k].w.classList.toggle('is-on',on)})}
@@ -123,6 +124,8 @@ W.isgWiMenus=function(api){
   function west(x,v,k,dpr){var C0=I().wiCrop.VX,T=(I().WI||{}).tl||{},f=13*dpr;if(v[0]>C0-1||k/dpr<.75){return}x.save();x.setTransform(1,0,0,1,0,0);x.font='500 '+f+'px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
     S.c['burnett-county'].z.forEach(function(o){var p=T[o.n];if(o.hid||!p||p[0]>=C0+4){return}var X=(p[0]-v[0])*k,Y=(p[1]-v[1])*k,w=x.measureText(o.n).width/2+4*dpr;if(X<w||X>x.canvas.width-w){return}x.lineWidth=4*dpr;x.strokeStyle='#fff';x.strokeText(o.n,X,Y);x.fillStyle='#000';x.fillText(o.n,X,Y)});x.restore()}
   svg.__isgwn=west;
+  /* the site's own code puts a county's color out on any tap outside the map, these lists included */
+  api.foot.addEventListener('click',function(){if(open&&scope&&I().wiLight){I().wiLight(scope.c)}});
   /* the same tap a finger makes on the map, so the card is the map's own */
   function tap(e){e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:W,clientX:-9999,clientY:-9999}))}
   function go(s){setScope(s);marks();show(null,1);api.dark();if(lit&&I().wiZon){I().wiZon(lit,false);lit=null}
@@ -222,7 +225,7 @@ W.isgWiMenus=function(api){
     if(now===0){var q=I().wiLakeAt(svg,e.clientX,e.clientY),p=q&&pages[0].L.filter(function(p){return p.lake===q})[0];if(p){take(p)}}})}
   function uncover(){if(hit){hit.remove();hit=null}}
 
-  return {reset:function(){unpick();setScope(null);marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
+  return {reset:function(){unpick();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
     size:function(){size();if(open){api.pad(high());pg.scrollLeft=at(now)*pg.clientWidth}},
     close:function(){dead=1;mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgun=svg.__isgwn=null}};
 };
