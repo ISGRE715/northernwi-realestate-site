@@ -1,0 +1,2 @@
+// at rest, before a tap: today's live version against the new one, pixel by pixel
+(async()=>{const k=process.argv[2],o=k==='desk'?{phone:false}:{vp:{width:+k.split('x')[0],height:+k.split('x')[1]}};for(const f of ['fold0','fold']){const r=await require('./opn.js')(Object.assign({fold:__dirname+'/'+f+'.html'},o));await r.pg.evaluate(()=>document.querySelector('svg.isg-wi__svg').scrollIntoView({block:'center'}));await r.pg.waitForTimeout(1500);await r.pg.screenshot({path:'s/rest_'+k+'_'+f+'.png'});await r.b.close()}})()
