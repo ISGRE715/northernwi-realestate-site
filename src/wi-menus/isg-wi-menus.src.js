@@ -74,7 +74,7 @@ function zipAt(S,x,y){var i,r,a;for(i=0;i<S.list.length;i++){if(inz(S.list[i],x,
 
 W.isgWiMenus=function(api){
   var svg=api.svg,mp=api.mp,box=api.box,S=shapes(svg),scope=null,open=null,dead=0,turn=0;
-  var root=api.foot,bar=el('div','isg-wim__bar',null),clip=el('div','isg-wim__clip',root),hit=null;
+  var home=svg.closest('.isg-wi'),root=api.foot,bar=el('div','isg-wim__bar',null),clip=el('div','isg-wim__clip',root),hit=null;
   root.textContent='';root.appendChild(clip);root.appendChild(bar);
   var tabs={},pans={};
   [['c','Counties'],['e','Explore']].forEach(function(q){var b=tabs[q[0]]=el('button','isg-wim__tab',bar);el('span','',b,q[1]);b.setAttribute('aria-expanded','false');b.addEventListener('click',function(){show(open===q[0]?null:q[0])});
@@ -87,7 +87,7 @@ W.isgWiMenus=function(api){
   function same(a,b){return (a&&a.c)===(b&&b.c)&&(a&&a.z)===(b&&b.z)}
 
   /* SHOWING AND HIDING A MENU */
-  function show(k,quiet){if(k===open){return}var was=open;open=k;
+  function show(k,quiet){if(k===open){return}var was=open;open=k;if(home){home.classList.toggle('isg-wim-on',!!k)}
     ['c','e'].forEach(function(q){var on=q===k;pans[q].classList.toggle('is-on',on);tabs[q].setAttribute('aria-expanded',on?'true':'false')});
     if(k){api.hide();unpick();api.pad(high())}else{api.pad(0)}
     if(k==='c'){list();if(scope){light();api.fit(sbox(),0)}else{api.dark()}}
@@ -227,7 +227,7 @@ W.isgWiMenus=function(api){
 
   return {reset:function(){unpick();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
     size:function(){size();if(open){api.pad(high());pg.scrollLeft=at(now)*pg.clientWidth}},
-    close:function(){dead=1;mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgun=svg.__isgwn=null}};
+    close:function(){dead=1;if(home){home.classList.remove('isg-wim-on')}mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgun=svg.__isgwn=null}};
 };
 if(W.isgWiMenusReady){W.isgWiMenusReady()}
 })();
