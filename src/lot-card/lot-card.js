@@ -74,9 +74,10 @@ function isgLotCard(host, d, o) {
       });
       function near(a, b, m) { return a.some(function (p) { return b.some(function (q) { return Math.abs(p[0] - q[0]) < m && Math.abs(p[1] - q[1]) < m; }); }); }
       var lots = d.lots.map(function (l) { return pts(l.r); });
-      bits = bits.filter(function (b) { if (/highway|hwy/i.test(b[0]) || lots.some(function (l) { return near(b[3], l, 30); })) { kept.push(b); return false; } return true; });
+      bits = bits.filter(function (b) { if (lots.some(function (l) { return near(b[3], l, 30); })) { kept.push(b); return false; } return true; });
       while (more) { more = false; bits = bits.filter(function (b) { if (kept.some(function (k) { return near(b[3], k[3], 8); })) { kept.push(b); more = true; return false; } return true; }); }
-      return kept;
+      /* a highway carries its sign, so it stays */
+      return kept.concat(bits.filter(function (b) { return /highway|hwy/i.test(b[0]); }));
     }
     if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'g)' }, land); });
     (d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
