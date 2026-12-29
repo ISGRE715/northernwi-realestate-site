@@ -210,6 +210,11 @@
   function group(l) { var t = String(l.propertyType || ''); return /commercial|business/i.test(t) ? 'other' : /land/i.test(t) ? 'land' : 'homes'; }
   function price(L) { return med(L.map(function (l) { return Number(l.soldPrice); })); }
 
+  /* land is told by the acre, never by the whole sale (Alex 2026-12-28); the feed gives lotSize in square feet, and a sale without it is left out */
+  function acres(l) { return Number(l.lotSize) / 43560; }
+  function sized(L) { return L.filter(function (l) { return acres(l) > 0.01; }); }
+  function acre(L) { return Math.round(med(L.map(function (l) { return Number(l.soldPrice) / acres(l); }))); }
+
   /* ---- the report itself: words change in place, so nothing a visitor has typed in the form is lost ---- */
   var host = null, now = { c: first, place: null, kind: 'all' };
   function $(s) { return host.querySelector(s); }
@@ -231,15 +236,17 @@
       note.innerHTML = (S.length ? 'Only ' + S.length + ' closed ' + (S.length === 1 ? 'sale fits' : 'sales fit') : 'No closed sales fit') + ' this search in the last three years, too few for a fair median. ' + (co && !(now.c.location || {}).county ? '<a href="#" data-county="' + esc(co) + '">See all of ' + esc(co) + ' County</a>' : 'Try a wider area or fewer filters.'); return;
     }
     var row = [['Sold', num(S.length)]];
-    if (k === 'all') { if (H1.length >= MIN) row.push(['Median home', money(price(H1))]); if (L1.length >= MIN) row.push(['Median land', money(price(L1))]); }
+    if (k === 'all') { if (H1.length >= MIN) row.push(['Median home', money(price(H1))]); }
+    if ((k === 'all' || k === 'land') && sized(L1).length >= MIN) row.push(['Land per acre', money(acre(sized(L1)))]);
     if (row.length === 1) row.push(['Median price', money(price(S))]);
     var days = S.filter(function (l) { return Number(l.mlsListDateL) > 0; }).map(function (l) { return Math.round((at(l) - l.mlsListDateL * 1000) / DAY); }).filter(function (d) { return d >= 0; });
     if (days.length) row.push(['Days to sell', num(Math.round(med(days)))]);
     cells(row); note.innerHTML = 'Closed MLS sales ' + span + ', every one of them listed below.<span class="isgr__def"> The median is the middle price. Days to sell run from listing to closing.</span>'; fit();
   }
-  function rows(L, from) {
+  function rows(L, from, land) {
+    if (land) L = sized(L);
     var d = new Date(), y = d.getFullYear(), out = [];
-    function add(label, a, b) { if (from > a) return; var S = L.filter(function (l) { return at(l) >= a && at(l) < b; }); if (S.length >= 3) out.push([label, price(S), S.length]); }
+    function add(label, a, b) { if (from > a) return; var S = L.filter(function (l) { return at(l) >= a && at(l) < b; }); if (S.length >= 3) out.push([label, land ? acre(S) : price(S), S.length]); }
     for (var i = 4; i >= 0; i--) add(i ? String(y - i) : 'This year', Date.UTC(y - i, 0, 1), Date.UTC(y - i + 1, 0, 1));
     if (out.length < 3) { out = []; var q = Math.floor(d.getMonth() / 3), n = ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'];
       for (var j = 5; j >= 0; j--) { var a = new Date(Date.UTC(y, (q - j) * 3, 1)), b = new Date(Date.UTC(y, (q - j + 1) * 3, 1)); add(n[Math.floor(a.getUTCMonth() / 3)] + ' ' + a.getUTCFullYear(), a.getTime(), b.getTime()); } }
@@ -247,7 +254,7 @@
   }
   function charts(r) {
     var k = now.kind, sets = [], by = function (g) { return r.L.filter(function (l) { return group(l) === g; }); };
-    if (k === 'all') sets = [['Median Home Price', rows(by('homes'), r.from)], ['Median Land Price', rows(by('land'), r.from)]]; else sets = [['Median Price', rows(r.L, r.from)]];
+    if (k === 'all') sets = [['Median Home Price', rows(by('homes'), r.from)], ['Land Price Per Acre', rows(by('land'), r.from, 1)]]; else if (k === 'land') sets = [['Land Price Per Acre', rows(r.L, r.from, 1)]]; else sets = [['Median Price', rows(r.L, r.from)]];
     graphs = sets.filter(function (s) { return s[1].length; });
     /* too few sales for a yearly chart: the latest sales themselves stand in its place */
     if (!graphs.length && r.L.length) graphs = [['Latest Sales', r.L.slice().sort(function (x, y) { return at(y) - at(x); }).slice(0, 8).map(function (l) { return [l.streetAddress || l.city || 'Address not given', Number(l.soldPrice), new Date(at(l)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })]; }), 1]];

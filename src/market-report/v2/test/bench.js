@@ -8,7 +8,7 @@ const TY = ['Single Family Home', 'Vacant Land', 'Condo', 'Townhouse', 'Multi-Fa
 const L = fs.readFileSync(ROWS, 'utf8').trim().split(';').map(r => r.split(',')).map((r, i) => ({
   id: 1000 + i, mlsListingId: 'M' + i, mlsOrgId: 821, mlsOrg: { id: 821 }, listingStatus: 'Sold', soldDateStr: d(r[0]) + ' 00:00:00', mlsListDateL: Date.parse(d(r[1])) / 1000, soldPrice: +r[2], price: +r[3], propertyType: TY[r[4]],
   streetAddress: (r[6] === 'x' ? '' : r[6] + ' ') + 'Test Rd', city: 'Bayfield', state: 'WI', county: 'Bayfield', zipCode: '54814', latitude: 46 + r[7] / 1e4, longitude: -90 - r[8] / 1e4,
-  bedrooms: i % 5, bathrooms: i % 3, sqft: 900 + i * 7, detailUrl: '/sold-listing/detail/' + (1000 + i) })).sort((x, y) => x.soldDateStr < y.soldDateStr ? 1 : -1);
+  bedrooms: i % 5, bathrooms: i % 3, sqft: 900 + i * 7, lotSize: (i % 7 + 1) * 43560, detailUrl: '/sold-listing/detail/' + (1000 + i) })).sort((x, y) => x.soldDateStr < y.soldDateStr ? 1 : -1);
 const box = (label, name, min) => ({ label, name, inputType: 'inputBox', dataType: name === 'price' ? 'money' : 'none', mask: { mode: '', minTitle: 'Min ' + label, maxTitle: 'Max ' + label, opt: { min, max: min }, minTag: '#min_value#+', maxTag: 'Up to #max_value#', minMaxTag: '$##1 - $##1', mask: name === 'price' ? 'money' : 'none' }, descriptionOrLabel: label });
 const pick = (label, name) => ({ label, name, inputType: 'multiSelect', mask: {}, descriptionOrLabel: label });
 /* the live filter bar's own settings, read 12/28 */
