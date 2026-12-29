@@ -21,7 +21,7 @@ var KINDS=[['Lakes'],['Subdivisions'],
     tourist_attraction:[/museum|lighthouse|visitor center|overlook|falls(?! parking)|national lakeshore|fishery|mural walk|alpaca|hideaway|welcome center|state park|\bzoo\b|wildlife|casino/i,/parking|\bsign$|contact station|marker|explorations|washburn county hist/i],
     ski_area:[/\bski\b|^mount |^mt\b|whitecap|resort/i,/trailhead|warming|rental/i]}],
   ['Parks and Beaches',{park:[/\bpark\b|beach|falls$|recreation area|national forest|state forest|wilderness|picnic|hatchery|nature center|caves|refuge/i,/^(county )?park$|ball ?(park|field)|courts?\b|playground|play area|play park|school|pool\b|aquatic|splash|library|airport|office|archery|league|\bramp\b|launch|bike|pickle|\bsign\b|annex|fairground|tractor|natural area|skate|stadium|parking|dog park|kiddie|\brv\b|camp|headquarters|trailhead|pavilion|sugarbush|public access|flowage$|museum|landing$|complex|echo dells|beaver hollow/i],beach:[null,/museum|resort|campground/i]}],
-  ['Dining',{restaurant:[null,/cafeteria|ball ?park|nutrition|food truck|^schwank$|synergy|hunt brothers|\bmeats\b|closet|economart|catering$/i]}],
+  ['Dining',{restaurant:[null,/cafeteria|ball ?park|nutrition|food truck|^schwank$|^windsor$|synergy|hunt brothers|\bmeats\b|closet|economart|catering$/i]}],
   ['Groceries',{supermarket:[null,/sugar ?bush|bison|supply|restaurant|glacier lakes|midland services|last stand|dollar|garden|tastes of|^kroger|ice machine|salsa|farm stand|produce stand/i]}],
   ['Golf',{golf_course:[null,/driving range|maintenance|mini|disc/i]}],
   ['Marinas',{marina:[/marina/i,/park|association|storage/i]}],
@@ -96,7 +96,7 @@ W.isgWiMenus=function(api){
     if(!k&&!quiet){light();api.settle()}}
 
   /* COUNTIES */
-  var sc=el('div','isg-wim__sc',pans.c),rows={},built=0;
+  var sc=el('div','isg-wim__sc no-n',pans.c),rows={},built=0;
   function list(){if(!built){built=1;var all=rows.all=el('button','isg-wim__r isg-wim__all',sc);el('span','',all,'All of Northern Wisconsin');
       all.addEventListener('click',function(){setScope(null);api.dark();show(null,1);api.whole()});
       Object.keys(S.c).sort().forEach(function(c){var C=S.c[c],b=el('button','isg-wim__r isg-wim__co',sc),w=el('div','isg-wim__zs',sc),d=el('div','',w);
@@ -106,7 +106,7 @@ W.isgWiMenus=function(api){
         C.z.forEach(function(o){if(o.hid){return}var x=el('button','isg-wim__r',d);el('span','',x,o.n);el('em','is-z',x,o.z);r.z[o.z]=[x,el('em','is-n',x)];x.addEventListener('click',function(){go({c:c,z:o})})});
         b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';unfold(on?c:null);
           if(on){setScope({c:c,z:null});light();api.fit(C.b,0);marks();setTimeout(function(){if(!dead){sc.scrollTo({top:b.offsetTop===0?0:topOf(b),behavior:'smooth'})}},300)}})});
-      getStats().then(function(s){if(dead){return}Object.keys(rows).forEach(function(c){var r=rows[c],n;if(c==='all'){return}n=(s.d[c]||{}).t;r.e.textContent=n?n.toLocaleString('en-US')+' for sale':'';
+      getStats().then(function(s){if(dead){return}sc.classList.toggle('no-n',!Object.keys(s.d).length);Object.keys(rows).forEach(function(c){var r=rows[c],n;if(c==='all'){return}n=(s.d[c]||{}).t;r.e.textContent=n?n.toLocaleString('en-US')+' for sale':'';
         Object.keys(r.z).forEach(function(z){n=(s.zc[c+'|'+z]||{}).t;r.z[z][1].textContent=n||''})})})}
     unfold(scope?scope.c:null);marks();if(scope){setTimeout(function(){if(open==='c'){sc.scrollTop=topOf(rows[scope.c].b)}},0)}else{sc.scrollTop=0}}
   /* where a county's row stands in the list, whether or not it is held at the top just now */

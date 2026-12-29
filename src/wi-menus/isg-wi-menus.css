@@ -26,7 +26,7 @@
 .isg-wim__zs{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.3,.7,.2,1);}
 .isg-wim__zs.is-on{grid-template-rows:1fr;}.isg-wim__zs>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s linear .28s;}.isg-wim__zs.is-on>div{visibility:visible;transition:none;}
 .isg-wim__zs button.isg-wim__r{padding-left:32px;}
-.isg-wim__zs em.is-z{color:#686672;}.isg-wim__zs em.is-n{min-width:30px;text-align:right;color:#000;}.isg-wim__zs .is-on em.is-n,.isg-wim__zs .is-on em.is-z{color:#fff;}
+.no-n .isg-wim__zs em.is-n{display:none;}.isg-wim__zs em.is-z{color:#686672;}.isg-wim__zs em.is-n{min-width:30px;text-align:right;color:#000;}.isg-wim__zs .is-on em.is-n,.isg-wim__zs .is-on em.is-z{color:#fff;}
 /* explore: one page a kind, side by side, as on the Area Map */
 .isg-wim__ex{display:flex;flex-direction:column;}
 .isg-wim__hd{flex:none;display:flex;align-items:center;gap:10px;padding:8px 0 0;}
