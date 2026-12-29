@@ -17,13 +17,13 @@ function ll(x,y){var p=I().WI&&I().WI.pj||[-92.9294,47.11,0.692773,449.274571057
 
 /* name, Mapbox categories, names to keep, names to drop. The store rules are the Area Map's own (src/community/area-map.js). */
 var KINDS=[['Lakes'],['Subdivisions'],
-  ['Attractions',{museum:[null,/research|preservation|explorations|town hall|washburn county hist/i],
-    tourist_attraction:[/museum|lighthouse|visitor center|overlook|falls|national lakeshore|fishery|mural walk|alpaca|hideaway|welcome center|state park|\bzoo\b|wildlife|casino/i,/marker|explorations|washburn county hist/i],
+  ['Attractions',{museum:[null,/party|cabin|kenke|newsletter|research|preservation|explorations|town hall|washburn county hist/i],
+    tourist_attraction:[/museum|lighthouse|visitor center|overlook|falls(?! parking)|national lakeshore|fishery|mural walk|alpaca|hideaway|welcome center|state park|\bzoo\b|wildlife|casino/i,/parking|\bsign$|contact station|marker|explorations|washburn county hist/i],
     ski_area:[/\bski\b|^mount |^mt\b|whitecap|resort/i,/trailhead|warming|rental/i]}],
-  ['Parks and Beaches',{park:[null,/natural area|skate|stadium|parking|dog park|\brv\b|camp|headquarters|trailhead|pavilion|sugarbush|public access|flowage$|museum|landing$|complex|ball ?field|echo dells|beaver hollow/i],beach:[null,/museum|resort|campground/i]}],
-  ['Dining',{restaurant:[null,null]}],
-  ['Groceries',{supermarket:[null,/dollar|garden|tastes of|^kroger|ice machine|salsa|farm stand|produce stand/i]}],
-  ['Golf',{golf_course:[null,/maintenance|mini|disc/i]}],
+  ['Parks and Beaches',{park:[/\bpark\b|beach|falls$|recreation area|national forest|state forest|wilderness|picnic|hatchery|nature center|caves|refuge/i,/^(county )?park$|ball ?(park|field)|courts?\b|playground|play area|play park|school|pool\b|aquatic|splash|library|airport|office|archery|league|\bramp\b|launch|bike|pickle|\bsign\b|annex|fairground|tractor|natural area|skate|stadium|parking|dog park|kiddie|\brv\b|camp|headquarters|trailhead|pavilion|sugarbush|public access|flowage$|museum|landing$|complex|echo dells|beaver hollow/i],beach:[null,/museum|resort|campground/i]}],
+  ['Dining',{restaurant:[null,/cafeteria|ball ?park|nutrition|food truck|^schwank$|synergy|hunt brothers|\bmeats\b|closet|economart|catering$/i]}],
+  ['Groceries',{supermarket:[null,/sugar ?bush|bison|supply|restaurant|glacier lakes|midland services|last stand|dollar|garden|tastes of|^kroger|ice machine|salsa|farm stand|produce stand/i]}],
+  ['Golf',{golf_course:[null,/driving range|maintenance|mini|disc/i]}],
   ['Marinas',{marina:[/marina/i,/park|association|storage/i]}],
   ['Gas',{gas_station:[null,/lp gas|^atm|petroleum/i]}],
   ['Hardware',{hardware_store:[/hardware|hank|true value|do it best|fleet|lumber|building center|home center|harbor freight|northern tool|menards|home depot|lowe.?s/i,/bissell|rug doctor|re-?builders/i]}],
@@ -186,6 +186,8 @@ W.isgWiMenus=function(api){
     return Promise.all(Object.keys(q).map(function(n){return cat(n,bb).then(function(L){L.forEach(function(p){if(!fits(k,n,p)){return}
         var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(!z||z.c!==scope.c||(scope.z&&z!==scope.z)){return}keep.push({n:p.n,s:p.a,d:p.d,x:v[0],y:v[1],z:z,r:rank(p.n)+(p.d?0:4)})})})})).then(function(){if(whole){had[whole]=1}
       var out=[];keep.sort(function(a,b){return a.r-b.r}).forEach(function(p){var n=p.n.toLowerCase().replace(/[^a-z0-9]/g,'');if(!out.some(function(o){var g=Math.hypot(p.x-o.x,p.y-o.y)*0.2;return (o.k===n&&(o.z===p.z||g<1))||(k[0]!=='Dining'&&((p.d&&p.d===o.d)||(!p.d&&g<.06)||(k[0]==='Hospitals'&&g<.3)))})){p.k=n;out.push(p)}});
+      /* a brand's own entry says nothing beside the store's real name */
+      if(k[0]==='Hardware'){out=out.filter(function(p){return !/^(do it best|true value|ace hardware|hardware hank)$/i.test(p.n)||!out.some(function(o){return o!==p&&o.z===p.z&&(/^do it best$/i.test(p.n)?!/^do it best$/i.test(o.n):o.n.toLowerCase().indexOf(p.n.toLowerCase())>=0)})})}
       out.sort(function(a,b){return a.n<b.n?-1:1});if(scope.z){return [['',out]]}
       var T={};out.forEach(function(p){(T[p.z.n]=T[p.z.n]||[]).push(p)});return Object.keys(T).sort().map(function(t){return [t,T[t]]})})}
 
