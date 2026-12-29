@@ -1,4 +1,0 @@
-/* the lot map in the large frame, with the listing controls (full.js) */
-.cmf.is-desk .isg-cm__osm{left:312px}
-/* an open lot's card takes the whole foot of a computer's map */
-.cmf.is-desk .cmf__st:has(.isg-cm.is-open) > .isg-lc{visibility:hidden}
