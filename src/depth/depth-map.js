@@ -37,7 +37,6 @@ function isgDepthMap(host, data, home, address, room) {
   var SHOWN = ROADS, NET = data.city ? null : isgWhole(data.road || [], SHOWN);
   function whole(win) {
     if (data.city) return;
-    var B = data.span; if (B) win = [Math.max(win[0], B[0]), Math.max(win[1], B[1]), Math.min(win[2], B[2]), Math.min(win[3], B[3])];   /* a river's roads are only read this far: a road that reaches there runs on */
     var net = NET(win);
     ROADS = SHOWN.filter(function (r) { return net.loose.indexOf(r) < 0; }).concat(net.link.map(function (r) { return ['', r[1], r[2], 0, 0, r[0] || ' ']; }));   /* r[5]: a joining stretch and its name */
   }
@@ -795,7 +794,7 @@ function isgDepthMap(host, data, home, address, room) {
     list.forEach(function (r, i) {
       r.key = r.link ? '#' + i : r.name && names.scraps.indexOf(r.name) < 0 && run(r.p) < 18 && list.some(function (o) { return o !== r && o.name === r.name && run(o.p) >= 18; }) ? '#' + i : r.name;
     });
-    var out = isgLeaveOut(list.map(function (r) { return { name: r.key, p: r.p }; }), names.scraps.filter(function (n) { return data.city || n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), data.span ? [Math.max(0, X([data.span[0], 0])), Math.max(0, Y([0, data.span[1]])), Math.min(W, X([data.span[2], 0])), Math.min(L.M, Y([0, data.span[3]]))] : [0, 0, W, L.M]);
+    var out = isgLeaveOut(list.map(function (r) { return { name: r.key, p: r.p }; }), names.scraps.filter(function (n) { return data.city || n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), L.off);
     list = list.filter(function (r) { if (!r.key || out.indexOf(r.key) < 0) return true; r.pen.remove(); return false; });
     /* a short road kept only because another one hangs on it gets its name last, in the room the other names left; none of them moves */
     var kept = held ? names.scraps.filter(function (n) { return n && out.indexOf(n) < 0; }) : [];
@@ -908,7 +907,9 @@ function isgDepthMap(host, data, home, address, room) {
     host.setAttribute('data-arrange', L.lg + ' ' + L.al);
     function X(p) { return L.ox + (p[0] - x0) * s; }
     function Y(p) { return L.oy + (p[1] - y0) * s; }
-    whole([x0 - L.ox / s, y0 - L.oy / s, x0 + (W - L.ox) / s, y0 + (L.M - L.oy) / s]);
+    /* where a road has left the map: the frame, and on a river map the facts beside it. Never the end of the ground whose roads were read: a road that stops there, in the open, is cut off (Chelmo Rd, Yellow River) */
+    L.off = data.span && L.al === 'side' ? [L.open ? L.info.w + 8 : 0, 0, W - L.info.w - 8, L.M] : [0, 0, W, L.M];
+    whole([x0 + (L.off[0] - L.ox) / s, y0 + (L.off[1] - L.oy) / s, x0 + (L.off[2] - L.ox) / s, y0 + (L.off[3] - L.oy) / s]);
     function path(r, cut) { return 'M' + r.map(function (p) { return X(p).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L') + (cut === true ? '' : 'Z'); }
     svg = el('svg', { width: W, height: L.H, viewBox: '0 0 ' + W + ' ' + L.H, role: 'img',
       'aria-label': data.river ? 'Map of the ' + data.name + ' at this property' : 'Depth map of ' + data.name + ', deepest point ' + data.max + ' feet' }, frame);
