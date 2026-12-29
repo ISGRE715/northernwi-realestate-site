@@ -61,7 +61,7 @@ function isgLotCard(host, d, o) {
     var g = d.golf;
     if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#ededf0' }, land); });
     (d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
-    if (g) (g.w || []).forEach(function (r) { var c = pts(r).map(X), wide = Math.max.apply(0, c.map(function (p) { return p[0]; })) - Math.min.apply(0, c.map(function (p) { return p[0]; })); if (wide < 13) return; el('path', { d: path(r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, land); });
+    /* golf ponds and hole numbers stay out: beside a marked lot they read as other lots */
     /* each road once, in one weight, then the lots over it */
     var hwy = function (n) { return /highway|hwy/i.test(n); };
     d.lots.forEach(function (l) { if (l !== own) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
@@ -120,9 +120,6 @@ function isgLotCard(host, d, o) {
       rows[n].forEach(function (line) { var run = walk(line.map(X)); for (var at = 20; at < run.long - 20; at += 8) { var c = run.at(at), q = [c[0] - w / 2 - 3, c[1] - 12, c[0] + w / 2 + 3, c[1] + 12]; if (!b && c[0] > 26 && c[0] < W - 26 && c[1] > 15 && c[1] < H - 15 && free(q)) { b = c; took.push(q); } } });
       if (!b) return; el('rect', { x: b[0] - w / 2, y: b[1] - 9, width: w, height: 18, fill: '#0c0f24' }, names); var e = el('text', { x: b[0], y: b[1] + 4, 'text-anchor': 'middle', fill: '#fff', style: 'font:700 12px Roboto,sans-serif' }, names); e.textContent = t;
     }
-    /* hole numbers stand where there is room once the roads are named */
-    var holes = 0; if (g) (g.n || []).forEach(function (h) { var c = X([h[1], h[2]]), q = [c[0] - 9, c[1] - 9, c[0] + 9, c[1] + 9]; if (!free(q)) return; took.push(q); holes++;
-      var e = el('text', { 'class': 'isg-lt__hole', x: c[0], y: c[1] + 4, 'text-anchor': 'middle' }, names); e.textContent = h[0]; });
     key.innerHTML = '';
     if (pin) legend(own ? 'This property' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (g) { legend('Golf course © OpenStreetMap', function (v) { el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: '#e2e2e6' }, v); }, 30, 22); }
