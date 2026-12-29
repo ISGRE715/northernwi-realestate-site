@@ -25,3 +25,12 @@
 .isg-lt:not(.is-wide) .isg-lt__more{display:block}
 .isg-lt:not(.is-wide):not(.is-open) .isg-lt__part+.isg-lt__part{display:none}
 .isg-lt.is-open:not(.is-wide) .isg-lt__map{display:none}
+.isg-lt__plan{display:block;width:100%;margin-top:14px}
+.isg-lt__plan text{font:400 11px Roboto,sans-serif}.isg-lt__plan text.is-own{font-weight:700;font-size:12px}
+.isg-dm.is-shut>:not(.isg-lt-fold){display:none!important}
+.isg-dm>.isg-lt-fold~* .isg-dm-name{display:none}
+.isg-lt-fold{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#111;font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em;text-align:left;text-transform:none;cursor:pointer}
+.isg-lt-fold:hover,.isg-lt-fold:focus{background:none;color:#111}
+.isg-lt-fold__do{margin-left:auto;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.isg-lt-fold:hover .isg-lt-fold__do{text-decoration:underline;text-underline-offset:3px}
+.isg-lt-fold svg{flex:none}.isg-lt-fold[aria-expanded=true] svg{transform:rotate(180deg)}

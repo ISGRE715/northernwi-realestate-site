@@ -1,4 +1,4 @@
-(function(){var CSS=".isg-lt{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px} .isg-lt *{box-sizing:border-box} .isg-lt__name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em} .isg-lt__go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111!important;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap} .isg-lt__go:hover,.isg-lt__go:focus-visible{background:#111;color:#fff!important} .isg-lt.is-low .isg-lt__top{display:flex;align-items:center;gap:14px}.isg-lt.is-low .isg-lt__go{margin:0;padding:4px 10px} .isg-lt__note{font-size:12px;line-height:18px;color:#686672;margin-top:4px} .isg-lt__map{position:relative;min-width:0} .isg-lt__map svg{display:block;width:100%;overflow:hidden} .isg-lt__key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:20px;margin-top:8px} .isg-lt__key span{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-lt__road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-lt__road.is-own{fill:#111;font-weight:700} .isg-lt__head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px} .isg-lt__part+.isg-lt__part{margin-top:18px} .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px} .isg-lt__fact>*{padding:7px 0} .isg-lt__fact>:last-child{padding-left:12px;border-left:1.5px solid #c4c4ca} .isg-lt__fact+.isg-lt__fact{border-top:1.5px solid #c4c4ca} .isg-lt__k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase} .isg-lt__more{display:none;width:100%;margin-top:14px;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer} .isg-lt.is-wide{grid-template-columns:minmax(0,1fr) 272px;column-gap:32px} .isg-lt.is-wide .isg-lt__facts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;gap:20px} .isg-lt.is-wide .isg-lt__part+.isg-lt__part{margin-top:0} .isg-lt:not(.is-wide) .isg-lt__more{display:block} .isg-lt:not(.is-wide):not(.is-open) .isg-lt__part+.isg-lt__part{display:none} .isg-lt.is-open:not(.is-wide) .isg-lt__map{display:none}",PLACES={"bolder-pointe":["/wi/bayfield/bolder-pointe/",[46.857,-90.8255],[76258.72,111168.02],[-304,-344,270,392],["6092594","6092595","6093426","6093428","6093429","6107200","6109252","6109354","6109779","6111791","6111792","6113282","6116916","6118093","6123171"],["88740mariner","88800mariner","88850mariner","88910mariner"]],"apostle-highlands":["/wi/bayfield/apostle-highlands/",[46.81,-90.847],[76325.24,111167.1],[-621,-816,1188,789],["6051525","6052514","6052566","6054776","6056376","6057398","6059492","6068038","6068142","6068143","6068144","6068484","6068663","6068703","6068778","6069607","6069893","6070388","6070468","6070843","6071370","6073645","6073885","6079653","6081118","6081627","6082045","6083063","6086011","6092713","6093513","6093766","6094057","6094241","6098149","6098181","6098357","6099952","6100520","6101267","6102992","6103158","6104470","6105507","6106394","6106508","6107969","6109096","6109961","6110706","6112659","6113492","6113918","6114147","6114306","6116246","6118008","6118009","6119923","6121734","6121745","6122857"],["34415bear","34435pine","34480raspberry","34555bear","34557bear","34610s","34620raspberry","34625islandview","34630county","34640s","34650bear","34670s","34675bear","34680bear","34745madeline","34805highlander","34830little","34865highlander","34935highlander","34960hidden","34970highlander","34985highlander","35005whitetail","35015highlander","35080whitetail","35225whitetail","35230whitetail","35325whitetail","85060bonnie","85235sunset","85250sunset","85270apostle","85270longwood","85320longwood","85355apostle","85380apostle","85390pinecrest","85395longwood","85420shady","85440apple","85475sunset","85490shady","85495apple","85565eight","85580eight","85635eagle","85640eagle","85640woodland","85645woodland","85655eagle","85659eagle","85670eight","85680woodland","85685eight","85685woodland","85695eight","85705woodland","85745oak"]],"brickyard-creek":["/wi/bayfield/brickyard-creek/",[46.844,-90.792],[76277.13,111167.76],[-368,-555,376,600],["6048478","6049197","6055038","6055262","6056914","6057466","6057536","6057544","6058171","6058178","6058344","6058389","6059284","6059443","6059568","6078810","6078813","6084495","6084747","6085264","6090209","6091177","6091484","6095443","6096207","6101745","6103130","6107576","6114241","6114560","6116284","6118911","6121280","6123765"],["37377jordan","37379jordan","37380roys","37385jordan","37475sophie","37495sophie","37500madeleine","37503madeleine","37510madeleine","37515madeleine","37515sophie","37515white","37520black","37530black","37535madeleine","37555madeleine","37595madeleine","37600madeleine","37600sophie","37605madeleine","37610madeleine","37615brickyard","37620sophie","37625brickyard","37625madeleine","37625sophie","37630brickyard","37640sophie","37645madeleine","37645sophie","37650sophie","37655brickyard","37655madeleine","37655sophie","37670madeleine","37695creek","37705creek","37805tamarack","37807tamarack","37810tamarack","37812tamarack","87566tucker","87568tucker","87570tucker","87576tucker","87600tucker","87644bjorn","87645bjorn","87648bjorn","87662isabel","87770isabel","87785brickyard","87805olivia","87806olivia","87810brickyard","87815olivia","87825olivia","87835olivia","87855olivia","87860olivia","87895brickyard","88005casey","88035casey","88180casey"]],"sawgrass":["/wi/cornucopia/sawgrass/",[46.863,-91.0925],[76250.23,111168.13],[-376,-202,359,244],[],["22860state","22865n","22885tierra","22895tierra","22900tierra","22913n","22940tierra","22980tierra","23015tierra","23048loon","23075loon","23080loon","23145tierra","23190sawgrass","89071coqui","89081coqui","89095aster","89111coqui","89137n","89170meadow","89180meadow","89200meadow","89205n"]],"telemark-village":["/wi/cable/telemark-village/",[46.1855,-91.2495],[77204.07,111154.91],[-999,-832,966,861],[],["14905nordmor","14920nordmor","14925nordmor","14936nordmor","14940nordmor","14950nordmor","14985nordmor","14990nordmor","15060nordmor","15170nordmor","15180nordmor","15190nordmor","15260nordmor","15270nordmor","15280nordmor","15290nordmor","15300nordmor","15310nordmor","15315nordmor","15325nordmor","15335nordmor","15345nordmor","15355nordmor","15385nordmor","15855stormoen","16180village","16260village","16265village","16290village","16305village","16380village","16420village","18320village","41590nordic","41650nordic","41810valhalla","42095spider","42245snow"]],"port-superior":["/wi/bayfield/port-superior/",[46.79,-90.85],[76353.52,111166.71],[-542,-241,659,140],["6046289","6052015","6053041","6053213","6053383","6053396","6054509","6054512","6054689","6054690","6054691","6054692","6054693","6054694","6054695","6054811","6054959","6055555","6056382","6056423","6056793","6056871","6057296","6057365","6057727","6057842","6057947","6058333","6058462","6058477","6058622","6058623","6058878","6058889","6059057","6059108","6074064","6074428","6074751","6076078","6085181","6092012","6092423","6095522","6095723","6096506","6100804","6102621","6102671","6103795","6104680","6110404","6116978","6117920"],["34300port","34405port","34545pumphouse","34580bay","34590bay","34595bay","34600bay","34605pumphouse","34625bay","34645pumphouse","34705pumphouse","34825chequamegon","34855chequamegon","34885chequamegon","34915chequamegon","34970chequamegon","35005chequamegon"]],"lakewoods":["/wi/cable/lakewoods/",[46.1978,-91.125],[77186.85,111155.15],[-406,-355,540,382],[],["21330county","21550county","42560rock","42780oak","42800oak","42805lake","42810lake","42815lake","42820lake","42830lake","42835oak","42840lake","42845oak","42850lake","42850lakewoods","42860lake","42870lake","42890lake","42910lakewoods","42950lakewoods"]]};
+(function(){var CSS=".isg-lt{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px} .isg-lt *{box-sizing:border-box} .isg-lt__name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em} .isg-lt__go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111!important;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap} .isg-lt__go:hover,.isg-lt__go:focus-visible{background:#111;color:#fff!important} .isg-lt.is-low .isg-lt__top{display:flex;align-items:center;gap:14px}.isg-lt.is-low .isg-lt__go{margin:0;padding:4px 10px} .isg-lt__note{font-size:12px;line-height:18px;color:#686672;margin-top:4px} .isg-lt__map{position:relative;min-width:0} .isg-lt__map svg{display:block;width:100%;overflow:hidden} .isg-lt__key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:20px;margin-top:8px} .isg-lt__key span{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-lt__road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-lt__road.is-own{fill:#111;font-weight:700} .isg-lt__head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px} .isg-lt__part+.isg-lt__part{margin-top:18px} .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px} .isg-lt__fact>*{padding:7px 0} .isg-lt__fact>:last-child{padding-left:12px;border-left:1.5px solid #c4c4ca} .isg-lt__fact+.isg-lt__fact{border-top:1.5px solid #c4c4ca} .isg-lt__k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase} .isg-lt__more{display:none;width:100%;margin-top:14px;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer} .isg-lt.is-wide{grid-template-columns:minmax(0,1fr) 272px;column-gap:32px} .isg-lt.is-wide .isg-lt__facts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;gap:20px} .isg-lt.is-wide .isg-lt__part+.isg-lt__part{margin-top:0} .isg-lt:not(.is-wide) .isg-lt__more{display:block} .isg-lt:not(.is-wide):not(.is-open) .isg-lt__part+.isg-lt__part{display:none} .isg-lt.is-open:not(.is-wide) .isg-lt__map{display:none} .isg-lt__plan{display:block;width:100%;margin-top:14px} .isg-lt__plan text{font:400 11px Roboto,sans-serif}.isg-lt__plan text.is-own{font-weight:700;font-size:12px} .isg-dm.is-shut>:not(.isg-lt-fold){display:none!important} .isg-dm>.isg-lt-fold~* .isg-dm-name{display:none} .isg-lt-fold{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#111;font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em;text-align:left;text-transform:none;cursor:pointer} .isg-lt-fold:hover,.isg-lt-fold:focus{background:none;color:#111} .isg-lt-fold__do{margin-left:auto;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap} .isg-lt-fold:hover .isg-lt-fold__do{text-decoration:underline;text-underline-offset:3px} .isg-lt-fold svg{flex:none}.isg-lt-fold[aria-expanded=true] svg{transform:rotate(180deg)}",PLACES={"bolder-pointe":["/wi/bayfield/bolder-pointe/",[46.857,-90.8255],[76258.72,111168.02],[-304,-344,270,392],["6092594","6092595","6093426","6093428","6093429","6107200","6109252","6109354","6109779","6111791","6111792","6113282","6116916","6118093","6123171"],["88740mariner","88800mariner","88850mariner","88910mariner"]],"apostle-highlands":["/wi/bayfield/apostle-highlands/",[46.81,-90.847],[76325.24,111167.1],[-621,-816,1188,789],["6051525","6052514","6052566","6054776","6056376","6057398","6059492","6068038","6068142","6068143","6068144","6068484","6068663","6068703","6068778","6069607","6069893","6070388","6070468","6070843","6071370","6073645","6073885","6079653","6081118","6081627","6082045","6083063","6086011","6092713","6093513","6093766","6094057","6094241","6098149","6098181","6098357","6099952","6100520","6101267","6102992","6103158","6104470","6105507","6106394","6106508","6107969","6109096","6109961","6110706","6112659","6113492","6113918","6114147","6114306","6116246","6118008","6118009","6119923","6121734","6121745","6122857"],["34415bear","34435pine","34480raspberry","34555bear","34557bear","34610s","34620raspberry","34625islandview","34630county","34640s","34650bear","34670s","34675bear","34680bear","34745madeline","34805highlander","34830little","34865highlander","34935highlander","34960hidden","34970highlander","34985highlander","35005whitetail","35015highlander","35080whitetail","35225whitetail","35230whitetail","35325whitetail","85060bonnie","85235sunset","85250sunset","85270apostle","85270longwood","85320longwood","85355apostle","85380apostle","85390pinecrest","85395longwood","85420shady","85440apple","85475sunset","85490shady","85495apple","85565eight","85580eight","85635eagle","85640eagle","85640woodland","85645woodland","85655eagle","85659eagle","85670eight","85680woodland","85685eight","85685woodland","85695eight","85705woodland","85745oak"]],"brickyard-creek":["/wi/bayfield/brickyard-creek/",[46.844,-90.792],[76277.13,111167.76],[-368,-555,376,600],["6048478","6049197","6055038","6055262","6056914","6057466","6057536","6057544","6058171","6058178","6058344","6058389","6059284","6059443","6059568","6078810","6078813","6084495","6084747","6085264","6090209","6091177","6091484","6095443","6096207","6101745","6103130","6107576","6114241","6114560","6116284","6118911","6121280","6123765"],["37377jordan","37379jordan","37380roys","37385jordan","37475sophie","37495sophie","37500madeleine","37503madeleine","37510madeleine","37515madeleine","37515sophie","37515white","37520black","37530black","37535madeleine","37555madeleine","37595madeleine","37600madeleine","37600sophie","37605madeleine","37610madeleine","37615brickyard","37620sophie","37625brickyard","37625madeleine","37625sophie","37630brickyard","37640sophie","37645madeleine","37645sophie","37650sophie","37655brickyard","37655madeleine","37655sophie","37670madeleine","37695creek","37705creek","37805tamarack","37807tamarack","37810tamarack","37812tamarack","87566tucker","87568tucker","87570tucker","87576tucker","87600tucker","87644bjorn","87645bjorn","87648bjorn","87662isabel","87770isabel","87785brickyard","87805olivia","87806olivia","87810brickyard","87815olivia","87825olivia","87835olivia","87855olivia","87860olivia","87895brickyard","88005casey","88035casey","88180casey"]],"sawgrass":["/wi/cornucopia/sawgrass/",[46.863,-91.0925],[76250.23,111168.13],[-376,-202,359,244],[],["22860state","22865n","22885tierra","22895tierra","22900tierra","22913n","22940tierra","22980tierra","23015tierra","23048loon","23075loon","23080loon","23145tierra","23190sawgrass","89071coqui","89081coqui","89095aster","89111coqui","89137n","89170meadow","89180meadow","89200meadow","89205n"]],"telemark-village":["/wi/cable/telemark-village/",[46.1855,-91.2495],[77204.07,111154.91],[-999,-832,966,861],[],["14905nordmor","14920nordmor","14925nordmor","14936nordmor","14940nordmor","14950nordmor","14985nordmor","14990nordmor","15060nordmor","15170nordmor","15180nordmor","15190nordmor","15260nordmor","15270nordmor","15280nordmor","15290nordmor","15300nordmor","15310nordmor","15315nordmor","15325nordmor","15335nordmor","15345nordmor","15355nordmor","15385nordmor","15855stormoen","16180village","16260village","16265village","16290village","16305village","16380village","16420village","18320village","41590nordic","41650nordic","41810valhalla","42095spider","42245snow"]],"port-superior":["/wi/bayfield/port-superior/",[46.79,-90.85],[76353.52,111166.71],[-542,-241,659,140],["6046289","6052015","6053041","6053213","6053383","6053396","6054509","6054512","6054689","6054690","6054691","6054692","6054693","6054694","6054695","6054811","6054959","6055555","6056382","6056423","6056793","6056871","6057296","6057365","6057727","6057842","6057947","6058333","6058462","6058477","6058622","6058623","6058878","6058889","6059057","6059108","6074064","6074428","6074751","6076078","6085181","6092012","6092423","6095522","6095723","6096506","6100804","6102621","6102671","6103795","6104680","6110404","6116978","6117920"],["34300port","34405port","34545pumphouse","34580bay","34590bay","34595bay","34600bay","34605pumphouse","34625bay","34645pumphouse","34705pumphouse","34825chequamegon","34855chequamegon","34885chequamegon","34915chequamegon","34970chequamegon","35005chequamegon"]],"lakewoods":["/wi/cable/lakewoods/",[46.1978,-91.125],[77186.85,111155.15],[-406,-355,540,382],[],["21330county","21550county","42560rock","42780oak","42800oak","42805lake","42810lake","42815lake","42820lake","42830lake","42835oak","42840lake","42845oak","42850lake","42850lakewoods","42860lake","42870lake","42890lake","42910lakewoods","42950lakewoods"]]};
 /* The lot map on listing and sold pages: the lake card's sister for a home in one of our subdivisions (Alex 2026-12-29).
    Black and white linework, the home's own lot in the bold line, and only what the lot files hold.
    isgLotCard(host, data, {lots: [index], at: [x, y], page: address, sales: state sales by tax number, room: function})  */
@@ -19,8 +19,10 @@ function isgLotCard(host, d, o) {
   function part(h, rows) { rows = rows.filter(function (r) { return r[1]; }); if (!rows.length) return; var p = mk('isg-lt__part', facts); mk('isg-lt__head', p, h); rows.forEach(function (r) { var f = mk('isg-lt__fact', p); mk('isg-lt__k', f, r[0]); mk('', f, r[1]); }); }
   var water = d.waterName || 'Lake Superior', hi = function (f) { return /above/i.test(f[0]); };
   var plat = own && !/^[0-9]*$/.test(own.s || '') && own.s !== d.name ? own.s : '', acres = mine.reduce(function (a, l) { return a + (l.ac || 0); }, 0);
-  /* a condominium has no lot of its own: its building is marked and only the condominium is named */
-  if (own) part('This property', own.u ? [['Condo', plat]] : [[mine.length > 1 ? 'Lots' : 'Lot', join(mine.map(function (l) { return l.n; }))], ['Plat', plat], ['Lot size', !o.part && acres && acres.toFixed(2) + ' acres'], ['Elevation', own.up && comma(own.up) + ' ft above ' + water], ['Last sold', mine.length === 1 && !o.part && last(own)]]);
+  /* a condominium has no lot of its own: its unit is marked where the county draws the units apart (ur), else its building */
+  var home = own && own.ur && own.ur[o.unit] || null, plan = null;
+  if (own) part('This property', own.u ? [['Unit', own.u[o.unit]], ['Condo', plat], ['Last sold', o.unit && !own.part && last(own, own.u[o.unit])]] : [[mine.length > 1 ? 'Lots' : 'Lot', join(mine.map(function (l) { return l.n; }))], ['Plat', plat], ['Lot size', !o.part && acres && acres.toFixed(2) + ' acres'], ['Elevation', own.up && comma(own.up) + ' ft above ' + water], ['Last sold', mine.length === 1 && !o.part && last(own)]]);
+  if (own && own.ur) { plan = el('svg', { 'class': 'isg-lt__plan', role: 'img', 'aria-label': home ? 'Unit ' + own.u[o.unit] + ' in its building' : 'The units in this building' }, facts.lastChild); }
   part('The subdivision', [['Built on', built()]].concat(d.facts || []).sort(function (a, b) { return +/^(lots|homes)/i.test(b[0]) - +/^(lots|homes)/i.test(a[0]); }).map(function (f) { return hi(f) ? ['Elevation', f[1] + ' above ' + water] : f; }));
   part('Sales, last five years', tally());
   var more = mk('isg-lt__more', facts, 'More facts', 'button'); more.type = 'button';
@@ -33,7 +35,7 @@ function isgLotCard(host, d, o) {
     return a.sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
   }
   function when(s) { return 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
-  function last(l) { var s = sold(l)[0]; return s && '$' + comma(s[1]) + ', ' + when(s[0]); }
+  function last(l, unit) { var s = sold(l).filter(function (s) { return !unit || s[2] === unit; })[0]; return s && '$' + comma(s[1]) + ', ' + when(s[0]); }
   /* one deed for several lots is one sale, and so are two deeds for one lot in the same days */
   function tally() {
     var from = new Date(); from.setFullYear(from.getFullYear() - 5); from = from.toISOString().slice(0, 10); var seen = [], days = function (a, b) { return Math.abs(new Date(a) - new Date(b)) / 864e5; };
@@ -49,11 +51,50 @@ function isgLotCard(host, d, o) {
     return n && !d.lots.some(function (l) { return l.u; }) ? n + ' of ' + d.lots.length + ' lots' : '';
   }
 
+  /* the building close up, its units numbered as the county has them, the home's own in black. Two that stand on each other share a shape and both numbers */
+  function units() {
+    if (!plan) return;
+    var W = plan.parentNode.clientWidth, H = host.clientWidth < 680 ? 112 : 150, ids = Object.keys(own.ur), R = {}, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ids.forEach(function (k) { R[k] = pts(own.ur[k]); R[k].forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+    var s = Math.min((W - 4) / (x1 - x0), (H - 4) / (y1 - y0)), h = Math.ceil((y1 - y0) * s + 4); plan.innerHTML = ''; plan.setAttribute('viewBox', '0 0 ' + W + ' ' + h); plan.style.height = h + 'px';
+    function X(p) { return [2 + (p[0] - x0) * s, 2 + (p[1] - y0) * s]; }
+    function size(k) { return R[k].reduce(function (a, p, i, r) { var q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0); }
+    function mid(k) { return center(R[k]); }
+    /* units too small for their numbers (townhouses strung along a drive) stay on the map alone */
+    var least = Math.min.apply(0, ids.map(function (k) { return Math.abs(size(k)) / 2 * s * s; }).sort(function (a, b) { return a - b; }).slice(Math.floor(ids.length / 2)));
+    plan.style.display = least < 420 ? 'none' : ''; if (least < 420) return;
+    var stacks = [], put = [];
+    ids.forEach(function (k) { var m = mid(k), t = stacks.filter(function (t) { var c = mid(t[0]); return Math.hypot(c[0] - m[0], c[1] - m[1]) < 2 && Math.abs(size(k) / size(t[0]) - 1) < .2; })[0]; if (t) t.push(k); else stacks.push([k]); });
+    /* one drawn across several others is left out unless it is the home itself */
+    stacks = stacks.filter(function (t) { return t.indexOf(o.unit) >= 0 || stacks.filter(function (v) { return v !== t && inside(mid(v[0]), R[t[0]]); }).length < 2; });
+    /* the home's own shape on top, its number placed first; a number that would touch another is left out */
+    stacks.sort(function (a, b) { return (a.indexOf(o.unit) >= 0) - (b.indexOf(o.unit) >= 0); }).forEach(function (t) {
+      var on = t.indexOf(o.unit) >= 0;
+      el('path', { d: R[on ? o.unit : t[0]].map(function (p, i) { p = X(p); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z', fill: on ? '#111' : '#fff', stroke: '#111', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, plan);
+    });
+    stacks.reverse().forEach(function (t, i) {
+      var on = t.indexOf(o.unit) >= 0, c = X(middle(R[on ? o.unit : t[0]])), say = on ? own.u[o.unit] : t.map(function (q) { return own.u[q]; }).join('/'), w = say.length * 3.2 + 1, q = [c[0] - w, c[1] - 6, c[0] + w, c[1] + 6];
+      if (!on && home && [[q[0], q[1]], [q[2], q[1]], [q[0], q[3]], [q[2], q[3]]].some(function (v) { return inside(v, pts(home).map(X)); }) || put.some(function (v) { return q[0] < v[2] && q[2] > v[0] && q[1] < v[3] && q[3] > v[1]; })) return;
+      put.push(q); el('text', { x: c[0].toFixed(1), y: (c[1] + 4).toFixed(1), 'text-anchor': 'middle', fill: on ? '#fff' : '#111', 'class': on ? 'is-own' : '' }, plan).textContent = say;
+    });
+  }
+  /* a condominium's map stands on the home's building and the ones around it, close enough to tell the units apart */
+  function frame() {
+    if (!home) return d.box;
+    var b = [1e9, 1e9, -1e9, -1e9], at = center(pts(home)), reach = host.clientWidth < 680 ? 90 : 140;
+    function add(r) { pts(r).forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }); }
+    d.lots.forEach(function (l) {
+      if (!l.ur || l.s !== own.s) return; var k = Object.keys(l.ur), close = k.filter(function (u) { var c = center(pts(l.ur[u])); return Math.hypot(c[0] - at[0], c[1] - at[1]) < reach; });
+      (k.length > 9 ? close : close.length ? k : []).forEach(function (u) { add(l.ur[u]); });
+    });
+    var more = Math.max(12, (150 - (b[2] - b[0])) / 2), up = Math.max(12, (110 - (b[3] - b[1])) / 2); return [b[0] - more, b[1] - up, b[2] + more, b[3] + up];
+  }
+
   function draw() {
     if (host.classList.contains('is-open')) return;
     var all = host.clientWidth, wide = all >= 680; host.classList.toggle('is-wide', wide);
-    var W = box.clientWidth; if (!W) return;
-    var b = d.box, spare = 26, most = Math.max(220, (o.room ? o.room() : 700) - 16 - top.offsetHeight - 12 - (wide ? 0 : facts.offsetHeight + 12) - 56);
+    var W = box.clientWidth; if (!W) return; units();
+    var b = frame(), spare = 26, most = Math.max(home ? 170 : 220, (o.room ? o.room() : 700) - 16 - top.offsetHeight - 12 - (wide ? 0 : facts.offsetHeight + 12) - 56);
     host.classList.toggle('is-low', (o.room ? o.room() : 700) < 320);
     var tall = Math.min(most, wide ? 560 : 480);
     var s = Math.min((W - 2 * spare) / (b[2] - b[0]), (tall - 2 * spare) / (b[3] - b[1])), H = Math.round(Math.min(tall, (b[3] - b[1]) * s + 2 * spare));
@@ -86,24 +127,30 @@ function isgLotCard(host, d, o) {
       var lots = d.lots.map(function (l) { return pts(l.r); });
       bits = bits.filter(function (b) { if (lots.some(function (l) { return near(b[3], l, 30); })) { kept.push(b); return false; } return true; });
       while (more) { more = false; bits = bits.filter(function (b) { if (kept.some(function (k) { return near(b[3], k[3], 8); })) { kept.push(b); more = true; return false; } return true; }); }
-      /* a highway carries its sign, so it stays */
-      return kept.concat(bits.filter(function (b) { return /highway|hwy/i.test(b[0]); }));
+      /* a highway carries its sign, and the home's own road its name, so they stay */
+      return kept.concat(bits.filter(function (b) { return /highway|hwy/i.test(b[0]) || ours(b[0]); }));
     }
     if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'g)' }, land); });
     (d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
     /* golf ponds and hole numbers stay out: beside a marked lot they read as other lots */
     /* each road once, in one weight, then the lots over it */
     var hwy = function (n) { return /highway|hwy/i.test(n); };
-    d.lots.forEach(function (l) { if (!is(l)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
-    joined().forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#eee', 'stroke-width': hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
-    (d.bld || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
-    mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg); });
-    if (own) (d.bld || []).forEach(function (r) { var p = pts(r), c = p.reduce(function (a, q) { return [a[0] + q[0] / p.length, a[1] + q[1] / p.length]; }, [0, 0]); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
+    d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
+    function ours(n) { return !!o.road && (n.toLowerCase() === o.road.toLowerCase() || shot(n).toLowerCase() === o.road.toLowerCase()); }
+    var drawn = joined(); drawn.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#eee', 'stroke-width': hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
+    /* close up, a condominium building is its units */
+    var split = home ? d.lots.filter(function (l) { return l.ur; }) : [];
+    (d.bld || []).forEach(function (r) { var q = split.length && pts(r); if (!split.some(function (l) { return inside(center(q), pts(l.r)) || Object.keys(l.ur).some(function (k) { return inside(center(pts(l.ur[k])), q); }); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
+    split.forEach(function (l) { Object.keys(l.ur).forEach(function (k) { if (k !== o.unit) el('path', { d: path(l.ur[k], 1), fill: '#e4e4e7', stroke: '#8a8a92', 'stroke-width': .9, 'stroke-linejoin': 'round' }, land); }); });
+    if (home) el('path', { d: path(home, 1), fill: '#111', stroke: '#111', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, svg);
+    if (!home) mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg); });
+    if (own && !home) (d.bld || []).forEach(function (r) { var c = center(pts(r)); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
 
     /* names: nothing may stand on the pin, the lot, another name or out of the frame */
     var took = [], names = el('g', {}, svg), pin = null;
     mine.forEach(function (own) { var q = pts(own.f || own.r).map(X), xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; }); took.push([Math.min.apply(0, xs) - 3, Math.min.apply(0, ys) - 3, Math.max.apply(0, xs) + 3, Math.max.apply(0, ys) + 3]); });
-    if (own) pin = middle(pts(own.f || own.r));
+    split.forEach(function (l) { Object.keys(l.ur).forEach(function (k) { var q = pts(l.ur[k]).map(X), x = q.map(function (p) { return p[0]; }), y = q.map(function (p) { return p[1]; }); took.push([Math.min.apply(0, x), Math.min.apply(0, y), Math.max.apply(0, x), Math.max.apply(0, y)]); }); });
+    if (own) pin = middle(pts(home || own.f || own.r));
     if (pin) { pin = X(pin); took.push([pin[0] - 10, pin[1] - 27, pin[0] + 10, pin[1] + 2]); }
     if (pin) marker(svg, pin[0], pin[1], 1);
     function free(b) { return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); }
@@ -121,7 +168,7 @@ function isgLotCard(host, d, o) {
     var rows = {}; d.roads.forEach(function (r) { (rows[r[0]] = rows[r[0]] || []).push(pts(r[2])); });
     function serves(n) { return rows[n].reduce(function (c, line) { return c + d.lots.filter(function (l) { return !is(l) && line.some(function (p) { return pts(l.r).some(function (q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 30; }); }); }).length; }, 0); }
     var road = o.road ? Object.keys(rows).filter(function (n) { return shot(n).toLowerCase() === o.road.toLowerCase() || n.toLowerCase() === o.road.toLowerCase(); })[0] : null;
-    var list = Object.keys(rows).map(function (n) { return [n, n === road ? 1e6 : serves(n)]; }).filter(function (r) { return r[1] > 0 || hwy(r[0]); }).sort(function (a, b) { return b[1] - a[1]; });
+    var list = Object.keys(rows).map(function (n) { return [n, n === road ? 1e6 : serves(n)]; }).filter(function (r) { return (r[1] > 0 || hwy(r[0])) && drawn.some(function (q) { return q[0] === r[0]; }); }).sort(function (a, b) { return b[1] - a[1]; });
     var missed = [], lines = d.roads.map(function (r) { return [r[0], pts(r[2]).map(X)]; });
     /* a level name never lies across another road, where it would read as that road's */
     function others(n, q) { return lines.some(function (r) { return r[0] !== n && cross(r[1], q); }); }
@@ -169,6 +216,7 @@ function isgLotCard(host, d, o) {
   function hatch(p, n) { var h = el('pattern', { id: n, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 1.2, height: 4, fill: '#b4b4bb' }, h); }
   function legend(t, f, w, h) { var s = document.createElement('span'), v = el('svg', { width: w, height: h, style: 'width:' + w + 'px;flex:none', 'aria-hidden': 'true' }, s); f(v); s.appendChild(document.createTextNode(t)); key.appendChild(s); }
   function marker(p, x, y, k) { var m = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + k + ')' }, p); el('path', { d: 'M0 0C-3-6-9-10-9-17A9 9 0 1 1 9-17C9-10 3-6 0 0Z', fill: '#283362' }, m); el('circle', { cx: 0, cy: -17, r: 3.4, fill: '#fff' }, m); }
+  function center(p) { return p.reduce(function (a, q) { return [a[0] + q[0] / p.length, a[1] + q[1] / p.length]; }, [0, 0]); }
   function inside(p, r) { for (var i = 0, j = r.length - 1, c = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
   /* the roomiest point of a lot, so the pin never stands on its line */
   function middle(r) {
@@ -186,7 +234,7 @@ function isgLotCard(host, d, o) {
 }
 /* Which place, and which of its lots, a listing is. x: {ids: [listing number], slug: address part of the page's address, at: [lat, lon] or null, acres}.
    Nothing is kept by hand. A lot is named only when the listing number, the house number, "Lot N" or the acreage says so;
-   a home that only stands inside the place gets the map with no lot marked. Returns null, or {lots: [indexes], part: only part of that lot}. */
+   a home that only stands inside the place gets the map with no lot marked. Returns null, or {lots: [indexes], part: only part of that lot, unit: tax number of the condominium unit, when the listing names it}. */
 function isgLotMatch(d, x) {
   function pts(r) { for (var q = [], i = 0; i < r.length; i += 2) q.push([r[i], r[i + 1]]); return q; }
   function away(p, q) {
@@ -204,7 +252,14 @@ function isgLotMatch(d, x) {
     var sum = a.reduce(function (t, n) { return t + (n.l.ac || 0); }, 0), shared = a.some(function (n) { return n.l.u; });
     if (said && a.every(function (n) { return n.l.n && n.l.n !== said[1]; })) return { lots: [] };
     if (!shared && x.acres && sum && x.acres > sum * 1.3) return { lots: [] };
-    return { lots: a.map(function (n) { return n.i; }), part: !shared && !!x.acres && x.acres < sum * .6 };
+    return { lots: a.map(function (n) { return n.i; }), unit: a.length === 1 ? unit(a[0].l) : null, part: !shared && !!x.acres && x.acres < sum * .6 };
+  }
+  /* a condominium unit: the listing number names it, else the address does (34590-Bay-View-Rd-801) */
+  var words = slug.split('-').slice(1);
+  function unit(l) {
+    if (!l.u) return null;
+    var s = (l.sales || []).filter(function (q) { return q[3] && x.ids.indexOf(String(q[2])) >= 0; })[0];
+    return Object.keys(l.u).filter(function (k) { return s ? l.u[k] === s[3] : words.indexOf(l.u[k].toLowerCase()) >= 0; })[0] || null;
   }
   var known = all.filter(function (n) { return (n.l.sales || []).some(function (s) { return x.ids.indexOf(String(s[2])) >= 0; }) || (n.l.mls || []).some(function (m) { return x.ids.indexOf(String(m)) >= 0; }); });
   if (known.length) return only(known);
@@ -213,6 +268,8 @@ function isgLotMatch(d, x) {
   var house = slug.match(/^([0-9]{4,6})-([a-z]+)/);
   if (house) {
     var h = (x.at ? near : all).filter(function (n) { return n.l.addr && n.l.addr.toLowerCase().replace(/[^a-z0-9]+/g, '').indexOf(house[1] + house[2]) === 0; });
+    /* buildings that share a house number are told apart by the unit */
+    var own = h.filter(function (n) { return unit(n.l); }); if (own.length) h = own;
     if (h.length) return only([h[0]]);
   }
   if (!near.length) return null;
@@ -224,7 +281,7 @@ function isgLotMatch(d, x) {
   }
   return near[0].d < 10 ? { lots: [] } : null;
 }
-/* Listing and sold pages on both sites: a home in one of our subdivisions gets the lot map above Key Details, under the lake map when it has one.
+/* Listing and sold pages on both sites: a home in one of our subdivisions gets the lot map above Key Details, with the lake map folded under it when it has one.
    PLACES (written by build.py): slug: [page, at, k, reach of its lots in metres, listing numbers, house number and street]. */
 (function () {
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
@@ -277,19 +334,27 @@ function isgLotMatch(d, x) {
       (ISG ? bar('.pc-fixed-banner,.mobile-fixed-banner', phone ? 86 : 111) + bar('.detail-bottom-menu', phone ? 65 : 0) : bar('.sp-header', phone ? 88 : 164) + bar('.lofty-mobile-fix-bottom', phone ? 70 : 0));
   }
   /* the page already waits for its photo (html.isg-ldh); it waits for this map too, so nothing moves once it shows */
-  var hold = document.createElement('style'); hold.textContent = 'html.isg-lth body{opacity:0 !important}'; document.head.appendChild(hold);
-  function show() { H.classList.remove('isg-lth'); }
-  /* above Key Details; a lake map comes first and this goes under it. On the Inter-State Group Portal the lake map keeps itself next to Key Details, so there this goes inside its panel */
+  var hold = document.createElement('style'); hold.textContent = 'html.isg-lth body{opacity:0 !important}html.isg-ltw .isg-dm{display:none!important}'; document.head.appendChild(hold);
+  function show() { H.classList.remove('isg-lth'); H.classList.remove('isg-ltw'); }
+  /* above Key Details. The lot map shows the water too, so a lake or river map stands under it, folded to one line (Alex 2026-12-29) */
   function put() {
     var key = spot(), lake = document.querySelector('.isg-dm'); if (!host || !key) return;
-    if (lake && ISG) { if (host.parentNode !== lake) { host.classList.add('is-in'); lake.appendChild(host); } return; }
-    host.classList.remove('is-in'); if (host.nextElementSibling !== key) key.parentNode.insertBefore(host, key);
+    var next = lake && lake.parentNode === key.parentNode ? lake : key;
+    if (host.nextElementSibling !== next) key.parentNode.insertBefore(host, next);
+    if (lake) fold(lake);
+  }
+  function fold(lake) {
+    var name = lake.querySelector('.isg-dm-name'); if (!name || lake.querySelector('.isg-lt-fold')) return;
+    var b = document.createElement('button'), kind = /river|creek|brook/i.test(name.textContent) ? ' river map' : ' lake map'; b.type = 'button'; b.className = 'isg-lt-fold';
+    b.innerHTML = '<span></span><span class="isg-lt-fold__do"></span><svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'; b.firstChild.textContent = name.textContent;
+    function set(on) { lake.classList.toggle('is-shut', !on); b.setAttribute('aria-expanded', String(on)); b.children[1].textContent = (on ? 'Hide' : 'Show') + kind; }
+    b.onclick = function () { set(lake.classList.contains('is-shut')); };
+    lake.insertBefore(b, lake.firstChild); set(false);
   }
   /* Lofty's own names for the two typefaces, one name for each weight, and its white lifted panel */
   function lofty(css) {
     return css.replace(/font:([0-9]+) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace('font-family:Roboto,', 'font-family:font-Roboto-400,Roboto,').replace('font-weight:700', 'font-family:font-Roboto-700,Roboto') +
-      '.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' +
-      '.isg-lt.is-in{padding:22px 0 0;margin:24px 0 0;border-top:1.5px solid #c4c4ca;box-shadow:none}';
+      '.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
   }
   function road(d) {
     return d.roads.map(function (r) { return r[0]; }).filter(function (n) { var w = n.toLowerCase().split(' '); if (w.length > 1) w.pop(); return ('-' + slug.toLowerCase() + '-').indexOf('-' + w.join('-') + '-') >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];
@@ -300,7 +365,8 @@ function isgLotMatch(d, x) {
     if (!spot()) return;
     var id = (row('MLS Listing ID') + ' ' + document.title).match(/(?:LSA|MLS#?)[A-Z]*([0-9]{6,8})/), x = { ids: id ? [id[1]] : [], slug: slug, at: at, acres: acres() }, near = place(x);
     if (!near.length) return;
-    if (H.classList.contains('isg-ldh')) { H.classList.add('isg-lth'); setTimeout(show, 2500); }
+    /* a lake map that is ready first waits, so it never opens and then folds */
+    H.classList.add('isg-ltw'); if (H.classList.contains('isg-ldh')) H.classList.add('isg-lth'); setTimeout(show, 2500);
     var money = sales();
     near.reduce(function (p, s) {
       return p.then(function (done) { return done || get(s).then(function (d) { var m = d && isgLotMatch(d, x); return m && { d: d, m: m, s: s }; }); });
@@ -308,10 +374,10 @@ function isgLotMatch(d, x) {
       return hit && money.then(function (sold) {
         var st = document.createElement('style'); st.id = 'isg-lot-css'; st.textContent = ISG ? lofty(CSS) : CSS; document.head.appendChild(st);
         host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (!host.parentNode) return;
-        var card = isgLotCard(host, hit.d, { lots: hit.m.lots, part: hit.m.part, page: HOME + PLACES[hit.s][0], sales: sold, room: room, road: road(hit.d) });
+        var card = isgLotCard(host, hit.d, { lots: hit.m.lots, part: hit.m.part, unit: hit.m.unit, page: HOME + PLACES[hit.s][0], sales: sold, room: room, road: road(hit.d) });
         var was = host.clientWidth, n = 0;
         setInterval(function () { put(); if (host.clientWidth !== was) { was = host.clientWidth; card.draw(); } }, ISG ? 1000 : 400);
-        /* the lake map comes at its own time: this moves under it before the eye gets here */
+        /* the lake map comes at its own time and is folded as it does */
         if (window.MutationObserver) { var ob = new MutationObserver(put); ob.observe(spot().parentNode, { childList: true }); setTimeout(function () { ob.disconnect(); }, 15000); }
       });
     }).then(show, show);

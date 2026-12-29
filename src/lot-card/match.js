@@ -1,6 +1,6 @@
 /* Which place, and which of its lots, a listing is. x: {ids: [listing number], slug: address part of the page's address, at: [lat, lon] or null, acres}.
    Nothing is kept by hand. A lot is named only when the listing number, the house number, "Lot N" or the acreage says so;
-   a home that only stands inside the place gets the map with no lot marked. Returns null, or {lots: [indexes], part: only part of that lot}. */
+   a home that only stands inside the place gets the map with no lot marked. Returns null, or {lots: [indexes], part: only part of that lot, unit: tax number of the condominium unit, when the listing names it}. */
 function isgLotMatch(d, x) {
   function pts(r) { for (var q = [], i = 0; i < r.length; i += 2) q.push([r[i], r[i + 1]]); return q; }
   function away(p, q) {
@@ -18,7 +18,14 @@ function isgLotMatch(d, x) {
     var sum = a.reduce(function (t, n) { return t + (n.l.ac || 0); }, 0), shared = a.some(function (n) { return n.l.u; });
     if (said && a.every(function (n) { return n.l.n && n.l.n !== said[1]; })) return { lots: [] };
     if (!shared && x.acres && sum && x.acres > sum * 1.3) return { lots: [] };
-    return { lots: a.map(function (n) { return n.i; }), part: !shared && !!x.acres && x.acres < sum * .6 };
+    return { lots: a.map(function (n) { return n.i; }), unit: a.length === 1 ? unit(a[0].l) : null, part: !shared && !!x.acres && x.acres < sum * .6 };
+  }
+  /* a condominium unit: the listing number names it, else the address does (34590-Bay-View-Rd-801) */
+  var words = slug.split('-').slice(1);
+  function unit(l) {
+    if (!l.u) return null;
+    var s = (l.sales || []).filter(function (q) { return q[3] && x.ids.indexOf(String(q[2])) >= 0; })[0];
+    return Object.keys(l.u).filter(function (k) { return s ? l.u[k] === s[3] : words.indexOf(l.u[k].toLowerCase()) >= 0; })[0] || null;
   }
   var known = all.filter(function (n) { return (n.l.sales || []).some(function (s) { return x.ids.indexOf(String(s[2])) >= 0; }) || (n.l.mls || []).some(function (m) { return x.ids.indexOf(String(m)) >= 0; }); });
   if (known.length) return only(known);
@@ -27,6 +34,8 @@ function isgLotMatch(d, x) {
   var house = slug.match(/^([0-9]{4,6})-([a-z]+)/);
   if (house) {
     var h = (x.at ? near : all).filter(function (n) { return n.l.addr && n.l.addr.toLowerCase().replace(/[^a-z0-9]+/g, '').indexOf(house[1] + house[2]) === 0; });
+    /* buildings that share a house number are told apart by the unit */
+    var own = h.filter(function (n) { return unit(n.l); }); if (own.length) h = own;
     if (h.length) return only([h[0]]);
   }
   if (!near.length) return null;
