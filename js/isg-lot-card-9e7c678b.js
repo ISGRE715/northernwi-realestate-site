@@ -26,9 +26,10 @@ function isgLotCard(host, d, o) {
   var more = mk('isg-lt__more', facts, 'More facts', 'button'); more.type = 'button';
   more.onclick = function () { var on = host.classList.toggle('is-open'); more.textContent = on ? 'Fewer facts' : 'More facts'; if (!on) draw(); };
 
+  /* a condominium building's sales sit under each unit's own tax number (l.u) */
   function sold(l) {
-    var a = (l.sales || []).map(function (s) { return [s[0], s[1]]; });
-    ((o.sales || {})[l.pid] || []).forEach(function (q) { if (!a.some(function (s) { return Math.abs(new Date(s[0]) - new Date(q[0])) <= 75 * 864e5 && Math.abs(s[1] - q[1]) <= q[1] * .03; })) a.push([q[0], q[1]]); });
+    var a = (l.sales || []).map(function (s) { return [s[0], s[1], s[3] || l.pid]; }), units = Object.keys(l.u || {});
+    [l.pid].concat(units.filter(function (u) { return u !== l.pid; })).forEach(function (id) { ((o.sales || {})[id] || []).forEach(function (q) { if (!a.some(function (s) { return Math.abs(new Date(s[0]) - new Date(q[0])) <= 75 * 864e5 && Math.abs(s[1] - q[1]) <= q[1] * .03; })) a.push([q[0], q[1], l.u && l.u[id] || l.pid]); }); });
     return a.sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
   }
   function when(s) { return 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
@@ -36,7 +37,7 @@ function isgLotCard(host, d, o) {
   /* one deed for several lots is one sale, and so are two deeds for one lot in the same days */
   function tally() {
     var from = new Date(); from.setFullYear(from.getFullYear() - 5); from = from.toISOString().slice(0, 10); var seen = [], days = function (a, b) { return Math.abs(new Date(a) - new Date(b)) / 864e5; };
-    d.lots.forEach(function (l) { sold(l).forEach(function (s) { if (s[0] >= from && !seen.some(function (q) { return (q[1] === s[1] || q[2] === l.pid) && days(q[0], s[0]) <= 10; })) seen.push([s[0], s[1], l.pid]); }); });
+    d.lots.forEach(function (l) { sold(l).forEach(function (s) { if (s[0] >= from && !seen.some(function (q) { return (q[1] === s[1] || q[2] === l.pid + '/' + s[2]) && days(q[0], s[0]) <= 10; })) seen.push([s[0], s[1], l.pid + '/' + s[2]]); }); });
     if (seen.length < 3) return []; seen.sort(function (a, b) { return a[1] - b[1]; });
     var n = seen.length, late = seen.reduce(function (a, b) { return a[0] > b[0] ? a : b; });
     return [['Sold', String(n)], ['Most recent', when(late[0])]];
