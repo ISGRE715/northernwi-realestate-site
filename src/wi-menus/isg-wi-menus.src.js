@@ -91,7 +91,7 @@ W.isgWiMenus=function(api){
     ['c','e'].forEach(function(q){var on=q===k;pans[q].classList.toggle('is-on',on);tabs[q].setAttribute('aria-expanded',on?'true':'false')});
     if(k){api.hide();unpick();api.pad(high())}else{api.pad(0)}
     if(k==='c'){list();if(scope){light();api.fit(sbox(),0)}else{api.dark()}}
-    svg.__isgun=k==='e'?edge:null;if(k==='e'){light();fillAll();cover();if(scope){api.fit(sbox(),0)}else if(was===null){api.settle()}mark()}
+    if(k==='e'){light();fillAll();cover();if(scope){api.fit(sbox(),0)}else if(was===null){api.settle()}mark()}
     if(k!=='e'){uncover();draw(null)}
     if(!k&&!quiet){light();api.settle()}}
 
@@ -117,9 +117,7 @@ W.isgWiMenus=function(api){
   function setScope(s){if(same(s,scope)){return}scope=s;turn++;tabs.c.firstChild.textContent=s?sname():'Counties';gone={};pages.forEach(function(P){P.at=-1;P.L=[]});frees();api.reach(s&&s.c==='burnett-county'?Math.max(0,S.c[s.c].b[0]-14):null)}
   /* the map's own colors for the county or zip picked */
   var lit=null;
-  function light(){if(lit&&I().wiZon){I().wiZon(lit,false);lit=null}if(I().wiLight){I().wiLight(scope?scope.c:null)}if(scope&&scope.z&&open!=='e'&&I().wiZon){I().wiZon(lit=scope.z.z,true)}}
-  /* Explore marks the zip with a line instead of a fill, so the lakes and dots inside it read clearly */
-  function edge(x,v,k,dpr){var o=scope&&scope.z;if(!o){return}x.save();x.globalAlpha=1;x.setTransform(k*o.m[0],0,0,k*o.m[3],(o.m[4]-v[0])*k,(o.m[5]-v[1])*k);x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=5*dpr/(k*o.m[0]);x.stroke(o.p);x.strokeStyle='#283362';x.lineWidth=2.5*dpr/(k*o.m[0]);x.stroke(o.p);x.restore()}
+  function light(){if(lit&&I().wiZon){I().wiZon(lit,false);lit=null}if(I().wiLight){I().wiLight(scope?scope.c:null)}if(scope&&scope.z&&I().wiZon){I().wiZon(lit=scope.z.z,true)}}
   /* towns past the map's west edge at rest have no name on it; they get one when the map is there */
   function west(x,v,k,dpr){var C0=I().wiCrop.VX,T=(I().WI||{}).tl||{},f=13*dpr;if(v[0]>C0-1||k/dpr<.75){return}x.save();x.setTransform(1,0,0,1,0,0);x.font='500 '+f+'px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
     S.c['burnett-county'].z.forEach(function(o){var p=T[o.n];if(o.hid||!p||p[0]>=C0+4){return}var X=(p[0]-v[0])*k,Y=(p[1]-v[1])*k,w=x.measureText(o.n).width/2+4*dpr;if(X<w||X>x.canvas.width-w){return}x.lineWidth=4*dpr;x.strokeStyle='#fff';x.strokeText(o.n,X,Y);x.fillStyle='#000';x.fillText(o.n,X,Y)});x.restore()}
@@ -196,11 +194,12 @@ W.isgWiMenus=function(api){
 
   /* ON THE MAP: a dot a place, a number where dots would touch, the picked one amber with its name. Listed lakes turn lake blue. */
   var groups=null,gw=0;
-  function draw(P){pts=[];groups=null;var L=P?P.L:[],lk=L.filter(function(p){return p.lake});svg.__isgls=P&&scope&&lk.length?lk.map(function(p){return p.lake}).filter(function(q){return q[9]&&q[11]}):null;pts=L.filter(function(p){return !p.lake&&p.x!=null});svg.__isgpt=pts.length||pick&&!pick.lake?dots:null;again()}
+  function draw(P){pts=[];groups=null;var L=P?P.L:[],lk=L.filter(function(p){return p.lake});svg.__isgls=P&&scope&&!scope.z&&lk.length?lk.map(function(p){return p.lake}).filter(function(q){return q[9]&&q[11]}):null;pts=L.filter(function(p){return !p.lake&&p.x!=null});svg.__isgpt=pts.length||pick&&!pick.lake?dots:null;again()}
   function again(){if(svg.__isgnm){svg.__isgnm()}}
   function group(k){if(groups&&Math.abs(gw-k)<k*0.002){return groups}gw=k;groups=[];pts.forEach(function(p){if(p===pick){return}var g=groups.filter(function(g){return Math.hypot(g.x-p.x,g.y-p.y)*k<21})[0];if(g){g.L.push(p);g.x=(g.x*(g.L.length-1)+p.x)/g.L.length;g.y=(g.y*(g.L.length-1)+p.y)/g.L.length}else{groups.push({x:p.x,y:p.y,L:[p]})}});return groups}
+  /* a picked zip wears the map's regular dark fill: its lakes stay navy, its dots get a thin white edge */
   function dots(x,v,k,dpr){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.textAlign='center';x.textBaseline='middle';
-    group(k/dpr).forEach(function(g){var X=(g.x-v[0])*k,Y=(g.y-v[1])*k,n=g.L.length;x.fillStyle='#506caa';x.beginPath();x.arc(X,Y,(n>1?11:8)*dpr,0,7);x.fill();if(n>1){x.fillStyle='#fff';x.font='600 '+12*dpr+'px Roboto,Arial,sans-serif';x.fillText(n,X,Y+0.5*dpr)}});
+    group(k/dpr).forEach(function(g){var X=(g.x-v[0])*k,Y=(g.y-v[1])*k,n=g.L.length;if(scope&&scope.z){x.fillStyle='#fff';x.beginPath();x.arc(X,Y,(n>1?12.75:9.75)*dpr,0,7);x.fill()}x.fillStyle='#506caa';x.beginPath();x.arc(X,Y,(n>1?11:8)*dpr,0,7);x.fill();if(n>1){x.fillStyle='#fff';x.font='600 '+12*dpr+'px Roboto,Arial,sans-serif';x.fillText(n,X,Y+0.5*dpr)}});
     if(pick&&!pick.lake){var X=(pick.x-v[0])*k,Y=(pick.y-v[1])*k,w;x.fillStyle='#EF9F27';x.beginPath();x.arc(X,Y,9*dpr,0,7);x.fill();
       if(!pick.sub){x.font='600 '+13*dpr+'px Manrope,sans-serif';w=x.measureText(pick.n).width+16*dpr;var W0=x.canvas.width,l=X-w/2;if(X>-20*dpr&&X<W0+20*dpr){l=Math.max(6*dpr,Math.min(W0-w-6*dpr,l))}x.fillStyle='#fff';x.fillRect(l,Y-39*dpr,w,25*dpr);x.fillStyle='#000';x.fillText(pick.n,l+w/2,Y-26*dpr)}}
     x.restore()}
@@ -227,7 +226,7 @@ W.isgWiMenus=function(api){
 
   return {reset:function(){unpick();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
     size:function(){size();if(open){api.pad(high());pg.scrollLeft=at(now)*pg.clientWidth}},
-    close:function(){dead=1;if(home){home.classList.remove('isg-wim-on')}mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgun=svg.__isgwn=null}};
+    close:function(){dead=1;if(home){home.classList.remove('isg-wim-on')}mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgwn=null}};
 };
 if(W.isgWiMenusReady){W.isgWiMenusReady()}
 })();
