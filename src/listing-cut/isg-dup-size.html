@@ -1,0 +1,10 @@
+<style id="isg-dup-size-css">
+/* Listing pages: "May be a duplicate" and "May have incorrect information" are exactly as tall as the status label, and on phones as Save and Share (Alex 2026-12-29:
+   "Duplicate bubble does not match the height of those next to it"). The labels come from isg-listing-dup-js, drawn 22px high for the Portal's 22px status label;
+   here the status label is 36px on phones and 21px above that. Rollback: delete this block. */
+html.isg-dup-nw body .isg-ld-status .isg-dup-tag.isg-dup-tag{height:21px;line-height:21px}
+@media (max-width:767.98px){
+html.isg-dup-nw body .isg-ld-status .isg-dup-tag.isg-dup-tag{height:36px;line-height:36px;padding:0 10px}
+html.isg-dup-nw body .isg-ld-status .isg-dup-tags:not(.isg-dup-below) .isg-dup-tag.isg-dup-tag{margin:0 0 0 8px}
+}
+</style>
