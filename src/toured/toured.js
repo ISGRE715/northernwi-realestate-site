@@ -5,7 +5,7 @@
   var SOLD = /^[/]sold-listing[/]detail[/]/.test(location.pathname);
   if ((!SOLD && !/^[/]listing-detail[/][0-9]+/.test(location.pathname)) || window.isgTby) return;
   window.isgTby = 1;
-  var IDX = /^idx[.]/.test(location.hostname), D = document, data = null, who = '', sold = false, n = 0, mine = false;
+  var IDX = /^idx[.]/.test(location.hostname), D = document, data = null, who = '', sold = false, n = 0;
   var FILE = window.isgTbyFile || 'https://cdn.jsdelivr.net/gh/ISGRE715/northernwi-realestate-site@main/data/toured.json', UP = 'https://assets.agentfire3.com/uploads/sites/2744/2026/12/';
   var PEOPLE = { a: ['Alexander Dempsey', 'alexander-dempsey-headshot-150x150.jpg'], g: ['Giselle Smith', 'giselle-smith-headshot-150x150.jpg'], d: ['Dave Shaffer', 'dave-shaffer-headshot-150x150.jpg'] };
   function all(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
@@ -78,7 +78,7 @@
     var v = mk('div', 'isg-tby__via'), w = mk('textarea', 'message-textarea'), b = mk('button', 'get-touch-submit-btn'); b.type = 'button'; v.setAttribute('aria-hidden', 'true');
     v.appendChild(w); v.appendChild(b); box.appendChild(v); b.focus = function () { go.focus(); };
     return function () {
-      w.value = words; mine = true; b.click(); var h = D.getElementById('isg-tf-h'), f = h && h.closest('.isg-tf'); if (h) h.textContent = 'Contact us';
+      w.value = words; b.click(); var h = D.getElementById('isg-tf-h'), f = h && h.closest('.isg-tf'); if (h) h.textContent = 'Contact us';
       all('.isg-tf__agent', f || mk('div')).forEach(function (e) { e.remove(); }); /* no one is named beside this form */
     };
   }
@@ -88,6 +88,7 @@
     var f = D.querySelector('.md-form'), t = f && f.querySelector('textarea'); if (!t) return;
     var was = t.value.trim(); if (/^I'm interested in this listing[.]?$/.test(was)) was = ''; /* Lofty's own starter line */
     if (was.indexOf(words) < 0) { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, was ? words + String.fromCharCode(10) + was : words); ['input', 'change'].forEach(function (k) { t.dispatchEvent(new Event(k, { bubbles: true })); }); }
+    D.body.classList.add('isg-tby-ask'); var h = f.querySelector('.title h2'); if (h) h.textContent = 'Contact us'; /* no one is named beside the form once this button opened it */
     f.scrollIntoView({ block: 'center' });
     var e = all('input', f).filter(function (i) { return i.offsetWidth && !i.value && /^(text|email|tel|)$/.test(i.type); })[0]; if (e) e.focus({ preventScroll: true });
   }
