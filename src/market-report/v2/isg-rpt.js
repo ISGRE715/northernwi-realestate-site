@@ -264,10 +264,19 @@
      Computers: figures and charts on the left, the form on the right, both ending at the bottom of the window. Phones and upright tablets: figures, charts and
      one button to the form, which starts the next screen. A chart that does not fit whole goes below; it is never cut. ---- */
   var graphs = [], wide = 0, drawn = '';
+  /* a window taller than the report: whole rows of sales fill the rest on computers, the whole form on tablets */
+  function tallest(h, two, pic) {
+    var f = $('.isgr__form'), c = [].filter.call(document.querySelectorAll('.lofty-house-item'), function (e) { return e.offsetHeight > 100; }).map(function (e) { return e.getBoundingClientRect(); }), end, next, x;
+    if (!two) { x = h - f.offsetHeight - Math.max(0, f.getBoundingClientRect().top - pic.getBoundingClientRect().bottom); return Math.min(x >= 620 ? x : h, 1100); }
+    if (h <= 1000) return h; if (!c.length) return 700;
+    end = $('.isgr__top').getBoundingClientRect().bottom; next = c.filter(function (r) { return r.top > c[0].top + 50; })[0]; x = h + 12 - (c[0].top - end) - c[0].height;
+    while (x > 1000 && next) x -= next.top - c[0].top;
+    return Math.max(600, Math.min(x, 1000));
+  }
   function fit() {
     if (!host || !host.offsetWidth) return; var w = wide = W.innerWidth, two = w >= 1100, ph = !two, top = $('.isgr__top'), pic = $('.isgr__pic'), a = $('.isgr__a');
-    var h = Math.round(W.innerHeight - (top.getBoundingClientRect().top + W.pageYOffset) - (ph ? 16 : 28)); if (h < 200) return; h = Math.min(h, two ? 1000 : 1100);
-    host.style.setProperty('--h', h + 'px'); host.classList.toggle('tight', two && h < 440); host.classList.toggle('tall', two && h >= 600); host.classList.toggle('roomy', h >= (two ? 600 : 800)); host.classList.remove('slim', 'side', 'few'); pill();
+    var h = Math.round(W.innerHeight - (top.getBoundingClientRect().top + W.pageYOffset) - (ph ? 16 : 28)); if (h < 200) return; h = tallest(h, two, pic);
+    host.style.setProperty('--h', h + 'px'); host.classList.toggle('tight', two && h < 440); host.classList.toggle('tall', two && h >= 600); host.classList.toggle('stack', two && h >= 780); host.classList.toggle('roomy', h >= (two ? 600 : 800)); host.classList.remove('slim', 'side', 'few'); pill();
     var gap = ph ? 18 : 24, room = h - a.offsetHeight - gap - (ph ? $('.isgr__go').offsetHeight + gap : 0), side = pic.offsetWidth >= 600, need = function (g) { return w < 768 ? 28 + g[1].length * 19 : 34 + g[1].length * 21; }, n = 0, used = 0, show = graphs;
     if (graphs[0] && graphs[0][2]) { n = Math.min(graphs[0][1].length, Math.floor((room - 34) / 46)); show = n > 0 ? [[graphs[0][0], graphs[0][1].slice(0, n), 1]] : []; n = show.length; }
     else if (side && ph && graphs.reduce(function (t, g) { return t + need(g) + 22; }, -22) <= room) { side = false; n = graphs.length; }
@@ -325,7 +334,7 @@
     '.isgr__li{max-height:calc(var(--k)*var(--row,96px));flex:1 1 auto;display:grid;grid-auto-rows:minmax(46px,1fr);border-top:1px solid #000}.isgr__li div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:16px;border-bottom:1px solid #000}.isgr__li b{font:700 16px/1.25 Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.isgr__li span{grid-row:2;font:400 13px/1.3 Roboto,sans-serif}.isgr__li em{grid-column:2;grid-row:1/3;align-self:center;font:700 18px/1 Manrope,sans-serif}',
     '@media(max-width:1399px){.isgr__top{gap:36px}.isgr__st div{padding:8px 16px}.isgr__st b{font-size:26px}.isgr__form{padding:28px}#isg-rpt .isg-kicker{font-size:24px!important;letter-spacing:3px!important}.isgr__yr{gap:36px}}',
     /* computers: the fields grow with the window; with no room for a chart the figures take the space */
-    '@media(min-width:1100px){#isg-rpt{--in:clamp(42px,calc((var(--h,0px) - 300px)/3),72px)}#isg-rpt.tall{--in:clamp(46px,calc((var(--h,0px) - 242px)/4 - 40px),64px)}.tall .isgr__f{grid-template-columns:minmax(0,1fr)}}',
+    '@media(min-width:1100px){#isg-rpt.stack .isgr__in.two{grid-template-columns:minmax(0,1fr)!important}#isg-rpt{--in:clamp(42px,calc((var(--h,0px) - 300px)/3),72px)}#isg-rpt.tall{--in:clamp(46px,calc((var(--h,0px) - 242px)/4 - 40px),64px)}.tall .isgr__f{grid-template-columns:minmax(0,1fr)}}',
     '@media(min-width:768px){#isg-rpt:not(.slim):not(.roomy) .isgr__lead{display:none}#isg-rpt.side .isgr__in.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.slim .isgr__a{flex:1 1 auto;display:flex;flex-direction:column}.slim .isgr__st{margin:auto 0;padding:12px 0}.slim .isgr__st b{font-size:clamp(26px,2.7vw,46px)}.slim .isgr__st span{font-size:13px}.slim .isgr__st div{padding:12px clamp(14px,1.5vw,28px)}.slim .isgr__st div:first-child{padding-left:0}#isg-rpt.slim .isgr__note{font-size:16px;margin:0!important}}',
     '@media(min-width:1100px){.tight .isgr__form{padding:20px 26px 22px}#isg-rpt.tight .isgr__form h2{font-size:24px!important;margin-bottom:6px!important}.tight .isgr__form .isgr__p{font-size:14.5px;line-height:1.5}.tight .isgr__f{gap:9px 14px;margin-top:10px}#isg-rpt.tight{padding-top:18px}#isg-rpt.tight .isgr__f .btn{height:48px;margin-top:2px}#isg-rpt.tight .isgr__f input{height:40px;margin-top:5px}}',
     '@media(max-width:1099px){.isgr__top{display:block;min-height:0}.isgr__pic{min-height:var(--h,0)}.isgr__form{margin-top:34px}.isgr__in{padding-right:30px;gap:22px}.isgr__in.two{grid-template-columns:minmax(0,1fr)!important}.isgr__in .isgr__bars{max-height:none}#isg-rpt .isgr__note{min-height:0;padding-right:30px}',
