@@ -20,7 +20,7 @@
 .isg-lt__k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .isg-lt__more{display:none;width:100%;margin-top:14px;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .isg-lt.is-wide{grid-template-columns:minmax(0,1fr) 272px;column-gap:32px}
-.isg-lt.is-wide .isg-lt__facts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between}
+.isg-lt.is-wide .isg-lt__facts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 .isg-lt.is-wide .isg-lt__part+.isg-lt__part{margin-top:0}
 .isg-lt:not(.is-wide) .isg-lt__more{display:block}
 .isg-lt:not(.is-wide):not(.is-open) .isg-lt__part+.isg-lt__part{display:none}
