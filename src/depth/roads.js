@@ -108,26 +108,111 @@ function isgJoin(list) {
   });
   return out;
 }
+/* where roads meet: an end that lies on another road, or two roads that cross. L: lines of [x, y], near: how close counts. Returns [line, segment, part of it, line, segment, part, point] rows */
+function isgMeets(L, near) {
+  var cell = 0, G = {}, out = [], n = 0;
+  L.forEach(function (p) { for (var i = 1; i < p.length; i++) { cell += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); n++; } });
+  cell = Math.max(near * 4, 2 * cell / (n || 1));
+  function cells(a, b, f) {
+    for (var x = Math.floor((Math.min(a[0], b[0]) - near) / cell), x1 = Math.floor((Math.max(a[0], b[0]) + near) / cell); x <= x1; x++)
+      for (var y = Math.floor((Math.min(a[1], b[1]) - near) / cell), y1 = Math.floor((Math.max(a[1], b[1]) + near) / cell); y <= y1; y++) f(x + '_' + y);
+  }
+  L.forEach(function (p, i) { for (var k = 1; k < p.length; k++) cells(p[k - 1], p[k], function (c) { (G[c] || (G[c] = [])).push([i, k]); }); });
+  /* ends on lines */
+  L.forEach(function (p, i) { [0, p.length - 1].forEach(function (e) {
+    var q = p[e], hit = {};
+    (G[Math.floor(q[0] / cell) + '_' + Math.floor(q[1] / cell)] || []).forEach(function (s) {
+      if (s[0] === i) return;
+      var a = L[s[0]][s[1] - 1], b = L[s[0]][s[1]], x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1))), m = Math.hypot(a[0] + x * t - q[0], a[1] + y * t - q[1]);
+      if (m < near && (!hit[s[0]] || m < hit[s[0]][0])) hit[s[0]] = [m, s, t];
+    });
+    Object.keys(hit).forEach(function (j) { out.push([i, e || 1, e ? 1 : 0, +j, hit[j][1][1], hit[j][2], q]); });
+  }); });
+  /* crossings */
+  var seen = {};
+  Object.keys(G).forEach(function (c) { var g = G[c]; for (var u = 0; u < g.length; u++) for (var v = 0; v < u; v++) {
+    var r = g[u], s = g[v]; if (r[0] === s[0]) continue;
+    var a = L[r[0]][r[1] - 1], b = L[r[0]][r[1]], p = L[s[0]][s[1] - 1], q = L[s[0]][s[1]], d = (b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0]);
+    if (!d) continue;
+    var t = ((p[0] - a[0]) * (q[1] - p[1]) - (p[1] - a[1]) * (q[0] - p[0])) / d, w = ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / d, k = r + '|' + s;
+    if (t < 0 || t > 1 || w < 0 || w > 1 || seen[k]) continue;
+    seen[k] = 1; out.push([r[0], r[1], t, s[0], s[1], w, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]]);
+  } });
+  return out;
+}
+/* No road on a map is an island (Alex 2026-12-25 "Look at that floating road", 2026-12-29 "The road the property is on is once again an island. I want this to stop").
+   Every shown road joins, over real roads, a road that runs off the map. all: every road row of the file, shown: the rows to be drawn, Returns a function of box (past it a road has left the map; the net is built once, a map tries many frames) that gives { link: [rows [name, 0, [x, y ...], 0]] the stretches that have to be drawn too, loose: [shown rows no road reaches] } */
+function isgWhole(all, shown) {
+  var rest = all.filter(function (r) { return shown.indexOf(r) < 0; }), rows = shown.concat(rest), L = rows.map(function (r) { for (var i = 0, p = []; i < r[2].length; i += 2) p.push([r[2][i], r[2][i + 1]]); return p; }), S = shown.length;
+  if (!S) return function () { return { link: [], loose: [] }; };
+  /* the roads cut at every meeting point into one net: node = point, edge = stretch */
+  var cuts = L.map(function (p) { return [[0, p[0]], [p.length - 1, p[p.length - 1]]]; }), id = [], up = [];
+  function top(i) { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }
+  function add(i, at, p) { for (var c = cuts[i], k = 0; k < c.length; k++) if (Math.abs(c[k][0] - at) < 1e-6) return c[k]; var n = [at, p]; c.push(n); return n; }
+  function num(n) { if (n[2] === undefined) { n[2] = up.length; up.push(n[2]); } return n[2]; }
+  isgMeets(L, 4).forEach(function (m) { up[top(num(add(m[0], m[1] - 1 + m[2], m[6])))] = top(num(add(m[3], m[4] - 1 + m[5], m[6]))); });
+  cuts.forEach(function (c) { c.forEach(num); });
+  var N = {}, E = [], OFF = -1;   /* OFF: the world past the map */
+  cuts.forEach(function (c, i) {
+    c.sort(function (a, b) { return a[0] - b[0]; });
+    for (var k = 1; k < c.length; k++) {
+      var a = c[k - 1], b = c[k], line = [a[1]], j, n = 0;
+      for (j = Math.floor(a[0]) + 1; j < b[0]; j++) line.push(L[i][j]);
+      line.push(b[1]);
+      for (j = 1; j < line.length; j++) n += Math.hypot(line[j][0] - line[j - 1][0], line[j][1] - line[j - 1][1]);
+      var e = { r: i, a: top(a[2]), b: top(b[2]), n: n * (rows[i][0] ? 1 : 1.3), line: line, bb: line.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [1e9, 1e9, -1e9, -1e9]) };
+      E.push(e); (N[e.a] || (N[e.a] = [])).push(e); (N[e.b] || (N[e.b] = [])).push(e);
+    }
+  });
+  function parts() {
+    var no = {}, P = [];
+    E.forEach(function (e) {
+      if (!e.on || no[e.a] !== undefined) return;
+      var q = [e.a], g = { at: q, len: 0, away: false, rows: {} }; no[e.a] = P.length;
+      for (var k = 0; k < q.length; k++) { N[q[k]].forEach(function (f) { if (!f.on) return; if (f.away) g.away = true; g.len += f.n / 2; g.rows[f.r] = 1; var o = f.a === q[k] ? f.b : f.a; if (no[o] === undefined) { no[o] = P.length; q.push(o); } }); }
+      P.push(g);
+    });
+    return P;
+  }
+  return function (box) {
+  E.forEach(function (e) { e.on = e.r < S; e.away = e.bb[0] <= box[0] || e.bb[1] <= box[1] || e.bb[2] >= box[2] || e.bb[3] >= box[3]; });
+  var stuck = {}, link = [], P, main;
+  for (var turn = 0; turn < 200; turn++) {
+    P = parts(); P.sort(function (a, b) { return b.len - a.len; }); main = P.some(function (g) { return g.away; }) ? null : P[0];
+    var g = P.filter(function (g) { return !g.away && !g.at.some(function (n) { return stuck[n]; }); }).pop();
+    if (!g) break;
+    /* the shortest way over roads not drawn yet, to a road that is, or off the map */
+    var D = {}, from = {}, open = g.at.slice(), done = {}, hit = null, own1 = {};
+    g.at.forEach(function (n) { D[n] = 0; own1[n] = 1; });
+    var shownAt = {}; P.forEach(function (o) { if (o !== g) o.at.forEach(function (n) { shownAt[n] = 1; }); });
+    while (open.length) {
+      var bi = 0; for (var k = 1; k < open.length; k++) if (D[open[k]] < D[open[bi]]) bi = k;
+      var u = open.splice(bi, 1)[0]; if (done[u]) continue; done[u] = 1;
+      if (u === OFF || !own1[u] && shownAt[u]) { hit = u; break; }
+      N[u].forEach(function (e) { var v = e.a === u ? e.b : e.a, d = D[u] + e.n; if (e.away) v = OFF; if (!done[v] && (D[v] === undefined || d < D[v])) { D[v] = d; from[v] = [u, e]; open.push(v); } });
+    }
+    if (hit === null) { g.at.forEach(function (n) { stuck[n] = 1; }); continue; }
+    for (; from[hit]; hit = from[hit][0]) { from[hit][1].on = true; link.push(from[hit][1]); }
+  }
+  /* stretches of one road in a row are one line */
+  var by = {}, res = [];
+  link.forEach(function (e) { (by[e.r] || (by[e.r] = [])).push(e); });
+  Object.keys(by).forEach(function (r) {
+    var run = null; E.forEach(function (e) { if (e.r !== +r) return; if (by[r].indexOf(e) < 0) { run = null; return; } if (!run) res.push([rows[r][0], 0, run = [], 0]); run.push.apply(run, [].concat.apply([], run.length ? e.line.slice(1) : e.line)); });
+  });
+  var bad = []; P.forEach(function (g) { if (!g.away && g !== main) Object.keys(g.rows).forEach(function (r) { if (+r < S) bad.push(rows[r]); }); });
+  return { link: res, loose: bad };
+  };
+}
 /* A road too short here for its name is left out, unless that would leave another drawn road joined to nothing (Lake Nancy, Karling Ct, Alex 2026-12-25).
-   list: [{name, p:[[x, y] px]}], names: the roads to leave out. Returns those that can really go. */
-function isgLeaveOut(list, names) {
-  var gone = {}, near = 1.5;
+   list: [{name, p:[[x, y] px]}], names: the roads to leave out, box: the map; roads that run off it count as joined out there. Returns those that can really go. */
+function isgLeaveOut(list, names, box) {
+  var gone = {};
   names.forEach(function (n) { if (n) gone[n] = true; });
   if (!Object.keys(gone).length) return [];
-  function box(p) { var b = [1e9, 1e9, -1e9, -1e9]; p.forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); return b; }
-  function off(q, p) {
-    for (var m = 1e9, i = 1; i < p.length; i++) {
-      var a = p[i - 1], x = p[i][0] - a[0], y = p[i][1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1)));
-      m = Math.min(m, Math.hypot(a[0] + x * t - q[0], a[1] + y * t - q[1]));
-    }
-    return m;
-  }
-  var L = list.filter(function (r) { return r.p.length > 1; }), B = L.map(function (r) { return box(r.p); }), to = L.map(function () { return []; });
-  function ends(p) { return [p[0], p[p.length - 1]]; }
-  L.forEach(function (r, i) { for (var j = 0; j < i; j++) {
-    if (B[i][0] > B[j][2] + near || B[j][0] > B[i][2] + near || B[i][1] > B[j][3] + near || B[j][1] > B[i][3] + near) continue;
-    if (ends(r.p).some(function (q) { return off(q, L[j].p) < near; }) || ends(L[j].p).some(function (q) { return off(q, r.p) < near; })) { to[i].push(j); to[j].push(i); }
-  } });
+  var L = list.filter(function (r) { return r.p.length > 1; }), to = L.map(function () { return []; });
+  isgMeets(L.map(function (r) { return r.p; }), 1.5).forEach(function (m) { to[m[0]].push(m[3]); to[m[3]].push(m[0]); });
+  if (box) { var off = L.length; L.push({ name: '', p: [[0, 0], [1e9, 0]] }); to.push([]); L.forEach(function (r, i) { if (i < off && r.p.some(function (q) { return q[0] < box[0] || q[1] < box[1] || q[0] > box[2] || q[1] > box[3]; })) { to[i].push(off); to[off].push(i); } }); }
   /* from the longest drawn stretch outwards: the fewest left-out roads that still reach every other one come back */
   function parts() {
     var no = L.map(function () { return -1; }), out = [];
