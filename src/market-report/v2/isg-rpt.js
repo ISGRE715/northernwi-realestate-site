@@ -263,7 +263,7 @@
   function chart(s) {
     if (s[2]) return '<section><h2 class="cb-title h2">' + s[0] + '</h2><div class="isgr__li" style="--k:' + s[1].length + '">' + s[1].map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + x[2] + '</span><em>' + money(x[1]) + '</em></div>'; }).join('') + '</div></section>';
     var top = Math.max.apply(null, s[1].map(function (x) { return x[1]; }));
-    return '<section><h2 class="cb-title h2">' + s[0] + '</h2><div class="isgr__bars">' + s[1].map(function (x) {
+    return '<section><h2 class="cb-title h2">' + s[0] + '</h2><div class="isgr__bars' + (s[1][0][0].length > 9 ? ' q' : '') + '">' + s[1].map(function (x) {
       return '<div class="isgr__bar" title="' + esc(x[0] + ': median ' + money(x[1]) + ', ' + num(x[2]) + ' sold') + '"><b>' + x[0] + '</b><span class="isgr__tr"><i style="width:calc((100% - 104px)*' + (x[1] / top).toFixed(3) + ')"></i><em>' + money(x[1]) + '</em></span><span>' + num(x[2]) + ' sold</span></div>';
     }).join('') + '</div></section>';
   }
@@ -358,6 +358,8 @@
     '.isgr__in{margin-top:18px;gap:18px;padding-right:26px}#isg-rpt .isgr__in h2{font-size:18px!important;margin-bottom:4px!important}.isgr__in.two{grid-template-columns:minmax(0,1fr)!important}.isgr__in .isgr__bar{grid-template-columns:72px minmax(0,1fr)}.isgr__in .isgr__bars{max-height:none}.isgr__in .isgr__tr{min-height:19px}.isgr__in .isgr__tr i{max-height:34px}',
     '.isgr__form{padding:24px 20px 26px}#isg-rpt .isgr__form h2{font-size:25px!important}.isgr__f{gap:12px;margin-top:16px}.isgr__f .w{grid-column:1/-1}',
     '.isgr__more{margin-top:34px;gap:32px}.isgr__more.two{grid-template-columns:minmax(0,1fr)!important}#isg-rpt .isgr__more h2{font-size:25px!important;margin-bottom:14px!important}.isgr__more .isgr__bar{grid-template-columns:78px minmax(0,1fr) 62px;gap:10px;font-size:14px}.isgr__bar>b,.isgr__tr em{font-size:15px}}',
+    /* three-month labels ("Jul to Sep 2025") need a wider column than years, at every size */
+    '#isg-rpt .q .isgr__bar{grid-template-columns:122px minmax(0,1fr) 84px}#isg-rpt .q .isgr__bar>b{font-size:14.5px;white-space:nowrap}#isg-rpt .isgr__in .q .isgr__bar{grid-template-columns:112px minmax(0,1fr)}#isg-rpt .isgr__in .q .isgr__bar>b{font-size:14px}@media(max-width:767px){#isg-rpt .isgr__more .q .isgr__bar{grid-template-columns:112px minmax(0,1fr) 62px}}',
     '@media(max-width:600px){#isg-rpt{--isgr-d:12px}}'
   ].join('');
 
