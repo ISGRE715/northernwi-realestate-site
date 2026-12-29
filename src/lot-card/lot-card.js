@@ -60,13 +60,31 @@ function isgLotCard(host, d, o) {
     if (d.golf) hatch(defs, id + 'g');
     var land = el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
     var g = d.golf;
+    /* only roads that reach the lots by road inside the frame: a loose stub at the edge is left out */
+    function joined() {
+      var bits = [], kept = [], more = true;
+      d.roads.forEach(function (r) {
+        var p = pts(r[2]), run = [];
+        function end() { if (run.length > 1) bits.push([r[0], r[1], [].concat.apply([], run), run]); run = []; }
+        p.forEach(function (b, i) {
+          if (!i) return; var a = p[i - 1], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6));
+          for (var j = i > 1 ? 1 : 0; j <= k; j++) { var q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], x = X(q); if (x[0] > -4 && x[0] < W + 4 && x[1] > -4 && x[1] < H + 4) run.push(q); else end(); }
+        });
+        end();
+      });
+      function near(a, b, m) { return a.some(function (p) { return b.some(function (q) { return Math.abs(p[0] - q[0]) < m && Math.abs(p[1] - q[1]) < m; }); }); }
+      var lots = d.lots.map(function (l) { return pts(l.r); });
+      bits = bits.filter(function (b) { if (/highway|hwy/i.test(b[0]) || lots.some(function (l) { return near(b[3], l, 30); })) { kept.push(b); return false; } return true; });
+      while (more) { more = false; bits = bits.filter(function (b) { if (kept.some(function (k) { return near(b[3], k[3], 8); })) { kept.push(b); more = true; return false; } return true; }); }
+      return kept;
+    }
     if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'g)' }, land); });
     (d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
     /* golf ponds and hole numbers stay out: beside a marked lot they read as other lots */
     /* each road once, in one weight, then the lots over it */
     var hwy = function (n) { return /highway|hwy/i.test(n); };
     d.lots.forEach(function (l) { if (l !== own) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
-    d.roads.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#eee', 'stroke-width': hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
+    joined().forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#eee', 'stroke-width': hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     (d.bld || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
     if (own) el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
     if (own) (d.bld || []).forEach(function (r) { var p = pts(r), c = p.reduce(function (a, q) { return [a[0] + q[0] / p.length, a[1] + q[1] / p.length]; }, [0, 0]); if (inside(c, pts(own.r))) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
