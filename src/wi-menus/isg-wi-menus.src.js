@@ -32,19 +32,23 @@ var MOVED={'5159n|winter':[-91.0117,45.8217],'11602|presque isle':[-89.7290,46.2
 function rank(n){return /^(hardware hank|ace hardware)$/i.test(n)?1:/^true value$/i.test(n)?2:/^do it best/i.test(n)?3:/^(bp|amoco|cenex|citgo.*|mobil|shell|sunoco|exxon|marathon|holiday station.*)$|gas station$|^circle k/i.test(n)?2:/^flambeau/i.test(n)?3:/^er -|memorial|sacred heart|maintenance|storage/i.test(n)?2:/^(essentia|aspirus|tamarack|marshfield)/i.test(n)?-1:0}
 function door(p){var m=String(p.address||'').match(/^[A-Z]*[0-9]+[A-Z]?(?![A-Za-z])/i);return m?m[0].toLowerCase()+'|'+(p.place_formatted||'').split(',')[0].toLowerCase():''}
 
-/* asks Mapbox for one category in a box; a full answer (25) is asked again in quarters, so nothing is missed. Kept for this visit only. */
-var mem={},wait=[],busy=0;
-function ask(url){return new Promise(function(ok,no){wait.push([url,ok,no]);next()})}
-function next(){while(busy<4&&wait.length){busy++;(function(q){fetch(q[0]).then(function(r){if(!r.ok){throw Error(r.status)}return r.json()}).then(q[1],q[2]).then(function(){busy--;next()})})(wait.shift())}}
-function cat(c,b,deep){var id='isgwim '+c+' '+b.map(function(v){return v.toFixed(3)}).join(','),s;
+/* Mapbox answers about ten searches a second and refuses the rest, so they go out one every 130 ms, what is being looked at first,
+   and a refused one is asked again. Answers are kept for this visit only. */
+var mem={},wait=[],busy=0,last=0,tick=0;
+function ask(url,first){return new Promise(function(ok,no){wait[first?'unshift':'push']({u:url,ok:ok,no:no,n:0});next()})}
+function next(){if(tick||busy>5||!wait.length){return}var d=last+130-Date.now();if(d>0){tick=setTimeout(function(){tick=0;next()},d);return}
+  last=Date.now();busy++;(function(q){fetch(q.u).then(function(r){if(r.status===429||r.status>=500){throw 0}if(!r.ok){throw 1}return r.json()}).then(q.ok,function(e){if(e!==1&&q.n++<3){last=Date.now()+700*q.n;wait.unshift(q)}else{q.no(e)}}).then(function(){busy--;next()})})(wait.shift());next()}
+/* one category in one box, 25 places at most */
+function one(c,b,first){var id='isgwim '+c+' '+b.map(function(v){return v.toFixed(3)}).join(','),s;
   if(mem[id]){return mem[id]}
   try{s=sessionStorage.getItem(id);if(s){return mem[id]=Promise.resolve(JSON.parse(s))}}catch(e){}
   var tk=W.ISG_MAP_TOKEN||I().MAP_TOKEN;
-  return mem[id]=ask('https://api.mapbox.com/search/searchbox/v1/category/'+c+'?bbox='+b.map(function(v){return v.toFixed(5)}).join(',')+'&limit=25&country=us&language=en&access_token='+tk).then(function(j){
+  return mem[id]=ask('https://api.mapbox.com/search/searchbox/v1/category/'+c+'?bbox='+b.map(function(v){return v.toFixed(5)}).join(',')+'&limit=25&country=us&language=en&access_token='+tk,first).then(function(j){
     var L=(j.features||[]).map(function(f){var p=f.properties,d=door(p);return {n:String(p.name).replace(/^ER - /,''),k:(p.poi_category||[]).slice(0,1).join(),a:calm(p.address)||'',d:d,at:MOVED[d]||f.geometry.coordinates}});
-    if(L.length<25||deep>1){return L}
-    var mx=(b[0]+b[2])/2,my=(b[1]+b[3])/2;return Promise.all([[b[0],b[1],mx,my],[mx,b[1],b[2],my],[b[0],my,mx,b[3]],[mx,my,b[2],b[3]]].map(function(q){return cat(c,q,(deep||0)+1)})).then(function(q){return [].concat.apply(L,q)})
-  }).then(function(L){try{sessionStorage.setItem(id,JSON.stringify(L))}catch(e){}return L},function(e){delete mem[id];throw e})}
+    try{sessionStorage.setItem(id,JSON.stringify(L))}catch(e){}return L},function(e){delete mem[id];throw e})}
+/* all of a category in a box: a full answer is asked again in quarters, so nothing is missed */
+function cat(c,b,deep){return one(c,b,1).then(function(L){if(L.length<25||deep>1){return L}
+  var mx=(b[0]+b[2])/2,my=(b[1]+b[3])/2;return Promise.all([[b[0],b[1],mx,my],[mx,b[1],b[2],my],[b[0],my,mx,b[3]],[mx,my,b[2],b[3]]].map(function(q){return cat(c,q,(deep||0)+1)})).then(function(q){return [].concat.apply(L,q)})})}
 
 /* one for-sale count per place, the same numbers the card shows */
 var stats=null;
@@ -148,7 +152,7 @@ W.isgWiMenus=function(api){
   function drop(i){if(gone[i]){return}var L=kinds(),n=at(i);gone[i]=1;frees();if(i===now){now=L[n+1]!=null?L[n+1]:L[n-1]||0}mark();if(open==='e'){pg.scrollLeft=at(now)*pg.clientWidth;mid();if(i!==now){fill(now);draw(pages[now])}}}
   function row(P,p,list){var b=el('button','isg-wim__r',list),s=el('span','',b,p.n);if(p.s){el('small','',s,p.s)}if(p.e){el('em','',b,p.e)}p.row=b;b.addEventListener('click',function(){take(p,1)})}
   function put(i,groups,src){var P=pages[i];P.box.textContent='';P.L=[];groups.forEach(function(g){if(!g[1].length){return}if(g[0]){el('h4','',P.box,g[0])}g[1].forEach(function(p){P.L.push(p);row(P,p,P.box)})});if(src){el('p','is-src',P.box,src)}P.el.scrollTop=0}
-  function fillAll(){pg.scrollLeft=at(now)*pg.clientWidth;fill(now);if(scope){KINDS.forEach(function(k,i){fill(i)})}setTimeout(function(){if(open==='e'){mid();pg.scrollLeft=at(now)*pg.clientWidth}},0)}
+  function fillAll(){pg.scrollLeft=at(now)*pg.clientWidth;fill(now);if(scope){KINDS.forEach(function(k,i){if(k[1]){if(i!==now){peek(i)}}else{fill(i)}})}setTimeout(function(){if(open==='e'){mid();pg.scrollLeft=at(now)*pg.clientWidth}},0)}
   function fill(i){var P=pages[i],t=turn;if(P.at===turn){if(i===now){draw(P)}return}P.at=turn;
     if(KINDS[i][1]&&!scope){put(i,[]);el('p','',P.box,'Pick a county to see '+({Dining:'places to eat',Gas:'gas stations',Hardware:'hardware stores',Golf:'golf courses'}[KINDS[i][0]]||KINDS[i][0].toLowerCase())+' there.');
       Object.keys(S.c).sort().forEach(function(c){var b=el('button','isg-wim__r',P.box);el('span','',b,cname(c));b.addEventListener('click',function(){setScope({c:c,z:null});light();api.fit(S.c[c].b,0);fillAll()})});return}
@@ -171,9 +175,16 @@ W.isgWiMenus=function(api){
       var x=(a[0]+a[2])/2,y=(a[1]+a[3])/2,z=zipAt(S,x,y);if(scope&&(!z||z.c!==scope.c||(scope.z&&z!==scope.z))){return}
       (q.condo?B:A).push({n:(q.name||cap(w[w.length-1])).replace(/ Condominium$/,''),s:[cap(w[1]),q.sub].filter(Boolean).join(', '),x:x,y:y,sub:k})});
     function by(a,b){return a.n<b.n?-1:1}return [[A.length&&B.length?'Subdivisions':'',A.sort(by)],['Condominiums',B.sort(by)]]}
-  function places(k){var b=sbox(),a=ll(b[0]-1,b[3]+1),c=ll(b[2]+1,b[1]-1),bb=[a[0],a[1],c[0],c[1]],q=k[1],keep=[];
-    return Promise.all(Object.keys(q).map(function(n){return cat(n,bb).then(function(L){L.forEach(function(p){if(NEVER.test(p.n+' '+p.k)||(q[n][0]&&!q[n][0].test(p.n))||(q[n][1]&&q[n][1].test(p.n))){return}
-        var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(!z||z.c!==scope.c||(scope.z&&z!==scope.z)){return}keep.push({n:p.n,s:p.a,d:p.d,x:v[0],y:v[1],z:z,r:rank(p.n)+(p.d?0:4)})})})})).then(function(){
+  var had={};
+  function around(b){var a=ll(b[0]-1,b[3]+1),c=ll(b[2]+1,b[1]-1);return [a[0],a[1],c[0],c[1]]}
+  function fits(k,n,p){return !(NEVER.test(p.n+' '+p.k)||(k[1][n][0]&&!k[1][n][0].test(p.n))||(k[1][n][1]&&k[1][n][1].test(p.n)))}
+  /* the pages beside the one looked at: one search each, only to know whether there is anything to show */
+  function peek(i){var P=pages[i],t=turn,k=KINDS[i];if(P.at===turn||P.pk===turn||gone[i]){return}P.pk=turn;var some=0;
+    var bb=around(scope.z&&!had[scope.c+k[0]]?scope.z.b:S.c[scope.c].b);
+    Promise.all(Object.keys(k[1]).map(function(n){return one(n,bb).then(function(L){if(L.length>24){some=1}L.forEach(function(p){if(some||t!==turn||!fits(k,n,p)){return}var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(z&&z.c===scope.c&&(!scope.z||z===scope.z)){some=1}})})})).then(function(){if(!dead&&t===turn&&!some&&P.at!==turn){drop(i)}},function(){if(t===turn){P.pk=-1}})}
+  function places(k){var bb=around(scope.z&&!had[scope.c+k[0]]?scope.z.b:S.c[scope.c].b),q=k[1],keep=[],whole=scope.z?null:scope.c+k[0];
+    return Promise.all(Object.keys(q).map(function(n){return cat(n,bb).then(function(L){L.forEach(function(p){if(!fits(k,n,p)){return}
+        var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(!z||z.c!==scope.c||(scope.z&&z!==scope.z)){return}keep.push({n:p.n,s:p.a,d:p.d,x:v[0],y:v[1],z:z,r:rank(p.n)+(p.d?0:4)})})})})).then(function(){if(whole){had[whole]=1}
       var out=[];keep.sort(function(a,b){return a.r-b.r}).forEach(function(p){var n=p.n.toLowerCase().replace(/[^a-z0-9]/g,'');if(!out.some(function(o){var g=Math.hypot(p.x-o.x,p.y-o.y)*0.2;return (o.k===n&&(o.z===p.z||g<1))||(k[0]!=='Dining'&&((p.d&&p.d===o.d)||(!p.d&&g<.06)||(k[0]==='Hospitals'&&g<.3)))})){p.k=n;out.push(p)}});
       out.sort(function(a,b){return a.n<b.n?-1:1});if(scope.z){return [['',out]]}
       var T={};out.forEach(function(p){(T[p.z.n]=T[p.z.n]||[]).push(p)});return Object.keys(T).sort().map(function(t){return [t,T[t]]})})}
