@@ -36,6 +36,7 @@
         if (seen[key] || !(s.price > 0) || !(s.on >= from)) return; seen[key] = 1; sales.push(s);
       });
     });
+    sales = sales.filter(function (s) { return s.id || !sales.some(function (q) { return q.id && q.price === s.price && Math.abs(new Date(q.on) - new Date(s.on)) <= 10 * 864e5; }); });
     sales.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
     var out = [], n = sales.length, by = sales.map(function (s) { return s.price; }).sort(function (a, b) { return a - b; });
     if (n > 2) out.push(['5-year sales', String(n)], ['Median sale', money(n % 2 ? by[(n - 1) / 2] : (by[n / 2 - 1] + by[n / 2]) / 2)]);

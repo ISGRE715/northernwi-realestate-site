@@ -590,7 +590,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     lots.forEach(function (o) {
       o.sold.forEach(function (s) { if (past[s.id]) s.lots = past[s.id].length; });
       deeds(state, o.l).forEach(function (q) {
-        var twin = o.sold.filter(function (s) { var days = Math.abs(new Date(s.on) - new Date(q[0])) / 864e5; return days <= 10 || days < 75 && (Math.abs(s.price - q[1]) <= q[1] * .03 || (q[2] > 1 && s.price <= q[1])); })[0];
+        var twin = o.sold.filter(function (s) { var days = Math.abs(new Date(s.on) - new Date(q[0])) / 864e5; return !(s.deed && s.unit !== q[3]) && (days <= 10 || days < 75 && (Math.abs(s.price - q[1]) <= q[1] * .03 || (q[2] > 1 && s.price <= q[1]))); })[0];
         if (!twin) o.sold.push({ on: q[0], price: q[1], lots: q[2] || 1, deed: 1, unit: q[3] });
       });
       o.sold.sort(function (a, b) { return a.on < b.on ? 1 : -1; });
