@@ -1,9 +1,10 @@
 .isg-lt{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px}
 .isg-lt *{box-sizing:border-box}
-.isg-lt__top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .isg-lt__name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em}
-.isg-lt__go{display:inline-block;padding:4px 10px;border:1.5px solid #111;background:#fff;color:#111!important;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap}
+.isg-lt__go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111!important;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap}
 .isg-lt__go:hover,.isg-lt__go:focus-visible{background:#111;color:#fff!important}
+.isg-lt.is-low .isg-lt__top{display:flex;align-items:center;gap:14px}.isg-lt.is-low .isg-lt__go{margin:0;padding:4px 10px}
+.isg-lt__note{font-size:12px;line-height:18px;color:#686672;margin-top:4px}
 .isg-lt__map{position:relative;min-width:0}
 .isg-lt__map svg{display:block;width:100%;overflow:hidden}
 .isg-lt__key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:20px;margin-top:8px}

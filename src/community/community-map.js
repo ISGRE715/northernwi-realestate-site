@@ -93,6 +93,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
   /* slick-slide: the site's section spacing measures every shape on the page, off the edge of the frame too, and skips these */
   var svg = el('svg', { 'class': 'isg-cm__svg slick-slide', role: 'group', 'aria-label': 'Map of the lots at ' + data.name }, host), defs = el('defs', {}, svg);
   if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pan-x pan-y';
+  var note = div('isg-cm__osm', host); note.textContent = 'Not a survey. Lot lines are approximate.';
   var geo = el('g', {}, svg);
   function layer(cls) { return el('g', { 'class': cls }, geo); }
   var draft = true, gCon = layer('isg-cm__con'), gHigh = layer('isg-cm__high'), gLot = layer(''), gSale = layer(''), gGolf = layer('isg-cm__golf'), gZone = layer('isg-cm__zone'), gWave = layer('isg-cm__wave'), gRoad = layer('isg-cm__road'), gNear = layer('isg-cm__near'), gLine = layer(''), gOut = layer(''), gPipe = layer('isg-cm__pipe'), gBld = layer('isg-cm__bld'), gHit = layer(''), tags = el('g', { 'class': 'isg-cm__tags' }, svg);
@@ -131,7 +132,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
     ['f', 'g', 'b', 'w'].forEach(function (k) { var e = el('path', { d: (golf[k] || []).map(function (q) { return path(q, 1); }).join(''), 'class': 'is-' + k }, gGolf); if (k === 'f') e.style.fill = 'url(#' + uid + 'm)'; });
     /* the course runs over the lots themselves: under their lines on the whole map, and again on the open lot, which is painted white */
     gGolf.id = uid + 'g'; var again = el('g', { 'clip-path': 'url(#' + uid + ')', 'class': 'isg-cm__golf is-again' }); geo.insertBefore(again, gZone); el('use', { href: '#' + uid + 'g' }, again);
-    div('isg-cm__osm', host).innerHTML = 'Golf course <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+    note.innerHTML += '<br>Golf course <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
   }
   lots.forEach(function (o) {
     o.hit = el('path', { d: path(o.l.r, 1), 'class': 'isg-cm__hit', tabindex: 0, role: 'button', 'aria-label': o.name + ', ' + much(o.l) }, gHit);
@@ -286,7 +287,10 @@ function isgCommunityMap(host, data, feed, state_sales) {
     if (data.pages && data.pages[l.s]) { var kin = div('isg-cm__row', card), go = document.createElement('a'); div('isg-cm__say', kin, l.s); go.className = 'isg-cm__go'; go.href = data.pages[l.s]; go.textContent = 'View Condo Page'; kin.appendChild(go); }
     var a = o.live, s = o.sold;
     (l.u ? o.all : a ? [a] : []).forEach(function (x) { var row = div('isg-cm__row is-live', card); div('isg-cm__say', row, (l.u && unit_of(x) ? 'Unit ' + unit_of(x) + ', ' : '') + state_of(x) + ', $' + comma(x.price)); link(row, x, 'View Listing'); });
-    if (!s.length) return; var list = div('isg-cm__past', card); list.style.maxHeight = (H < 420 ? 86 : 144) + 'px';
+    if (s.length) past(s);
+    div('isg-cm__svy', card, 'Not a survey. Lot lines are approximate.');
+  }
+  function past(s) { var list = div('isg-cm__past', card); list.style.maxHeight = (H < 420 ? 86 : 144) + 'px';
     s.forEach(function (q) { var row = div('isg-cm__row', list); div('isg-cm__say', row, (q.unit ? 'Unit ' + q.unit + ' sold ' : 'Sold ') + day(q.on) + ' for $' + comma(q.price) + (q.lots > 1 ? ', with ' + (q.lots - 1) + ' other ' + (q.deed ? 'parcel' : 'lot') + (q.lots > 2 ? 's' : '') : '')); if (q.x) link(row, q.x, 'View Sale'); });
   }
   /* what each line on the open lot means, drawn as it is on the lot */
