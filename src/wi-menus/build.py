@@ -1,5 +1,3 @@
-# Makes the menus' file and the /wi/ block that opens it. Run in a folder holding this file, the css and the src.js, with the base block beside it.
-# Paths are the workspace's own: /tmp/w/src (this folder), /tmp/w/b/zo.html (src/wi-fold/isg-wi-fold-2026-12-29zo.html), /tmp/w/bench (tests).
 import re
 css=open('/tmp/w/src/isg-wi-menus.css').read();css=re.sub(r'/\*.*?\*/','',css,flags=re.S);css=re.sub(r'\n+','',css).replace('\\','\\\\').replace("'","\\'")
 s=open('/tmp/w/src/isg-wi-menus.src.js').read().replace('__CSS__',css)

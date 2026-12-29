@@ -32,22 +32,27 @@ var MOVED={'5159n|winter':[-91.0117,45.8217],'11602|presque isle':[-89.7290,46.2
 function rank(n){return /^(hardware hank|ace hardware)$/i.test(n)?1:/^true value$/i.test(n)?2:/^do it best/i.test(n)?3:/^(bp|amoco|cenex|citgo.*|mobil|shell|sunoco|exxon|marathon|holiday station.*)$|gas station$|^circle k/i.test(n)?2:/^flambeau/i.test(n)?3:/^er -|memorial|sacred heart|maintenance|storage/i.test(n)?2:/^(essentia|aspirus|tamarack|marshfield)/i.test(n)?-1:0}
 function door(p){var m=String(p.address||'').match(/^[A-Z]*[0-9]+[A-Z]?(?![A-Za-z])/i);return m?m[0].toLowerCase()+'|'+(p.place_formatted||'').split(',')[0].toLowerCase():''}
 
-/* Mapbox answers about ten searches a second and refuses the rest, so they go out one every 130 ms, what is being looked at first,
-   and a refused one is asked again. Answers are kept for this visit only. */
-var mem={},wait=[],busy=0,last=0,tick=0;
-function ask(url,first){return new Promise(function(ok,no){wait[first?'unshift':'push']({u:url,ok:ok,no:no,n:0});next()})}
-function next(){if(tick||busy>5||!wait.length){return}var d=last+130-Date.now();if(d>0){tick=setTimeout(function(){tick=0;next()},d);return}
-  last=Date.now();busy++;(function(q){fetch(q.u).then(function(r){if(r.status===429||r.status>=500){throw 0}if(!r.ok){throw 1}return r.json()}).then(q.ok,function(e){if(e!==1&&q.n++<3){last=Date.now()+700*q.n;wait.unshift(q)}else{q.no(e)}}).then(function(){busy--;next()})})(wait.shift());next()}
+/* Mapbox takes about ten searches a second and refuses the rest, so nine go out at once and then nine a second, the page being
+   looked at first, and a refused one is asked again. Answers are kept for this visit only. */
+var mem={},wait=[],busy=0,hits=[],hold=0,tick=0,want=null;
+function ask(url,c,id){return new Promise(function(ok,no){wait.push({u:url,c:c,id:id,ok:ok,no:no,n:0});next()})}
+function next(){while(!tick&&busy<10&&wait.length){var t=Date.now(),d,n=0,i;hits=hits.filter(function(h){return h>t-1050});d=Math.max(hold-t,hits.length>8?hits[0]+1051-t:0);
+  if(d>0){tick=setTimeout(function(){tick=0;next()},d);return}
+  for(i=0;want&&i<wait.length;i++){if(want(wait[i].c)){n=i;break}}
+  hits.push(t);busy++;send(wait.splice(n,1)[0])}}
+function send(q){fetch(q.u).then(function(r){if(r.status===429||r.status>=500){throw 0}if(!r.ok){throw 1}return r.json()}).then(q.ok,function(e){if(e!==1&&q.n++<3){hold=Date.now()+500*q.n;wait.unshift(q)}else{q.no(e)}}).then(function(){busy--;next()})}
+/* another place was picked: what was still waiting for the last one isn't asked at all */
+function forget(){var L=wait;wait=[];L.forEach(function(q){delete mem[q.id];q.no(1)})}
 /* one category in one box, 25 places at most */
-function one(c,b,first){var id='isgwim '+c+' '+b.map(function(v){return v.toFixed(3)}).join(','),s;
+function one(c,b){var id='isgwim '+c+' '+b.map(function(v){return v.toFixed(3)}).join(','),s;
   if(mem[id]){return mem[id]}
   try{s=sessionStorage.getItem(id);if(s){return mem[id]=Promise.resolve(JSON.parse(s))}}catch(e){}
   var tk=W.ISG_MAP_TOKEN||I().MAP_TOKEN;
-  return mem[id]=ask('https://api.mapbox.com/search/searchbox/v1/category/'+c+'?bbox='+b.map(function(v){return v.toFixed(5)}).join(',')+'&limit=25&country=us&language=en&access_token='+tk,first).then(function(j){
+  var m=mem[id]=ask('https://api.mapbox.com/search/searchbox/v1/category/'+c+'?bbox='+b.map(function(v){return v.toFixed(5)}).join(',')+'&limit=25&country=us&language=en&access_token='+tk,c,id).then(function(j){
     var L=(j.features||[]).map(function(f){var p=f.properties,d=door(p);return {n:String(p.name).replace(/^ER - /,''),k:(p.poi_category||[]).slice(0,1).join(),a:calm(p.address)||'',d:d,at:MOVED[d]||f.geometry.coordinates}});
-    try{sessionStorage.setItem(id,JSON.stringify(L))}catch(e){}return L},function(e){delete mem[id];throw e})}
+    try{sessionStorage.setItem(id,JSON.stringify(L))}catch(e){}return L},function(e){if(mem[id]===m){delete mem[id]}throw e});return m}
 /* all of a category in a box: a full answer is asked again in quarters, so nothing is missed */
-function cat(c,b,deep){return one(c,b,1).then(function(L){if(L.length<25||deep>1){return L}
+function cat(c,b,deep){return one(c,b).then(function(L){if(L.length<25||deep>1){return L}
   var mx=(b[0]+b[2])/2,my=(b[1]+b[3])/2;return Promise.all([[b[0],b[1],mx,my],[mx,b[1],b[2],my],[b[0],my,mx,b[3]],[mx,my,b[2],b[3]]].map(function(q){return cat(c,q,(deep||0)+1)})).then(function(q){return [].concat.apply(L,q)})})}
 
 /* one for-sale count per place, the same numbers the card shows */
@@ -87,7 +92,7 @@ W.isgWiMenus=function(api){
   function same(a,b){return (a&&a.c)===(b&&b.c)&&(a&&a.z)===(b&&b.z)}
 
   /* SHOWING AND HIDING A MENU */
-  function show(k,quiet){if(k===open){return}var was=open;open=k;if(home){home.classList.toggle('isg-wim-on',!!k)}
+  function show(k,quiet){if(k===open){return}var was=open;open=k;if(k){I().wiLakes().then(null,function(){})}if(home){home.classList.toggle('isg-wim-on',!!k)}
     ['c','e'].forEach(function(q){var on=q===k;pans[q].classList.toggle('is-on',on);tabs[q].setAttribute('aria-expanded',on?'true':'false')});
     if(k){api.hide();unpick();api.pad(high())}else{api.pad(0)}
     if(k==='c'){list();if(scope){light();api.fit(sbox(),0)}else{api.dark()}}
@@ -105,7 +110,7 @@ W.isgWiMenus=function(api){
         var r=rows[c]={b:b,w:w,a:a,e:e,z:{}};
         C.z.forEach(function(o){if(o.hid){return}var x=el('button','isg-wim__r',d);el('span','',x,o.n);el('em','is-z',x,o.z);r.z[o.z]=[x,el('em','is-n',x)];x.addEventListener('click',function(){go({c:c,z:o})})});
         b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';unfold(on?c:null);
-          if(on){setScope({c:c,z:null});light();api.fit(C.b,0);marks();setTimeout(function(){if(!dead){sc.scrollTo({top:b.offsetTop===0?0:topOf(b),behavior:'smooth'})}},300)}})});
+          if(on){setScope({c:c,z:null});light();api.fit(C.b,0);marks();warm();setTimeout(function(){if(!dead){sc.scrollTo({top:b.offsetTop===0?0:topOf(b),behavior:'smooth'})}},300)}})});
       getStats().then(function(s){if(dead){return}sc.classList.toggle('no-n',!Object.keys(s.d).length);Object.keys(rows).forEach(function(c){var r=rows[c],n;if(c==='all'){return}n=(s.d[c]||{}).t;r.e.textContent=n?n.toLocaleString('en-US')+' for sale':'';
         Object.keys(r.z).forEach(function(z){n=(s.zc[c+'|'+z]||{}).t;r.z[z][1].textContent=n||''})})})}
     /* the list opens with its county already open or shut; only a tap folds it */
@@ -114,7 +119,7 @@ W.isgWiMenus=function(api){
   function topOf(b){var y=0,e=sc.firstChild;while(e&&e!==b){y+=e.classList.contains('isg-wim__zs')?0:e.offsetHeight;e=e.nextSibling}return y}
   function unfold(c){Object.keys(rows).forEach(function(k){if(k==='all'){return}var on=k===c;rows[k].b.setAttribute('aria-expanded',on?'true':'false');rows[k].w.classList.toggle('is-on',on)})}
   function marks(){Object.keys(rows).forEach(function(k){if(k==='all'){rows.all.classList.toggle('is-on',!scope);return}var r=rows[k];Object.keys(r.z).forEach(function(z){r.z[z][0].classList.toggle('is-on',!!scope&&scope.c===k&&!!scope.z&&scope.z.z===z)})})}
-  function setScope(s){if(same(s,scope)){return}scope=s;turn++;tabs.c.firstChild.textContent=s?sname():'Counties';gone={};pages.forEach(function(P){P.at=-1;P.L=[]});frees();api.reach(s&&s.c==='burnett-county'?Math.max(0,S.c[s.c].b[0]-14):null)}
+  function setScope(s){if(same(s,scope)){return}scope=s;turn++;seen=null;forget();tabs.c.firstChild.textContent=s?sname():'Counties';gone={};pages.forEach(function(P){P.at=-1;P.L=[]});frees();api.reach(s&&s.c==='burnett-county'?Math.max(0,S.c[s.c].b[0]-14):null)}
   /* the map's own colors for the county or zip picked */
   var lit=null;
   function light(){if(lit&&I().wiZon){I().wiZon(lit,false);lit=null}if(I().wiLight){I().wiLight(scope?scope.c:null)}if(scope&&scope.z&&I().wiZon){I().wiZon(lit=scope.z.z,true)}}
@@ -147,27 +152,43 @@ W.isgWiMenus=function(api){
   function frees(){ex.classList.toggle('is-one',kinds().length<2);names.forEach(function(b,i){b.style.display=pages[i].el.style.display=ds.children[i].style.display=gone[i]?'none':''})}
   function mark(){names.forEach(function(b,i){b.classList.toggle('is-on',i===now);b.setAttribute('aria-pressed',i===now?'true':'false');ds.children[i].classList.toggle('is-on',i===now);pages[i].el.inert=i!==now})}
   function mid(){var b=names[now];nm.scrollTo({left:b.offsetLeft+b.offsetWidth/2-nm.clientWidth/2,behavior:still?'auto':'smooth'})}
-  function turnTo(i,swiped){if(i!==now){unpick();now=i}mark();mid();if(!swiped){var x=at(i)*pg.clientWidth;pg.scrollTo({left:x,behavior:still||Math.abs(x-pg.scrollLeft)>pg.clientWidth*1.5?'auto':'smooth'})}fill(i);draw(pages[i])}
+  function turnTo(i,swiped){if(i!==now){unpick();unlit();now=i}mark();mid();if(!swiped){var x=at(i)*pg.clientWidth;pg.scrollTo({left:x,behavior:still||Math.abs(x-pg.scrollLeft)>pg.clientWidth*1.5?'auto':'smooth'})}fill(i);draw(pages[i])}
   var rest=0;pg.addEventListener('scroll',function(){clearTimeout(rest);rest=setTimeout(function(){if(dead||open!=='e'||!pg.clientWidth){return}var i=kinds()[Math.round(pg.scrollLeft/pg.clientWidth)];if(i!=null&&i!==now){turnTo(i,1)}},90)},{passive:true});
   /* a kind with nothing in the place picked isn't there at all */
   function drop(i){if(gone[i]){return}var L=kinds(),n=at(i);gone[i]=1;frees();if(i===now){now=L[n+1]!=null?L[n+1]:L[n-1]||0}mark();if(open==='e'){pg.scrollLeft=at(now)*pg.clientWidth;mid();if(i!==now){fill(now);draw(pages[now])}}}
-  function row(P,p,list){var b=el('button','isg-wim__r',list),s=el('span','',b,p.n);if(p.s){el('small','',s,p.s)}if(p.e){el('em','',b,p.e)}p.row=b;b.addEventListener('click',function(){take(p,1)})}
+  function row(P,p,list){var b=el('button','isg-wim__r',list),s=el('span','',b,p.n);if(p.s){el('small','',s,p.s)}if(p.e||p.e2){s=el('em','',b,p.e||'');if(p.e2){el('small','',s,p.e2)}}p.row=b;b.addEventListener('click',function(){take(p,1)})}
   function put(i,groups,src){var P=pages[i];P.box.textContent='';P.L=[];groups.forEach(function(g){if(!g[1].length){return}if(g[0]){el('h4','',P.box,g[0])}g[1].forEach(function(p){P.L.push(p);row(P,p,P.box)})});if(src){el('p','is-src',P.box,src)}P.el.scrollTop=0}
-  function fillAll(){pg.scrollLeft=at(now)*pg.clientWidth;fill(now);if(scope){KINDS.forEach(function(k,i){if(k[1]){if(i!==now){peek(i)}}else{fill(i)}})}setTimeout(function(){if(open==='e'){mid();pg.scrollLeft=at(now)*pg.clientWidth}},0)}
+  /* the rest of a long list has come in: the rows in view stay where they are, and a picked place stays picked */
+  function more(i,groups,src){var P=pages[i],y=P.el.scrollTop,o=pick,a=null,d=0;function id(p){return p.n+'|'+p.x+'|'+p.y}
+    if(y>0){a=P.L.filter(function(p){return p.row.getBoundingClientRect().bottom>P.el.getBoundingClientRect().top})[0];if(a){d=a.row.getBoundingClientRect().top}}
+    put(i,groups,src);P.L.forEach(function(p){if(o&&id(p)===id(o)){pick=p;p.row.classList.add('is-on')}});
+    if(a){a=P.L.filter(function(p){return id(p)===id(a)})[0];P.el.scrollTop=y;if(a){P.el.scrollTop=y+a.row.getBoundingClientRect().top-d}}}
+  /* a county was opened in the other menu: ask for the first answers now, so Explore has them when it opens */
+  function warm(){var t=turn;setTimeout(function(){if(dead||t!==turn||open!=='c'){return}KINDS.forEach(function(k,i){if(k[1]){peek(i)}})},500)}
+  want=function(c){var k=KINDS[now][1];return open==='e'&&k&&k[c]};
+  function fillAll(){pg.scrollLeft=at(now)*pg.clientWidth;var n0=now;fill(n0);if(scope){KINDS.map(function(k,i){return i}).sort(function(a,b){return Math.abs(a-n0)-Math.abs(b-n0)}).forEach(function(i){if(!gone[i]){fill(i)}})}setTimeout(function(){if(open==='e'){mid();pg.scrollLeft=at(now)*pg.clientWidth}},0)}
   function fill(i){var P=pages[i],t=turn;if(P.at===turn){if(i===now){draw(P)}return}P.at=turn;
     if(KINDS[i][1]&&!scope){put(i,[]);el('p','',P.box,'Pick a county to see '+({Dining:'places to eat',Gas:'gas stations',Hardware:'hardware stores',Golf:'golf courses'}[KINDS[i][0]]||KINDS[i][0].toLowerCase())+' there.');
       Object.keys(S.c).sort().forEach(function(c){var b=el('button','isg-wim__r',P.box);el('span','',b,cname(c));b.addEventListener('click',function(){setScope({c:c,z:null});light();api.fit(S.c[c].b,0);fillAll()})});return}
-    P.box.textContent='';el('p','',P.box,'Loading');
-    (i===0?lakes():i===1?Promise.resolve(subs()):places(KINDS[i])).then(function(g){if(dead||t!==turn){return}
+    P.half=0;P.box.textContent='';el('p','',P.box,'Loading');
+    (i===0?lakes():i===1?Promise.resolve(subs()):places(KINDS[i],function(g){if(dead||t!==turn||!g.some(function(q){return q[1].length})){return}put(i,g,'');P.half=1;if(i===now&&open==='e'){draw(P)}})).then(function(g){if(dead||t!==turn){return}
       if(!g.some(function(q){return q[1].length})){drop(i);return}
-      put(i,g,i>1?'Places: Mapbox. Call ahead for hours.':'');if(i===now&&open==='e'){draw(P)}
+      (P.half?more:put)(i,g,i>1?'Places: Mapbox. Call ahead for hours.':'');if(i===now&&open==='e'){draw(P)}
     },function(){if(dead||t!==turn){return}P.at=-1;P.box.textContent='';el('p','',P.box,'This list could not be loaded.')})}
+  /* DNR's hydrologic type, from the lake pages' own records and in their words; a chain says every type its lakes have.
+     TYPED: lakes whose record has none, read off DNR's lake page. One still unknown is left out, never guessed. */
+  var WORDS={GREAT:'Great Lake',SEEPAGE:'Seepage',DRAINAGE:'Drainage',SPRING:'Spring',DRAINED:'Drained'},TYPED={2496300:'SEEPAGE',2242500:'DRAINAGE',2240100:'DRAINAGE',2089700:'DRAINAGE',2268600:'DRAINAGE'},types=null;
+  function kindOf(u){var ix=I().water&&I().water.ix||{},r=ix[u],T={};if(!r){return ''}
+    if(!types){types={};Object.keys(ix).forEach(function(k){var q=ix[k];if(q[2]&&q[2].length===1&&q[10]){types[q[2][0]]=q[10]}});Object.keys(TYPED).forEach(function(k){types[k]=types[k]||TYPED[k]})}
+    if((r[10]||TYPED[r[2][0]]&&r[2].length===1)){return WORDS[r[10]||TYPED[r[2][0]]]||''}
+    for(var i=0;i<r[2].length;i++){var k=types[r[2][i]];if(!k){return ''}T[WORDS[k]]=1}
+    return Object.keys(T).sort().join(' and ').replace(/ and (.)/g,function(a,c){return ' and '+c.toLowerCase()})}
   function lakes(){return I().wiLakes().then(function(r){return [['',r.filter(function(q){if(!q[0]){return false}if(!scope){return true}
       if(q[2].replace(/ Count(y|ies).*$/,'').split(/, | & /).indexOf(cname(scope.c).replace(' County',''))<0){return false}if(!scope.z){return true}
       var b=q[11];if(!b){return scope.z.b[1]<130&&touches(scope.z)}
       if(inz(scope.z,q[6],(b[1]+b[3])/2)||inz(scope.z,(b[0]+b[2])/2,(b[1]+b[3])/2)){return true}
       for(var n=0;n<=8;n++){for(var m=0;m<=8;m++){var X=b[0]+(b[2]-b[0])*n/8,Y=b[1]+(b[3]-b[1])*m/8;if(q.p&&ctx.isPointInPath(q.p,X*10,Y*10,'evenodd')&&inz(scope.z,X,Y)){return true}}}return false
-    }).sort(function(a,b){return b[3]-a[3]}).map(function(q){return {n:q[1],s:q[4]?q[4].toLocaleString('en-US')+' ft deep':'',e:q[11]?q[3].toLocaleString('en-US')+' acres':'',lake:q}})]]})}
+    }).sort(function(a,b){return b[3]-a[3]}).map(function(q){return {n:q[1],s:q[3]?q[3].toLocaleString('en-US')+' acres':'',e:q[4]?q[4].toLocaleString('en-US')+' ft deep':'',e2:kindOf(q[0]),lake:q}})]]})}
   /* only the zips on the big lake list it */
   var SHORE={'54880':1,'54874':1,'54854':1,'54864':1,'54820':1,'54865':1,'54844':1,'54827':1,'54814':1,'54891':1,'54806':1,'54850':1,'54559':1,'54861':1};
   function touches(o){return !!SHORE[o.z]}
@@ -180,17 +201,19 @@ W.isgWiMenus=function(api){
   function around(b){var a=ll(b[0]-1,b[3]+1),c=ll(b[2]+1,b[1]-1);return [a[0],a[1],c[0],c[1]]}
   function fits(k,n,p){return !(NEVER.test(p.n+' '+p.k)||(k[1][n][0]&&!k[1][n][0].test(p.n))||(k[1][n][1]&&k[1][n][1].test(p.n)))}
   /* the pages beside the one looked at: one search each, only to know whether there is anything to show */
-  function peek(i){var P=pages[i],t=turn,k=KINDS[i];if(P.at===turn||P.pk===turn||gone[i]){return}P.pk=turn;var some=0;
+  function peek(i){var P=pages[i],t=turn,k=KINDS[i];if(P.at===turn||P.pk===turn||gone[i]){return}P.pk=turn;var some=0,full=0,wh=scope.z?null:scope.c+k[0];
     var bb=around(scope.z&&!had[scope.c+k[0]]?scope.z.b:S.c[scope.c].b);
-    Promise.all(Object.keys(k[1]).map(function(n){return one(n,bb).then(function(L){if(L.length>24){some=1}L.forEach(function(p){if(some||t!==turn||!fits(k,n,p)){return}var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(z&&z.c===scope.c&&(!scope.z||z===scope.z)){some=1}})})})).then(function(){if(!dead&&t===turn&&!some&&P.at!==turn){drop(i)}},function(){if(t===turn){P.pk=-1}})}
-  function places(k){var bb=around(scope.z&&!had[scope.c+k[0]]?scope.z.b:S.c[scope.c].b),q=k[1],keep=[],whole=scope.z?null:scope.c+k[0];
-    return Promise.all(Object.keys(q).map(function(n){return cat(n,bb).then(function(L){L.forEach(function(p){if(!fits(k,n,p)){return}
-        var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(!z||z.c!==scope.c||(scope.z&&z!==scope.z)){return}keep.push({n:p.n,s:p.a,d:p.d,x:v[0],y:v[1],z:z,r:rank(p.n)+(p.d?0:4)})})})})).then(function(){if(whole){had[whole]=1}
+    Promise.all(Object.keys(k[1]).map(function(n){return one(n,bb).then(function(L){if(L.length>24){some=full=1}L.forEach(function(p){if(some||t!==turn||!fits(k,n,p)){return}var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(z&&z.c===scope.c&&(!scope.z||z===scope.z)){some=1}})})})).then(function(){if(wh&&!full){had[wh]=1}if(!dead&&t===turn&&!some&&P.at!==turn){drop(i)}},function(){if(t===turn){P.pk=-1}})}
+  /* the first answer (25 of a kind) is shown at once; a kind with more is asked again in quarters and the list filled up */
+  function places(k,early){var bb=around(scope.z&&!had[scope.c+k[0]]?scope.z.b:S.c[scope.c].b),q=k[1],N=Object.keys(q),whole=scope.z&&!had[scope.c+k[0]]?null:scope.c+k[0];
+    return Promise.all(N.map(function(n){return one(n,bb)})).then(function(R){if(R.some(function(L){return L.length>24})){early(made(R))}return Promise.all(N.map(function(n){return cat(n,bb)}))}).then(function(R){if(whole){had[whole]=1}return made(R)});
+    function made(R){var keep=[];R.forEach(function(L,m){var n=N[m];L.forEach(function(p){if(!fits(k,n,p)){return}
+        var v=xy(p.at[0],p.at[1]),z=zipAt(S,v[0],v[1]);if(!z||z.c!==scope.c||(scope.z&&z!==scope.z)){return}keep.push({n:p.n,s:p.a,d:p.d,x:v[0],y:v[1],z:z,r:rank(p.n)+(p.d?0:4)})})});
       var out=[];keep.sort(function(a,b){return a.r-b.r}).forEach(function(p){var n=p.n.toLowerCase().replace(/[^a-z0-9]/g,'');if(!out.some(function(o){var g=Math.hypot(p.x-o.x,p.y-o.y)*0.2;return (o.k===n&&(o.z===p.z||g<1))||(k[0]!=='Dining'&&((p.d&&p.d===o.d)||(!p.d&&g<.06)||(k[0]==='Hospitals'&&g<.3)))})){p.k=n;out.push(p)}});
       /* a brand's own entry says nothing beside the store's real name */
       if(k[0]==='Hardware'){out=out.filter(function(p){return !/^(do it best|true value|ace hardware|hardware hank)$/i.test(p.n)||!out.some(function(o){return o!==p&&o.z===p.z&&(/^do it best$/i.test(p.n)?!/^do it best$/i.test(o.n):o.n.toLowerCase().indexOf(p.n.toLowerCase())>=0)})})}
       out.sort(function(a,b){return a.n<b.n?-1:1});if(scope.z){return [['',out]]}
-      var T={};out.forEach(function(p){(T[p.z.n]=T[p.z.n]||[]).push(p)});return Object.keys(T).sort().map(function(t){return [t,T[t]]})})}
+      var T={};out.forEach(function(p){(T[p.z.n]=T[p.z.n]||[]).push(p)});return Object.keys(T).sort().map(function(t){return [t,T[t]]})}}
 
   /* ON THE MAP: a dot a place, a number where dots would touch, the picked one amber with its name. Listed lakes turn lake blue. */
   var groups=null,gw=0;
@@ -203,12 +226,15 @@ W.isgWiMenus=function(api){
     if(pick&&!pick.lake){var X=(pick.x-v[0])*k,Y=(pick.y-v[1])*k,w;x.fillStyle='#EF9F27';x.beginPath();x.arc(X,Y,9*dpr,0,7);x.fill();
       if(!pick.sub){x.font='600 '+13*dpr+'px Manrope,sans-serif';w=x.measureText(pick.n).width+16*dpr;var W0=x.canvas.width,l=X-w/2;if(X>-20*dpr&&X<W0+20*dpr){l=Math.max(6*dpr,Math.min(W0-w-6*dpr,l))}x.fillStyle='#fff';x.fillRect(l,Y-39*dpr,w,25*dpr);x.fillStyle='#000';x.fillText(pick.n,l+w/2,Y-26*dpr)}}
     x.restore()}
-  function unpick(){if(pick&&pick.row){pick.row.classList.remove('is-on')}if(pick){pick=null;groups=null;again()}}
-  function take(p,byRow){unpick();pick=p;groups=null;p.row.classList.add('is-on');
+  /* a lake or subdivision that was opened stays marked in its list, the last one only */
+  var seen=null;
+  function unlit(){if(seen){seen.classList.remove('is-on');seen=null}}
+  function unpick(){if(pick&&pick.row&&pick.row!==seen){pick.row.classList.remove('is-on')}if(pick){pick=null;groups=null;again()}}
+  function take(p,byRow){unpick();unlit();pick=p;groups=null;p.row.classList.add('is-on');
     if(p.lake||p.sub){card(p);return}
     svg.__isgpt=dots;again();api.fit([p.x-9,p.y-9,p.x+9,p.y+9],0,byRow?1:0);if(!byRow){var P=pages[now].el,r=p.row.getBoundingClientRect(),q=P.getBoundingClientRect();P.scrollTo({top:P.scrollTop+r.top-q.top-P.clientHeight/2+24,behavior:still?'auto':'smooth'})}}
   /* a lake or a subdivision has a page: the menu makes room for the map's own card with its View button */
-  function card(p){var keep=p;show(null,1);api.dark();pick=null;
+  function card(p){var keep=p;seen=p.row;show(null,1);api.dark();pick=null;
     /* the map takes a moment to put a county's colors out, and closes any card as it does */
     setTimeout(function(){if(dead||open){return}
     if(p.lake){api.lakeCard(p.lake);api.fit(p.lake[11]||(scope?sbox():[430,30,700,190]),1,p.lake[11]?.55:1)}
@@ -224,7 +250,7 @@ W.isgWiMenus=function(api){
     if(now===0){var q=I().wiLakeAt(svg,e.clientX,e.clientY),p=q&&pages[0].L.filter(function(p){return p.lake===q})[0];if(p){take(p)}}})}
   function uncover(){if(hit){hit.remove();hit=null}}
 
-  return {reset:function(){unpick();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
+  return {reset:function(){unpick();unlit();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
     size:function(){size();if(open){api.pad(high());pg.scrollLeft=at(now)*pg.clientWidth}},
     close:function(){dead=1;if(home){home.classList.remove('isg-wim-on')}mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgwn=null}};
 };
