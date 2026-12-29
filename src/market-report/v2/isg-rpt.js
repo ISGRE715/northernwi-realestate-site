@@ -70,15 +70,15 @@
   }
   function since(L, m) { var f = Date.now() - m * 365.25 / 12 * DAY; return L.filter(function (l) { return at(l) >= f; }); }
   /* newest first, a page at a time: the report's own window first (now), then back to five calendar years for the chart (all) */
-  function window_(L, from) {
-    var m = [12, 24, 36].filter(function (x) { return since(L, x).length >= MIN; })[0] || 36, S = since(L, m);
-    return { S: S, months: m, short: from > Date.now() - m * 365.25 / 12 * DAY ? from : 0 };
-  }
   var asked = {};
   function sales(c) {
     var k = JSON.stringify(c), a = asked[k]; if (a) return a;
     a = asked[k] = {}; var raw = [], stop = Date.UTC(new Date().getFullYear() - 4, 0, 1), told = 0, tell, no;
     a.now = new Promise(function (y, n) { tell = y; no = n; });
+    function window_(L, from) {
+      var m = [12, 24, 36].filter(function (x) { return since(L, x).length >= MIN; })[0] || 36, S = since(L, m);
+      return { S: S, months: m, short: from > Date.now() - m * 365.25 / 12 * DAY ? from : 0 };
+    }
     /* one page after another took about 14 seconds to reach the charts (seen live 2026-12-28): the first page's dates say about how many are needed, so up to four more are asked for together */
     var got = {};
     function get(p) { return got[p] || (got[p] = post({ action: 'lofty_idx_api', path: '/search/realTimeListings', condition: k, pageSize: '100', page: String(p), currPage: String(p), listingSort: 'SOLD_DATE_L_DESC', listingType: 'sold-listing', timezone: 'GMT-0600' })); }
@@ -235,7 +235,7 @@
     if (row.length === 1) row.push(['Median price', money(price(S))]);
     var days = S.filter(function (l) { return Number(l.mlsListDateL) > 0; }).map(function (l) { return Math.round((at(l) - l.mlsListDateL * 1000) / DAY); }).filter(function (d) { return d >= 0; });
     if (days.length) row.push(['Days to sell', num(Math.round(med(days)))]);
-    now.full = r.here === undefined ? 0 : S.length; cells(row); note.textContent = 'Closed MLS sales ' + span + (now.full ? ', through ' + new Date(r.asof).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }) + '. ' + (r.here ? num(r.here) + (r.here === 1 ? ' is' : ' are') + ' listed below; the others are in MLSs this site does not show.' : 'They are in MLSs this site does not show.') : ', every one of them listed below.') + ' The median is the middle price. Days to sell run from listing to closing.';
+    cells(row); note.textContent = 'Closed MLS sales ' + span + ', every one of them listed below. The median is the middle price. Days to sell run from listing to closing.';
   }
   function rows(L, from) {
     var d = new Date(), y = d.getFullYear(), out = [];
@@ -256,24 +256,9 @@
       }).join('') + '</div></section>';
     }).join('');
   }
-  /* Some towns' sales are mostly in MLSs this site does not carry (Spooner 12/28: 6 here, 147 on the Inter-State Group Portal). For those, the counts, medians
-     and charts of a plain town search come from a file of the Portal's sales: {asof, from, rows: [[price, 'YYYY-MM-DD' sold, days to sell, h|c|l|o]]}, no addresses.
-     The grid stays this site's own and the note says so. Any other filter goes back to this site's sales. No base address = off (waits on Alex, 12/28). */
-  var FULL = W.__isgRptFull || { base: '', towns: ['spooner', 'ladysmith', 'winter'] }, files = {};
-  function fuller(c) {
-    var t = now.place && now.place.href && now.place.href.split('/')[2], k = now.kind;
-    if (!FULL.base || FULL.towns.indexOf(t) < 0 || k === 'other' || (k !== 'all' && !same(c.propertyType, KIND[k])) || Object.keys(c).some(function (x) { return x !== 'location' && x !== 'excludeLocation' && x !== 'propertyType'; })) return null;
-    files[t] = files[t] || nf(FULL.base + t + '.json').then(function (r) { if (!r.ok) throw new Error('file ' + r.status); return r.json(); });
-    return files[t].then(function (j) {
-      var L = j.rows.filter(function (x) { return k === 'all' || (k === 'land' ? x[3] === 'l' : k === 'condos' ? x[3] === 'c' : x[3] === 'h' || x[3] === 'c'); }).map(function (x) {
-        return { soldPrice: x[0], soldDateStr: x[1], mlsListDateL: x[2] === null ? 0 : Date.parse(x[1]) / 1000 - x[2] * 86400, propertyType: x[3] === 'l' ? 'Vacant Land' : x[3] === 'o' ? 'Commercial' : 'Single Family Home' };
-      }), from = Date.parse(j.from), w = window_(L, from); w.L = L; w.from = from; w.asof = j.asof; return w;
-    }).catch(function () { return null; });
-  }
   function report(c, me) {
-    now.c = c; now.turn = me; now.full = 0; if (!host) return; hero();
-    var f = fuller(c), a = sales(c); if (f) a = { now: Promise.all([f, a.now]).then(function (x) { if (x[0] && x[0].S.length > x[1].S.length) { x[0].here = x[1].S.length; return x[0]; } return x[1]; }), all: Promise.all([f, a.now, a.all]).then(function (x) { return x[0] && x[0].S.length > x[1].S.length ? x[0] : x[2]; }) };
-    var mine_ = function () { return me === now.turn; }; host.classList.add('busy');
+    now.c = c; now.turn = me; if (!host) return; hero();
+    var a = sales(c), mine_ = function () { return me === now.turn; }; host.classList.add('busy');
     a.now.then(function (r) { if (mine_()) { figures(r); host.classList.remove('busy'); } }).catch(function () { if (mine_()) { cells([]); $('.isgr__note').textContent = 'The sales figures could not be loaded just now. You can still sign up for the report.'; $('.isgr__yr').hidden = true; host.classList.remove('busy'); } });
     a.all.then(function (r) { if (mine_()) charts(r); }).catch(function () { });
   }
@@ -363,8 +348,8 @@
     town(); draw(); show(); title(); if (!ready) return; /* the feed is down: the search's own count stays, it is not this report's */
     [].forEach.call(D.querySelectorAll('.lofty-page-title'), function (t) {
       var w = D.createTreeWalker(t, 4), n, all = []; while ((n = w.nextNode())) all.push(n);
-      var s = all.map(function (x) { return x.nodeValue; }).join('').replace(/[ ]+/g, ' ').trim(), m = s.match(/^([0-9,]+) (.*?Propert(y|ies)|Sales? In This Report.|Of [0-9,]+ Sales Shown Here.)/i); if (!m) return;
-      all.forEach(function (x, i) { var v = i ? '' : m[1] + (now.full ? ' Of ' + num(now.full) + ' Sales Shown Here' : (m[1] === '1' ? ' Sale' : ' Sales') + ' In This Report'); if (x.nodeValue !== v) x.nodeValue = v; });
+      var s = all.map(function (x) { return x.nodeValue; }).join('').replace(/[ ]+/g, ' ').trim(), m = s.match(/^([0-9,]+) (.*?Propert(y|ies)|Sales? In This Report.)/i); if (!m) return;
+      all.forEach(function (x, i) { var v = i ? '' : m[1] + (m[1] === '1' ? ' Sale' : ' Sales') + ' In This Report'; if (x.nodeValue !== v) x.nodeValue = v; });
     });
   }
   var st = D.createElement('style'); st.id = 'isg-rpt-css'; st.textContent = css; (D.head || H).appendChild(st);

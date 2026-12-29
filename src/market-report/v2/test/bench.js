@@ -34,7 +34,6 @@ function build() {
   const css = ['templates_style_iconfont', 'templates_style_common', 'templates_style_listing', 'assets__plugin-vue_export-helper', 'assets_index7', 'assets_index5', 'assets_index2', 'assets_mobileFilter', 'assets_index11', 'assets_index10', 'assets_index4', 'assets_standard', 'assets_index8', 'assets_index6', 'assets_google', 'assets_index12', 'assets_useConfirm', 'assets_listing'].map(f => '<link rel="stylesheet" href="/li/css/' + f + '.css">').join('');
   const put = (at, x) => { const k = t.indexOf(at); if (k < 0) throw new Error('no ' + at); t = t.slice(0, k) + x + t.slice(k); };
   put('</head>', css + '<script>window.LoftyIdxUtils={plugin_root_url:"/li/",ajax_url:"/wp-admin/admin-ajax.php",ajax_nonce:"x"}</script>');
-  if (process.env.FULL) put('<script id="isg-long-search"', '<script>window.__isgRptFull={base:"/full/",towns:["bayfield"]}</script>'); /* FULL=1: made-up Portal file; FULL=bad: the file is missing */
   put('<script id="isg-long-search"', '<script>' + rpt.split('</script').join('<\\/script') + '</script>');
   const k = t.indexOf('<head>') + 6; t = t.slice(0, k) + fwd + t.slice(k);
   const e = t.lastIndexOf('</body>'); t = t.slice(0, e) + '<script src="/li/css/public_js_lofty-idx-utils.js"></script><script type="module" src="/li/assets/listing.js"></script>' + t.slice(e);
@@ -72,7 +71,6 @@ o.typed=document.querySelector('.isgr__f input[name=first]').value;scrollTo(0,do
   await c.route('**/*', async r => {
     const q = r.request(), u = new URL(q.url());
     if (u.pathname.startsWith('/li/')) { const f = LI + u.pathname.slice(3); return fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('css') ? 'text/css' : 'text/javascript' }) : r.abort(); }
-    if (u.pathname.startsWith('/full/')) { const t = Date.now(), z = n => new Date(t - n * 864e5).toISOString().slice(0, 10); return process.env.FULL === 'bad' ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ json: { asof: z(0), from: '2023-01-01', rows: Array.from({ length: 400 }, (_, i) => [100000 + i * 500, z(i * 3), i % 7 ? 40 + i % 30 : null, 'hhhlco'[i % 6]]) } }); }
     if (u.pathname === '/wp-admin/admin-ajax.php') {
       const p = Object.fromEntries(u.searchParams); if (q.method() === 'POST') { try { Object.assign(p, Object.fromEntries(new URLSearchParams(q.postData() || ''))); } catch (e) { } }
       if (process.env.DOWN && /realTimeListings/.test(p.path)) return r.fulfill({ status: 500, body: '' }); if (/realTimeListings/.test(p.path)) { await new Promise(s => setTimeout(s, +process.env.SLOW || 250)); return r.fulfill({ json: answer(p) }); }
