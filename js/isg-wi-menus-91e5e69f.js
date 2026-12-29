@@ -52,9 +52,9 @@ function cat(c,b,deep){return one(c,b,1).then(function(L){if(L.length<25||deep>1
 
 /* one for-sale count per place, the same numbers the card shows */
 var stats=null;
-function getStats(){if(stats){return stats}var s=null;try{s=JSON.parse(localStorage.getItem('isgWiStats6')||'null')}catch(e){}
-  if(s&&s.d&&s.z){return stats=Promise.resolve({d:s.d,zc:s.z})}
-  return stats=fetch(I().WI_STATS_URL).then(function(r){return r.json()}).catch(function(){stats=null;return {d:{},zc:{}}})}
+/* the daily file names the MLSs it counts; until Northwest Wisconsin (700) is one of them its numbers are far too low, so none show */
+function getStats(){if(stats){return stats}
+  return stats=fetch(I().WI_STATS_URL).then(function(r){return r.json()}).then(function(s){return s&&s.d&&s.zc&&(s.orgs||[]).map(Number).indexOf(700)>=0?s:{d:{},zc:{}}}).catch(function(){stats=null;return {d:{},zc:{}}})}
 
 var SHAPES=null,ctx=D.createElement('canvas').getContext('2d');
 /* every zip on the map, by county: its shape and its box in map units */
