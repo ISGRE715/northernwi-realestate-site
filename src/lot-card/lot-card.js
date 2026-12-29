@@ -27,10 +27,10 @@ function isgLotCard(host, d, o) {
   }
   function when(s) { return 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
   function last(l) { var s = sold(l)[0]; return s && '$' + comma(s[1]) + ', ' + when(s[0]); }
-  /* one deed for several lots is one sale */
+  /* one deed for several lots is one sale, and so are two deeds for one lot in the same days */
   function tally() {
-    var from = new Date(); from.setFullYear(from.getFullYear() - 5); from = from.toISOString().slice(0, 10); var seen = [];
-    d.lots.forEach(function (l) { sold(l).forEach(function (s) { if (s[0] >= from && !seen.some(function (q) { return q[1] === s[1] && Math.abs(new Date(q[0]) - new Date(s[0])) <= 10 * 864e5; })) seen.push(s); }); });
+    var from = new Date(); from.setFullYear(from.getFullYear() - 5); from = from.toISOString().slice(0, 10); var seen = [], days = function (a, b) { return Math.abs(new Date(a) - new Date(b)) / 864e5; };
+    d.lots.forEach(function (l) { sold(l).forEach(function (s) { if (s[0] >= from && !seen.some(function (q) { return (q[1] === s[1] || q[2] === l.pid) && days(q[0], s[0]) <= 10; })) seen.push([s[0], s[1], l.pid]); }); });
     if (seen.length < 3) return []; seen.sort(function (a, b) { return a[1] - b[1]; });
     var n = seen.length, late = seen.reduce(function (a, b) { return a[0] > b[0] ? a : b; });
     return [['Sold', String(n)], ['Most recent', when(late[0])]];
@@ -57,15 +57,16 @@ function isgLotCard(host, d, o) {
     /* everything thins out at the frame, never a cut edge */
     [['x', W], ['y', H]].forEach(function (q) { var g = el('linearGradient', q[0] === 'x' ? { id: id + 'x' } : { id: id + 'y', x2: 0, y2: 1 }, defs); [[0, 0], [fade / q[1], 1], [1 - fade / q[1], 1], [1, 0]].forEach(function (c) { el('stop', { offset: c[0], 'stop-color': '#fff', 'stop-opacity': c[1] }, g); }); });
     var m1 = el('mask', { id: id + 'mx' }, defs), m2 = el('mask', { id: id + 'my' }, defs); el('rect', { width: W, height: H, fill: 'url(#' + id + 'x)' }, m1); el('rect', { width: W, height: H, fill: 'url(#' + id + 'y)' }, m2);
+    if (d.golf) hatch(defs, id + 'g');
     var land = el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
     var g = d.golf;
-    if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#ededf0' }, land); });
+    if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'g)' }, land); });
     (d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
     /* golf ponds and hole numbers stay out: beside a marked lot they read as other lots */
     /* each road once, in one weight, then the lots over it */
     var hwy = function (n) { return /highway|hwy/i.test(n); };
     d.lots.forEach(function (l) { if (l !== own) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
-    d.roads.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#e2e2e6', 'stroke-width': hwy(r[0]) ? 6 : 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
+    d.roads.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: '#eee', 'stroke-width': hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     (d.bld || []).forEach(function (r) { el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
     if (own) el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
     if (own) (d.bld || []).forEach(function (r) { var p = pts(r), c = p.reduce(function (a, q) { return [a[0] + q[0] / p.length, a[1] + q[1] / p.length]; }, [0, 0]); if (inside(c, pts(own.r))) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
@@ -122,8 +123,10 @@ function isgLotCard(host, d, o) {
     }
     key.innerHTML = '';
     if (pin) legend(own ? 'This property' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
-    if (g) { legend('Golf course © OpenStreetMap', function (v) { el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: '#e2e2e6' }, v); }, 30, 22); }
+    if (g) { legend('Golf course © OpenStreetMap', function (v) { hatch(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
   }
+  /* the golf course is hatched, so it never reads as a road */
+  function hatch(p, n) { var h = el('pattern', { id: n, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 1.2, height: 4, fill: '#b4b4bb' }, h); }
   function legend(t, f, w, h) { var s = document.createElement('span'), v = el('svg', { width: w, height: h, style: 'width:' + w + 'px;flex:none', 'aria-hidden': 'true' }, s); f(v); s.appendChild(document.createTextNode(t)); key.appendChild(s); }
   function marker(p, x, y, k) { var m = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + k + ')' }, p); el('path', { d: 'M0 0C-3-6-9-10-9-17A9 9 0 1 1 9-17C9-10 3-6 0 0Z', fill: '#283362' }, m); el('circle', { cx: 0, cy: -17, r: 3.4, fill: '#fff' }, m); }
   function inside(p, r) { for (var i = 0, j = r.length - 1, c = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
