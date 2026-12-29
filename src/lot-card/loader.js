@@ -1,8 +1,9 @@
 /* Listing and sold pages on both sites: a home in one of our subdivisions gets the lot map above Key Details, with the lake map folded under it when it has one.
-   PLACES (written by build.py): slug: [page, at, k, reach of its lots in metres, listing numbers, house number and street]. */
+   PLACES (written by build.py): slug: [page, at, k, reach of its lots in metres, listing numbers, house number and street].
+   Every other listing of our own gets a map of its parcel (Alex 2026-12-29): PARCELS (from parcels/): listing id: MLS number. On the water it goes into the lake or river map, else it stands alone. */
 (function () {
   if (!/^[/](listing-detail|sold-listing[/]detail)[/]/.test(location.pathname)) return;
-  var BASE = (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'community/')) || '';
+  var ROOT = document.currentScript ? document.currentScript.src.replace(/js[/][^/]*$/, '') : '', BASE = (document.currentScript && document.currentScript.src.replace(/js[/][^/]*$/, 'community/')) || '';
   var ISG = /(^|[.])inter-state[.]realestate$/.test(location.hostname), HOME = ISG ? 'https://northernwi.realestate' : '';
   var H = document.documentElement, slug = decodeURIComponent(location.pathname.replace(/[/]+$/, '').split('/').pop()), files = {}, tries = 0, host = null;
   function get(s) { return files[s] || (files[s] = fetch(BASE + s + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })); }
@@ -53,6 +54,48 @@
   /* the page already waits for its photo (html.isg-ldh); it waits for this map too, so nothing moves once it shows */
   var hold = document.createElement('style'); hold.textContent = 'html.isg-lth body{opacity:0 !important}html.isg-ltw .isg-dm{display:none!important}'; document.head.appendChild(hold);
   function show() { H.classList.remove('isg-lth'); H.classList.remove('isg-ltw'); }
+  /* our own listing, and its parcel file: matched by hand for the ones in PARCELS; a newer one is looked up in the county's lines and drawn only when its house number and road agree.
+     EVERY opens the look-up to everybody's listings */
+  var EVERY = false;
+  function ours() {
+    var t = all('.lofty-mls-info,.mls-info,[class*="listing-provided"],[class*="listed-by"],[class*="attribution"]').filter(function (e) { return !e.closest('.lofty-house-item,.house-item'); }).map(function (e) { return e.textContent.trim().toLowerCase(); }).filter(function (v) { return v.indexOf('listed by') === 0; })[0] || '';
+    return /\bdempsey\b/.test(t) && /\bale/.test(t) || /\bshaffer\b/.test(t) && /\bdav/.test(t) || /\bsmith\b/.test(t) && /\bgis/.test(t);
+  }
+  function parcel(x) {
+    var id = (location.pathname.match(/[/]([0-9]{9,11})(?:[/]|$)/) || [])[1];
+    if (!PARCELS[id]) id = Object.keys(PARCELS).filter(function (k) { return x.ids.indexOf(PARCELS[k]) >= 0; })[0];
+    if (id) return fetch(ROOT + 'parcels/' + id + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return x.at && (EVERY || ours()) ? isgParcelPull({ id: 'new', at: x.at, slug: slug, acres: x.acres }).catch(function () { return null; }) : Promise.resolve(null);
+  }
+  /* whether the page has a lake or river map is known when src/depth/loader.js says so */
+  function lakeKnown() { return new Promise(function (done) { var n = 0; (function look() { var v = H.getAttribute('data-isg-dm'); if (v || n++ > 60) return done(v === '1' ? document.querySelector('.isg-dm') : null); setTimeout(look, 50); })(); }); }
+  function alone(x) {
+    return parcel(x).then(function (d) {
+      if (!d) return;
+      return lakeKnown().then(function (lake) {
+        css(); var own = d.lots.map(function (l, i) { return l.own ? i : -1; }).filter(function (i) { return i >= 0; }), o = { lots: own, acres: x.acres, road: d.road, room: room };
+        if (lake && lake.isgLand) return within(lake, d, o);
+        host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (host.parentNode) keep(isgLotCard(host, d, o), 1);
+      });
+    });
+  }
+  /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
+  function within(lake, d, o) {
+    var name = lake.querySelector('.isg-dm-name'), title = name && name.parentNode; if (!title || lake.querySelector('.isg-lt')) return;
+    var kind = /river|creek|brook|branch|fork/i.test(name.textContent) ? 'River Map' : 'Lake Map', b = document.createElement('button'), near = document.createElement('section'), note = document.createElement('div'), card = null;
+    b.type = 'button'; b.className = 'isg-dm-go isg-lt-turn'; b.textContent = 'Parcel Map'; title.appendChild(b);
+    note.className = 'isg-lt__note isg-lt-note'; note.textContent = 'Not a survey. Lot lines are approximate.'; lake.appendChild(note); lake.appendChild(near); near.hidden = true;
+    function turn(on) {
+      lake.classList.toggle('is-lot', on); near.hidden = !on;
+      if (on && !card) { o.back = [kind, function () { turn(false); b.focus({ preventScroll: true }); }]; card = isgLotCard(near, d, o); keep(card); } else if (on) card.draw();
+      if (on) near.querySelector('.isg-lt__go').focus({ preventScroll: true });
+      var top = lake.getBoundingClientRect().top; if (top < 0) scrollBy(0, top - 100);
+    }
+    b.onclick = function () { turn(true); };
+    lake.isgLand(d.lots.filter(function (l) { return l.own; }).map(function (l) { for (var p = [], i = 0; i < l.r.length; i += 2) p.push([d.at[0] - l.r[i + 1] / d.k[1], d.at[1] + l.r[i] / d.k[0]]); return p; }));
+  }
+  function css() { if (document.getElementById('isg-lot-css')) return; var st = document.createElement('style'); st.id = 'isg-lot-css'; st.textContent = ISG ? lofty(CSS) : CSS; document.head.appendChild(st); }
+  function keep(card, put_) { var e = host, was = 0; setInterval(function () { if (put_) put(); var w = e ? e.clientWidth : innerWidth; if (was && w !== was) card.draw(); was = w; }, ISG ? 1000 : 400); }
   /* above Key Details. The lot map shows the water too, so a lake or river map stands under it, folded to one line (Alex 2026-12-29) */
   function put() {
     var key = spot(), lake = document.querySelector('.isg-dm'); if (!host || !key) return;
@@ -81,15 +124,18 @@
     if ((!at || !spot()) && ISG && ++tries < 60) return setTimeout(start, 250); // Lofty draws the page after it loads
     if (!spot()) return;
     var id = (row('MLS Listing ID') + ' ' + document.title).match(/(?:LSA|MLS#?)[A-Z]*([0-9]{6,8})/), x = { ids: id ? [id[1]] : [], slug: slug, at: at, acres: acres() }, near = place(x);
-    if (!near.length) return;
+    if (!near.length) {
+      if (H.classList.contains('isg-ldh') && (Object.keys(PARCELS).some(function (k) { return location.pathname.indexOf('/' + k) > 0; }) || ours())) { H.classList.add('isg-lth'); setTimeout(show, 2500); }
+      return alone(x).then(show, show);
+    }
     /* a lake map that is ready first waits, so it never opens and then folds */
     H.classList.add('isg-ltw'); if (H.classList.contains('isg-ldh')) H.classList.add('isg-lth'); setTimeout(show, 2500);
     var money = sales();
     near.reduce(function (p, s) {
       return p.then(function (done) { return done || get(s).then(function (d) { var m = d && isgLotMatch(d, x); return m && { d: d, m: m, s: s }; }); });
     }, Promise.resolve(null)).then(function (hit) {
-      return hit && money.then(function (sold) {
-        var st = document.createElement('style'); st.id = 'isg-lot-css'; st.textContent = ISG ? lofty(CSS) : CSS; document.head.appendChild(st);
+      return !hit ? alone(x) : money.then(function (sold) {
+        css();
         host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (!host.parentNode) return;
         var card = isgLotCard(host, hit.d, { lots: hit.m.lots, part: hit.m.part, unit: hit.m.unit, page: HOME + PLACES[hit.s][0], sales: sold, room: room, road: road(hit.d) });
         var was = host.clientWidth, n = 0;

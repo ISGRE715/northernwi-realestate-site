@@ -832,6 +832,20 @@ function isgDepthMap(host, data, home, address, room) {
     return names.bare.length + spare.length + unnamed.length + names.filter(function (t) { return t.tie; }).length / 20 + (OWN && !names.some(function (t) { return t.name === OWN; }) && !signs.some(function (t) { return t[0].hwy === OWN; }) ? 100 : 0);
   }
 
+  /* the property's own land, from src/lot-card: isgLot(rings in metres from `at`). It is drawn on every layout, under the names, unless it would be a speck under the pin */
+  var MINE = [];
+  host.isgLot = function (rings) { MINE = rings; lastW = 0; draw(); };
+  function parcel(W, L, X, Y) {
+    host.removeAttribute('data-lot'); if (!MINE.length) return;
+    var all = [].concat.apply([], MINE), xs = all.map(X), ys = all.map(Y), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    if (Math.max(x1 - x0, y1 - y0) < 8 || x1 < 0 || y1 < 0 || x0 > W || y0 > L.M) return;
+    var id = 'isg-dm-lot' + Math.random().toString(36).slice(2), g = el('g', { 'class': 'isg-dm-lot' }, svg), m = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: L.M }, g), d = MINE.map(function (r) { return 'M' + r.map(function (p) { return X(p).toFixed(1) + ' ' + Y(p).toFixed(1); }).join('L') + 'Z'; });
+    el('rect', { width: W, height: L.M, fill: '#fff' }, m);
+    d.forEach(function (p) { el('path', { d: p, fill: '#000', stroke: '#000', 'stroke-width': .8 }, m); });
+    L.cols.concat([title, legend].map(function (e) { return [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]; })).forEach(function (b) { el('rect', { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], fill: '#000' }, m); });
+    el('path', { d: d.join(''), fill: 'none', stroke: '#283362', 'stroke-width': 4.8, 'stroke-linejoin': 'round', mask: 'url(#' + id + ')' }, g);
+    var words = svg.querySelector('.isg-dm-roads text') || [].filter.call(svg.children, function (e) { return e !== g && (e.tagName === 'text' || e.querySelector('text')); })[0]; if (words) words.parentNode.insertBefore(g, words); host.setAttribute('data-lot', '1');
+  }
   var KEPT = {}, KEY = '';
   function draw() {
     var W = frame.clientWidth, cap = room ? room() - (host.offsetHeight - frame.offsetHeight) : 1e9;
@@ -1012,6 +1026,7 @@ function isgDepthMap(host, data, home, address, room) {
       badge(svg, x, y, p[2]);
     });
     if (data.flow) classes(W, L, X, Y);
+    parcel(W, L, X, Y);
     if (home) pin(svg, X(home), Y(home));
     return miss;
   }

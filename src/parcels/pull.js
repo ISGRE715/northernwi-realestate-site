@@ -1,7 +1,7 @@
 /* One property's parcel map file: its own parcel(s), the parcels around it, named roads, buildings and water, from public services that answer any page.
    isgParcelPull(q) -> promise of the file src/lot-card/lot-card.js draws, or null.
    q: {id, at: [lat, lon], con: 'BAYFIELD', pids: [parcel numbers]}  a listing matched by hand, or
-      {id, at, slug: address part of the page's address, acres}      a new listing: only a sure match is drawn.
+      {id, at, slug: address part of the page's address, acres}      a new listing: drawn only when the parcel under its pin has its house number, its road and about its acres.
    No owner's name is ever asked for. */
 function isgParcelPull(q) {
   var SW = 'https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0/query', TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/',
@@ -40,7 +40,7 @@ function isgParcelPull(q) {
       var a = f[0].attributes, big = f[0].geometry.rings.reduce(function (s, r) { return s + size(ring(r)); }, 0) / 4046.86, own = key(a.SITEADRESS).split(' '), said = key(q.slug).split(' ');
       var door = /^[0-9]{2,6}[nsew]?$/.test(said[0]) && own[0] === said[0] && own.slice(1, 4).some(function (w) { return w.length > 2 && said.indexOf(w) > 0; });
       var acres = +q.acres || 0, off = acres ? Math.min(Math.abs(big - acres), Math.abs((+a.DEEDACRES || 1e9) - acres)) / acres : 1;
-      return (acres ? off < .1 && door || off < .03 && acres >= 1 : door) ? f : null;
+      return door && (!acres || off < .1) ? f : null;
     });
   }
   return mine().then(function (own) {

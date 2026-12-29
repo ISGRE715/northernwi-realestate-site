@@ -34,3 +34,9 @@
 .isg-lt-fold__do{margin-left:auto;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .isg-lt-fold:hover .isg-lt-fold__do{text-decoration:underline;text-underline-offset:3px}
 .isg-lt-fold svg{flex:none}.isg-lt-fold[aria-expanded=true] svg{transform:rotate(180deg)}
+.isg-dm.is-lot>:not(.isg-lt){display:none!important}
+.isg-dm>.isg-lt{border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+.isg-dm>.isg-lt[hidden],.isg-dm:not([data-lot])>.isg-lt-note{display:none}
+.isg-dm .isg-dm-go+.isg-lt-turn{margin-left:8px}
+.isg-lt-turn{white-space:nowrap}
+button.isg-lt__go,button.isg-lt-turn{cursor:pointer;box-shadow:none;min-height:0;line-height:18px}
