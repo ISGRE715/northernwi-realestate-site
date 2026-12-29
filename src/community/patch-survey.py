@@ -10,14 +10,17 @@ SVG0="  if (matchMedia('(pointer: coarse)').matches) svg.style.touchAction = 'pa
 NOTE="  var note = div('isg-cm__osm', host); note.textContent = '"+SAY+"';\n"
 LIST0="    if (!s.length) return; var list = div('isg-cm__past', card);"
 LIST1="    if (s.length) past(s);\n    div('isg-cm__svy', card, '"+SAY+"');\n  }\n  function past(s) { var list = div('isg-cm__past', card);"
+# names on the map keep clear of the line
+USED0='var used = sw && !open ? [[W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : large && large.corner ? [[0, H - large.corner[1], large.corner[0], H]] : [], built'
+USED1='var used = (sw && !open ? [[W - sw.offsetWidth - 8, H - sw.offsetHeight - 8, W, H]] : large && large.corner ? [[0, H - large.corner[1], large.corner[0], H]] : []).concat(!open && note.offsetWidth ? [[0, H - note.offsetHeight - 2, note.offsetWidth + 3, H]] : []), built'
 def patch(t,pairs):
     for a,b in pairs:
         assert t.count(a)==1,(t.count(a),a[:70]); t=t.replace(a,b)
     return t
 if __name__=='__main__':
-    t=patch(open(sys.argv[1]).read(),[(CSS0,CSS1),(OSM0,OSM1),(SVG0,SVG0+NOTE),(LIST0,LIST1)])
+    t=patch(open(sys.argv[1]).read(),[(CSS0,CSS1),(OSM0,OSM1),(SVG0,SVG0+NOTE),(USED0,USED1),(LIST0,LIST1)])
     f='js/isg-community-'+hashlib.sha256(t.encode()).hexdigest()[:8]+'.js'; open(f,'w').write(t); print(f,len(t))
     c='src/community/community-map.css'; j='src/community/community-map.js'
     if SAY not in open(j).read():
-        J=patch(open(j).read(),[(OSM0,OSM1),(SVG0,SVG0+NOTE),(LIST0,LIST1)]); C=patch(open(c).read(),[(CSS0,CSS1)])
+        J=patch(open(j).read(),[(OSM0,OSM1),(SVG0,SVG0+NOTE),(USED0,USED1),(LIST0,LIST1)]); C=patch(open(c).read(),[(CSS0,CSS1)])
         open(j,'w').write(J); open(c,'w').write(C)
