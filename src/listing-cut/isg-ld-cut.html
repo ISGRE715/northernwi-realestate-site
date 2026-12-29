@@ -1,0 +1,67 @@
+<style id="isg-ld-cut-css">
+/* Nothing cut off at the bottom of the first screen (Alex 2026-12-29, both mockups approved: "Good on both").
+   1. For-sale pages, computers and landscape tablets: the tour box closes up so the whole Schedule a Tour button shows. Spacing only; date boxes 86px, were 100.
+   2. Sold pages, phones: the lines under the photo close up so every fact ends above the Get in Touch bar. Nothing dropped, photo not touched.
+      Taller photos or a long address need more: the script isg-ld-cut picks html.isg-ldk1 (tighter) or isg-ldk2 (all facts in one row, as on short phones)
+      before the page shows. For-sale pages on phones are not touched. Rollback: delete isg-ld-cut-css and isg-ld-cut. */
+@media (min-width:992px){
+html body .lofty-request-tour.lofty-right-container.lofty-right-container{padding-top:16px !important}
+html body .lofty-request-tour.lofty-right-container > .title{margin-bottom:0 !important}
+html body .lofty-request-tour.lofty-right-container > .lofty-tour-type-tab{margin-top:14px !important}
+html body .lofty-request-tour.lofty-right-container > .lofty-swiper-calendar-view{margin-top:12px !important}
+html body .lofty-request-tour.lofty-right-container .swiper-calendar-container{height:86px !important}
+html body .lofty-request-tour.lofty-right-container .day-slide{height:86px !important;padding-top:9px !important}
+html body .lofty-request-tour.lofty-right-container > .schedule-tour-lofty{margin-top:10px !important}
+/* short windows: the box starts level with the text beside it, and the agent's title stays under the first screen */
+html.isg-ldc body .lofty-request-tour.lofty-right-container.lofty-right-container{margin-top:20px !important}
+html.isg-ldc body .lofty-request-tour.lofty-right-container > .isg-ld-role.isg-ld-role{margin-top:44px !important}
+}
+@media (max-width:767.98px){
+html.isg-ldk body .lofty-detail-info-content.isg-ld-head.isg-ld-head{margin-top:16px !important}
+html.isg-ldk body .isg-ld-head.isg-ld-head.isg-ld-head > :is(.isg-ld-status,.lofty-detail-btns){margin-bottom:4px !important}
+html.isg-ldk body .isg-ld-head.isg-ld-head.isg-ld-head .lofty-initial-price{margin-top:0 !important}
+html.isg-ldk body .isg-ld-head.isg-ld-head .lofty-price-box{gap:4px !important}
+html.isg-ldk:not(.isg-lds) body .isg-ld-head.isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.lofty-baseinfo-detail{margin-top:6px !important}
+html.isg-ldk:not(.isg-lds) body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail:not(.isg-f1) > .isg-cnt.isg-cnt.isg-cnt{padding-top:9px !important;padding-bottom:9px !important}
+html.isg-ldk1 body .lofty-detail-info-content.isg-ld-head.isg-ld-head{margin-top:12px !important}
+html.isg-ldk1 body .isg-ld-head.isg-ld-head.isg-ld-head > :is(.isg-ld-status,.lofty-detail-btns){margin-bottom:0 !important}
+html.isg-ldk1:not(.isg-lds) body .isg-ld-head.isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.lofty-baseinfo-detail{margin-top:2px !important}
+html.isg-ldk1:not(.isg-lds) body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail:not(.isg-f1) > .isg-cnt.isg-cnt.isg-cnt{padding-top:5px !important;padding-bottom:5px !important}
+html.isg-ldk2:not(.isg-lds) body .isg-ld-head.isg-ld-head.isg-ld-head > .lofty-baseinfo-detail.lofty-baseinfo-detail{grid-template-columns:repeat(var(--isg-fk,6),auto) !important;padding-right:20px !important}
+html.isg-ldk2:not(.isg-lds) body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail:not(.isg-f1) > .isg-cnt.isg-cnt.isg-cnt{padding:4px 2px !important;border-top-width:0 !important;border-left-width:2.4px !important}
+html.isg-ldk2:not(.isg-lds) body .isg-ld-head.isg-ld-head > .lofty-baseinfo-detail:not(.isg-f1) > .isg-cnt.isg-cnt.isg-cnt:first-child{border-left-width:0 !important}
+html.isg-ldk2:not(.isg-lds) body .isg-ld-head.isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t b{font-size:15px !important;line-height:18px !important}
+html.isg-ldk2:not(.isg-lds) body .isg-ld-head.isg-ld-head.isg-ld-head > .lofty-baseinfo-detail .isg-cnt-t small{font-size:11px !important;white-space:nowrap}
+}
+</style>
+<script id="isg-ld-cut">
+/* Sold pages on phones: how tight the lines under the photo have to be for every fact to end above the bottom bar. Picked again each time the facts
+   end somewhere new (photo, address or facts changed) while the page is held (html.isg-ldh, isg-ld-mobile) and until 3 quiet seconds after it shows, in the same frame as a photo's new size. The first that fits wins;
+   when none does, the plain tight spacing stays. Backslash-free. */
+(function(){
+  if (!/^[/]sold-listing[/]detail[/]/.test(location.pathname)) return;
+  var H = document.documentElement, n = 0, sig = '', wide = 0, free = 0, eye = null;
+  H.classList.add('isg-ldk');
+  function set(k){ H.classList.toggle('isg-ldk1', k > 0); H.classList.toggle('isg-ldk2', k > 1); }
+  function pick(){
+    var row = document.querySelector('.isg-ld-head > .lofty-baseinfo-detail'), bar = document.querySelector('.lofty-request-tour-mobile'), pic = document.querySelector('#lofty-listing-pictures > swiper-container');
+    if (!row || !bar || !pic || !row.querySelector('.isg-cnt') || window.innerWidth > 767) return false;
+    function now(){ return [window.innerWidth, Math.round(row.getBoundingClientRect().bottom + window.scrollY), Math.round(bar.getBoundingClientRect().top), row.textContent].join('|'); }
+    if (!eye && window.ResizeObserver) { eye = new ResizeObserver(function(){ if (window.scrollY < 5) pick(); }); eye.observe(pic); }
+    if (now() === sig) return true;
+    H.style.setProperty('--isg-fk', row.querySelectorAll('.isg-cnt').length);
+    var end = bar.getBoundingClientRect().top - 8, k, ok = false;
+    for (k = 0; k < 3 && !ok; k++) { set(k); ok = row.getBoundingClientRect().bottom + window.scrollY <= end && row.scrollWidth <= row.clientWidth + 1; }
+    if (!ok) set(0);
+    sig = now(); free = 0;
+    return true;
+  }
+  (function loop(){
+    var held = H.classList.contains('isg-ldh'), got = window.scrollY < 5 || held ? pick() : true;
+    if (!held) { if (!free) free = Date.now(); if (got && document.readyState === 'complete' && Date.now() - free > 3000) { if (eye) eye.disconnect(); return; } }
+    if (++n < 400) setTimeout(loop, held ? 30 : 100);
+  })();
+  wide = window.innerWidth;
+  window.addEventListener('resize', function(){ if (window.innerWidth === wide) return; wide = window.innerWidth; setTimeout(function(){ sig = ''; if (window.scrollY < 5) pick(); }, 60); });
+})();
+</script>
