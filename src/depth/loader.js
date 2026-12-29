@@ -53,8 +53,8 @@
   var H = document.documentElement, hold = document.createElement('style');
   hold.textContent = 'html.isg-dmh body{opacity:0 !important}'; document.head.appendChild(hold);
   if (H.classList.contains('isg-ldh')) H.classList.add('isg-dmh');
-  function show() { H.classList.remove('isg-dmh'); }
-  setTimeout(show, 2500);
+  function show() { H.classList.remove('isg-dmh'); if (!H.hasAttribute('data-isg-dm') || document.querySelector('.isg-dm')) H.setAttribute('data-isg-dm', document.querySelector('.isg-dm') ? '1' : '0'); }
+  setTimeout(function () { H.classList.remove('isg-dmh'); }, 2500);
   function where() {
     var hit = null;
     if (ISG) {   /* the listing's structured data; a sold page's is a rough point up to a mile off, so there only its map frame counts */
@@ -261,6 +261,8 @@
       var host = document.createElement('section'); host.style.gridColumn = '1 / -1';
       key.parentNode.insertBefore(host, key);
       isgDepthMap(host, best.d, best.h, decodeURIComponent(location.pathname.replace(/[/]$/, '').split('/').pop()), room);
+      /* the lot card hands over the property's land as [[lat, lon], ...] rings */
+      host.isgLand = function (rings) { host.isgLot(rings.map(function (r) { return r.map(function (p) { var q = wtm(p[0], p[1]); return [q[0] - best.d.at[0], best.d.at[1] - q[1]]; }); })); };
       if (best.d.river) riverLine(best.d.name);
       /* Lofty redraws parts of the page as it goes: the map is put back where it was */
       if (ISG) setInterval(function () { var k = spot(); if (k && host.nextElementSibling !== k) k.parentNode.insertBefore(host, k); }, 1000);
