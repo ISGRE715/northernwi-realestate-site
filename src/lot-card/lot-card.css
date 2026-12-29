@@ -15,7 +15,7 @@
 .isg-lt__part+.isg-lt__part{margin-top:18px}
 .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px}
 .isg-lt__fact>*{padding:7px 0}
-.isg-lt__fact>:last-child{padding-left:12px;border-left:1.5px solid #c4c4ca}
+.isg-lt__fact>:last-child{white-space:pre-line;padding-left:12px;border-left:1.5px solid #c4c4ca}
 .isg-lt__fact+.isg-lt__fact{border-top:1.5px solid #c4c4ca}
 .isg-lt__k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .isg-lt__more{display:none;width:100%;margin-top:14px;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}

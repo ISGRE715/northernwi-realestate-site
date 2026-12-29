@@ -69,8 +69,56 @@ function isgParcelPull(q) {
       g[2].forEach(function (f) { if (!f.geometry) return; var r = ring(f.geometry.rings[0]); if (size(r) >= 25 && shows(flat(r))) bld.push(flat(r)); });
       g[3].forEach(function (f) { if (!f.geometry) return; var n = f.attributes.WATERBODY_ROW_NAME; f.geometry.rings.forEach(function (r) { r = clip(ring(r), edge); if (r.length < 3 || size(r) < 120) return; water.push(flat(thin(r, 1))); if (n && !/unnamed/i.test(n)) names[n] = (names[n] || 0) + size(r); }); });
       g[4].forEach(function (f) { if (!f.geometry) return; var n = f.attributes.RIVER_SYS_NAME || f.attributes.ROW_NAME || f.attributes.STREAM_NAME || ''; f.geometry.paths.forEach(function (p) { if (shows(flat(p.map(m)))) stream.push([/unnamed/i.test(n) ? '' : n, flat(thin(p.map(m), 1))]); }); });
-      var name = Object.keys(names).sort(function (x, y) { return names[y] - names[x]; })[0];
-      return { slug: 'p' + q.id, name: 'Parcel Map', parcel: 1, at: at, k: k.map(function (v) { return +v.toFixed(2); }), town: own.map(function (f) { return f.attributes.PLACENAME; }).filter(Boolean)[0] || '', county: a0.CONAME || '', pids: ids, acres: +(rings.reduce(function (s, r) { return s + size(r[1]); }, 0) / 4046.86).toFixed(2), deeded: own.map(function (f) { return f.attributes.DEEDACRES; }), tax: own.map(function (f) { return f.attributes.AUXCLASS || ''; }), lots: lots, roads: roads, bld: bld, water: water, waterName: name || '', stream: stream, box: view.map(Math.round) };
+      roads = isgRoadTidy(roads, q.slug); var name = Object.keys(names).sort(function (x, y) { return names[y] - names[x]; })[0];
+      return { slug: 'p' + q.id, name: 'Parcel Map', parcel: 1, at: at, k: k.map(function (v) { return +v.toFixed(2); }), town: own.map(function (f) { return f.attributes.PLACENAME; }).filter(Boolean)[0] || '', county: a0.CONAME || '', pids: ids, acres: +(rings.reduce(function (s, r) { return s + size(r[1]); }, 0) / 4046.86).toFixed(2), deeded: own.map(function (f) { return f.attributes.DEEDACRES; }), tax: own.map(function (f) { return f.attributes.AUXCLASS || ''; }), lots: lots, roads: roads, road: isgOwnRoad(roads, q.slug || '') || '', bld: bld, water: water, waterName: name || '', stream: isgStreamDry(stream, water), box: view.map(Math.round) };
     });
   });
+}
+/* said: the listing's address, whose own road keeps the listing's spelling.
+   The Census lists many roads twice, under two spellings: each keeps one name, highways the name on their signs */
+function isgRoadTidy(roads, said) {
+  var US = { 2: 1, 8: 1, 45: 1, 51: 1, 53: 1, 61: 1, 63: 1 }, best = {}, seen = {};
+  function one(n) {
+    n = n.replace(/^Old County ?highway ([A-Z]+)( Rd)?$/i, 'Old County Hwy $1').replace(/^[NSEW] (Co|County) (Rd|Hwy) /i, 'County Hwy ').replace(/^[NSEW] ((US|State) Hwy [0-9]+)$/i, '$1');
+    n = n.replace(/^Old ([0-9]+)( [NSEW])?$/i, 'Old Hwy $1$2').replace(/^Hwy ([0-9]+)$/i, function (m, d) { return (US[d] ? 'US Hwy ' : 'State Hwy ') + d; });
+    return n.replace(/(County Hwy )([A-Za-z]{1,2})$/, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function key(n) { return n.toLowerCase().replace(/^[nsew] /, '').replace(/ /g, ''); }
+  roads = roads.map(function (r) { return [one(r[0]), r[1], r[2]]; }).filter(function (r) { return !/^[0-9]+(st|nd|rd|th)$/i.test(r[0]); });
+  function rank(n) { return (/^[NSEW] /.test(n) ? 100 : 0) - n.split(' ').length; }
+  roads.forEach(function (r) { var k = key(r[0]); if (!best[k] || rank(r[0]) < rank(best[k])) best[k] = r[0]; });
+  roads = roads.map(function (r) { return [best[key(r[0])], r[1], r[2]]; }).filter(function (r) { var k = r[0] + r[2]; return seen[k] ? 0 : (seen[k] = 1); });
+  var own = isgOwnRoad(roads, said || ''), word = String(said || '').split(/[- ,]+/);
+  if (own && !hwy(own)) {
+    var w = own.split(' '), dir = /^[NSEW]$/.test(w[0]) ? 1 : 0, base = w.slice(dir).filter(function (v) { return !TYPE.test(v) && !/^[NSEW]$/.test(v); }), at = -1;
+    word.forEach(function (v, i) { if (at < 0 && base.every(function (b, j) { return (word[i + j] || '').toLowerCase() === b.toLowerCase(); })) at = i; });
+    if (at >= 0) { var now = own, mixed = /[a-z]/.test(word.slice(at, at + base.length).join('')) && /[A-Z]/.test(word[at]); if (mixed) now = now.replace(new RegExp(base.join(' '), 'i'), word.slice(at, at + base.length).join(' ')); var t = word[at + base.length] || ''; if (TYPE.test(t)) now = now.split(' ').map(function (v) { return TYPE.test(v) ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : v; }).join(' '); roads.forEach(function (r) { if (r[0] === own) r[0] = now; }); own = now; }
+  }
+  /* one road under two names keeps the listing's, else the fuller one; a highway's sign and its street name both stay */
+  var pts = {}; roads.forEach(function (r) { var o = pts[r[0]] = pts[r[0]] || {}; for (var i = 2; i < r[2].length; i += 2) { var e = [Math.round(r[2][i - 2] / 2) + ',' + Math.round(r[2][i - 1] / 2), Math.round(r[2][i] / 2) + ',' + Math.round(r[2][i + 1] / 2)].sort().join(' '); o[e] = Math.hypot(r[2][i] - r[2][i - 2], r[2][i + 1] - r[2][i - 1]); } });
+  function worth(n) { return n === own ? 1e6 : (/^forest rd/i.test(n) ? 0 : 1e3) + long(pts[n], pts[n]) / 1e3 + n.length / 1e4; }
+  function long(a, b) { return Object.keys(a).reduce(function (t, k) { return t + (b[k] ? a[k] : 0); }, 0); }
+  var gone = {}; Object.keys(pts).sort(function (a, b) { return worth(a) - worth(b); }).forEach(function (a) { if (a === own || hwy(a)) return; Object.keys(pts).forEach(function (b) { if (b !== a && !gone[b] && !hwy(b) && worth(b) > worth(a) && long(pts[a], pts[b]) >= .6 * long(pts[a], pts[a])) gone[a] = b; }); });
+  return roads.filter(function (r) { return !gone[r[0]]; });
+  
+}
+var TYPE = /^(rd|road|dr|drive|ln|lane|st|street|ave|avenue|ct|court|cir|circle|trl|tr|trail|way|blvd|pl|pkwy|ter)$/i;
+function hwy(n) { return /highway|hwy/i.test(n) && !/^old /i.test(n); }
+/* the road a listing's address names, among the roads on its map */
+function isgOwnRoad(roads, said) {
+  var t = '-' + said.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/highway/g, 'hwy').replace(/-(co|cty)-(rd|hwy)-/, '-county-hwy-') + '-';
+  return roads.map(function (r) { return r[0]; }).filter(function (n) {
+    var w = n.toLowerCase().split(' '); if (hwy(n) || /^old hwy/i.test(n)) return t.indexOf('-' + w.filter(function (v, i) { return i < 3 || !/^[nsew]$/.test(v); }).join('-') + '-') >= 0;
+    w = w.filter(function (v, i) { return !(i === 0 && /^[nsew]$/.test(v)); }); if (w.length > 1) w = /^[nsew]$/.test(w[w.length - 1]) && TYPE.test(w[w.length - 2]) ? w.slice(0, -2).concat(t.indexOf('-' + w.join('-') + '-') >= 0 ? w.slice(-2) : w.slice(-2, -1)) : TYPE.test(w[w.length - 1]) ? w.slice(0, -1) : w;
+    return t.indexOf('-' + w.join('-') + '-') >= 0;
+  }).sort(function (a, b) { return b.length - a.length; })[0];
+}
+/* a stream drawn as water has no line down its middle */
+function isgStreamDry(stream, water) {
+  function wet(x, y) { return water.some(function (r) { for (var i = 0, j = r.length - 2, c = false; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; }); }
+  var out = []; stream.forEach(function (s) {
+    var run = []; function end() { if (run.length > 2) out.push([s[0], run]); run = []; }
+    for (var i = 0; i < s[1].length; i += 2) { var x = s[1][i], y = s[1][i + 1]; if (i) { var a = s[1][i - 2], b = s[1][i - 1], n = Math.max(1, Math.ceil(Math.hypot(x - a, y - b) / 5)); for (var j = 1; j < n; j++) { var u = a + (x - a) * j / n, v = b + (y - b) * j / n; if (wet(u, v)) { if (run.length) { run.push(+u.toFixed(1), +v.toFixed(1)); end(); } } else if (!run.length) run.push(+u.toFixed(1), +v.toFixed(1)); } } if (wet(x, y)) end(); else run.push(x, y); }
+    end();
+  }); return out;
 }
