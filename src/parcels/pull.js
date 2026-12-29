@@ -2,6 +2,7 @@
    isgParcelPull(q) -> promise of the file src/lot-card/lot-card.js draws, or null.
    q: {id, at: [lat, lon], con: 'BAYFIELD', pids: [parcel numbers]}  a listing matched by hand, or
       {id, at, slug: address part of the page's address, acres}      a new listing: drawn only when the parcel under its pin has its house number, its road and about its acres.
+   ring: [[lon, lat], ...]  the property's own outline from a survey's calls, for a piece the county has not drawn yet: pids is then the parcel it comes out of, acres the survey's.
    No owner's name is ever asked for. */
 function isgParcelPull(q) {
   var SW = 'https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0/query', TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/',
@@ -45,6 +46,7 @@ function isgParcelPull(q) {
   }
   return mine().then(function (own) {
     if (!own) return null;
+    if (q.ring) own = [{ attributes: Object.assign({}, own[0].attributes, { PARCELID: '', DEEDACRES: q.acres }), geometry: { rings: [q.ring] } }];
     var rings = [], a0 = own[0].attributes, b0 = bounds(flat(own.map(function (f) { return f.geometry.rings.map(function (r) { return r.map(m); }); })));
     at = [+(at[0] - (b0[1] + b0[3]) / 2 / k[1]).toFixed(6), +(at[1] + (b0[0] + b0[2]) / 2 / k[0]).toFixed(6)];
     own.forEach(function (f) { var rs = f.geometry.rings.map(ring), most = Math.max.apply(0, rs.map(size)); rs.forEach(function (r) { if (size(r) > Math.max(25, most * .002)) rings.push([f.attributes.PARCELID, r]); }); });

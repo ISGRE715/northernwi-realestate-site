@@ -9,7 +9,7 @@ Condos: `units.py FOLDER` writes `ur`, each unit's own shape by tax id, into the
 
 ## Our own listings (2026-12-29)
 Every listing of ours, for sale and sold, shows its own parcel. Off the water: a Parcel Map card where the lot map goes. On a lake or river map: the parcel is outlined on that map, with a Parcel Map button to the close-up and a Lake Map / River Map button back.
-- `src/parcels/listings.json`: `[listing id, MLS number, address, town, county, lat, lon, acres, type, parcel ids]`-style rows matched by hand; `src/parcels/pull.js` makes one file per listing in `parcels/` from public services; `build.py` bakes the ids and MLS numbers into the loader.
+- `src/parcels/listings.json`: each listing id with its MLS number, matched by hand; `src/parcels/pull.js` makes one file per listing in `parcels/` from public services; `build.py` bakes the ids and MLS numbers into the loader.
 - A listing of ours that isn't in the list yet is known by the page's own listed-by line and pulled on the spot (about 10 seconds), only when the parcel under its pin has the same house number, road and about the same acres. Bake it to make it instant.
 - `EVERY` in `loader.js` turns the same thing on for every listing, not only ours.
 - No owner's name is asked for or shown.
