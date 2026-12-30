@@ -53,6 +53,7 @@ W.addEventListener('click',function(e){if(O||!mob()||!e.target.closest){return}v
 r("light(q);sale(q,y)},true)","light(q);sale(q,y)},true)\nW.ISG.wiLakeCard=function(s,q){var y=fill(b,q,1);light(q);sale(q,y)}\nW.ISG.wiSubCard=function(k,n,t){var f=D.createDocumentFragment(),h=el('isg-wibox__hd',null,f),c=W.ISG.PLACES[k]||{},y;el('isg-wibox__s',t+', WI',h);el('isg-wibox__h',n,h);if(c.sub){el('isg-wibox__s',c.sub,h)}y=row(f,'For sale','...');b.textContent='';b.appendChild(f);var a=el('a','View '+n,b);a.className='isg-wibox__go';a.href=k;b.classList.add('is-on');sale([k],y)}")
 r("if(!c||!c.cond){","var cd=c&&(c.cond||(c.ring&&{location:{mapPath:c.ring}}));if(!cd){")
 r("JSON.stringify(c.cond)","JSON.stringify(cd)")
+r('W.ISG.wiSubCard=function','W.ISG.wiSale=sale\nW.ISG.wiSubCard=function')
 open('/tmp/w/src/fold.tpl.html','w').write(t)
 open('/tmp/w/bench/fold.html','w').write(t.replace('__MENUS__','https://northernwi.realestate/js/isg-wi-menus.js'))
 print(len(t),t.count('\\'),len(s))

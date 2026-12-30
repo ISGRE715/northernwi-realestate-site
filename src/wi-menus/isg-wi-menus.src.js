@@ -94,9 +94,9 @@ W.isgWiMenus=function(api){
   /* SHOWING AND HIDING A MENU */
   function show(k,quiet){if(k===open){return}var was=open;open=k;if(k){I().wiLakes().then(null,function(){})}if(home){home.classList.toggle('isg-wim-on',!!k)}
     ['c','e'].forEach(function(q){var on=q===k;pans[q].classList.toggle('is-on',on);tabs[q].setAttribute('aria-expanded',on?'true':'false')});
-    if(k){api.hide();unpick();api.pad(high())}else{api.pad(0)}
+    if(k){api.hide();if(k==='c'){unpick()}api.pad(high())}else{api.pad(0)}
     if(k==='c'){list();if(scope){light();api.fit(sbox(),0)}else{api.dark()}}
-    if(k==='e'){light();fillAll();cover();if(scope){api.fit(sbox(),0)}else if(was===null){api.settle()}mark()}
+    if(k==='e'){light();fillAll();cover();if(pick){(pick.lake?waters(pick.lake):Promise.resolve()).then(function(p){return function(L){if(pick===p){frame(p,L)}}}(pick))}else if(scope){api.fit(sbox(),0)}else if(was===null){api.settle()}mark()}
     if(k!=='e'){uncover();draw(null)}
     if(!k&&!quiet){light();api.settle()}}
 
@@ -119,7 +119,7 @@ W.isgWiMenus=function(api){
   function topOf(b){var y=0,e=sc.firstChild;while(e&&e!==b){y+=e.classList.contains('isg-wim__zs')?0:e.offsetHeight;e=e.nextSibling}return y}
   function unfold(c){Object.keys(rows).forEach(function(k){if(k==='all'){return}var on=k===c;rows[k].b.setAttribute('aria-expanded',on?'true':'false');rows[k].w.classList.toggle('is-on',on)})}
   function marks(){Object.keys(rows).forEach(function(k){if(k==='all'){rows.all.classList.toggle('is-on',!scope);return}var r=rows[k];Object.keys(r.z).forEach(function(z){r.z[z][0].classList.toggle('is-on',!!scope&&scope.c===k&&!!scope.z&&scope.z.z===z)})})}
-  function setScope(s){if(same(s,scope)){return}scope=s;turn++;seen=null;forget();tabs.c.firstChild.textContent=s?sname():'Counties';gone={};pages.forEach(function(P){P.at=-1;P.L=[]});frees();api.reach(s&&s.c==='burnett-county'?Math.max(0,S.c[s.c].b[0]-14):null)}
+  function setScope(s){if(same(s,scope)){return}scope=s;turn++;unpick();forget();tabs.c.firstChild.textContent=s?sname():'Counties';gone={};pages.forEach(function(P){P.at=-1;P.L=[]});frees();api.reach(s&&s.c==='burnett-county'?Math.max(0,S.c[s.c].b[0]-14):null)}
   /* the map's own colors for the county or zip picked */
   var lit=null;
   function light(){if(lit&&I().wiZon){I().wiZon(lit,false);lit=null}if(I().wiLight){I().wiLight(scope?scope.c:null)}if(scope&&scope.z&&I().wiZon){I().wiZon(lit=scope.z.z,true)}}
@@ -152,7 +152,7 @@ W.isgWiMenus=function(api){
   function frees(){ex.classList.toggle('is-one',kinds().length<2);names.forEach(function(b,i){b.style.display=pages[i].el.style.display=ds.children[i].style.display=gone[i]?'none':''})}
   function mark(){names.forEach(function(b,i){b.classList.toggle('is-on',i===now);b.setAttribute('aria-pressed',i===now?'true':'false');ds.children[i].classList.toggle('is-on',i===now);pages[i].el.inert=i!==now})}
   function mid(){var b=names[now];nm.scrollTo({left:b.offsetLeft+b.offsetWidth/2-nm.clientWidth/2,behavior:still?'auto':'smooth'})}
-  function turnTo(i,swiped){if(i!==now){unpick();unlit();now=i}mark();mid();if(!swiped){var x=at(i)*pg.clientWidth;pg.scrollTo({left:x,behavior:still||Math.abs(x-pg.scrollLeft)>pg.clientWidth*1.5?'auto':'smooth'})}fill(i);draw(pages[i])}
+  function turnTo(i,swiped){if(i!==now){unpick();now=i}mark();mid();if(!swiped){var x=at(i)*pg.clientWidth;pg.scrollTo({left:x,behavior:still||Math.abs(x-pg.scrollLeft)>pg.clientWidth*1.5?'auto':'smooth'})}fill(i);draw(pages[i])}
   var rest=0;pg.addEventListener('scroll',function(){clearTimeout(rest);rest=setTimeout(function(){if(dead||open!=='e'||!pg.clientWidth){return}var i=kinds()[Math.round(pg.scrollLeft/pg.clientWidth)];if(i!=null&&i!==now){turnTo(i,1)}},90)},{passive:true});
   /* a kind with nothing in the place picked isn't there at all */
   function drop(i){if(gone[i]){return}var L=kinds(),n=at(i);gone[i]=1;frees();if(i===now){now=L[n+1]!=null?L[n+1]:L[n-1]||0}mark();if(open==='e'){pg.scrollLeft=at(now)*pg.clientWidth;mid();if(i!==now){fill(now);draw(pages[now])}}}
@@ -215,9 +215,9 @@ W.isgWiMenus=function(api){
       out.sort(function(a,b){return a.n<b.n?-1:1});if(scope.z){return [['',out]]}
       var T={};out.forEach(function(p){(T[p.z.n]=T[p.z.n]||[]).push(p)});return Object.keys(T).sort().map(function(t){return [t,T[t]]})}}
 
-  /* ON THE MAP: a dot a place, a number where dots would touch, the picked one amber with its name. Listed lakes turn lake blue. */
+  /* ON THE MAP: a dot a place, a number where dots would touch, the picked one amber with its name. Only a picked lake turns lake blue. */
   var groups=null,gw=0;
-  function draw(P){pts=[];groups=null;var L=P?P.L:[],lk=L.filter(function(p){return p.lake});svg.__isgls=P&&scope&&!scope.z&&lk.length?lk.map(function(p){return p.lake}).filter(function(q){return q[9]&&q[11]}):null;pts=L.filter(function(p){return !p.lake&&p.x!=null});svg.__isgpt=pts.length||pick&&!pick.lake?dots:null;again()}
+  function draw(P){pts=[];groups=null;var L=P?P.L:[];pts=L.filter(function(p){return !p.lake&&p.x!=null});svg.__isgpt=pts.length||pick&&!pick.lake?dots:null;again()}
   function again(){if(svg.__isgnm){svg.__isgnm()}}
   function group(k){if(groups&&Math.abs(gw-k)<k*0.002){return groups}gw=k;groups=[];pts.forEach(function(p){if(p===pick){return}var g=groups.filter(function(g){return Math.hypot(g.x-p.x,g.y-p.y)*k<21})[0];if(g){g.L.push(p);g.x=(g.x*(g.L.length-1)+p.x)/g.L.length;g.y=(g.y*(g.L.length-1)+p.y)/g.L.length}else{groups.push({x:p.x,y:p.y,L:[p]})}});return groups}
   /* a picked zip wears the map's regular dark fill: its lakes stay navy, its dots get a thin white edge */
@@ -226,20 +226,23 @@ W.isgWiMenus=function(api){
     if(pick&&!pick.lake){var X=(pick.x-v[0])*k,Y=(pick.y-v[1])*k,w;x.fillStyle='#EF9F27';x.beginPath();x.arc(X,Y,9*dpr,0,7);x.fill();
       if(!pick.sub){x.font='600 '+13*dpr+'px Manrope,sans-serif';w=x.measureText(pick.n).width+16*dpr;var W0=x.canvas.width,l=X-w/2;if(X>-20*dpr&&X<W0+20*dpr){l=Math.max(6*dpr,Math.min(W0-w-6*dpr,l))}x.fillStyle='#fff';x.fillRect(l,Y-39*dpr,w,25*dpr);x.fillStyle='#000';x.fillText(pick.n,l+w/2,Y-26*dpr)}}
     x.restore()}
-  /* a lake or subdivision that was opened stays marked in its list, the last one only */
-  var seen=null;
-  function unlit(){if(seen){seen.classList.remove('is-on');seen=null}}
-  function unpick(){if(pick&&pick.row&&pick.row!==seen){pick.row.classList.remove('is-on')}if(pick){pick=null;groups=null;again()}}
-  function take(p,byRow){unpick();unlit();pick=p;groups=null;p.row.classList.add('is-on');
-    if(p.lake||p.sub){card(p);return}
-    svg.__isgpt=dots;again();api.fit([p.x-9,p.y-9,p.x+9,p.y+9],0,byRow?1:0);if(!byRow){var P=pages[now].el,r=p.row.getBoundingClientRect(),q=P.getBoundingClientRect();P.scrollTo({top:P.scrollTop+r.top-q.top-P.clientHeight/2+24,behavior:still?'auto':'smooth'})}}
-  /* a lake or a subdivision has a page: the menu makes room for the map's own card with its View button */
-  function card(p){var keep=p;seen=p.row;show(null,1);api.dark();pick=null;
-    /* the map takes a moment to put a county's colors out, and closes any card as it does */
-    setTimeout(function(){if(dead||open){return}
-    if(p.lake){api.lakeCard(p.lake);api.fit(p.lake[11]||(scope?sbox():[430,30,700,190]),1,p.lake[11]?.55:1)}
-    else{pick=keep;groups=null;svg.__isgpt=dots;api.subCard(p.sub,p.n,p.s.split(', ')[0]);api.fit([p.x-14,p.y-14,p.x+14,p.y+14],1);again()}after(api.place)},150)}
-  var mo2=new MutationObserver(function(){if(!open&&pick&&!box.classList.contains('is-on')){unpick();svg.__isgpt=null;again()}});
+  /* what is picked is the one marked row and the one thing lit on the map. A lake or a subdivision has a page, so its row opens to its
+     homes for sale and a View button; the list stays where it is (Alex 2026-12-29: picking a lake must not put the list away) */
+  function unpick(){if(!pick){return}if(pick.row){pick.row.classList.remove('is-on')}if(pick.more){pick.more.remove();pick.more=null}pick=null;groups=null;svg.__isgls=null;if(!open){svg.__isgpt=null}again()}
+  /* a chain is all of its lakes */
+  function waters(q){var r=(I().water&&I().water.ix||{})[q[0]],L=[];if(q[11]&&q[9]){return Promise.resolve([q])}
+    return I().wiLakes().then(function(A){(r&&r[2]||[]).forEach(function(w){A.forEach(function(o){if(o!==q&&o[0]&&o[11]&&o[0].slice(-String(w).length-2)==='-'+w+'/'){L.push(o)}})});return L})}
+  function frame(p,L){var a=null;(L||[]).forEach(function(q){var b=q[11];a=a?[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]:b});
+    if(p.lake){api.fit(a||(p.lake[3]>1e6?[430,30,700,190]:sbox()||[430,30,700,190]),0,a?.55:1)}else{var g=p.sub?14:9;api.fit([p.x-g,p.y-g,p.x+g,p.y+g],0,1)}}
+  function view(P,r,mid){var h=r.offsetHeight+(r.nextSibling&&r.nextSibling.className==='isg-wim__mo'?r.nextSibling.offsetHeight:0),y=r.offsetTop,v=P.clientHeight,s=P.scrollTop,to=mid||y<s?y-Math.max(0,(v-h)/2):y+h>s+v?y+h-v:s;to=Math.min(to,y);if(Math.abs(to-s)>1){P.scrollTo({top:Math.max(0,to),behavior:still?'auto':'smooth'})}}
+  function take(p,byRow){if(p===pick){if(byRow){unpick()}return}unpick();pick=p;groups=null;p.row.classList.add('is-on');
+    if(p.lake||p.sub){var m=p.more=el('div','isg-wim__mo'),n=el('div','isg-wim__fs',m),y,a;el('span','',n,'For sale');y=el('span','',n,'...');if(I().wiSale){I().wiSale([p.lake?p.lake[0]:p.sub],y)}else{n.style.display='none'}
+      a=el('a','isg-wim__go',m,'View '+p.n);a.href=p.lake?p.lake[0]:p.sub;p.row.after(m)}
+    if(p.lake){waters(p.lake).then(function(L){if(pick!==p){return}svg.__isgls=L.length?L:null;again();frame(p,p.lake[3]>1e6?null:L)})}
+    else{svg.__isgpt=dots;again();frame(p)}
+    view(pages[now].el,p.row,!byRow)}
+  /* a card opened on the map with the list put away takes over from what was picked in it */
+  var mo2=new MutationObserver(function(){if(!open&&pick&&box.classList.contains('is-on')){unpick()}});
   mo2.observe(box,{attributes:true,attributeFilter:['class']});
 
   /* while Explore is open a tap on the map picks a dot or a lake; a drag or a pinch moves the map as ever */
@@ -250,7 +253,7 @@ W.isgWiMenus=function(api){
     if(now===0){var q=I().wiLakeAt(svg,e.clientX,e.clientY),p=q&&pages[0].L.filter(function(p){return p.lake===q})[0];if(p){take(p)}}})}
   function uncover(){if(hit){hit.remove();hit=null}}
 
-  return {reset:function(){unpick();unlit();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
+  return {reset:function(){unpick();setScope(null);light();marks();if(open==='e'){fillAll();draw(pages[now])}if(open==='c'){unfold(null)}api.dark()},
     size:function(){size();if(open){api.pad(high());pg.scrollLeft=at(now)*pg.clientWidth}},
     close:function(){dead=1;if(home){home.classList.remove('isg-wim-on')}mo.disconnect();mo2.disconnect();uncover();if(lit&&I().wiZon){I().wiZon(lit,false)}svg.__isgls=svg.__isgpt=svg.__isgwn=null}};
 };

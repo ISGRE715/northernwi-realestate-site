@@ -1,0 +1,12 @@
+// picking keeps the list open, marks one row, lights one lake; chain, subdivision, second tap, list shut and reopened, map tap, reset
+(async()=>{const [w,h]=(process.argv[2]||'412x760').split('x').map(Number);const r=await require('./lib.js').go({vp:{width:w,height:h}});const {pg,tap,shot,b}=r;const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+const st=()=>pg.evaluate(()=>{const s=document.querySelector('svg.isg-wi__svg'),c=document.querySelector('.isg-wim__p')&&[...document.querySelectorAll('.isg-wim__p .isg-wim__r.is-on')],m=[...document.querySelectorAll('.isg-wim__mo')];const g=m[0]&&m[0].querySelector('a'),q=g&&g.getBoundingClientRect(),e=q&&document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return JSON.stringify({open:document.querySelectorAll('.isg-wim__tab')[1].getAttribute('aria-expanded'),rows:c.map(x=>x.querySelector('span').firstChild.textContent),lit:(s.__isgls||[]).map(x=>x[1]),card:!!document.querySelector('.isg-wibox.is-on'),more:m.length,go:g&&g.textContent+' '+g.getAttribute('href'),seen:!!(e&&e===g)})});
+const row=t=>pg.locator('.isg-wim__p .isg-wim__r',{hasText:t});const n=process.argv[3]||'k';
+await tap('.isg-wim__tab >> nth=0',900);await tap(pg.locator('.isg-wim__co',{hasText:'Barron County'}),1300);await tap('.isg-wim__tab >> nth=1',1400);console.log('county',await st());await shot(n+'0');
+for(const x of ['Red Cedar Lake','Prairie Lake','Bear Lake','Red Cedar Chain']){await tap(row(x),1500);console.log(x,await st());if(x!=='Bear Lake')await shot(n+x.replace(/ /g,''))}
+await tap(row('Red Cedar Chain'),700);console.log('second tap',await st());await tap(row('Prairie Lake'),1500);
+await tap('.isg-wim__tab >> nth=1',1000);console.log('shut',await st());await shot(n+'shut');await tap('.isg-wim__tab >> nth=1',1300);console.log('reopened',await st());
+await tap('[aria-label=Next]',900);console.log('page turn',await st());await tap('[aria-label=Previous]',900);
+await tap(pg.locator('button[aria-label*="whole" i], button[aria-label*="eset" i]').first(),1200);console.log('reset',await st());
+await tap('[aria-label=Next]',900);await tap('.isg-wim__p:nth-child(2) .isg-wim__r >> nth=3',1500);console.log('subdivision',await st());await shot(n+'sub');await tap('[aria-label=Previous]',900);await tap(row('Lake Superior'),1500);console.log('superior',await st());await shot(n+'sup');
+await tap('.isg-wim__p .isg-wim__mo a',1500).catch(e=>console.log('link',e.message.slice(0,80)));console.log('went to',pg.url());console.log('errors',errs);await b.close()})()
