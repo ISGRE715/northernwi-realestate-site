@@ -37,5 +37,8 @@ swap("walks = (data.paths || []).map(function (r) { return pts(r[1]).map(at); })
 swap("if (lots.some(function (o) { return o.live && away(c, o.ring.map(at)) < 6; })) continue;", "if (faces.some(function (f) { return away(c, f) < 6; })) continue;")
 swap("var shy = dot ? Math.max(0, 14 - apart(z)) * 3 : 0;", "var gone = dot ? apart(z) : 99, shy = Math.max(0, 14 - gone) * 3; if (gone < 8) return;")
 swap("d += 5) for (var j = 0; j < 16; j++) {", "d += 5) if (!best || d + shy < best.d) for (var j = 0; j < 16; j++) {")
+# the beach's name never covers the path that leads to it
+swap("rings = data.beach[1].map(function (r) { return pts(r).map(at); }), wet", "walk = dots((data.paths || []).map(function (r) { return r[1]; }), 5), rings = data.beach[1].map(function (r) { return pts(r).map(at); }), wet")
+swap("|| !free(p, w, 16) || onroad(", "|| !free(p, w, 16) || walk.some(function (u) { return Math.abs(u[0] - x) < w / 2 + 2 && Math.abs(u[1] - y) < 11; }) || onroad(")
 n = hashlib.sha256(s.encode()).hexdigest()[:8]
 open(sys.argv[2] + '/isg-community-' + n + '.js', 'w', encoding='utf-8').write(s); print(n)
