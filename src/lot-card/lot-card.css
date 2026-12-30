@@ -40,7 +40,7 @@
 .isg-dm .isg-dm-go+.isg-lt-turn{margin-left:8px}
 .isg-lt-turn{white-space:nowrap}
 button.isg-lt__go,button.isg-lt-turn{cursor:pointer;box-shadow:none;min-height:0;line-height:18px}
-.isg-land .isg-lt__road{fill:#0c0f24;font-weight:500;stroke-width:5px}
+.isg-land .isg-lt__road{stroke:#eee}.isg-land .isg-lt__road.is-wet{fill:#fff;stroke:#434e76}
 .isg-land__say{font:500 15px/22px Roboto,sans-serif;margin-top:2px}
 .isg-land .isg-lt__note a{color:#686672;text-decoration:underline;white-space:nowrap}
 #isg-land-cta #isg-mapreq{margin:4px 0 0}#isg-land-cta #isg-mapreq .isg-mapreq__box{margin:0}#isg-land-cta .mg-container{width:auto;max-width:none;padding:0;margin:0}

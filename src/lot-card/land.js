@@ -75,7 +75,6 @@ function isgLandWet(d) {
   x.globalCompositeOperation = 'source-atop'; d.wet.forEach(function (r) { fill(r, '#0f0'); }); d.water.forEach(function (w) { fill(w.r, '#00f'); });
   return Math.round(100 * count(1) / all);
 }
-/* the picture: wetland is a slanted hatch, open water solid navy, the parcel a heavy black line, so nothing rests on color alone */
 /* the pull, as the file src/lot-card/lot-card.js draws */
 function isgLandCard(g, slug) {
   function flat(r) { return [].concat.apply([], r.map(function (p) { return [+p[0].toFixed(1), +p[1].toFixed(1)]; })); }
@@ -96,7 +95,7 @@ function isgLandShade(near) {
   near.forEach(function (a, i) { var b = [1e9, 1e9, -1e9, -1e9]; a.r.forEach(function (r) { r.forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }); }); a.b = b; var k = a.who && !/^(NOT AVAILABLE|UNKNOWN|N A|OWNER)/.test(a.who) ? a.who : ' ' + i; (by[k] = by[k] || []).push(a); });
   Object.keys(by).sort(function (x, y) { return by[y].length - by[x].length; }).forEach(function (k) {
     var full = [0, 0, 0, 0]; done.forEach(function (o) { by[k].forEach(function (a) { o.p.forEach(function (c) { if (a.b[0] < c.b[2] + 15 && a.b[2] > c.b[0] - 15 && a.b[1] < c.b[3] + 15 && a.b[3] > c.b[1] - 15) full[o.t] += 1; }); }); });
-    var t = 0, first = done.length % 4; for (var i = 0; i < 4; i++) { var c = (first + i) % 4; if (!i || full[c] < full[t]) t = c; } done.push({ p: by[k], t: t }); by[k].forEach(function (a) { a.tone = ['#f4f4f6', '#eeeeee', '#e4e4e7', '#dcdce1'][t]; });
+    var t = 0, first = done.length % 4; for (var i = 0; i < 4; i++) { var c = (first + i) % 4; if (!i || full[c] < full[t]) t = c; } done.push({ p: by[k], t: t }); by[k].forEach(function (a) { a.tone = ['#eeeeee', '#e4e4e7', '#dcdce1', '#cfcfd5'][t]; });
   });
   return near;
 }
