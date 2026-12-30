@@ -1,0 +1,36 @@
+<style id="isg-ld-touch-css">
+/* For-sale pages, upright tablets (768 to 991 wide): the Get in Touch box never starts just above the bottom of the first screen (2026-12-29).
+   The room that is left goes evenly into the seven gaps of the tour box, --isg-tg each, set by isg-ld-touch. Rollback: delete isg-ld-touch-css and isg-ld-touch. */
+@media (min-width:768px) and (max-width:991.98px){
+html.isg-ldt body .lofty-request-tour.lofty-right-container.lofty-right-container{padding-top:calc(24px + var(--isg-tg)) !important;padding-bottom:calc(24px + var(--isg-tg)) !important}
+html.isg-ldt body .lofty-request-tour.lofty-right-container.lofty-right-container > .lofty-tour-type-tab{margin-top:calc(30px + var(--isg-tg)) !important}
+html.isg-ldt body .lofty-request-tour.lofty-right-container.lofty-right-container > .lofty-swiper-calendar-view{margin-top:calc(20px + var(--isg-tg)) !important}
+html.isg-ldt body .lofty-request-tour.lofty-right-container.lofty-right-container > .schedule-tour-lofty{margin-top:calc(16px + var(--isg-tg)) !important}
+html.isg-ldt body .lofty-request-tour.lofty-right-container.lofty-right-container > .isg-ld-role.isg-ld-role{margin-top:calc(28px + var(--isg-tg)) !important}
+html.isg-ldt body .lofty-request-tour.lofty-right-container.lofty-right-container > .isg-ld-agent.isg-ld-agent{margin-top:calc(16px + var(--isg-tg)) !important}
+}
+</style>
+<script id="isg-ld-touch">
+/* Measures where Get in Touch would start and sets the gap. Runs again while the page settles, stops after 3 quiet seconds or at the first scroll. More than 130px of room: left alone, the form shows. Backslash-free. */
+(function(){
+  if (!/^[/]listing-detail[/]/.test(location.pathname)) return;
+  var H = document.documentElement, g = 0, quiet = 0, last = '', wide = window.innerWidth, t0 = Date.now();
+  function fit(){
+    var w = window.innerWidth, a = document.querySelector('.lofty-request-tour.lofty-right-container'), b = document.querySelector('.get-touch.lofty-right-container');
+    if (w < 768 || w > 991) { H.classList.remove('isg-ldt'); g = 0; return 'off'; }
+    if (!a || !b || !b.offsetHeight || !a.querySelector('.isg-ld-role') || !a.querySelector('.isg-ld-agent')) return '';
+    var top = b.getBoundingClientRect().top + window.scrollY - 7 * g, room = window.innerHeight - top, n = room > 0 && room <= 130 ? Math.ceil(room / 7) : 0;
+    if (n !== g) { g = n; H.style.setProperty('--isg-tg', g + 'px'); H.classList.toggle('isg-ldt', g > 0); }
+    return top + '|' + g;
+  }
+  function loop(){
+    if (window.scrollY > 5) return;
+    var s = fit(), now = Date.now();
+    if (s !== last) { last = s; quiet = now; }
+    if (s === 'off' || (s && document.readyState === 'complete' && now - quiet > 3000) || now - t0 > 30000) return;
+    setTimeout(loop, 30);
+  }
+  loop();
+  window.addEventListener('resize', function(){ if (window.innerWidth === wide) return; wide = window.innerWidth; setTimeout(function(){ last = ''; t0 = quiet = Date.now(); loop(); }, 80); });
+})();
+</script>
