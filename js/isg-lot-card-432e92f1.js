@@ -157,7 +157,10 @@ function isgLotCard(host, d, o) {
       /* wetland is a pattern over the owners' shades, with its name on it, so it never rests on color alone. One mask holds every piece, so no seam shows between them */
       if ((d.wet || []).length) {
         var bog = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: '#fff', 'fill-rule': 'evenodd', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, bog); });
-        marsh(defs, id + 'q'); el('rect', { width: W, height: H, fill: 'url(#' + id + 'q)', mask: 'url(#' + id + 'm)' }, land);
+        marsh(defs, id + 'q'); var wetBox = el('g', { mask: 'url(#' + id + 'm)' }, land); el('rect', { width: W, height: H, fill: '#434e76', 'fill-opacity': .16 }, wetBox);
+        /* whole tufts are left out under the name, never cut through */
+        var tuftGap = el('mask', { id: id + 'n', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); el('rect', { width: W, height: H, fill: '#fff' }, tuftGap);
+        el('rect', { width: W, height: H, fill: 'url(#' + id + 'q)', mask: 'url(#' + id + 'n)' }, wetBox);
       }
     }
     /* the water side of a shore carries thin lines that follow it, so water never reads as empty paper */
@@ -344,7 +347,9 @@ function isgLotCard(host, d, o) {
       at.some(function (p) {
         var q = [p[0] - w, p[1] - 13, p[0] + w, p[1] + 13]; if (!free(q) || others('', q)) return false;
         if (![[0, 1], [0, 3], [2, 1], [2, 3]].every(function (k) { return soaked([q[k[0]], q[k[1]]]); }) || !soaked(p)) return false;
-        el('text', { 'class': 'isg-lt__road is-wet', 'text-anchor': 'middle', x: p[0].toFixed(1), y: (p[1] + 4.5).toFixed(1), style: 'font-size:13px;font-weight:500;stroke-width:18px;fill:#0c0f24' }, names).textContent = 'Wetland'; took.push(q); return true;
+        el('text', { 'class': 'isg-lt__road is-wet', 'text-anchor': 'middle', x: p[0].toFixed(1), y: (p[1] + 4.5).toFixed(1), style: 'font-size:13px;font-weight:500;stroke-width:4px;fill:#0c0f24' }, names).textContent = 'Wetland'; took.push(q);
+        for (var j = -1; j * 32 < H; j++) for (var i = -1; i * 40 < W; i++) [[10, 8], [30, 24]].forEach(function (c) { var x = c[0] + i * 40, y = c[1] + j * 32; if (x + 8 > q[0] && x - 8 < q[2] && y + 5 > q[1] + 2 && y - 6 < q[3] - 2) el('rect', { x: x - 9, y: y - 7, width: 18, height: 13, fill: '#000' }, tuftGap); });
+        return true;
       });
     }
     svg.setAttribute('data-missed', missed.join(', ')); svg.setAttribute('data-loose', pick[4] || 0);
@@ -357,7 +362,7 @@ function isgLotCard(host, d, o) {
     if (d.land) {
       legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
       if (d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
-      legend('Mapped wetland', function (v) { marsh(el('defs', {}, v), id + 'l'); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#eee' }, v); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: 'url(#' + id + 'l)' }, v); }, 28, 22);
+      legend('Mapped wetland', function (v) { marsh(el('defs', {}, v), id + 'l'); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#eee' }, v); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: 'url(#' + id + 'l)' }, v); }, 28, 22);
       legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
     } else if (pin) legend('This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (d.paths) legend(d.paths[0][0], function (v) { el('path', { d: 'M3 11H27', fill: 'none', stroke: '#111', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5' }, v); }, 30, 22);
@@ -368,7 +373,6 @@ function isgLotCard(host, d, o) {
   /* wetland carries the marsh grass of a topo map (Alex 2026-12-30) */
   function marsh(p, n) {
     var h = el('pattern', { id: n, width: 40, height: 32, patternUnits: 'userSpaceOnUse' }, p);
-    el('rect', { width: 40, height: 32, fill: '#434e76', 'fill-opacity': .16 }, h);
     [[10, 8], [30, 24]].forEach(function (c) { el('path', { transform: 'translate(' + c + ')', d: 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4', fill: 'none', stroke: '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, h); });
   }
   /* the beach is dotted, as sand is on a survey map */
