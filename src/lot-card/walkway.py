@@ -17,12 +17,16 @@ west=run(pob,[(B('N',85,25,0,'W'),82.42),(B('S',89,5,0,'W'),140.33),(B('S',85,6,
 spur=run(west[8],[(B('N',0,15,49,'E'),62.88)])
 start=go(pob,B('S',85,25,0,'E'),5.03)
 east=run(start,[(B('N',11,4,41,'E'),232.92),(B('N',80,0,0,'E'),659.25)])
+# the 50 ft walking and sewer easement goes on south, S 03-45 W between lots 3 and 4, to Lot 1 of CSM 614 beside the highway; its middle line, up from that lot's north side
+foot=(166.8,222.2); top=go(foot,B('N',3,45,0,'E'),500); a,b=east[-2],east[-1]
+t=((a[0]-foot[0])*(b[1]-a[1])-(a[1]-foot[1])*(b[0]-a[0]))/((top[0]-foot[0])*(b[1]-a[1])-(top[1]-foot[1])*(b[0]-a[0]))
+south=[(foot[0]+(top[0]-foot[0])*t,foot[1]+(top[1]-foot[1])*t),foot]
 if __name__=='__main__':
     # the shore is the county's LiDAR shoreline layer and the beach the Town of Bell's two parcels on the county's public land layer, both in the map's own metres
     c=json.load(open('src/lot-card/sawgrass-county.json')); s=c['shore']; flat=lambda l:[round(v,1) for p in l for v in p]
     d['water']=[s+[-2053.1,s[-1]]]; d['beach']=['Public Beach',c['beach']]
     # each end runs on to the road it opens on: Tierra Road's turnaround, and Tierra Road up the 50 ft walking and sewer easement
-    d['paths']=[['Walking path easement',flat(l)] for l in (west,spur+[(-203.9,179.8)],[pob]+east+[(179.9,90.7)])]
+    d['paths']=[['Walking path easement',flat(l)] for l in (west,spur+[(-203.9,179.8)],[pob]+east+[(179.9,90.7)],south)]
     d['box']=[-470,-201.6,358.8,330]; d['toward']=[['Cornucopia',-330,342]]
     d['facts']=[f for f in d['facts'] if f[0]!='Beach access']+[['Beach access','Walking path easement to the public beach']]
     json.dump(d,open(F,'w'),separators=(',',':')); print('turn',math.degrees(turn),'path ends',west[-1])
