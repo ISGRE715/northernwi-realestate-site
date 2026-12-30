@@ -242,11 +242,13 @@ function isgLeaveOut(list, names, box) {
   return Object.keys(gone);
 }
 /* Beside the facts of a river map a road stops in white, not at the edge of the map. A separate piece whose only way off is one side of the facts still looks like an island (Chelmo Dr, Yellow River; Sweitzers Rd, East Fork Chippewa), so it is not drawn.
-   What stays: the longest piece, the home's own road, a road that runs across from one side to the other, and anything that reaches the frame in the open.
-   list: [{name, p: [[x, y] px]}], box: the open part of the map, sides: which of its left and right are facts (the last 6 px before them are faded, so what happens there nobody sees). Returns for each road null (drawn as it is) or the runs of it that stay */
-function isgAside(list, own, box, sides) {
+   The same goes for words that lie on the map (its name, the legend): they are not the edge of the map either, so a piece they cut from the rest is not drawn (Hwy 169 under the legend, Bad River, on a phone), nor a scrap at the edge under `short` px.
+   What stays: the longest piece that runs off the map, the home's own road, a road that runs across from one side to the other, and anything that reaches the frame in the open.
+   list: [{name, p: [[x, y] px]}], box: the open part of the map, sides: which of its left and right are facts (the last 6 px before them and before the frame are faded, so what happens there nobody sees), words: boxes [left, top, right, bottom, and for a block of facts what a road that reaches it counts as]. halves: count a road the words break in two as well. Its .runs: every piece the eye sees, {i: which road, p}. Its .lost: how many px the words cost, .own: whether they cut off the home's own road. Returns for each road null (drawn as it is) or the runs of it that stay */
+function isgAside(list, own, box, sides, words, short, halves) {
   var R = [];
-  box = [box[0] + (sides[0] ? 6 : 0), box[1], box[2] - (sides[1] ? 6 : 0), box[3]];
+  words = words || []; short = short || 0;
+  box = [box[0] + 6, box[1] + 6, box[2] - 6, box[3] - 6];
   list.forEach(function (r, i) {
     var run = null;
     for (var k = 1; k < r.p.length; k++) {
@@ -255,27 +257,59 @@ function isgAside(list, own, box, sides) {
         if (!c[0]) { if (c[1] < 0) t = 2; } else if (c[0] < 0) t = Math.max(t, c[1] / c[0]); else u = Math.min(u, c[1] / c[0]);
       });
       if (t >= u) { run = null; continue; }
-      if (t > 0 || !run) R.push(run = { i: i, p: [[a[0] + x * t, a[1] + y * t]] });
-      run.p.push([a[0] + x * u, a[1] + y * u]);
-      if (u < 1) run = null;
+      /* what is left of this stretch beside the words */
+      var open = [[t, u]];
+      words.forEach(function (w) {
+        var v = 0, z = 1;
+        [[-x, a[0] - w[0]], [x, w[2] - a[0]], [-y, a[1] - w[1]], [y, w[3] - a[1]]].forEach(function (c) {
+          if (!c[0]) { if (c[1] < 0) v = 2; } else if (c[0] < 0) v = Math.max(v, c[1] / c[0]); else z = Math.min(z, c[1] / c[0]);
+        });
+        if (v < z) open = [].concat.apply([], open.map(function (o) { return [[o[0], Math.min(o[1], v)], [Math.max(o[0], z), o[1]]].filter(function (n) { return n[1] - n[0] > 1e-9; }); }));
+      });
+      if (!open.length) run = null;
+      open.forEach(function (o) {
+        if (o[0] > 0 || !run) R.push(run = { i: i, p: [[a[0] + x * o[0], a[1] + y * o[0]]] });
+        run.p.push([a[0] + x * o[1], a[1] + y * o[1]]);
+        if (o[1] < 1) run = null;
+      });
     }
   });
   var up = R.map(function (r, i) { return i; }), P = {}, all = [];
   function top(i) { while (up[i] !== i) i = up[i]; return i; }
   isgMeets(R.map(function (r) { return r.p; }), 1.5).forEach(function (m) { up[top(m[0])] = top(m[3]); });
   R.forEach(function (r, i) {
-    var g = P[top(i)]; if (!g) all.push(g = P[top(i)] = { len: 0 });
-    r.g = g; if (own && list[r.i].name === own) g.stay = true;
+    var g = P[top(i)]; if (!g) all.push(g = P[top(i)] = { len: 0, seen: 0 });
+    r.g = g; if (own && list[r.i].name === own) g.own = true;
     r.p.forEach(function (q, k) {
-      if (k) g.len += Math.hypot(q[0] - r.p[k - 1][0], q[1] - r.p[k - 1][1]);
+      if (k) {
+        var o = r.p[k - 1], l = Math.hypot(q[0] - o[0], q[1] - o[1]), n = Math.ceil(l / 4) || 1;
+        g.len += l;
+        /* the last 16 px before the frame are faded */
+        for (var j = 0; j < n; j++) { var X = o[0] + (q[0] - o[0]) * (j + .5) / n, Y = o[1] + (q[1] - o[1]) * (j + .5) / n; if (X > box[0] + 10 && X < box[2] - 10 && Y > box[1] + 10 && Y < box[3] - 10) g.seen += l / n; }
+      }
+      if (!k || k === r.p.length - 1) words.forEach(function (w) { if (q[0] > w[0] - 1 && q[0] < w[2] + 1 && q[1] > w[1] - 1 && q[1] < w[3] + 1) g[w[4] || 'cut'] = true; });
       if (q[0] < box[0] + 1) g[sides[0] ? 'left' : 'stay'] = true;
       if (q[0] > box[2] - 1) g[sides[1] ? 'right' : 'stay'] = true;
       if (q[1] < box[1] + 1 || q[1] > box[3] - 1) g.stay = true;
     });
   });
-  all.sort(function (a, b) { return b.len - a.len; });
-  all.forEach(function (g, n) { g.go = n > 0 && !g.stay && !!g.left !== !!g.right; });
-  return list.map(function (r, i) { var o = R.filter(function (q) { return q.i === i; }); return !o.length && r.name !== own || o.some(function (q) { return q.g.go; }) ? o.filter(function (q) { return !q.g.go; }).map(function (q) { return q.p; }) : null; });
+  /* the main piece: the longest that runs off the map, or the longest when none does */
+  all.forEach(function (g) { g.off = !!(g.stay || g.left && g.right); });
+  all.sort(function (a, b) { return b.off - a.off || b.len - a.len; });
+  var lost = 0, out = [];
+  all.forEach(function (g, n) {
+    var off = g.off;
+    /* a road the words break in two, both halves running off the map, is drawn, but another place for the words is better */
+    if (halves && n && off && g.cut) lost += Math.min(g.seen, 100);
+    if (n && !off && !(g.left || g.right)) { lost += g.seen; if (g.own && g.seen > 8) out.own = true; }
+    /* the home's own road stops in white beside the facts: another place for them is better */
+    if (n && !off && g.own && (g.left || g.right) && g.seen > 45) { lost += g.seen; out.own = true; }
+    g.go = n > 0 && !g.own && (!off || g.seen < short);
+  });
+  list.forEach(function (r, i) { var o = R.filter(function (q) { return q.i === i; }); out.push(!o.length && r.name !== own || o.some(function (q) { return q.g.go; }) ? o.filter(function (q) { return !q.g.go; }).map(function (q) { return q.p; }) : null); });
+  out.lost = lost;
+  out.runs = R;
+  return out;
 }
 /* the site's typeface, Roboto 400: width of each character from space to ~, in hundredths of the type size. Written down rather than measured,
    because a page measured before its typeface arrives lays the names out differently from one load to the next */
