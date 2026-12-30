@@ -9,7 +9,7 @@ function isgLotCard(host, d, o) {
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function pts(r) { for (var q = [], i = 0; i < r.length; i += 2) q.push([r[i], r[i + 1]]); return q; }
   function comma(n) { return Math.round(n).toLocaleString('en-US'); }
-  var K = window.__isgLook || 'a', look = { dark: K === 'a', wet: K === 'a' ? '#434e76' : '#b6b9ca' };
+  var K = window.__isgLook || 'a';
   host.className = 'isg-lt'; host.innerHTML = '';
   var top = mk('isg-lt__top', host); mk('isg-lt__name', top, d.name);
   var go = o.page ? mk('isg-lt__go', top, 'See More', 'a') : o.back ? mk('isg-lt__go', top, o.back[0], 'button') : null;
@@ -154,10 +154,10 @@ function isgLotCard(host, d, o) {
     /* anybody's vacant land (land.js), in the look of the lake pages: flat #eee land with solid edges, plain white roads, navy water */
     if (d.land) {
       el('rect', { width: W, height: H, fill: '#eee' }, land); d.lots.forEach(function (l) { if (l.tone) el('path', { d: path(l.r, 1), fill: l.tone }, land); });
-      /* wetland in the blue of a lake map's shallows; the owners' shades carry on across it, and its name stands on it, so it never rests on color alone */
+      /* wetland is a pattern over the owners' shades, with its name on it, so it never rests on color alone. One mask holds every piece, so no seam shows between them */
       if ((d.wet || []).length) {
-        var bog = el('clipPath', { id: id + 'm' }, defs); d.wet.forEach(function (f) { var z = { d: f.map(function (r) { return path(r, 1); }).join('') }; el('path', Object.assign({ fill: look.wet, 'fill-rule': 'evenodd', stroke: look.wet, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, z), land); el('path', Object.assign({ 'clip-rule': 'evenodd' }, z), bog); });
-        var over = el('g', { 'clip-path': 'url(#' + id + 'm)' }, land), tones = ['#eeeeee', '#e4e4e7', '#dcdce1', '#cfcfd5']; d.lots.forEach(function (l) { var t = tones.indexOf(l.tone); if (t > 0) el('path', { d: path(l.r, 1), fill: '#0c0f24', 'fill-opacity': t * .07 }, over); });
+        var bog = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: '#fff', 'fill-rule': 'evenodd', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, bog); });
+        marsh(defs, id + 'q'); el('rect', { width: W, height: H, fill: 'url(#' + id + 'q)', mask: 'url(#' + id + 'm)' }, land);
       }
     }
     /* the water side of a shore carries thin lines that follow it, so water never reads as empty paper */
@@ -205,11 +205,9 @@ function isgLotCard(host, d, o) {
     var bare = took.length;
     if (pin) { pin = X(pin); took.push([pin[0] - 10, pin[1] - 27, pin[0] + 10, pin[1] + 2]); }
     var bogs = d.land ? (d.wet || []).map(function (f) { return f.map(function (r) { return pts(r).map(X); }); }) : [];
-    if (pin) marker(svg, pin[0], pin[1], 1, soggy([pin[0], pin[1] - 14]));
+    if (pin) marker(svg, pin[0], pin[1], 1);
     function free(b) { return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }) && !edges.some(function (l) { return cross(l, [b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2]); }); }
-    /* on dark ground a name or the pin turns white */
     function soaked(p) { return bogs.some(function (f) { return f.reduce(function (c, r) { return inside(p, r) ? !c : c; }, false); }) && !(d.water || []).some(function (r) { return inside(p, pts(r).map(X)); }); }
-    function soggy(p) { return look.dark && soaked(p); }
     var meter = document.createElement('canvas').getContext('2d');
     function shot(n) { return n.replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Drive$/, ' Dr').replace(/ Road$/, ' Rd').replace(/ Lane$/, ' Ln').replace(/ Street$/, ' St').replace(/ Trail$/, ' Trl').replace(/ Circle$/, ' Cir'); }
     /* the water by name, where it is widest: larger than a road's name, on two lines when that lets it be larger still */
@@ -277,7 +275,7 @@ function isgLotCard(host, d, o) {
     pick[1].forEach(function (q) {
       var b = q[1]; if (b.on) tie(b);
       if (d.land && !b.on) beside(b, q[0]);
-      el('text', { 'class': 'isg-lt__road' + (soggy(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
+      el('text', { 'class': 'isg-lt__road' + (soaked(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
     });
     /* as on the lake maps, a name stands beside its road or river, on one ground, clear of the outline */
     function beside(b, text) {
@@ -346,7 +344,7 @@ function isgLotCard(host, d, o) {
       at.some(function (p) {
         var q = [p[0] - w, p[1] - 13, p[0] + w, p[1] + 13]; if (!free(q) || others('', q)) return false;
         if (![[0, 1], [0, 3], [2, 1], [2, 3]].every(function (k) { return soaked([q[k[0]], q[k[1]]]); }) || !soaked(p)) return false;
-        el('text', { 'class': 'isg-lt__road' + (look.dark ? ' is-wet' : ''), 'text-anchor': 'middle', x: p[0].toFixed(1), y: (p[1] + 4.5).toFixed(1), style: 'font-size:13px;font-weight:500;stroke:none' + (look.dark ? '' : ';fill:#0c0f24') }, names).textContent = 'Wetland'; took.push(q); return true;
+        el('text', { 'class': 'isg-lt__road is-wet', 'text-anchor': 'middle', x: p[0].toFixed(1), y: (p[1] + 4.5).toFixed(1), style: 'font-size:13px;font-weight:500;stroke-width:7px;fill:#0c0f24' }, names).textContent = 'Wetland'; took.push(q); return true;
       });
     }
     svg.setAttribute('data-missed', missed.join(', ')); svg.setAttribute('data-loose', pick[4] || 0);
@@ -359,7 +357,7 @@ function isgLotCard(host, d, o) {
     if (d.land) {
       legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
       if (d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
-      legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: look.wet }, v); }, 28, 22);
+      legend('Mapped wetland', function (v) { marsh(el('defs', {}, v), id + 'l'); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#eee' }, v); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: 'url(#' + id + 'l)' }, v); }, 28, 22);
       legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
     } else if (pin) legend('This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (d.paths) legend(d.paths[0][0], function (v) { el('path', { d: 'M3 11H27', fill: 'none', stroke: '#111', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5' }, v); }, 30, 22);
@@ -367,6 +365,14 @@ function isgLotCard(host, d, o) {
   }
   /* the golf course is hatched, so it never reads as a road */
   function hatch(p, n) { var h = el('pattern', { id: n, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 1.2, height: 4, fill: '#b4b4bb' }, h); }
+  function marsh(p, n) {
+    var t = { a: [40, 32, .16], b: [36, 20, .16], c: [9, 9, .16] }[K], h = el('pattern', { id: n, width: t[0], height: t[1], patternUnits: 'userSpaceOnUse' }, p), ink = { fill: 'none', stroke: '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' };
+    el('rect', { width: t[0], height: t[1], fill: '#434e76', 'fill-opacity': t[2] }, h);
+    [[t[0] / 4, t[1] / 4], [t[0] * 3 / 4, t[1] * 3 / 4]].forEach(function (c) {
+      if (K === 'c') el('circle', { cx: c[0], cy: c[1], r: 1.15, fill: '#434e76' }, h);
+      else el('path', Object.assign({ transform: 'translate(' + c[0] + ' ' + c[1] + ')', d: K === 'a' ? 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4' : 'M-6 0H6' }, ink), h);
+    });
+  }
   /* the beach is dotted, as sand is on a survey map */
   function stipple(p, n) { var h = el('pattern', { id: n, width: 5, height: 5, patternUnits: 'userSpaceOnUse' }, p); [[1.2, 1.2], [3.7, 3.7]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: .75, fill: '#77777f' }, h); }); }
   function legend(t, f, w, h) { var s = document.createElement('span'), v = el('svg', { width: w, height: h, style: 'width:' + w + 'px;flex:none', 'aria-hidden': 'true' }, s); f(v); s.appendChild(document.createTextNode(t)); key.appendChild(s); }
