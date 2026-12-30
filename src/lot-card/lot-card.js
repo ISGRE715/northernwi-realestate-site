@@ -276,8 +276,23 @@ function isgLotCard(host, d, o) {
     took = pick[3]; missed = pick[2];
     pick[1].forEach(function (q) {
       var b = q[1]; if (b.on) tie(b);
+      if (d.land && !b.on) beside(b, q[0]);
       el('text', { 'class': 'isg-lt__road' + (soggy(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
     });
+    /* as on the lake maps, a name stands beside its road or river, on one ground, clear of the outline */
+    function beside(b, text) {
+      meter.font = '400 ' + b.s + 'px Roboto, sans-serif'; var w = meter.measureText(text).width / 2 + 3, c = Math.cos(b.t), n = Math.sin(b.t), edge = own ? pts(own.r).map(X) : [], best = null;
+      [-13, 13, -17, 17, -22, 22].forEach(function (o) {
+        var m = [b.m[0] - n * o, b.m[1] + c * o], cost = Math.abs(o) / 10, wet = 0;
+        [-1, -.5, 0, .5, 1].forEach(function (k) { var x = m[0] + c * w * k, y = m[1] + n * w * k; if (x < 6 || x > W - 6 || y < 9 || y > H - 9) cost += 50; if (soaked([x, y])) wet++;
+          edge.forEach(function (e, i) { var f = edge[(i + 1) % edge.length], dx = f[0] - e[0], dy = f[1] - e[1], u = Math.max(0, Math.min(1, ((x - e[0]) * dx + (y - e[1]) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(e[0] + u * dx - x, e[1] + u * dy - y) < 9) cost += 8; }); });
+        if (wet && wet < 5) cost += 6;
+        [-1, -.5, 0, .5, 1].forEach(function (k) { var x = m[0] + c * w * k, y = m[1] + n * w * k; if (lines.some(function (r) { return cross(r[1], [x - 5, y - 6, x + 5, y + 6]); })) cost += 5; });
+        if (others('', [m[0] - Math.abs(c) * w, m[1] - Math.abs(n) * w - 6, m[0] + Math.abs(c) * w, m[1] + Math.abs(n) * w + 6])) cost += 10;
+        if (!best || cost < best[0]) best = [cost, m];
+      });
+      if (best[0] < 50) b.m = best[1];
+    }
     /* a name never stands on the walking path */
     function onWalk(cells) { return dry && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
     function place(r, set) {
