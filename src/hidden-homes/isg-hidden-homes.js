@@ -208,4 +208,18 @@
       return r.clone().text().then(function(t){var c=sold?names(t):clean(t,rent);return c===t?r:new Response(c,{status:r.status,statusText:r.statusText,headers:r.headers});},function(){return r;});
     });
   };}
+  /* a listing page's own "Listed by" line comes from the server with the ~ still in it */
+  function line(){
+    var a=document.querySelectorAll('.lofty-mls-info');
+    for(var i=0;i<a.length;i++){
+      var w=document.createTreeWalker(a[i],4,null,false),n;
+      while((n=w.nextNode())){
+        var v=n.nodeValue;if(v.indexOf('~')<0)continue;
+        var k=v.indexOf('•');if(k<0)k=v.length;
+        n.nodeValue=v.slice(0,k).replace(/ *~ */g,', ')+v.slice(k).replace(/ *~ */g,' - ');
+      }
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',line);else line();
+  window.addEventListener('load',line);
 })();
