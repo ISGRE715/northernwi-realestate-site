@@ -242,13 +242,13 @@ function isgLotCard(host, d, o) {
       el('text', { 'class': 'isg-lt__road', x: (x + 16).toFixed(1), y: y + 4, style: 'font-size:12px' }, names).textContent = text;
     });
     /* a road left without a name goes first in the next try; the try that names the most roads is drawn */
-    var base = took, pick = null, turn = list.filter(function (r) { return !hwy(r[0]); }), strict = true;
-    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 8 : 3); trial++) {
+    var base = took, pick = null, turn = list.filter(function (r) { return !hwy(r[0]); }), strict = true, small = 0, dry = true;
+    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 30 : 3); trial++) {
       /* the last tries let a name nearer the path or the next road, before a road goes without its name */
-      strict = walks.length && trial < 5;
+      strict = walks.length && trial < 17; dry = walks.length && trial < 27; small = trial > 4 && trial < 27 ? (trial > 10 && trial < 17 || trial > 21 ? 9.5 : 10.5) : 0;
       took = base.slice(); missed = []; var set = []; turn.forEach(function (r) { place(r, set); });
-      var score = (strict || !walks.length ? 0 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
-      if (!pick || score < pick[0]) pick = [score, set, missed, took];
+      var score = (!walks.length || strict ? 0 : dry ? 300 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
+      if (!pick || score < pick[0]) pick = [score, set, missed, took, walks.length && (dry ? strict ? 0 : 1 : 2)];
       if (!missed.length) break; turn = turn.filter(function (r) { return missed.indexOf(r[0]) >= 0; }).concat(turn.filter(function (r) { return missed.indexOf(r[0]) < 0; }));
     }
     took = pick[3]; missed = pick[2];
@@ -257,10 +257,10 @@ function isgLotCard(host, d, o) {
       el('text', { 'class': 'isg-lt__road', 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
     });
     /* a name never stands on the walking path */
-    function onWalk(cells) { return strict && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
+    function onWalk(cells) { return dry && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
     function place(r, set) {
       var n = r[0], text = shot(n), size = 12, best = null;
-      (W < 500 && n !== road ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === road ? 6 : 4)).forEach(function (trial) { if (best) return; size = trial[0]; var pass = trial[1];
+      (small ? (n === road ? [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [small, 3]] : [[small, 1], [small, 2]]) : W < 500 && n !== road ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === road ? 6 : 4)).forEach(function (trial) { if (best) return; size = trial[0]; var pass = trial[1];
       meter.font = '400 ' + size + 'px Roboto, sans-serif'; var w = meter.measureText(text).width;
       rows[n].forEach(function (line) {
         var px = line.map(X), run = walk(px);
@@ -283,7 +283,7 @@ function isgLotCard(host, d, o) {
           /* the dot stands well clear of the next road, so it can't be read as that one's */
           var clear = n === road ? 11 : 8; if (strict && pass < 3 && others(n, [c[0] - clear, c[1] - clear, c[0] + clear, c[1] + clear])) continue;
           /* close by first, then a little way off, where only the line to the road says whose name it is */
-          [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11], [w / 2 + 16, 0], [-w / 2 - 16, 0], [w / 2 + 12, -14], [w / 2 + 12, 14], [-w / 2 - 12, -14], [-w / 2 - 12, 14], [0, -22], [0, 22]].concat(n === road || walks.length ? [[w / 2 + 30, 0], [-w / 2 - 30, 0], [w / 2 + 46, 0], [-w / 2 - 46, 0], [0, 38], [0, 54]] : []).forEach(function (v, i) {
+          [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11], [w / 2 + 16, 0], [-w / 2 - 16, 0], [w / 2 + 12, -14], [w / 2 + 12, 14], [-w / 2 - 12, -14], [-w / 2 - 12, 14], [0, -22], [0, 22]].concat(n === road || walks.length ? [[w / 2 + 30, 0], [-w / 2 - 30, 0], [w / 2 + 46, 0], [-w / 2 - 46, 0], [0, 38], [0, 54], [w / 2 + 12, 24], [-w / 2 - 12, 24], [w / 2 + 12, -24], [-w / 2 - 12, -24], [0, 30], [0, -30]] : []).forEach(function (v, i) {
             var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0) + (i > 11 ? 20 : 0), cells = tiles(mid, 0, w); if (best && cost >= best.c || !cells.every(free) || onWalk(cells)) return;
             if (brooks[n] && cells.some(function (q) { return others('', q); })) return;
             var over = cells.some(function (q) { return others(n, q); }); if (far ? over || leads(n, c, mid) : pass < 3 && (!nearest(n, mid) || over && pass < 2)) return;
@@ -300,7 +300,7 @@ function isgLotCard(host, d, o) {
       var x = Math.max(b.m[0] - b.w / 2 - 2, Math.min(b.m[0] + b.w / 2 + 2, b.on[0])), y = Math.max(b.m[1] - 6, Math.min(b.m[1] + 6, b.on[1]));
       el('path', { d: 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + b.on[0].toFixed(1) + ' ' + b.on[1].toFixed(1), fill: 'none', stroke: '#686672', 'stroke-width': 1 }, names); el('circle', { cx: b.on[0].toFixed(1), cy: b.on[1].toFixed(1), r: 2, fill: '#686672' }, names);
     }
-    svg.setAttribute('data-missed', missed.join(', '));
+    svg.setAttribute('data-missed', missed.join(', ')); svg.setAttribute('data-loose', pick[4] || 0);
     function sign(n) {
       var t = (n.match(/([A-Z]{1,2}|[0-9]+)$/) || [])[1]; if (!t) return; var b = null, w = t.length > 1 ? 24 : 18;
       rows[n].forEach(function (line) { var run = walk(line.map(X)); for (var at = 20; at < run.long - 20; at += 8) { var c = run.at(at), q = [c[0] - w / 2 - 3, c[1] - 12, c[0] + w / 2 + 3, c[1] + 12]; if (!b && c[0] > 26 && c[0] < W - 26 && c[1] > 15 && c[1] < H - 15 && free(q)) { b = c; took.push(q); } } });
