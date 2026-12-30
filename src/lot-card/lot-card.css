@@ -10,7 +10,7 @@
 .isg-lt__key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:20px;margin-top:8px}
 .isg-lt__key span{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .isg-lt__road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
-.isg-lt__road.is-own{fill:#111;font-weight:700}
+.isg-lt__water{fill:#111;font-weight:500}
 .isg-lt__head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px}
 .isg-lt__part+.isg-lt__part{margin-top:18px}
 .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px}
