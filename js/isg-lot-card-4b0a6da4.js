@@ -136,6 +136,15 @@ function isgLotCard(host, d, o) {
     }
     return ready(sky, q) ? sky : null;
   }
+  /* that service leaves about one ask in four hanging (12/30/2026): ask again, each time at a new address so the browser does not wait on the first, and take the first answer */
+  function again(ask, all) {
+    return new Promise(function (yes, no) {
+      var kill = [], clocks = [], done = 0, bad = 0, gaps = [0, 900, 2000, 3400, 5200, 7600];
+      function end(f, v, k) { if (done) return; done = 1; clocks.forEach(clearTimeout); kill.forEach(function (c, i) { if (c && i !== k) c.abort(); }); f(v); }
+      if (all) all.signal.addEventListener('abort', function () { end(no, 0, -1); });
+      gaps.forEach(function (ms, k) { clocks.push(setTimeout(function () { var c = kill[k] = window.AbortController ? new AbortController() : null; ask(k, c && c.signal).then(function (v) { if (!v || !v.features) throw 0; end(yes, v, k); }).catch(function () { if (++bad === gaps.length) end(no, 0, -1); }); }, ms)); });
+    });
+  }
   /* the U.S. Geological Survey's own contour lines: the heavier ones carry their height, hollows carry ticks. A wide view keeps the heavier ones alone */
   function contours(W, H, s) {
     if (look !== 'topo' || !d.geo) return null; var q = ground(W, H, s), id = q.id;
@@ -143,8 +152,8 @@ function isgLotCard(host, d, o) {
       var stop = window.AbortController ? new AbortController() : null, over = 0, clock = setTimeout(function () { over = 1; if (stop) stop.abort(); late(topo, id, 'topo', 0); }, 15000), wide = q.hw > 2600 || q.hh > 2600;
       topo.wait = id;
       Promise.all((wide ? [25, 33] : [25, 33, 26, 34, 27, 35]).map(function (n) {
-        return fetch('https://carto.nationalmap.gov/arcgis/rest/services/contours/MapServer/' + n + '/query?f=json&where=1%3D1&outFields=contourelevation,contourinterval&returnGeometry=true&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&geometryPrecision=6&maxAllowableOffset=0.00001&geometry=' + [q.w, q.s, q.e, q.n].map(function (v) { return v.toFixed(6); }).join(','), stop ? { signal: stop.signal } : {})
-          .then(function (r) { return r.json(); }).then(function (j) { if (!j.features || j.exceededTransferLimit) throw 0; return j.features.map(function (f) { return { bold: n === 25 || n === 33, low: n > 32, ft: +f.attributes.contourelevation, by: +f.attributes.contourinterval, l: (f.geometry && f.geometry.paths || []).map(function (p) { return p.map(function (c) { return [(c[0] - d.geo[1]) * q.kx, (d.geo[0] - c[1]) * 111132]; }); }) }; }); });
+        return again(function (k, sig) { return fetch('https://carto.nationalmap.gov/arcgis/rest/services/contours/MapServer/' + n + '/query?f=json&where=' + (k + 1) + '%3D' + (k + 1) + '&outFields=contourelevation,contourinterval&returnGeometry=true&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&geometryPrecision=6&maxAllowableOffset=0.00001&geometry=' + [q.w, q.s, q.e, q.n].map(function (v) { return v.toFixed(6); }).join(','), sig ? { signal: sig } : {}).then(function (r) { return r.json(); }); }, stop)
+          .then(function (j) { if (!j.features || j.exceededTransferLimit) throw 0; return j.features.map(function (f) { return { bold: n === 25 || n === 33, low: n > 32, ft: +f.attributes.contourelevation, by: +f.attributes.contourinterval, l: (f.geometry && f.geometry.paths || []).map(function (p) { return p.map(function (c) { return [(c[0] - d.geo[1]) * q.kx, (d.geo[0] - c[1]) * 111132]; }); }) }; }); });
       })).then(function (r) { clearTimeout(clock); if (over) return; if (topo.wait === id) { topo.lines = [].concat.apply([], r); topo.by = wide ? 0 : topo.lines.reduce(function (m, l) { return m || l.by; }, 0); } late(topo, id, 'topo', 1); }).catch(function () { clearTimeout(clock); if (!over) late(topo, id, 'topo', 0); });
     }
     return ready(topo, q) ? topo : null;
