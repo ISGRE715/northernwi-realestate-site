@@ -91,7 +91,7 @@
     function gone() { var h = host, b = h.getBoundingClientRect(); host = null; h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
     var svg = host.querySelector('.isg-lt__map svg'), W = svg.clientWidth, H = svg.clientHeight;
     var q = { at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }, over = 0, shown = 0, trying = null;
-    function show(g) { if (!host) return; shown = 1; say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }
+    function show(g) { if (!host) return; shown = 1; say.textContent = isgLandSay(g); host.querySelector('.isg-lt__note').firstChild.hidden = !g.own; card.fill(isgLandCard(g, slug)); }
     /* parcel lines slow to come: the wetlands and water are drawn without them around the pin, and the lines join when they arrive */
     var wait = setTimeout(function () { trying = isgLandPull({ at: q.at, acres: q.acres, shape: q.shape, bare: 1 }).then(function (g) { if (!over) show(g); }).catch(function () {}); }, 4500);
     isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); if (g) show(g); else if (host) gone(); }).catch(function () { clearTimeout(wait); (trying || Promise.resolve()).then(function () { if (!shown && host) gone(); }); });
@@ -131,7 +131,7 @@
   /* Lofty's own names for the two typefaces, one name for each weight, and its white lifted panel */
   function lofty(css) {
     return css.replace(/font:([0-9]+) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace('font-family:Roboto,', 'font-family:font-Roboto-400,Roboto,').replace('font-weight:700', 'font-family:font-Roboto-700,Roboto') +
-      '.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
+      '.isg-lt .isg-lt__way:not(.is-on):not(:hover){background:#eee}.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
   }
   function road(d) {
     return d.roads.map(function (r) { return r[0]; }).filter(function (n) { var w = n.toLowerCase().split(' '); if (w.length > 1) w.pop(); return ('-' + slug.toLowerCase() + '-').indexOf('-' + w.join('-') + '-') >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];
