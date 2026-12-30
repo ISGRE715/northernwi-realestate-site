@@ -220,7 +220,7 @@ function isgLotCard(host, d, o) {
     function hides(run, cells) { for (var j = 0, c = 0; j <= 20; j++) { var p = run.at(run.long * j / 20); if (cells.some(function (q) { return p[0] > q[0] && p[0] < q[2] && p[1] > q[1] && p[1] < q[3]; })) c++; } return c > 10; }
     function gap(l, m) { for (var i = 1, g = 1e9; i < l.length; i++) { var a = l[i - 1], b = l[i], x = b[0] - a[0], y = b[1] - a[1], q = x * x + y * y, t = q ? Math.max(0, Math.min(1, ((m[0] - a[0]) * x + (m[1] - a[1]) * y) / q)) : 0; g = Math.min(g, Math.hypot(a[0] + x * t - m[0], a[1] + y * t - m[1])); } return g; }
     /* the line from a name to its road may not cross another road */
-    function leads(n, a, b) { for (var i = 2; i < 6; i++) { var x = a[0] + (b[0] - a[0]) * i / 8, y = a[1] + (b[1] - a[1]) * i / 8; if (others(n, [x - 2, y - 2, x + 2, y + 2])) return true; } return false; }
+    function leads(n, a, b) { var far = Math.hypot(b[0] - a[0], b[1] - a[1]), walked = strict ? 6 : far / 4, end = strict ? far - 8 : far * .7; for (var i = walked; i < end; i += 4) { var x = a[0] + (b[0] - a[0]) * i / far, y = a[1] + (b[1] - a[1]) * i / far, q = [x - 2, y - 2, x + 2, y + 2]; if (others(n, q) || walks.some(function (l) { return cross(l, q); })) return true; } return false; }
     function nearest(n, m) { var mineAt = 1e9, near = 1e9; lines.forEach(function (r) { var g = gap(r[1], m); if (r[0] === n) mineAt = Math.min(mineAt, g); else near = Math.min(near, g); }); return mineAt < near; }
     function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
     list.filter(function (r) { return hwy(r[0]); }).forEach(function (r) { sign(r[0]); });
@@ -237,15 +237,31 @@ function isgLotCard(host, d, o) {
     /* where the highway leaves the map, the town it goes to */
     (d.toward || []).forEach(function (r) {
       var text = 'To ' + r[0], best = null, at = X([r[1], r[2]]); meter.font = '400 12px Roboto, sans-serif'; var w = meter.measureText(text).width + 16;
-      for (var y = 12; y < H - 8; y += 4) for (var x = w / 2 + 6; x < W - w / 2 - 6; x += 4) { var q = [x - w / 2 - 2, y - 8, x + w / 2 + 2, y + 8]; if (!free(q) || others('', q) || walks.some(function (l) { return cross(l, q); }) || (d.water || []).some(function (l) { return cross(pts(l).map(X), q); }) || inside([x, y], pts(d.water[0]).map(X))) continue; var c = Math.hypot(x - w / 2 - at[0], y - at[1]) + ((d.bld || []).some(function (l) { return cross(pts(l).map(X), q); }) ? 25 : 0) + (d.lots.some(function (l) { return cross(pts(l.r).map(X), q) || inside([x, y], pts(l.r).map(X)); }) ? 200 : 0); if (!best || c < best[0]) best = [c, x, y, q]; }
+      for (var y = 12; y < H - 8; y += 4) for (var x = w / 2 + 6; x < W - w / 2 - 6; x += 4) { if (Math.hypot(x - w / 2 - at[0], y - at[1]) > 70) continue; var q = [x - w / 2 - 2, y - 8, x + w / 2 + 2, y + 8]; if (!free(q) || others('', q) || walks.some(function (l) { return cross(l, q); }) || (d.water || []).some(function (l) { return cross(pts(l).map(X), q); }) || inside([x, y], pts(d.water[0]).map(X))) continue; var c = Math.hypot(x - w / 2 - at[0], y - at[1]) + ((d.bld || []).some(function (l) { return cross(pts(l).map(X), q); }) ? 25 : 0) + (d.lots.some(function (l) { return cross(pts(l.r).map(X), q) || inside([x, y], pts(l.r).map(X)); }) ? 200 : 0); if (!best || c < best[0]) best = [c, x, y, q]; }
       if (!best || best[0] > 70) return; took.push(best[3]); var x = best[1] - w / 2, y = best[2];
       el('path', { d: 'M' + (x + 10) + ' ' + (y - 4) + 'L' + (x + 2) + ' ' + (y + 4) + 'M' + (x + 2) + ' ' + (y - 2) + 'V' + (y + 4) + 'H' + (x + 8), fill: 'none', stroke: '#686672', 'stroke-width': 1.4 }, names);
       el('text', { 'class': 'isg-lt__road', x: (x + 16).toFixed(1), y: y + 4, style: 'font-size:12px' }, names).textContent = text;
     });
-    list.forEach(function (r) {
+    /* a road left without a name goes first in the next try; the try that names the most roads is drawn */
+    var base = took, pick = null, turn = list.filter(function (r) { return !hwy(r[0]); }), strict = true;
+    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 8 : 3); trial++) {
+      /* the last tries let a name nearer the path or the next road, before a road goes without its name */
+      strict = walks.length && trial < 5;
+      took = base.slice(); missed = []; var set = []; turn.forEach(function (r) { place(r, set); });
+      var score = (strict || !walks.length ? 0 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
+      if (!pick || score < pick[0]) pick = [score, set, missed, took];
+      if (!missed.length) break; turn = turn.filter(function (r) { return missed.indexOf(r[0]) >= 0; }).concat(turn.filter(function (r) { return missed.indexOf(r[0]) < 0; }));
+    }
+    took = pick[3]; missed = pick[2];
+    pick[1].forEach(function (q) {
+      var b = q[1]; if (b.on) tie(b);
+      el('text', { 'class': 'isg-lt__road', 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
+    });
+    /* a name never stands on the walking path */
+    function onWalk(cells) { return strict && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
+    function place(r, set) {
       var n = r[0], text = shot(n), size = 12, best = null;
-      if (hwy(n)) return;
-      (W < 500 && n !== road ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === road ? 6 : 4)).forEach(function (go) { if (best) return; size = go[0]; var pass = go[1];
+      (W < 500 && n !== road ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === road ? 6 : 4)).forEach(function (trial) { if (best) return; size = trial[0]; var pass = trial[1];
       meter.font = '400 ' + size + 'px Roboto, sans-serif'; var w = meter.measureText(text).width;
       rows[n].forEach(function (line) {
         var px = line.map(X), run = walk(px);
@@ -255,7 +271,7 @@ function isgLotCard(host, d, o) {
           if (bow > 5) continue; if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI;
           /* a stream is a dark line, so its name stands beside it */
           (brooks[n] ? [10, -10] : [0]).forEach(function (off) {
-            var mid = [(a[0] + z[0]) / 2 - off * Math.sin(t), (a[1] + z[1]) / 2 + off * Math.cos(t)], cells = tiles(mid, t, w); if (!cells.every(free) || off && cells.some(function (q) { return others('', [q[0] + 4, q[1] + 4, q[2] - 4, q[3] - 4]); })) return;
+            var mid = [(a[0] + z[0]) / 2 - off * Math.sin(t), (a[1] + z[1]) / 2 + off * Math.cos(t)], cells = tiles(mid, t, w); if (!cells.every(free) || onWalk(cells) || off && cells.some(function (q) { return others('', [q[0] + 4, q[1] + 4, q[2] - 4, q[3] - 4]); })) return;
             var cost = bow * 2 + Math.abs(t) * 4 + Math.abs(at - run.long / 2) / run.long * 6; if (!best || cost < best.c) best = { c: cost, m: mid, t: t, k: cells, s: size };
           });
         }
@@ -265,9 +281,11 @@ function isgLotCard(host, d, o) {
         var px = line.map(X), run = walk(px);
         for (var at = 0; at <= run.long; at += 5) {
           var c = run.at(at), stub = Math.abs(at - run.long / 2) / run.long * 14 + (others(n, [c[0] - 7, c[1] - 7, c[0] + 7, c[1] + 7]) ? 30 : 0);
+          /* the dot stands well clear of the next road, so it can't be read as that one's */
+          var clear = n === road ? 11 : 8; if (strict && pass < 3 && others(n, [c[0] - clear, c[1] - clear, c[0] + clear, c[1] + clear])) continue;
           /* close by first, then a little way off, where only the line to the road says whose name it is */
-          [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11], [w / 2 + 16, 0], [-w / 2 - 16, 0], [w / 2 + 12, -14], [w / 2 + 12, 14], [-w / 2 - 12, -14], [-w / 2 - 12, 14], [0, -22], [0, 22]].concat(n === road ? [[w / 2 + 30, 0], [-w / 2 - 30, 0], [w / 2 + 46, 0], [-w / 2 - 46, 0], [0, 38], [0, 54]] : []).forEach(function (v, i) {
-            var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0), cells = tiles(mid, 0, w); if (best && cost >= best.c || !cells.every(free)) return;
+          [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11], [w / 2 + 16, 0], [-w / 2 - 16, 0], [w / 2 + 12, -14], [w / 2 + 12, 14], [-w / 2 - 12, -14], [-w / 2 - 12, 14], [0, -22], [0, 22]].concat(n === road || walks.length ? [[w / 2 + 30, 0], [-w / 2 - 30, 0], [w / 2 + 46, 0], [-w / 2 - 46, 0], [0, 38], [0, 54]] : []).forEach(function (v, i) {
+            var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0) + (i > 11 ? 20 : 0), cells = tiles(mid, 0, w); if (best && cost >= best.c || !cells.every(free) || onWalk(cells)) return;
             if (brooks[n] && cells.some(function (q) { return others('', q); })) return;
             var over = cells.some(function (q) { return others(n, q); }); if (far ? over || leads(n, c, mid) : pass < 3 && (!nearest(n, mid) || over && pass < 2)) return;
             if (n !== road && hides(run, cells)) return; best = { c: cost, m: mid, t: 0, k: cells, s: size, w: w, on: c };
@@ -276,10 +294,8 @@ function isgLotCard(host, d, o) {
       });
       });
       if (!best) { missed.push(n); return; }
-      took = took.concat(best.k);
-      if (best.on) tie(best);
-      var e = el('text', { 'class': 'isg-lt__road', 'text-anchor': 'middle', transform: 'translate(' + best.m[0].toFixed(1) + ' ' + best.m[1].toFixed(1) + ') rotate(' + (best.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + best.s + 'px' }, names); e.textContent = text;
-    });
+      took = took.concat(best.k); set.push([text, best]);
+    }
     /* a name beside its road is tied to it: a thin line from the name to a dot on the road */
     function tie(b) {
       var x = Math.max(b.m[0] - b.w / 2 - 2, Math.min(b.m[0] + b.w / 2 + 2, b.on[0])), y = Math.max(b.m[1] - 6, Math.min(b.m[1] + 6, b.on[1]));
