@@ -146,7 +146,7 @@
   /* Lofty's own names for the two typefaces, one name for each weight, and its white lifted panel */
   function lofty(css) {
     return css.replace(/font:([0-9]+) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace('font-family:Roboto,', 'font-family:font-Roboto-400,Roboto,').replace('font-weight:700', 'font-family:font-Roboto-700,Roboto') +
-      '.isg-lt .isg-lt__way:not(.is-on):not(:hover){background:#eee}.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
+      '.isg-lt__ways{background:#eee}.isg-lt .isg-lt__way:not(.is-on):hover{background:#fff}.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
   }
   function road(d) {
     return d.roads.map(function (r) { return r[0]; }).filter(function (n) { var w = n.toLowerCase().split(' '); if (w.length > 1) w.pop(); return ('-' + slug.toLowerCase() + '-').indexOf('-' + w.join('-') + '-') >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];

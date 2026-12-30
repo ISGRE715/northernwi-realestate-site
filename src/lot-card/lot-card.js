@@ -111,29 +111,54 @@ function isgLotCard(host, d, o) {
 
   /* the land map two ways, plain or over an aerial photo, with contour lines as a light layer on both (Alex 2026-12-30: "topo should just be a layer on both").
      The photo is fetched when its button is pressed, and goes back to the plain map when it can't be had. The map never waits for the contours */
+  /* the outline over the photo: amber is northernwi.realestate's alone, the Inter-State Group site takes white */
+  var RIM = /inter-state/.test(location.hostname) ? '#ffffff' : '#EF9F27';
   var look = 'map', sky = {}, topo = {}, bar = null, tabs = {}, WAYS = { map: 'Map', sky: 'Satellite' };
   if (d.land) {
     bar = mk('isg-lt__ways', top); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Map view'); bar.style.visibility = 'hidden';
-    Object.keys(WAYS).forEach(function (k) { var b = tabs[k] = mk('isg-lt__way', bar, WAYS[k], 'button'); b.type = 'button'; b.onclick = function () { if (look !== k) { look = k; sky.no = 0; draw(); } }; });
+    Object.keys(WAYS).forEach(function (k) { var b = tabs[k] = mk('isg-lt__way', bar, null, 'button'); b.type = 'button'; mk('', b, WAYS[k], 'span');
+      /* the look of the home page's Search and Map pair (Alex 2026-12-30) */
+      el('path', { d: k === 'map' ? 'M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5ZM9 4v13.5M15 6.5V20' : 'M10 6 6.5 2.5 2.5 6.5 6 10M14 18l3.5 3.5 4-4L18 14M6.5 9.5l5-5 8 8-5 5ZM4 15.5A4.5 4.5 0 0 0 8.5 20M9.7 14.3 7 17' }, el('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, b)); b.onclick = function () { if (look !== k) { look = k; sky.no = 0; draw(); } }; });
   }
   function ways() {
     bar.style.visibility = d.geo ? '' : 'hidden';
-    Object.keys(WAYS).forEach(function (k) { var b = tabs[k], it = k === 'sky' ? sky : {}; b.classList.toggle('is-on', look === k); b.setAttribute('aria-pressed', String(look === k)); b.textContent = look === k && it.wait ? 'Loading' : it.no ? 'Try again' : WAYS[k]; b.setAttribute('aria-label', it.no ? WAYS[k] + ' did not load, try again' : WAYS[k]); });
+    Object.keys(WAYS).forEach(function (k) { var b = tabs[k], it = k === 'sky' ? sky : {}; b.classList.toggle('is-on', look === k); b.setAttribute('aria-pressed', String(look === k)); b.firstChild.textContent = look === k && it.wait ? 'Loading' : it.no ? 'Try again' : WAYS[k]; b.setAttribute('aria-label', it.no ? WAYS[k] + ' did not load, try again' : WAYS[k]); });
   }
   /* the ground the frame covers: its middle, half its width and height in metres, and its corners as latitude and longitude */
   function ground(W, H, s) { var a = d.geo[0], n = d.geo[1], hw = W / 2 / s, hh = H / 2 / s, kx = 111320 * Math.cos(a * Math.PI / 180); return { id: [a, n, Math.round(hw), Math.round(hh)].join(), at: a + ',' + n + ',', hw: hw, hh: hh, kx: kx, w: n - hw / kx, e: n + hw / kx, s: a - hh / 111132, n: a + hh / 111132 }; }
   function late(it, id, way, ok) { if (it.wait !== id) return; it.wait = null; if (ok) it.id = id; else { it.no = 1; if (look === way) look = 'map'; } draw(); }
   function ready(it, q) { return it.id && it.id.indexOf(q.at) === 0; }
   function aerial(W, H, s) {
-    if (look !== 'sky' || !d.geo) return null; var q = ground(W, H, s), id = q.id;
+    if (look !== 'sky' || !d.geo || d.landid && !sky.off) return null; var q = ground(W, H, s), id = q.id;
     function merc(la, lo) { return [lo * 111319.4908, Math.log(Math.tan((90 + la) * Math.PI / 360)) * 6378137]; }
-    if (sky.id !== id && sky.wait !== id) {
-      var p = merc(q.s, q.w), t = merc(q.n, q.e), w = Math.min(2000, Math.round(W * Math.min(2, window.devicePixelRatio || 1))), pic = new Image();
-      var url = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?f=image&format=jpg&bboxSR=102100&imageSR=102100&bbox=' + p.concat(t).map(function (v) { return v.toFixed(1); }).join(',') + '&size=' + w + ',' + Math.round(w * (t[1] - p[1]) / (t[0] - p[0]));
-      var clock = setTimeout(function () { late(sky, id, 'sky', 0); }, 20000);
-      sky.wait = id; pic.onload = function () { clearTimeout(clock); if (sky.wait === id) { sky.url = url; sky.box = [-q.hw, -q.hh, 2 * q.hw, 2 * q.hh]; } late(sky, id, 'sky', 1); }; pic.onerror = function () { clearTimeout(clock); late(sky, id, 'sky', 0); }; pic.src = url;
+    if (sky.ask !== id || sky.no) {
+      var p = merc(q.s, q.w), t = merc(q.n, q.e), w = Math.min(2000, Math.round(W * Math.min(2, window.devicePixelRatio || 1))), left = 2;
+      var tail = '&bboxSR=102100&imageSR=102100&bbox=' + p.concat(t).map(function (v) { return v.toFixed(1); }).join(',') + '&size=' + w + ',' + Math.round(w * (t[1] - p[1]) / (t[0] - p[0]));
+      sky.ask = sky.wait = id; sky.no = 0;
+      /* the U.S. photo comes in about a second, the state's far sharper one in about five and is laid over it; clear where the state has none, past its border */
+      [['far', 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?f=image&format=jpg', 20000], ['near', 'https://dnrmaps.wi.gov/arcgis_image/rest/services/DW_Imagery/EN_Image_Basemap_Latest_Leaf_Off/ImageServer/exportImage?f=image&format=jpgpng', 30000]].forEach(function (k) {
+        var pic = new Image(), over = 0, clock = setTimeout(function () { end(0); }, k[2]);
+        function end(ok) {
+          if (over) return; over = 1; clearTimeout(clock); left--; if (sky.ask !== id) return;
+          if (ok) { if (sky.id !== id) { sky.far = sky.near = null; sky.box = [-q.hw, -q.hh, 2 * q.hw, 2 * q.hh]; } sky[k[0]] = pic.src; sky.id = id; sky.wait = null; draw(); } else if (!left && sky.id !== id) { sky.ask = null; late(sky, id, 'sky', 0); }
+        }
+        pic.onload = function () { end(1); }; pic.onerror = function () { end(0); }; pic.src = k[1] + tail;
+      });
     }
     return ready(sky, q) ? sky : null;
+  }
+  /* our own listing with a finished Land id map whose outline agrees with ours (Alex 2026-12-30: "should we just embed landid maps for our listings"): Satellite shows that map in the same frame,
+     fetched when the button is pressed; when it can't be had, our own photo view takes its place */
+  var live = null, LINES = { way: ['Trail or drive', 2.4, '#111', '0 5', 'round'], power: ['Power line', 1.8, '#0c0f24', '9 3 2 3'], fiber: ['Fiber line', 1.8, '#0c0f24', '3 3'], easement: ['Easement', 2.2, '#686672', '12 5'] };
+  function landid() {
+    var on = look === 'sky' && !!d.landid && !sky.off;
+    if (on && !live) {
+      var at = 'https://id.land/maps/' + d.landid + '/embed/unbranded/minimal/1', none = function () { if (!live || live.isgIn) return; clearTimeout(clock); live.remove(); live = null; sky.off = 1; sky.wait = null; draw(); }, clock = setTimeout(none, 20000);
+      sky.wait = 'live'; live = mk('isg-lt__live', null, null, 'iframe'); live.title = 'Satellite map of this property, by Land id'; live.setAttribute('allowfullscreen', '');
+      live.onload = function () { if (!live) return; clearTimeout(clock); live.isgIn = 1; sky.wait = null; draw(); }; live.src = at; box.insertBefore(live, key);
+      if (window.fetch) fetch(at, { mode: 'no-cors' }).catch(none);
+    }
+    if (live) { var up = on && !!live.isgIn; live.classList.toggle('is-up', up); live.tabIndex = up ? 0 : -1; live.setAttribute('aria-hidden', String(!up)); live.style.height = key.offsetTop + key.offsetHeight + 'px'; [svg, key].forEach(function (e) { e.style.visibility = up ? 'hidden' : ''; }); }
   }
   /* that service leaves about one ask in four hanging (12/30/2026): ask again, each time at a new address so the browser does not wait on the first, and take the first answer */
   function again(ask, all) {
@@ -228,7 +253,7 @@ function isgLotCard(host, d, o) {
     var air = d.land && aerial(W, H, s), hills = d.land && contours(W, H, s); if (d.land) ways();
     if (d.land) {
       el('rect', { width: W, height: H, fill: '#eee' }, land);
-      if (air) { var o0 = X(air.box); el('image', { href: air.url, x: o0[0], y: o0[1], width: air.box[2] * s, height: air.box[3] * s, preserveAspectRatio: 'none' }, land); }
+      if (air) { var o0 = X(air.box); ['far', 'near'].forEach(function (k) { if (air[k]) el('image', { href: air[k], x: o0[0], y: o0[1], width: air.box[2] * s, height: air.box[3] * s, preserveAspectRatio: 'none' }, land); }); }
       /* over the photo nothing is tinted, so the ground stays plain to see (Alex 2026-12-30: "satellite is impossible to see"): no owner shades, and wetland is its edge and a few pale tufts */
       if (!air) d.lots.forEach(function (l) { if (l.tone) el('path', { d: path(l.r, 1), fill: l.tone }, land); });
       /* wetland is a pattern over the owners' shades, with its name on it, so it never rests on color alone. One mask holds every piece, so no seam shows between them */
@@ -289,6 +314,13 @@ function isgLotCard(host, d, o) {
     if (d.parcel) outline(); else if (!home) mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: 'none', stroke: '#31303f', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, svg); });
     if (own && !home && !d.parcel) (d.bld || []).forEach(function (r) { var c = center(pts(r)); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#686672' }, svg); });
 
+    /* what we drew on our own Land id map: trails and drives, lines and places (its parcel lines are never copied) */
+    var said = {}, spots = [];
+    (d.marks || []).forEach(function (m) {
+      var k = LINES[m[0]]; if (!k) { var c = X(m[2]); if (c[0] > 14 && c[0] < W - 14 && c[1] > 12 && c[1] < H - 12) spots.push([m[1], c]); return; }
+      if (!pts(m[2]).map(X).some(function (c) { return c[0] > 0 && c[0] < W && c[1] > 0 && c[1] < H; })) return; said[m[0]] = 1; stroke(svg, path(m[2]), k);
+    });
+
     /* recorded walking paths, dotted as on any trail map, over the lots they cross */
     var walks = (d.paths || []).map(function (r) { return pts(r[1]).map(X); }), trail = el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
     (d.paths || []).forEach(function (r) { [['#fff', 5], ['#111', 2.4]].forEach(function (c, i) { el('path', { d: path(r[1]), fill: 'none', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': i ? '0 5' : 'none' }, trail); }); });
@@ -297,25 +329,33 @@ function isgLotCard(host, d, o) {
     function outline() {
       var rim = el('mask', { id: id + 'o', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs), all = mine.map(function (l) { return path(l.r, 1); });
       el('rect', { width: W, height: H, fill: '#fff' }, rim); all.forEach(function (p) { el('path', { d: p, fill: '#000', stroke: '#000', 'stroke-width': .8 }, rim); });
-      if (d.land) el('path', { d: all.join(''), fill: 'none', stroke: '#fff', 'stroke-width': 10, 'stroke-linejoin': 'round', mask: 'url(#' + id + 'o)' }, svg);
-      if (all.length > 1) all.forEach(function (p) { el('path', { d: p, fill: 'none', stroke: '#777', 'stroke-width': 1 }, svg); });
-      el('path', { d: all.join(''), fill: 'none', stroke: d.land ? '#0c0f24' : '#111', 'stroke-width': d.land ? 6 : 5.4, 'stroke-linejoin': 'round', mask: 'url(#' + id + 'o)' }, svg);
+      if (d.land) el('path', { d: all.join(''), fill: 'none', stroke: air ? '#0c0f24' : '#fff', 'stroke-width': air ? 14 : 10, 'stroke-linejoin': 'round', mask: 'url(#' + id + 'o)' }, svg);
+      if (all.length > 1) all.forEach(function (p) { el('path', { d: p, fill: 'none', stroke: air ? RIM : '#777', 'stroke-width': air ? 1.5 : 1 }, svg); });
+      el('path', { d: all.join(''), fill: 'none', stroke: air ? RIM : d.land ? '#0c0f24' : '#111', 'stroke-width': air ? 9 : d.land ? 6 : 5.4, 'stroke-linejoin': 'round', mask: 'url(#' + id + 'o)' }, svg);
     }
 
     /* names: nothing may stand on the pin, the lot, another name or out of the frame */
     var took = [], names = el('g', {}, svg), pin = null, edges = d.parcel ? mine.map(function (l) { var q = pts(l.r).map(X); return q.concat([q[0]]); }) : [];
     if (!d.parcel) mine.forEach(function (own) { var q = pts(own.f || own.r).map(X), xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; }); took.push([Math.min.apply(0, xs) - 3, Math.min.apply(0, ys) - 3, Math.max.apply(0, xs) + 3, Math.max.apply(0, ys) + 3]); });
     split.forEach(function (l) { Object.keys(l.ur).forEach(function (k) { var q = pts(l.ur[k]).map(X), x = q.map(function (p) { return p[0]; }), y = q.map(function (p) { return p[1]; }); took.push([Math.min.apply(0, x), Math.min.apply(0, y), Math.max.apply(0, x), Math.max.apply(0, y)]); }); });
-    if (own) pin = middle(pts(home || own.f || own.r)); else if (d.pin) pin = d.pin;
+    /* an outlined parcel needs no pin (Alex 2026-12-30) */
+    if (own && d.parcel) pin = null; else if (own) pin = middle(pts(home || own.f || own.r)); else if (d.pin) pin = d.pin;
     var bare = took.length;
     if (pin) { pin = X(pin); took.push([pin[0] - 10, pin[1] - 27, pin[0] + 10, pin[1] + 2]); }
     var bogs = d.land ? (d.wet || []).map(function (f) { return f.map(function (r) { return pts(r).map(X); }); }) : [];
     dug.forEach(function (p) { pond(land, p[0], p[1], 1); took.push([p[0] - 13, p[1] - 9, p[0] + 13, p[1] + 9]); });
     if (pin) marker(svg, pin[0], pin[1], 1);
+    spots.forEach(function (c) { el('circle', { cx: c[1][0], cy: c[1][1], r: 5, fill: '#283362', stroke: '#fff', 'stroke-width': 2 }, svg); took.push([c[1][0] - 7, c[1][1] - 7, c[1][0] + 7, c[1][1] + 7]); });
     function free(b) { return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }) && !edges.some(function (l) { return cross(l, [b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2]); }); }
     function soaked(p) { return bogs.some(function (f) { return f.reduce(function (c, r) { return inside(p, r) ? !c : c; }, false); }) && !(d.water || []).some(function (r) { return inside(p, pts(r).map(X)); }); }
     var meter = document.createElement('canvas').getContext('2d');
     function shot(n) { return n.replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Drive$/, ' Dr').replace(/ Road$/, ' Rd').replace(/ Lane$/, ' Ln').replace(/ Street$/, ' St').replace(/ Trail$/, ' Trl').replace(/ Circle$/, ' Cir'); }
+    spots.forEach(function (c) {
+      meter.font = '500 12px Roboto, sans-serif'; var w = meter.measureText(c[0]).width, x = c[1][0], y = c[1][1];
+      [[x + 10, y], [x - 10 - w, y], [x - w / 2, y - 15], [x - w / 2, y + 15], [x + 7, y - 13], [x + 7, y + 13], [x - 7 - w, y - 13], [x - 7 - w, y + 13]].some(function (q) {
+        var b = [q[0] - 1, q[1] - 7, q[0] + w + 1, q[1] + 7]; if (!free(b)) return false; took.push(b); el('text', { x: q[0], y: q[1] + 4, 'class': 'isg-lt__road', style: 'font-weight:500;fill:#0c0f24;stroke:#fff' }, names).textContent = c[0]; return true;
+      });
+    });
     /* the water by name, where it is widest: larger than a road's name, on two lines when that lets it be larger still */
     (d.lakes ? d.lakes.filter(function (l) { return l[0]; }) : [[d.waterName, d.water]]).forEach(function (lake) {
       if (!lake[0]) return; var best = null, lakes = (lake[1] || []).map(function (q) { return pts(q).map(X); }), two = lake[0].split(' ');
@@ -511,21 +551,24 @@ function isgLotCard(host, d, o) {
     if (d.land) {
       /* only what is on the picture is named; until the data comes everything is, and that room is kept */
       var seen = function (f) { var q = pts(f[0] || []).map(X), u = q.map(function (t) { return t[0]; }), v = q.map(function (t) { return t[1]; }); return q.length > 2 && Math.min.apply(0, u) < W && Math.max.apply(0, u) > 0 && Math.min.apply(0, v) < H && Math.max.apply(0, v) > 0; }, wetHere = !d.got || (d.wet || []).some(seen), blueHere = !d.got || (d.lakes || []).some(function (l) { return seen(l[1]); });
-      legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
+      if (d.pin) legend('Approximate location', function (v) { marker(v, 9, 23, .82); }, 18, 24); else legend('This property', function (v) { if (air) el('rect', { x: 2, y: 3, width: 24, height: 16, fill: '#686672', stroke: '#0c0f24', 'stroke-width': 4 }, v); el('rect', { x: 2, y: 3, width: 24, height: 16, fill: 'none', stroke: air ? RIM : '#0c0f24', 'stroke-width': air ? 2.5 : 3 }, v); }, 28, 22);
       if (!air && d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
       if (wetHere) legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: air ? '#686672' : '#eee' }, v); el('rect', air ? { x: 1.5, y: 3.5, width: 25, height: 15, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '1.6 2.4' } : { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); tuft(v, 14, 11.5, air); }, 28, 22);
       if (blueHere) legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
       /* its place is kept from the start, so nothing moves when the lines arrive */
       legend(hills && !hills.by ? 'Contour lines' : 'Contour lines, every ' + (hills && hills.by || 10) + ' ft', function (v) { [[6, .8], [11, 1.5], [16, .8]].forEach(function (c) { el('path', { d: 'M0 ' + c[0] + 'q7-5 14 0t14 0', fill: 'none', stroke: '#686672', 'stroke-width': c[1] }, v); }); }, 28, 22);
       var hill = key.lastChild; if (!hills || !hills.lines.length) hill.style.visibility = 'hidden';
+      Object.keys(LINES).forEach(function (k) { if (said[k]) legend(LINES[k][0], function (v) { stroke(v, 'M2 11H28', LINES[k]); }, 30, 22); });
       if (dug.length) legend('Small pond', function (v) { pond(v, 14, 11, 1); }, 28, 22);
       if (!air && (d.bld || []).length) legend('Buildings', function (v) { el('rect', { x: 5, y: 5, width: 11, height: 11, fill: '#a3a3aa' }, v); }, 20, 22);
       key.appendChild(hill);
       if (!d.got) keyRoom = [W, key.offsetHeight]; else if (keyRoom[0] === W) key.style.minHeight = keyRoom[1] + 'px';
+      landid();
     } else if (pin) legend('This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (d.paths) legend(d.paths[0][0], function (v) { el('path', { d: 'M3 11H27', fill: 'none', stroke: '#111', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5' }, v); }, 30, 22);
     if (g) { legend('Golf course © OpenStreetMap', function (v) { mow(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
   }
+  function stroke(p, line, k) { [['#fff', k[1] + 2.6, 'none'], [k[2], k[1], k[3]]].forEach(function (c) { el('path', { d: line, fill: 'none', stroke: c[0], 'stroke-width': c[1], 'stroke-dasharray': c[2], 'stroke-linejoin': 'round', 'stroke-linecap': k[4] || 'butt' }, p); }); }
   /* mown stripes, as on the subdivision's own page, so the course never reads as a lot or a road */
   function mow(p, n) { var h = el('pattern', { id: n, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 8, height: 8, fill: '#c3cbc6' }, h); el('rect', { width: 4, height: 8, fill: '#b7c0ba' }, h); }
   /* wetland carries the marsh grass of a topo map (Alex 2026-12-30) */

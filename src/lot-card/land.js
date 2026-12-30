@@ -8,7 +8,7 @@ var DNP = 'https://dnrmaps.wi.gov/arcgis/rest/services/DW_Map_Dynamic/EN_County_
   DNR = 'https://dnrmaps.wi.gov/arcgis/rest/services/', WET = DNR + 'DW_Map_Dynamic/WT_Wisconsin_Wetland_Inventory_NWI_WTM_Ext_Dynamic_L16/MapServer/',
   HYD = DNR + 'WT_SWDV/WY_INLAND_WATER_RESOURCES/MapServer/', CEN = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';
 
-/* q: {at: [lat, lon], acres} -> promise of {own, near, wet, water, stream, roads, pct, half}; metres from the middle, y down */
+/* q: {at: [lat, lon], acres} -> promise of {own, near, wet, water, stream, roads, half}; metres from the middle, y down */
 function isgLandPull(q) {
   var lat = q.at[0], lon = q.at[1], kx = q.k ? q.k[0] : 111320 * Math.cos(lat * Math.PI / 180), ky = q.k ? q.k[1] : 111132;
   function ask(u, half, fields, fine, where, from) {
@@ -66,7 +66,7 @@ function isgLandPull(q) {
       g[4].concat(g[5]).forEach(function (f) { var c = cut(f); if (c.length) d.water.push({ n: '', r: isgLandShore(c) }); });
       g[6].forEach(function (f) { d.ponds.push(m([f.geometry.x, f.geometry.y])); });
       d.stream = g[3].map(function (f) { return { n: q.mine && f.attributes.RIVER_SYS_NAME || f.attributes.ROW_NAME, r: rings(f) }; }); if (q.mine) d.parts = q.parts;
-      d.pct = own ? isgLandWet(d) : null; return d;
+      return d;
     });
   }); }
   return go();
@@ -135,15 +135,6 @@ function isgLandShore(rs) {
   });
   return lakes.filter(function (k) { return k.left > 1; }).map(function (k) { return (k.isles || []).reduce(function (o, i) { return o.concat([k.l[0]], i, [i[0], k.l[0]]); }, k.l); });
 }
-/* how much of the parcel is mapped wetland, open water left out: counted on a small hidden picture, so two layers that overlap count once */
-function isgLandWet(d) {
-  var N = 200, c = document.createElement('canvas'); c.width = c.height = N; var x = c.getContext('2d', { willReadFrequently: true }); if (!x) return null;
-  function fill(rs, color) { x.fillStyle = color; x.beginPath(); rs.forEach(function (r) { r.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo']((p[0] / d.half + 1) * N / 2, (p[1] / d.half + 1) * N / 2); }); x.closePath(); }); x.fill('evenodd'); }
-  function count(at) { for (var p = x.getImageData(0, 0, N, N).data, n = 0, i = 0; i < p.length; i += 4) if (p[i + 3] > 127 && p[i + at] > 127) n++; return n; }
-  fill(d.own, '#f00'); var all = count(0); if (!all) return null;
-  x.globalCompositeOperation = 'source-atop'; d.wet.forEach(function (r) { fill(r, '#0f0'); }); d.water.forEach(function (w) { fill(w.r, '#00f'); });
-  return Math.round(100 * count(1) / all);
-}
 /* the pull, as the file src/lot-card/lot-card.js draws */
 function isgLandCard(g, slug, ours) {
   function flat(r) { return [].concat.apply([], r.map(function (p) { return [+p[0].toFixed(1), +p[1].toFixed(1)]; })); }
@@ -151,7 +142,7 @@ function isgLandCard(g, slug, ours) {
   function road(n) { return (n || '').replace(/^(County|Co) (Rd|Road|Hwy|Highway|Trunk Hwy) /i, 'County Hwy ').replace(/^State (Rte|Rd|Road|Highway|Trunk Hwy) /i, 'State Hwy ').replace(/^(National Forest Develop(ment)? Rd|National Forest Dev Rd|Forest Service Rd|Nf|Fr|Fs) /i, 'Forest Rd '); }
   var lots = [], roads = [], bare = [], lakes = {}, d = { land: 1, parcel: 1, slug: 'land', name: 'Parcel Map', box: g.box };
   if (!ours) (g.own || []).forEach(function (r) { lots.push({ own: 1, r: flat(r) }); }); isgLandShade(g.near).forEach(function (a) { a.r.forEach(function (r) { lots.push({ r: flat(r), tone: a.tone }); }); });
-  if (ours) { lots = lots.concat(ours.lots.filter(function (l) { return l.own; })); d.ours = 1; d.bld = ours.bld; }
+  if (ours) { lots = lots.concat(ours.lots.filter(function (l) { return l.own; })); d.ours = 1; d.bld = ours.bld; d.landid = ours.landid; d.marks = ours.marks; }
   g.roads.forEach(function (r) { var n = road(r.n); r.r.forEach(function (p) { (n ? roads : bare).push([n, 'Town', flat(p)]); }); });
   g.water.forEach(function (w, i) { var n = real(w.n), k = n || ' ' + i; (lakes[k] = lakes[k] || [n, []])[1].push.apply(lakes[k][1], w.r.map(flat)); });
   d.lots = lots; d.roads = bare.concat(isgRoadTidy(roads, slug)); d.lakes = Object.keys(lakes).map(function (k) { return lakes[k]; }); d.water = [].concat.apply([], d.lakes.map(function (l) { return l[1]; }));
@@ -168,6 +159,7 @@ function isgLandOwn(f) {
   o.lots = f.lots.filter(function (l) { return !l.own; }).map(function (l) { return { r: mv(l.r), tone: '#eeeeee' }; }).concat(f.lots.filter(function (l) { return l.own; }).map(function (l) { return { own: 1, pid: l.pid, r: mv(l.r), tone: '#eeeeee' }; }));
   o.roads = f.roads.map(function (r) { return [r[0], r[1], mv(r[2])]; }); o.stream = (f.stream || []).map(function (r) { return [r[0], mv(r[1])]; }); o.bld = (f.bld || []).map(mv);
   o.water = (f.water || []).map(mv); o.lakes = o.water.length ? [[f.waterName || '', o.water]] : []; o.wet = []; o.ponds = [];
+  if (f.marks) o.marks = f.marks.map(function (m) { return [m[0], m[1], mv(m[2])]; });
   return o;
 }
 /* what isgLandPull asks for a file like that */
@@ -194,11 +186,10 @@ function isgLandShade(near) {
 }
 /* the line under the title */
 function isgLandSay(g) {
-  var it = g.parts > 1 ? 'these ' + g.parts + ' parcels' : 'this parcel';
-  return !g.own ? 'Locations are approximate, not a survey.' : g.pct === null ? '' : g.pct < 1 ? 'No mapped wetland on ' + it + '.' : g.pct > 97 ? (g.parts > 1 ? 'These ' + g.parts + ' parcels are' : 'This parcel is') + ' almost entirely mapped wetland.' : 'Approximately ' + g.pct + '% of ' + it + ' is mapped wetland.';
+  return 'Locations are approximate, not a survey.';
 }
 function isgLandNotes(note, no, ours) {
   note.textContent = '';
-  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries and percentages are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau, U.S. Geological Survey (elevation and imagery)' + (ours ? ', FEMA (buildings)' : '') + '. Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
+  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau, U.S. Geological Survey (elevation and imagery)' + (ours ? ', FEMA (buildings)' : '') + '. Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
   var a = document.createElement('a'); a.textContent = 'Report an error'; a.href = 'mailto:ashland@northernwi.realestate?subject=' + encodeURIComponent('Parcel map on ' + (no ? 'MLS ' + no : document.title)); note.lastChild.appendChild(a);
 }
