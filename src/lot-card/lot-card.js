@@ -176,7 +176,14 @@ function isgLotCard(host, d, o) {
       if (W / s > side[1] - side[0]) { var y0 = 1e9, y1 = -1e9; d.lots.forEach(function (l) { pts(l.r).forEach(function (p) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); }); var near = Math.min(W / (side[1] - side[0]) * 1.002, (tall - 16) / (y1 - y0)); if (near > s) { s = near; b = [b[0], y0, b[2], y1]; H = Math.round(Math.min(tall, (y1 - y0) * s + 2 * spare)); } }
       wideEnough = W / s <= side[1] - side[0];
     }
+    /* beside a taller facts column the map takes the column's height, as far as its ground reaches, so nothing stands empty above or below it */
+    var deep = null; if (sheet && wide && (d.con || []).length) {
+      deep = d.con.reduce(function (c, l) { l = l[1]; for (var i = 1; i < l.length; i += 2) c = [Math.min(c[0], l[i]), Math.max(c[1], l[i])]; return c; }, [1e9, -1e9]);
+      var column = [].reduce.call(facts.children, function (c, k) { return c + (k.offsetHeight ? k.offsetHeight + 20 : 0); }, -20) - top.offsetHeight - 12 - Math.max(20, key.offsetHeight) - 30;
+      H = Math.max(H, Math.round(Math.min(column, (deep[1] - deep[0]) * s)));
+    }
     var ox = W / 2 - (b[0] + b[2]) / 2 * s, oy = H / 2 - (b[1] + b[3]) / 2 * s;
+    if (deep && H <= (deep[1] - deep[0]) * s) oy = Math.min(-deep[0] * s, Math.max(H - deep[1] * s, oy));
     if (wideEnough) ox = Math.min(-side[0] * s, Math.max(W - side[1] * s, ox));
     function X(p) { return [p[0] * s + ox, p[1] * s + oy]; }
     /* height lines as smooth curves */
