@@ -14,6 +14,7 @@
 .isg-lt.is-sheet .isg-lt__road{fill:#31303f}
 .isg-lt__head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px}
 .isg-lt__part+.isg-lt__part{margin-top:18px}
+.isg-lt a.isg-lt__ask{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px}
 .isg-lt__fact>*{padding:7px 0}
 .isg-lt__fact>:last-child{white-space:pre-line;padding-left:12px;border-left:1.5px solid #c4c4ca}

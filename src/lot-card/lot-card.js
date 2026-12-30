@@ -16,7 +16,7 @@ function isgLotCard(host, d, o) {
   var box = mk('isg-lt__map', host), svg = el('svg', { role: 'img', 'aria-label': d.parcel ? 'Map of this property and the parcels around it' : 'Map of the lots at ' + d.name }, box), key = mk('isg-lt__key', box), keyRoom = [];
   mk('isg-lt__note', box, 'Not a survey. Lot lines are approximate.');
   var facts = mk('isg-lt__facts', host);
-  function part(h, rows) { rows = rows.filter(function (r) { return r[1]; }); if (!rows.length) return; var p = mk('isg-lt__part', facts); mk('isg-lt__head', p, h); rows.forEach(function (r) { var f = mk('isg-lt__fact', p); mk('isg-lt__k', f, r[0]); mk('', f, r[1]); }); }
+  function part(h, rows) { rows = rows.filter(function (r) { return r[1]; }); if (!rows.length) return; var p = mk('isg-lt__part', facts); mk('isg-lt__head', p, h); rows.forEach(function (r) { var f = mk('isg-lt__fact', p); mk('isg-lt__k', f, r[0]); var v = mk('', f, r[2] ? null : r[1]); if (r[2]) { mk('isg-lt__ask', v, r[1], 'a').href = (o.page || '').split('/wi/')[0] + r[2]; } }); }
   var water = d.waterName || 'Lake Superior', hi = function (f) { return /above/i.test(f[0]); };
   var plat = own && !/^[0-9]*$/.test(own.s || '') && own.s !== d.name ? own.s : '', acres = mine.reduce(function (a, l) { return a + (l.ac || 0); }, 0);
   /* a condominium has no lot of its own: its unit is marked where the county draws the units apart (ur), else its building */
