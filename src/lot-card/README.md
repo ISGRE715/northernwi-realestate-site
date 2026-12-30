@@ -14,3 +14,8 @@ Every listing of ours, for sale and sold, shows its own parcel. Off the water: a
 - `EVERY` in `loader.js` turns the same thing on for every listing, not only ours.
 - No owner's name is asked for or shown.
 - Check: `node src/depth/check/lots.js . OUT.json 342,480,702,744 "" parcels` must report 0 with a loose road.
+
+## Lake name, walking path, public beach (2026-12-29)
+- The water always carries its name, on one or two lines, with thin lines following the shore. The home's own road is never bold: every road is drawn alike, and a name that can't lie along its road is tied to it by a thin line and dot.
+- `community/{slug}.json` may hold `paths` ([name, points] in map metres), `beach` ([name, rings]) and `toward` ([place, x, y], the arrow by the highway). Sawgrass has all three: `walkway.py` draws the path from the easement sheets of the two recorded plats (Tierra Shores sheet 3, Sawgrass First Addition sheet 4), and takes the beach parcels and shoreline from the county (`sawgrass-county.json`).
+- Pictures: `check-look.js`. The subdivision page's own map shows the same path and beach through `src/community/patch-walk.py`, run on the live `isg-community` file; look at it with `src/community/test/walk-look.js`.
