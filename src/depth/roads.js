@@ -241,6 +241,42 @@ function isgLeaveOut(list, names, box) {
   }
   return Object.keys(gone);
 }
+/* Beside the facts of a river map a road stops in white, not at the edge of the map. A separate piece whose only way off is one side of the facts still looks like an island (Chelmo Dr, Yellow River; Sweitzers Rd, East Fork Chippewa), so it is not drawn.
+   What stays: the longest piece, the home's own road, a road that runs across from one side to the other, and anything that reaches the frame in the open.
+   list: [{name, p: [[x, y] px]}], box: the open part of the map, sides: which of its left and right are facts (the last 6 px before them are faded, so what happens there nobody sees). Returns for each road null (drawn as it is) or the runs of it that stay */
+function isgAside(list, own, box, sides) {
+  var R = [];
+  box = [box[0] + (sides[0] ? 6 : 0), box[1], box[2] - (sides[1] ? 6 : 0), box[3]];
+  list.forEach(function (r, i) {
+    var run = null;
+    for (var k = 1; k < r.p.length; k++) {
+      var a = r.p[k - 1], b = r.p[k], x = b[0] - a[0], y = b[1] - a[1], t = 0, u = 1;
+      [[-x, a[0] - box[0]], [x, box[2] - a[0]], [-y, a[1] - box[1]], [y, box[3] - a[1]]].forEach(function (c) {
+        if (!c[0]) { if (c[1] < 0) t = 2; } else if (c[0] < 0) t = Math.max(t, c[1] / c[0]); else u = Math.min(u, c[1] / c[0]);
+      });
+      if (t >= u) { run = null; continue; }
+      if (t > 0 || !run) R.push(run = { i: i, p: [[a[0] + x * t, a[1] + y * t]] });
+      run.p.push([a[0] + x * u, a[1] + y * u]);
+      if (u < 1) run = null;
+    }
+  });
+  var up = R.map(function (r, i) { return i; }), P = {}, all = [];
+  function top(i) { while (up[i] !== i) i = up[i]; return i; }
+  isgMeets(R.map(function (r) { return r.p; }), 1.5).forEach(function (m) { up[top(m[0])] = top(m[3]); });
+  R.forEach(function (r, i) {
+    var g = P[top(i)]; if (!g) all.push(g = P[top(i)] = { len: 0 });
+    r.g = g; if (own && list[r.i].name === own) g.stay = true;
+    r.p.forEach(function (q, k) {
+      if (k) g.len += Math.hypot(q[0] - r.p[k - 1][0], q[1] - r.p[k - 1][1]);
+      if (q[0] < box[0] + 1) g[sides[0] ? 'left' : 'stay'] = true;
+      if (q[0] > box[2] - 1) g[sides[1] ? 'right' : 'stay'] = true;
+      if (q[1] < box[1] + 1 || q[1] > box[3] - 1) g.stay = true;
+    });
+  });
+  all.sort(function (a, b) { return b.len - a.len; });
+  all.forEach(function (g, n) { g.go = n > 0 && !g.stay && !!g.left !== !!g.right; });
+  return list.map(function (r, i) { var o = R.filter(function (q) { return q.i === i; }); return !o.length && r.name !== own || o.some(function (q) { return q.g.go; }) ? o.filter(function (q) { return !q.g.go; }).map(function (q) { return q.p; }) : null; });
+}
 /* the site's typeface, Roboto 400: width of each character from space to ~, in hundredths of the type size. Written down rather than measured,
    because a page measured before its typeface arrives lays the names out differently from one load to the next */
 var ISG_WIDTHS = [25, 26, 32, 62, 56, 73, 62, 17, 34, 35, 43, 57, 20, 28, 26, 41, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 24, 21, 51, 55, 52, 47, 90, 65, 62, 65, 66, 57, 55, 68, 71, 27, 55, 63, 54, 87, 71, 69, 63, 69, 62, 59, 60, 65, 64, 89, 63, 60, 60, 27, 41, 27, 42, 45, 31, 54, 56, 52, 56, 53, 35, 56, 55, 24, 24, 51, 24, 88, 55, 57, 56, 57, 34, 52, 33, 55, 48, 75, 50, 47, 50, 34, 24, 34, 68];
