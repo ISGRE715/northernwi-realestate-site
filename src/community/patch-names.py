@@ -40,5 +40,7 @@ swap("d += 5) for (var j = 0; j < 16; j++) {", "d += 5) if (!best || d + shy < b
 # the beach's name never covers the path that leads to it
 swap("rings = data.beach[1].map(function (r) { return pts(r).map(at); }), wet", "walk = dots((data.paths || []).map(function (r) { return r[1]; }), 5), rings = data.beach[1].map(function (r) { return pts(r).map(at); }), wet")
 swap("|| !free(p, w, 16) || onroad(", "|| !free(p, w, 16) || walk.some(function (u) { return Math.abs(u[0] - x) < w / 2 + 2 && Math.abs(u[1] - y) < 11; }) || onroad(")
+# on the large map the survey line stands beside the For Sale and Filter buttons: names keep off where it really is
+swap("[[0, H - note.offsetHeight - 2, note.offsetWidth + 3, H]]", "[[0, H - note.offsetHeight - 2 - (data.paths ? Math.max(0, H - note.offsetTop - note.offsetHeight) : 0), note.offsetWidth + 3 + (data.paths ? note.offsetLeft : 0), H]]")
 n = hashlib.sha256(s.encode()).hexdigest()[:8]
 open(sys.argv[2] + '/isg-community-' + n + '.js', 'w', encoding='utf-8').write(s); print(n)
