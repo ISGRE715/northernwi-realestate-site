@@ -54,6 +54,11 @@ r("light(q);sale(q,y)},true)","light(q);sale(q,y)},true)\nW.ISG.wiLakeCard=funct
 r("if(!c||!c.cond){","var cd=c&&(c.cond||(c.ring&&{location:{mapPath:c.ring}}));if(!cd){")
 r("JSON.stringify(c.cond)","JSON.stringify(cd)")
 r('W.ISG.wiSubCard=function','W.ISG.wiSale=sale\nW.ISG.wiSubCard=function')
+# 12/30: the map meets the menus whatever the phone's bottom edge does: pinned to the bottom, re-laid when the menus change height, white behind
+r("height:calc(100vh - var(--isg-bh,56px) - var(--isg-ft,0px)) !important;height:calc(100dvh - var(--isg-bh,56px) - var(--isg-ft,0px)) !important;","bottom:var(--isg-ft,0px) !important;height:auto !important;box-shadow:0 120px 0 #fff !important;")
+r("function onsize(){if(!mob()){W.history.back();return}stop();","var RO=null\nfunction same(){return foot&&mp.style.getPropertyValue('--isg-ft')===foot.offsetHeight+'px'&&mp.clientWidth===wd&&mp.clientHeight===ht}\nfunction onsize(){if(!mob()){W.history.back();return}resize()}\nfunction resize(){stop();")
+r("function close(){stop();end();if(M)","function close(){if(RO){RO.disconnect();RO=null}stop();end();if(M)")
+r("W.addEventListener('popstate',close);O=svg;","W.addEventListener('popstate',close);O=svg;if(W.ResizeObserver){RO=new W.ResizeObserver(function(){if(O===svg&&!same()){resize()}});RO.observe(foot);RO.observe(mp)};")
 open('/tmp/w/src/fold.tpl.html','w').write(t)
 open('/tmp/w/bench/fold.html','w').write(t.replace('__MENUS__','https://northernwi.realestate/js/isg-wi-menus.js'))
 print(len(t),t.count('\\'),len(s))
