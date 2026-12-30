@@ -6,8 +6,9 @@
    l  rented lot: the MLS ownership says so, or the remarks do. Outside the Mobile Home type the remarks count only when the
       listing has no land of its own; land and commercial listings are never judged by remarks.
    r  lease: purchase type For Rent, or a Lease type. Shown only when the search itself asks for rentals.
-   Northwest Wisconsin MLS files mobile homes as houses. Its Dwelling Type tells, on the home's own page only, so MADE holds
-   the ids whose Dwelling Type was read as Manufactured House, and newer ones are read here, a few after the page is quiet.
+   Northwest Wisconsin MLS files mobile homes as houses. Its Dwelling Type tells, and the search
+   answers leave it out. stats/home-types.json has it for every home of that MLS, read from Lofty's CRM search by a run, never
+   kept by hand (Alex 2026-12-29: "fixed list is unacceptable"). Homes newer than the file are asked for here, a few at a time.
    It also joins two names with a ~, which is shown as a comma (people) or a dash (offices), sold homes included.
    LSAR rule 18.2.4, GNMLS rule 18.2.4 and NorthstarMLS rule 12.2(e) allow choosing by objective tests like these.
    For-sale searches only; sold homes are untouched. A hidden home's own page goes to the listing search.
@@ -19,7 +20,7 @@
   var WEEKS=/[0-9]+ weeks? (of use|of ownership|per year|each year|every year|a year|annually)/,PART=/(^|[^a-z])shares?([^a-z]|$)|1[/][0-9]+|ownership/;
   /* quick look at the raw answer, so an answer with nothing to drop is never parsed */
   var FLOOR=200000,MOBILE=/^(mobile|manufactured)( (home|house))?$/i;
-  var MADE='1173921213,1181177988,1186699384,1186823575,1188259144,1188564757,1189053596,1189198649,1189579063,1189601533,1189734731,1190149080,1190704352,1191104564,1191617474,1191781366,1191818644,1192436304,1192620709,1192899952,1192928868'.split(','),READ=1193579959;   /* READ: the newest id read when MADE was made */
+  var MADE={},READ=Infinity,TYPES='https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/main/stats/home-types.json';   /* READ: the newest id in the file */
   var LOTNOT=/(no|not on|not a|without|never|why)[ -]+(a |any |more |pay |paying |monthly )*(lot|land|site|space|ground)?[ -]*(rent|rental|leased|lease|rented)([ -]+(lot|land|site|fees?))?/g;
   var LOT=/(^|[^a-z-])(lot[ -]+(rent|lease|rental)([^a-z]|$)|(site|space|pad)[ -]+(rent|lease)([^a-z]|$)|(leased|rented|rental)[ -]+(lot|land|site|pad)([^a-z]|$)|land[ -]+(lease|rent)([^a-z]|$))/;
   var OWNLOT=/lot rental|(leased|rented) (land|lot)|(land|lot|ground) lease/i;
@@ -27,6 +28,26 @@
   var HINT=/mobile home|manufactured|lot rental|(lot|site|space|pad|land|ground)[ -]+(rent|lease)|(leased|rented|rental)[ -]+(lot|land|site|pad)|time[ -]?share|fractional|interval|1[/][0-9]+(th)?[ -]+deeded|weeks? (of|per|each|every|a|annually)/i;
   var KEY='isgHide',ids={};   /* id: why, remembered for answers that carry less */
   try{ids=JSON.parse(localStorage.getItem(KEY))||{};localStorage.removeItem('isgNoTs');}catch(e){}
+
+  /* the types: last visit's copy at once, a fresh one each hour. With no copy yet, a for-sale search waits for it, 1.5 s at most */
+  var ready=false,wait=[];
+  function take(o){
+    if(!o||!Array.isArray(o.mobile)||!(o.newest>0))return false;
+    MADE={};o.mobile.forEach(function(i){MADE[i]=1;});READ=o.newest;return true;
+  }
+  function go(){if(ready)return;ready=true;wait.splice(0).forEach(function(f){f();});}
+  function when(f){if(ready)f();else wait.push(f);}
+  (function(){
+    var c=null;try{c=JSON.parse(localStorage.getItem('isgTypes'));}catch(e){}
+    if(c&&take(c.o)){go();if(Date.now()-c.at<3600000)return;}
+    setTimeout(go,1500);
+    var x=new XMLHttpRequest();
+    x.onloadend=function(){
+      try{var o=JSON.parse(x.responseText);if(x.status===200&&take(o))localStorage.setItem('isgTypes',JSON.stringify({at:Date.now(),o:o}));}catch(e){}
+      go();
+    };
+    x.open('GET',TYPES);x.send();
+  })();
 
   function words(l){return String(l.detailsDescribe||'').toLowerCase().replace(/<[^>]*>/g,' ').replace(/[^!-~]+/g,' ');}
   function share(l){
@@ -36,7 +57,7 @@
   }
   function money(v){return typeof v==='number'?v:Number(String(v||'').replace(/[^0-9.]/g,''))||0;}
   /* some homes carry two types in one, such as Mobile Home, Single Family Home */
-  function mobile(l){return MADE.indexOf(String(l.id))>=0||MOBILE.test(String(l.dwellingType||'').trim())||String(l.propertyType||'').split(',').some(function(t){return MOBILE.test(t.trim());});}
+  function mobile(l){return MADE[l.id]===1||MOBILE.test(String(l.dwellingType||'').trim())||String(l.propertyType||'').split(',').some(function(t){return MOBILE.test(t.trim());});}
   function cheap(l){var p=money(l.price);return mobile(l)&&p>0&&p<FLOOR;}
   function rented(l){
     if(OWNLOT.test(l.ownerShip||''))return true;
@@ -54,7 +75,7 @@
   }catch(e){}}
   function learn(id,w){if(id&&ids[id]!==w){ids[id]=w;save();}}
   function forget(id){if(ids[id]){delete ids[id];save();}}
-  function known(t){return Object.keys(ids).concat(MADE).some(function(i){return t.indexOf(i)>=0;});}
+  function known(t){return Object.keys(ids).concat(Object.keys(MADE)).some(function(i){return t.indexOf(i)>=0;});}
   function isSold(l){return /sold|closed/i.test(l.listingStatus||'');}
   var rentals=false;   /* this answer is to a search that asks for rentals */
   function drop(l){
@@ -186,7 +207,7 @@
     var args=[].slice.call(arguments);args[1]=floor(u);
     if(ours(u)){
       var x=this,raw,out,rent=rentAsk(u);
-      x.__isgSold=soldAsk(String(u));
+      x.__isgSold=soldAsk(String(u));x.__isgWait=args.length<3||args[2]!==false;
       var once=function(t){if(t!==raw){raw=t;out=x.__isgSold?names(t):clean(t,rent);}return out;};
       /* another block may already read this answer its own way: go through it */
       var pt=Object.getOwnPropertyDescriptor(x,'responseText'),pr=Object.getOwnPropertyDescriptor(x,'response');
@@ -206,11 +227,17 @@
     }
     return open.apply(this,args);
   };
-  X.send=function(b){if(b&&soldAsk(typeof b==='string'?b:b instanceof URLSearchParams?b.toString():b instanceof FormData?String(b.get('listingType')):''))this.__isgSold=true;return send.apply(this,arguments);};
+  X.send=function(b){if(b&&soldAsk(typeof b==='string'?b:b instanceof URLSearchParams?b.toString():b instanceof FormData?String(b.get('listingType')):''))this.__isgSold=true;
+    if(ready||!this.__isgWait||this.__isgSold)return send.apply(this,arguments);
+    var x=this,a=arguments,off=0,ab=x.abort;
+    x.abort=function(){off=1;return ab.apply(x,arguments);};
+    when(function(){delete x.abort;if(!off)send.apply(x,a);});
+  };
   if(window.fetch){var f=window.fetch;window.fetch=function(i,n){
-    var u=typeof i==='string'?i:(i&&(i.url||i.href))||'',a=[].slice.call(arguments);if(typeof i==='string')a[0]=floor(i);var p=f.apply(this,a);
-    if(!ours(u))return p;
-    var sold=soldAsk(u)||(n&&n.body&&soldAsk(String(n.body))),rent=rentAsk(u);
+    var u=typeof i==='string'?i:(i&&(i.url||i.href))||'',a=[].slice.call(arguments);if(typeof i==='string')a[0]=floor(i);
+    if(!ours(u))return f.apply(this,a);
+    var me=this,sold=soldAsk(u)||(n&&n.body&&soldAsk(String(n.body))),rent=rentAsk(u);
+    var p=ready||sold?f.apply(me,a):new Promise(function(ok){when(function(){ok(f.apply(me,a));});});
     return p.then(function(r){
       if(!r.ok)return r;
       return r.clone().text().then(function(t){var c=sold?names(t):clean(t,rent);return c===t?r:new Response(c,{status:r.status,statusText:r.statusText,headers:r.headers});},function(){return r;});
