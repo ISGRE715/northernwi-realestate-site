@@ -3,32 +3,38 @@
    parcels: State Cartographer's statewide layer; wetlands and water: Wisconsin DNR; roads: US Census.
    The land is outlined when the parcel under the pin fits the listing's acres, or that parcel with same-owner parcels beside it does; else the map is centered on the pin and says so.
    A service that is down or changed means no map: the panel stays, the page is untouched. An owner's name only sorts the neighboring parcels into shades of grey (Alex 2026-12-29): it is never shown or written on the page. */
-var PAR = 'https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0',
+/* parcels: the DNR's copy of the statewide layer answers in under a second; the State Cartographer's own copy hung for Alex and in 10 of 10 tries (2026-12-30), so it is the second choice */
+var DNP = 'https://dnrmaps.wi.gov/arcgis/rest/services/DW_Map_Dynamic/EN_County_Tax_Parcels_WTM_Ext_Dynamic_L16/MapServer/0', PAR = 'https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0',
   DNR = 'https://dnrmaps.wi.gov/arcgis/rest/services/', WET = DNR + 'DW_Map_Dynamic/WT_Wisconsin_Wetland_Inventory_NWI_WTM_Ext_Dynamic_L16/MapServer/',
   HYD = DNR + 'WT_SWDV/WY_INLAND_WATER_RESOURCES/MapServer/', CEN = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';
 
 /* q: {at: [lat, lon], acres} -> promise of {own, near, wet, water, stream, roads, pct, half}; metres from the middle, y down */
 function isgLandPull(q) {
   var lat = q.at[0], lon = q.at[1], kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 111132;
-  function ask(u, half, fields, fine, where) {
+  function ask(u, half, fields, fine, where, from) {
     var p = new URLSearchParams({ f: 'json', geometry: [lon - half / kx, lat - half / ky, lon + half / kx, lat + half / ky].map(function (v) { return v.toFixed(5); }).join(','), geometryType: 'esriGeometryEnvelope', inSR: 4326, outSR: 4326,
-      spatialRel: 'esriSpatialRelIntersects', outFields: fields, geometryPrecision: 5, maxAllowableOffset: (fine / 1e5).toFixed(6) }); if (where) p.set('where', where);
+      spatialRel: 'esriSpatialRelIntersects', outFields: fields, geometryPrecision: 5, maxAllowableOffset: (fine / 1e5).toFixed(6) }); if (where) p.set('where', where); if (from) p.set('resultOffset', from);
     var c = window.AbortController && new AbortController(), t = setTimeout(function () { if (c) c.abort(); }, 15000);
-    return fetch(u + '/query?' + p, c ? { signal: c.signal } : {}).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); if (!j.features) throw new Error('no answer'); return j.features.filter(function (f) { return f.geometry; }); });
+    return fetch(u + '/query?' + p, c ? { signal: c.signal } : {}).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); if (!j.features) throw new Error('no answer'); var g = j.features.filter(function (f) { return f.geometry; });
+      /* a layer hands out 1,000 shapes at a time: in a town the rest are asked for too */
+      return u === DNP && j.exceededTransferLimit && (from || 0) < 4000 ? ask(u, half, fields, fine, where, (from || 0) + j.features.length).then(function (n) { return g.concat(n); }) : g; });
   }
   function m(p) { return [(p[0] - lon) * kx, (lat - p[1]) * ky]; }
   function rings(f) { return (f.geometry.rings || f.geometry.paths).map(function (r) { return r.map(m); }); }
   var side = Math.sqrt((q.acres || 5) * 4046.86), shape = Math.max(1.1, q.shape || 1.62), half = Math.min(3000, Math.max(180, side * 1.75)), fine = half / 400;
-  /* the statewide parcel service lets some requests hang (seen 2026-12-30): the same question goes out again after 4 and 9 seconds, and the first answer counts */
-  function sure(u, half, fields, fine) {
+  /* the first copy that answers counts; one that fails or holds nothing here leaves it to the next */
+  function sure(half, fields, fine) {
     return new Promise(function (ok, no) {
-      var left = 3, timers = [0, 4000, 9000].map(function (w) { return setTimeout(function () { ask(u, half, fields, fine).then(function (f) { timers.forEach(clearTimeout); ok(f); }, function (e) { if (!--left) no(e); }); }, w); });
+      var left = 4, empty = 0, timers = [[DNP, 0], [DNP, 2000], [PAR, 2500], [PAR, 7000]].map(function (c) { return setTimeout(function () {
+        ask(c[0], half, fields, fine).then(function (f) { if (f.length) { timers.forEach(clearTimeout); ok(f); } else { empty = 1; end(); } }, end);
+      }, c[1]); });
+      function end(e) { if (--left) return; if (empty) ok([]); else no(e); }
     });
   }
   function soft(p) { return p.catch(function () { return []; }); }
   /* no named road in the picture: it reaches to the nearest one, up to half a mile off */
   var ways = Promise.all([2, 6, 8].map(function (l) { return soft(ask(CEN + l, half + 800, 'NAME', fine)); })).then(function (g) { return g[0].concat(g[1], g[2]).map(function (f) { return { n: f.attributes.NAME, r: rings(f) }; }); });
-  function go(last) { return Promise.all([q.bare ? [] : sure(PAR, half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
+  function go(last) { return Promise.all([q.bare ? [] : sure(half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
     var roads = f[1], all = f[0].map(function (x) { var r = rings(x); return { r: r, ac: area(r) / 4046.86, deed: +x.attributes.DEEDACRES || +x.attributes.GISACRES || 0, who: String(x.attributes.OWNERNME1 || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim() }; });
     if (!all.length && !q.bare) return null;
     var hit = isgLandFit(all, q.acres), own = hit ? { all: hit.i.map(function (i) { return all[i]; }) } : null; if (own) { own.r = [].concat.apply([], own.all.map(function (a) { return a.r; })); own.ac = own.all.reduce(function (s, a) { return s + a.ac; }, 0); }
@@ -51,12 +57,12 @@ function isgLandPull(q) {
     /* wetlands are the point of the map: when the state's layer does not answer there is no map, never one that reads as dry */
     return Promise.all([ask(WET + 2, wide, 'OBJECTID', fine), ask(WET + 8, wide, 'OBJECTID', fine), ask(HYD + 3, wide, 'WATERBODY_ROW_NAME', fine), soft(ask(HYD + 2, wide, 'ROW_NAME', fine)),
       /* ponds, open water and ditches the wetland inventory holds and the lake layer leaves out, and dug ponds it marks with a point only (Alex 2026-12-30: "missing any surface water layers?") */
-      soft(ask(WET + 12, wide, 'OBJECTID', fine)), soft(ask(WET + 11, wide, 'OBJECTID', fine)), soft(ask(WET + 5, wide, 'OBJECTID', fine, "WETLAND_SYMBOL_DESC LIKE '%pond%'"))]).then(function (g) {
-      var d = { own: own && own.r, parts: own ? own.all.length : 0, near: all.filter(function (a) { return !own || own.all.indexOf(a) < 0; }), box: [-hx, -hy, hx, hy], at: [-mid[0], -mid[1]], roads: roads, half: view, acres: own ? own.ac : 0 };
+      soft(ask(WET + 12, wide, 'OBJECTID', fine)), soft(ask(WET + 11, wide, 'OBJECTID', fine)), soft(ask(WET + 5, wide, 'OBJECTID', fine, "WETLAND_SYMBOL_DESC LIKE '%pond%' AND WETLAND_SYMBOL_DESC NOT LIKE 'Filled%'"))]).then(function (g) {
+      var d = { geo: [lat, lon], ponds: [], own: own && own.r, parts: own ? own.all.length : 0, near: all.filter(function (a) { return !own || own.all.indexOf(a) < 0; }), box: [-hx, -hy, hx, hy], at: [-mid[0], -mid[1]], roads: roads, half: view, acres: own ? own.ac : 0 };
       var edge = wide * 1.02; function cut(f) { return rings(f).map(function (l) { return isgLandCut(l, edge); }).filter(function (l) { return l.length > 2; }); }
       d.wet = g[0].concat(g[1]).map(cut); d.water = g[2].map(function (f) { return { n: f.attributes.WATERBODY_ROW_NAME, r: isgLandShore(cut(f)) }; });
       g[4].concat(g[5]).forEach(function (f) { var c = cut(f); if (c.length) d.water.push({ n: '', r: isgLandShore(c) }); });
-      g[6].forEach(function (f) { var p = m([f.geometry.x, f.geometry.y]), k = Math.max(6, view * .011), o = []; for (var i = 0; i < 12; i++) o.push([p[0] + k * Math.cos(i * Math.PI / 6), p[1] + k * Math.sin(i * Math.PI / 6)]); d.water.push({ n: '', r: [o] }); });
+      g[6].forEach(function (f) { d.ponds.push(m([f.geometry.x, f.geometry.y])); });
       d.stream = g[3].map(function (f) { return { n: f.attributes.ROW_NAME, r: rings(f) }; });
       d.pct = own ? isgLandWet(d) : null; return d;
     });
@@ -147,7 +153,7 @@ function isgLandCard(g, slug) {
   g.water.forEach(function (w, i) { var n = real(w.n), k = n || ' ' + i; (lakes[k] = lakes[k] || [n, []])[1].push.apply(lakes[k][1], w.r.map(flat)); });
   d.lots = lots; d.roads = bare.concat(isgRoadTidy(roads, slug)); d.lakes = Object.keys(lakes).map(function (k) { return lakes[k]; }); d.water = [].concat.apply([], d.lakes.map(function (l) { return l[1]; }));
   d.stream = isgStreamDry([].concat.apply([], g.stream.map(function (s) { return s.r.map(function (r) { return [real(s.n), flat(r)]; }); })), d.water);
-  d.wet = g.wet.map(function (rs) { return rs.map(flat); }); if (!g.own) d.pin = g.at;
+  d.geo = g.geo; d.ponds = g.ponds; d.wet = g.wet.map(function (rs) { return rs.map(flat); }); if (!g.own) d.pin = g.at;
   return d;
 }
 /* neighboring parcels in quiet greys: one owner, one shade; owners side by side get different ones where the four shades allow */
@@ -163,10 +169,10 @@ function isgLandShade(near) {
 /* the line under the title */
 function isgLandSay(g) {
   var it = g.parts > 1 ? 'these ' + g.parts + ' parcels' : 'this parcel';
-  return !g.own ? 'The map pin marks an approximate location.' : g.pct === null ? '' : g.pct < 1 ? 'No mapped wetland on ' + it + '.' : g.pct > 97 ? (g.parts > 1 ? 'These ' + g.parts + ' parcels are' : 'This parcel is') + ' almost entirely mapped wetland.' : 'Approximately ' + g.pct + '% of ' + it + ' is mapped wetland.';
+  return !g.own ? 'Locations are approximate, not a survey.' : g.pct === null ? '' : g.pct < 1 ? 'No mapped wetland on ' + it + '.' : g.pct > 97 ? (g.parts > 1 ? 'These ' + g.parts + ' parcels are' : 'This parcel is') + ' almost entirely mapped wetland.' : 'Approximately ' + g.pct + '% of ' + it + ' is mapped wetland.';
 }
 function isgLandNotes(note, no) {
   note.textContent = '';
-  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries and percentages are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau. Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
+  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries and percentages are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau, U.S. Geological Survey (elevation and imagery). Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
   var a = document.createElement('a'); a.textContent = 'Report an error'; a.href = 'mailto:ashland@northernwi.realestate?subject=' + encodeURIComponent('Parcel map on ' + (no ? 'MLS ' + no : document.title)); note.lastChild.appendChild(a);
 }
