@@ -18,27 +18,30 @@ function isgLandPull(q) {
   }
   function m(p) { return [(p[0] - lon) * kx, (lat - p[1]) * ky]; }
   function rings(f) { return (f.geometry.rings || f.geometry.paths).map(function (r) { return r.map(m); }); }
-  var side = Math.sqrt((q.acres || 5) * 4046.86), half = Math.min(2500, Math.max(160, side * 1.35)), fine = half / 400;
-  return ask(PAR, half, 'PARCELID,GISACRES,DEEDACRES', fine).then(function (f) {
+  var side = Math.sqrt((q.acres || 5) * 4046.86), shape = Math.max(1, q.shape || 1.62), half = Math.min(3000, Math.max(180, side * 1.75)), fine = half / 400;
+  function go(last) { return ask(PAR, half, 'PARCELID,GISACRES,DEEDACRES', fine).then(function (f) {
     var all = f.map(function (x) { var r = rings(x); return { r: r, ac: area(r) / 4046.86, deed: +x.attributes.DEEDACRES || +x.attributes.GISACRES || 0 }; });
     if (!all.length) return null;
     var hit = isgLandFit(all, q.acres), own = hit ? all[hit.i] : null, b = own ? bounds([].concat.apply([], own.r)) : [0, 0, 0, 0];
     var mid = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], view = own ? Math.max((b[2] - b[0]) / 2, (b[3] - b[1]) / 2) * 1.32 + 12 : Math.max(120, side * .95);
+    /* a long parcel, or a pin at its end, reaches past the first look: one wider look */
+    var need = view * shape + Math.max(Math.abs(mid[0]), Math.abs(mid[1])); if (!last && need > half && half < 3000) { half = Math.min(3000, need * 1.05); return go(1); }
     lon += mid[0] / kx; lat -= mid[1] / ky;
     function shift(l) { return l.map(function (r) { return r.map(function (p) { return [p[0] - mid[0], p[1] - mid[1]]; }); }); }
     all.forEach(function (a) { a.r = shift(a.r); });
-    var wide = view * 1.8;
+    var wide = view * shape * 1.03;
     function soft(p) { return p.catch(function () { return []; }); }
     /* wetlands are the point of the map: when the state's layer does not answer there is no map, never one that reads as dry */
-    return Promise.all([ask(WET + 2, wide, 'OBJECTID', fine), ask(WET + 8, wide, 'OBJECTID', fine), ask(HYD + 3, wide, 'WATERBODY_ROW_NAME', fine), soft(ask(HYD + 2, wide, 'RIVER_SYS_NAME', fine)),
+    return Promise.all([ask(WET + 2, wide, 'OBJECTID', fine), ask(WET + 8, wide, 'OBJECTID', fine), ask(HYD + 3, wide, 'WATERBODY_ROW_NAME', fine), soft(ask(HYD + 2, wide, 'ROW_NAME', fine)),
       soft(ask(CEN + 2, wide, 'NAME', fine)), soft(ask(CEN + 6, wide, 'NAME', fine)), soft(ask(CEN + 8, wide, 'NAME', fine))]).then(function (g) {
       var d = { own: own && own.r, near: all.filter(function (a) { return a !== own; }).map(function (a) { return a.r; }), half: view, acres: own ? own.ac : 0 };
       d.wet = g[0].concat(g[1]).map(rings); d.water = g[2].map(function (f) { return { n: f.attributes.WATERBODY_ROW_NAME, r: rings(f) }; });
-      d.stream = g[3].map(function (f) { return { n: f.attributes.RIVER_SYS_NAME, r: rings(f) }; });
+      d.stream = g[3].map(function (f) { return { n: f.attributes.ROW_NAME, r: rings(f) }; });
       d.roads = g[4].concat(g[5], g[6]).map(function (f) { return { n: f.attributes.NAME, r: rings(f) }; });
       d.pct = own ? isgLandWet(d) : null; return d;
     });
-  });
+  }); }
+  return go();
   function area(rs) { return Math.abs(rs.reduce(function (s, r) { for (var i = 0, a = 0; i < r.length; i++) { var n = r[(i + 1) % r.length]; a += r[i][0] * n[1] - n[0] * r[i][1]; } return s + a / 2; }, 0)); }
   function bounds(r) { return r.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [1e9, 1e9, -1e9, -1e9]); }
 }
