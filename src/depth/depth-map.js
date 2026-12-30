@@ -450,8 +450,10 @@ function isgDepthMap(host, data, home, address, room) {
     var best = L, top = worth(L);
     if (top[0] < 12) return L;
     /* a lake map, with roads all round it, moves its words less readily, and no map shrinks for this; for the home's own road they go anywhere */
-    var least = L.score - (top[2] ? 1.5 : data.span ? .3 : .12);
-    L.other.some(function (o) { if (o.score <= Math.max(top[1], least)) return true; if (o.s < L.s * (top[2] ? .7 : .9)) return false; var v = worth(o); if (v[1] > top[1]) { top = v; best = o; } return false; });
+    var least = L.score - (top[2] ? 1.5 : data.span ? .3 : .12), tall = Math.max(most, L.H) + 1, other = L.other.filter(function (o) { return o.H <= tall; });
+    /* no map grows past the height a visitor sees at once for this: where the freer places are too tall, the same places with closer rows, then with fewer facts */
+    if (other.length < L.other.length) [1, 2].forEach(function (k) { var o = layout(W, tall - 1, k); if (o) other = other.concat(o, o.other); });
+    other.sort(function (a, b) { return b.score - a.score; }).some(function (o) { if (o.score <= Math.max(top[1], least)) return true; if (o.s < L.s * (top[2] ? .7 : .9)) return false; var v = worth(o); if (v[1] > top[1]) { top = v; best = o; } return false; });
     return best;
   }
 
