@@ -74,9 +74,9 @@
     return parcel(x).then(function (d) {
       if (!d) return land(x);
       return lakeKnown().then(function (lake) {
-        css(); var own = d.lots.map(function (l, i) { return l.own ? i : -1; }).filter(function (i) { return i >= 0; }), o = { lots: own, acres: x.acres, road: d.road, room: room };
+        css(); var o = { acres: x.acres, road: d.road, room: room, no: x.ids[0] };
         if (lake && lake.isgLand) return within(lake, d, o);
-        host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (host.parentNode) keep(isgLotCard(host, d, o), 1);
+        host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (host.parentNode) keep(full(host, d, o, 1), 1);
       });
     });
   }
@@ -96,6 +96,21 @@
     var wait = setTimeout(function () { trying = isgLandPull({ at: q.at, acres: q.acres, shape: q.shape, bare: 1 }).then(function (g) { if (!over) show(g); }).catch(function () {}); }, 4500);
     isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); if (g) show(g); else if (host) gone(); }).catch(function () { clearTimeout(wait); (trying || Promise.resolve()).then(function () { if (!shown && host) gone(); }); });
   }
+  /* our own listing's parcel: everything the land map shows, around the outline matched by hand (Alex 2026-12-30: "this is unacceptable there is basically fuck all on this map").
+     The stored file is drawn at once in the same frame; wetlands, water and the neighbors' greys join it, and if the state never answers it stands as it is */
+  function full(el, f, o, foot) {
+    var d = isgLandOwn(f), say = document.createElement('div'), over = 0, lost = 0; o.lots = d.lots.map(function (l, i) { return l.own ? i : -1; }).filter(function (i) { return i >= 0; });
+    var card = isgLotCard(el, d, o); el.classList.add('isg-land'); el.classList.add('is-ours'); say.className = 'isg-land__say'; say.innerHTML = '&nbsp;'; el.querySelector('.isg-lt__top').appendChild(say);
+    if (foot && /^[/]listing-detail[/]/.test(location.pathname)) { var cta = document.createElement('div'); cta.id = 'isg-land-cta'; el.appendChild(cta); }
+    isgLandNotes(el.querySelector('.isg-lt__note'), o.no, d.bld.length); card.draw();
+    var svg = el.querySelector('.isg-lt__map svg'), W = svg.clientWidth || 1, H = svg.clientHeight || 1, q = isgLandAsk(d, Math.max(W, H) / Math.max(60, Math.min(W, H) - 52));
+    /* never a map that reads as dry: when the state doesn't answer, it says so */
+    function none() { if (++lost < 2) return; d.got = 1; say.textContent = 'Wetland data is not available right now.'; card.fill(d); }
+    function show(g) { lost = -9; say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug, d)); }
+    var wait = setTimeout(function () { var p = {}; for (var k in q) p[k] = q[k]; p.bare = 1; isgLandPull(p).then(function (g) { if (!over) show(g); }).catch(none); }, 4500);
+    isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); show(g); }).catch(none);
+    return card;
+  }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {
     var name = lake.querySelector('.isg-dm-name'), title = name && name.parentNode; if (!title || lake.querySelector('.isg-lt')) return;
@@ -104,7 +119,7 @@
     note.className = 'isg-lt__note isg-lt-note'; note.textContent = 'Not a survey. Lot lines are approximate.'; lake.appendChild(note); lake.appendChild(near); near.hidden = true;
     function turn(on) {
       lake.classList.toggle('is-lot', on); near.hidden = !on;
-      if (on && !card) { o.back = [kind, function () { turn(false); b.focus({ preventScroll: true }); }]; card = isgLotCard(near, d, o); keep(card); } else if (on) card.draw();
+      if (on && !card) { o.back = [kind, function () { turn(false); b.focus({ preventScroll: true }); }]; card = full(near, d, o); keep(card); } else if (on) card.draw();
       if (on) near.querySelector('.isg-lt__go').focus({ preventScroll: true });
       var top = lake.getBoundingClientRect().top; if (top < 0) scrollBy(0, top - 100);
     }

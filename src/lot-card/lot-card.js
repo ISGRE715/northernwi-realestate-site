@@ -13,7 +13,7 @@ function isgLotCard(host, d, o) {
   var top = mk('isg-lt__top', host); mk('isg-lt__name', top, d.name);
   var go = o.page ? mk('isg-lt__go', top, 'See More', 'a') : o.back ? mk('isg-lt__go', top, o.back[0], 'button') : null;
   if (go && o.page) { go.href = o.page; go.setAttribute('aria-label', 'See more of ' + d.name); } else if (go) { go.type = 'button'; go.onclick = o.back[1]; }
-  var box = mk('isg-lt__map', host), svg = el('svg', { role: 'img', 'aria-label': d.parcel ? 'Map of this property and the parcels around it' : 'Map of the lots at ' + d.name }, box), key = mk('isg-lt__key', box);
+  var box = mk('isg-lt__map', host), svg = el('svg', { role: 'img', 'aria-label': d.parcel ? 'Map of this property and the parcels around it' : 'Map of the lots at ' + d.name }, box), key = mk('isg-lt__key', box), keyRoom = [];
   mk('isg-lt__note', box, 'Not a survey. Lot lines are approximate.');
   var facts = mk('isg-lt__facts', host);
   function part(h, rows) { rows = rows.filter(function (r) { return r[1]; }); if (!rows.length) return; var p = mk('isg-lt__part', facts); mk('isg-lt__head', p, h); rows.forEach(function (r) { var f = mk('isg-lt__fact', p); mk('isg-lt__k', f, r[0]); mk('', f, r[1]); }); }
@@ -21,7 +21,7 @@ function isgLotCard(host, d, o) {
   var plat = own && !/^[0-9]*$/.test(own.s || '') && own.s !== d.name ? own.s : '', acres = mine.reduce(function (a, l) { return a + (l.ac || 0); }, 0);
   /* a condominium has no lot of its own: its unit is marked where the county draws the units apart (ur), else its building */
   var home = own && own.ur && own.ur[o.unit] || null, plan = null;
-  if (d.land) facts.style.display = 'none'; else if (d.parcel) part('This property', land());
+  if (d.land && !d.ours) facts.style.display = 'none'; else if (d.parcel) part('This property', land());
   else if (own) part('This property', own.u ? [['Unit', own.u[o.unit]], ['Condo', plat], ['Last sold', o.unit && !own.part && last(own, own.u[o.unit])]] : [[mine.length > 1 ? 'Lots' : 'Lot', join(mine.map(function (l) { return l.n; }))], ['Plat', plat], ['Lot size', !o.part && acres && acres.toFixed(2) + ' acres'], ['Elevation', own.up && comma(own.up) + ' ft above ' + water], ['Last sold', mine.length === 1 && !o.part && last(own)]]);
   if (own && own.ur) { plan = el('svg', { 'class': 'isg-lt__plan', role: 'img', 'aria-label': home ? 'Unit ' + own.u[o.unit] + ' in its building' : 'The units in this building' }, facts.lastChild); }
   if (!d.parcel) part('The subdivision', [['Built on', built()]].concat(d.facts || []).sort(function (a, b) { return +/^(lots|homes)/i.test(b[0]) - +/^(lots|homes)/i.test(a[0]); }).map(function (f) { return hi(f) ? ['Elevation', f[1] + ' above ' + water] : f; }));
@@ -271,16 +271,18 @@ function isgLotCard(host, d, o) {
     /* each road once, in one weight, then the lots over it */
     function hwy(n) { return /highway|hwy/i.test(n) && !/^old /i.test(n); }
     var part = Math.max(1.2, Math.min(5, s * 7)).toFixed(1);
+    /* our own outline can differ from the county's (a survey): no neighbor's line runs through it */
+    var fence = land; if (d.ours && own) { var off = el('mask', { id: id + 'f', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); el('rect', { width: W, height: H, fill: '#fff' }, off); mine.forEach(function (l) { el('path', { d: path(l.r, 1), fill: '#000' }, off); }); fence = el('g', { mask: 'url(#' + id + 'f)' }, land); }
     if (sheet) {
       d.lots.forEach(function (l) { if (!(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: is(l) && !home ? '#94a6cd' : '#eee', stroke: '#fff', 'stroke-width': part, 'stroke-linejoin': 'round' }, land); });
       if (g) [['f', 'url(#' + id + 'g)'], ['g', '#9ca8a0'], ['b', '#fff'], ['w', '#0c0f24']].forEach(function (k) { el('path', { d: (g[k[0]] || []).map(function (r) { return path(r, 1); }).join(''), fill: k[1] }, land); });
-    } else d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: d.land ? '#fff' : '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
+    } else d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: d.land ? '#fff' : '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, fence); });
     function ours(n) { return !!o.road && (n.toLowerCase() === o.road.toLowerCase() || shot(n).toLowerCase() === o.road.toLowerCase()); }
     var drawn = joined();
     drawn.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: d.land ? '#fff' : sheet ? '#31303f' : '#dcdce1', 'stroke-width': d.land ? hwy(r[0]) ? 7 : r[0] ? 5 : 3 : sheet ? (hwy(r[0]) ? 1 : 0) + Math.max(1.8, Math.min(3.4, 1 + s * 4)) : hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     /* close up, a condominium building is its units */
     var split = home ? d.lots.filter(function (l) { return l.ur; }) : [];
-    (d.bld || []).forEach(function (r) { var q = split.length && pts(r); if (!split.some(function (l) { return inside(center(q), pts(l.r)) || Object.keys(l.ur).some(function (k) { return inside(center(pts(l.ur[k])), q); }); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
+    (air ? [] : d.bld || []).forEach(function (r) { var q = split.length && pts(r); if (!split.some(function (l) { return inside(center(q), pts(l.r)) || Object.keys(l.ur).some(function (k) { return inside(center(pts(l.ur[k])), q); }); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
     split.forEach(function (l) { Object.keys(l.ur).forEach(function (k) { if (k !== o.unit) el('path', { d: path(l.ur[k], 1), fill: '#e4e4e7', stroke: '#8a8a92', 'stroke-width': .9, 'stroke-linejoin': 'round' }, land); }); });
     if (home && sheet) el('path', { d: path(home, 1), fill: '#fff', stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg);
     if (home) el('path', { d: path(home, 1), fill: '#111', stroke: '#111', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, svg);
@@ -505,16 +507,21 @@ function isgLotCard(host, d, o) {
         if (!i) { at.x = x + 4; at['text-anchor'] = 'start'; at.style = 'font-size:11px'; el('text', at, names).textContent = 'ft'; }
       });
     }
-    key.innerHTML = '';
+    key.innerHTML = ''; key.style.minHeight = '';
     if (d.land) {
+      /* only what is on the picture is named; until the data comes everything is, and that room is kept */
+      var seen = function (f) { var q = pts(f[0] || []).map(X), u = q.map(function (t) { return t[0]; }), v = q.map(function (t) { return t[1]; }); return q.length > 2 && Math.min.apply(0, u) < W && Math.max.apply(0, u) > 0 && Math.min.apply(0, v) < H && Math.max.apply(0, v) > 0; }, wetHere = !d.got || (d.wet || []).some(seen), blueHere = !d.got || (d.lakes || []).some(function (l) { return seen(l[1]); });
       legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
       if (!air && d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
-      legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: air ? '#686672' : '#eee' }, v); el('rect', air ? { x: 1.5, y: 3.5, width: 25, height: 15, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '1.6 2.4' } : { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); tuft(v, 14, 11.5, air); }, 28, 22);
-      legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
+      if (wetHere) legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: air ? '#686672' : '#eee' }, v); el('rect', air ? { x: 1.5, y: 3.5, width: 25, height: 15, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '1.6 2.4' } : { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); tuft(v, 14, 11.5, air); }, 28, 22);
+      if (blueHere) legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
       /* its place is kept from the start, so nothing moves when the lines arrive */
       legend(hills && !hills.by ? 'Contour lines' : 'Contour lines, every ' + (hills && hills.by || 10) + ' ft', function (v) { [[6, .8], [11, 1.5], [16, .8]].forEach(function (c) { el('path', { d: 'M0 ' + c[0] + 'q7-5 14 0t14 0', fill: 'none', stroke: '#686672', 'stroke-width': c[1] }, v); }); }, 28, 22);
-      if (!hills || !hills.lines.length) key.lastChild.style.visibility = 'hidden';
+      var hill = key.lastChild; if (!hills || !hills.lines.length) hill.style.visibility = 'hidden';
       if (dug.length) legend('Small pond', function (v) { pond(v, 14, 11, 1); }, 28, 22);
+      if (!air && (d.bld || []).length) legend('Buildings', function (v) { el('rect', { x: 5, y: 5, width: 11, height: 11, fill: '#a3a3aa' }, v); }, 20, 22);
+      key.appendChild(hill);
+      if (!d.got) keyRoom = [W, key.offsetHeight]; else if (keyRoom[0] === W) key.style.minHeight = keyRoom[1] + 'px';
     } else if (pin) legend('This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (d.paths) legend(d.paths[0][0], function (v) { el('path', { d: 'M3 11H27', fill: 'none', stroke: '#111', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5' }, v); }, 30, 22);
     if (g) { legend('Golf course © OpenStreetMap', function (v) { mow(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
