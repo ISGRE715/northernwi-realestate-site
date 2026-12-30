@@ -21,7 +21,7 @@
   var WEEKS=/[0-9]+ weeks? (of use|of ownership|per year|each year|every year|a year|annually)/,PART=/(^|[^a-z])shares?([^a-z]|$)|1[/][0-9]+|ownership/;
   /* quick look at the raw answer, so an answer with nothing to drop is never parsed */
   var FLOOR=200000,MOBILE=/^(mobile|manufactured)( (home|house))?$/i;
-  var MADE={},READ=Infinity,TYPES='https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/main/stats/home-types.json';   /* READ: the newest id in the file */
+  var MADE={},READ=Infinity,TYPES='https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/claude/project-thread-29g67e/stats/home-types.json';   /* READ: the newest id in the file */
   var LOTNOT=/(no|not on|not a|without|never|why)[ -]+(a |any |more |pay |paying |monthly )*(lot|land|site|space|ground)?[ -]*(rent|rental|leased|lease|rented)([ -]+(lot|land|site|fees?))?/g;
   var LOT=/(^|[^a-z-])(lot[ -]+(rent|lease|rental)([^a-z]|$)|(site|space|pad)[ -]+(rent|lease)([^a-z]|$)|(leased|rented|rental)[ -]+(lot|land|site|pad)([^a-z]|$)|land[ -]+(lease|rent)([^a-z]|$))/;
   var OWNLOT=/lot rental|(leased|rented) (land|lot)|(land|lot|ground) lease/i;
