@@ -157,7 +157,7 @@ function isgLotCard(host, d, o) {
       el('rect', { width: W, height: H, fill: '#eee' }, land); d.lots.forEach(function (l) { if (l.tone) el('path', { d: path(l.r, 1), fill: l.tone }, land); });
       /* wetland in the blue of a lake map's shallows; the owners' shades carry on across it, and its name stands on it, so it never rests on color alone */
       if ((d.wet || []).length) {
-        var bog = el('clipPath', { id: id + 'm' }, defs); d.wet.forEach(function (f) { var z = { d: f.map(function (r) { return path(r, 1); }).join('') }; el('path', Object.assign({ fill: look.wet, 'fill-rule': 'evenodd', stroke: look.wet, 'stroke-width': .6 }, z), land); el('path', Object.assign({ 'clip-rule': 'evenodd' }, z), bog); });
+        var bog = el('clipPath', { id: id + 'm' }, defs); d.wet.forEach(function (f) { var z = { d: f.map(function (r) { return path(r, 1); }).join('') }; el('path', Object.assign({ fill: look.wet, 'fill-rule': 'evenodd', stroke: look.wet, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, z), land); el('path', Object.assign({ 'clip-rule': 'evenodd' }, z), bog); });
         var over = el('g', { 'clip-path': 'url(#' + id + 'm)' }, land), tones = ['#eeeeee', '#e4e4e7', '#dcdce1', '#cfcfd5']; d.lots.forEach(function (l) { var t = tones.indexOf(l.tone); if (t > 0) el('path', { d: path(l.r, 1), fill: '#0c0f24', 'fill-opacity': t * .07 }, over); });
       }
     }
