@@ -90,7 +90,11 @@
     isgLandNotes(host.querySelector('.isg-lt__note'), x.ids[0]); card.draw(); keep(card, 1);
     function gone() { var h = host, b = h.getBoundingClientRect(); host = null; h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
     var svg = host.querySelector('.isg-lt__map svg'), W = svg.clientWidth, H = svg.clientHeight;
-    isgLandPull({ at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }).then(function (g) { if (!g) return gone(); say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }).catch(gone);
+    var q = { at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }, over = 0, shown = 0, trying = null;
+    function show(g) { if (!host) return; shown = 1; say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }
+    /* parcel lines slow to come: the wetlands and water are drawn without them around the pin, and the lines join when they arrive */
+    var wait = setTimeout(function () { trying = isgLandPull({ at: q.at, acres: q.acres, shape: q.shape, bare: 1 }).then(function (g) { if (!over) show(g); }).catch(function () {}); }, 4500);
+    isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); if (g) show(g); else if (host) gone(); }).catch(function () { clearTimeout(wait); (trying || Promise.resolve()).then(function () { if (!shown && host) gone(); }); });
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {
