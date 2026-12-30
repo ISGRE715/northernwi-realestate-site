@@ -50,7 +50,8 @@ function isgLandPull(q) {
     /* wetlands are the point of the map: when the state's layer does not answer there is no map, never one that reads as dry */
     return Promise.all([ask(WET + 2, wide, 'OBJECTID', fine), ask(WET + 8, wide, 'OBJECTID', fine), ask(HYD + 3, wide, 'WATERBODY_ROW_NAME', fine), soft(ask(HYD + 2, wide, 'ROW_NAME', fine))]).then(function (g) {
       var d = { own: own && own.r, near: all.filter(function (a) { return a !== own; }), box: [-hx, -hy, hx, hy], at: [-mid[0], -mid[1]], roads: roads, half: view, acres: own ? own.ac : 0 };
-      d.wet = g[0].concat(g[1]).map(rings); d.water = g[2].map(function (f) { return { n: f.attributes.WATERBODY_ROW_NAME, r: rings(f) }; });
+      var edge = wide * 1.02; function cut(f) { return rings(f).map(function (l) { return isgLandCut(l, edge); }).filter(function (l) { return l.length > 2; }); }
+      d.wet = g[0].concat(g[1]).map(cut); d.water = g[2].map(function (f) { return { n: f.attributes.WATERBODY_ROW_NAME, r: isgLandShore(cut(f)) }; });
       d.stream = g[3].map(function (f) { return { n: f.attributes.ROW_NAME, r: rings(f) }; });
       d.pct = own ? isgLandWet(d) : null; return d;
     });
@@ -71,6 +72,32 @@ function isgLandFit(all, acres) {
   function reach(a) { return Math.min.apply(0, a.r[0].map(function (p) { return Math.hypot(p[0], p[1]); })); }
   if (mine.off > .03 && hits.some(function (h) { return !h.on && h.off < .01 && reach(all[h.i]) < 120; })) return null;
   return mine;
+}
+/* a shape cut to the picture. The state answers with whole lakes: all of Lake Superior came back for a lot on Madeline Island and froze the page (2026-12-30) */
+function isgLandCut(l, e) {
+  [[0, 1], [0, -1], [1, 1], [1, -1]].forEach(function (s) {
+    var o = [], k = s[0], g = s[1];
+    for (var i = 0, j = l.length - 1; i < l.length; j = i++) {
+      var a = l[j], b = l[i], da = e - g * a[k], db = e - g * b[k];
+      if (da < 0 !== db < 0) { var t = da / (da - db), q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; q[k] = g * e; o.push(q); }
+      if (db >= 0) o.push(b);
+    }
+    l = o;
+  });
+  return l;
+}
+/* islands are joined to their lake's outline by a line there and back, so every later step can take a lake one outline at a time and an island is never water */
+function isgLandShore(rs) {
+  function size(l) { for (var i = 0, a = 0; i < l.length; i++) { var n = l[(i + 1) % l.length]; a += l[i][0] * n[1] - n[0] * l[i][1]; } return a / 2; }
+  function holds(l, p) { for (var i = 0, j = l.length - 1, c = false; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }
+  var all = rs.map(function (l) { return { l: l, a: size(l), left: Math.abs(size(l)) }; }).filter(function (x) { return x.left > 1; }).sort(function (a, b) { return b.left - a.left; });
+  var lakes = [];
+  all.forEach(function (x) {
+    var home = lakes.filter(function (k) { return k.a > 0 !== x.a > 0 && k.left >= x.left - 1; }), at = home.filter(function (k) { return x.l.some(function (p, i) { return !(i % 5) && holds(k.l, p); }); })[0] || home.filter(function (k) { return Math.abs(k.left - x.left) < 1; })[0];
+    if (!at) { lakes.push(x); return; }
+    at.isles = (at.isles || []).concat([x.l]); at.left -= x.left;
+  });
+  return lakes.filter(function (k) { return k.left > 1; }).map(function (k) { return (k.isles || []).reduce(function (o, i) { return o.concat([k.l[0]], i, [i[0], k.l[0]]); }, k.l); });
 }
 /* how much of the parcel is mapped wetland, open water left out: counted on a small hidden picture, so two layers that overlap count once */
 function isgLandWet(d) {
