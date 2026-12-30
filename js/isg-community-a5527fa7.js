@@ -587,7 +587,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       });
       function column(x) {
       /* a computer's full screen button, or the zoom buttons of the full screen map, stand in the top right corner */
-      var low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [], top = x > W - 52 && host.querySelector('.isg-mgo') ? host.closest('.is-phone') ? 10 : host.closest('.cmf') ? 92 : 50 : 10;
+      var low = H - (open ? card.offsetHeight : 0) - 9, all = [], took = [], top = x > W - 52 ? host.closest('.is-phone') ? 10 : host.closest('.cmf') ? 92 : 58 : 10;
       (data.con || []).forEach(function (c) {
         var q = pts(c[1]), m = q.slice(1).map(function (v, i) { return at([(v[0] + q[i][0]) / 2, (v[1] + q[i][1]) / 2]); });
         m.forEach(function (v, i) { var u = m[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > top && y < low) all.push([y, c[0]]); });
