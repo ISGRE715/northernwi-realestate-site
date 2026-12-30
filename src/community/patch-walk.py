@@ -25,7 +25,7 @@ swap("    function brink(p, r) {", """    /* the beach's name on its dots, on wh
         var on = s.filter(function (q) { return rings.some(function (r) { return inside(q, r); }); }).length; if (!on) continue;
         if (!best || on > best.on) best = { on: on, p: p };
       } });
-      if (!best) return tieName(t, data.beach[1][0], 1); used.push(free(best.p, w, 16)); el('rect', { x: (best.p[0] - w / 2 + 2).toFixed(1), y: (best.p[1] - 8).toFixed(1), width: w - 4, height: 16, fill: '#fff' }, tags); text(best.p, t, 'isg-cm__r', 0).setAttribute('style', 'fill:#0C0F24;font-weight:500');
+      if (!best) return tieName(t, [].concat.apply([], data.beach[1]), 1); used.push(free(best.p, w, 16)); el('rect', { x: (best.p[0] - w / 2 + 2).toFixed(1), y: (best.p[1] - 8).toFixed(1), width: w - 4, height: 16, fill: '#fff' }, tags); text(best.p, t, 'isg-cm__r', 0).setAttribute('style', 'fill:#0C0F24;font-weight:500');
     }
     /* a long side is cut into short ones, so a name can hang from any part of it */
     function fine(a) { var o = [a[0]]; for (var i = 1; i < a.length; i++) for (var n = Math.ceil(Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]) / 12) || 1, q = 1; q <= n; q++) o.push([a[i - 1][0] + (a[i][0] - a[i - 1][0]) * q / n, a[i - 1][1] + (a[i][1] - a[i - 1][1]) * q / n]); return o; }
