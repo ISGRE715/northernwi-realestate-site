@@ -158,24 +158,41 @@ function isgLotCard(host, d, o) {
     }
     return ready(topo, q) ? topo : null;
   }
+  /* a subdivision's map wears the area guide map's look (Alex 2026-12-30: "this just seems so plain compared to the area guide one"): height lines to the frame's edge, solid #eee lots parted by white gaps, dark roads, navy water, the home's lot in the for sale blue */
+  var sheet = !d.land && !d.parcel; if (sheet) host.classList.add('is-sheet');
   function draw() {
     if (host.classList.contains('is-open')) return;
     var all = host.clientWidth, wide = all >= 680 && !d.land; host.classList.toggle('is-wide', wide);
     var W = box.clientWidth; if (!W) return; units();
-    var b = frame(), spare = 26, most = Math.max(home ? 170 : 220, (o.room ? o.room() : 700) - 16 - top.offsetHeight - 12 - (wide ? 0 : facts.offsetHeight + 12) - 56);
+    var b = frame(), spare = 26, most = Math.max(home ? 170 : sheet && all < 680 ? 280 : 220, (o.room ? o.room() : 700) - 16 - top.offsetHeight - 12 - (wide ? 0 : facts.offsetHeight + 12) - 56);
     host.classList.toggle('is-low', (o.room ? o.room() : 700) < 320);
     var tall = Math.min(most, wide ? 560 : d.land ? Math.max(340, W * .6) : 480);
+    /* the way in from the main road shows wherever the lots stay large enough to read */
+    if (sheet && !home && d.show && Math.min((W - 2 * spare) / (d.show[2] - d.show[0]), (tall - 2 * spare) / (d.show[3] - d.show[1])) >= .42) b = d.show;
     var s = Math.min((W - 2 * spare) / (b[2] - b[0]), (tall - 2 * spare) / (b[3] - b[1])), H = Math.round(Math.min(tall, (b[3] - b[1]) * s + 2 * spare));
+    /* the ground is drawn only so far to each side: on a wide frame the map comes closer and shifts, so no edge stands empty and no road stops short */
+    var side = null, wideEnough = false; if (sheet) {
+      side = d.slug === 'lakewoods' ? [-980, 895] : (d.con || []).map(function (l) { return l[1]; }).concat(d.water || []).reduce(function (c, l) { for (var i = 0; i < l.length; i += 2) c = [Math.min(c[0], l[i]), Math.max(c[1], l[i])]; return c; }, [1e9, -1e9]);
+      if (W / s > side[1] - side[0]) { var y0 = 1e9, y1 = -1e9; d.lots.forEach(function (l) { pts(l.r).forEach(function (p) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); }); var near = Math.min(W / (side[1] - side[0]) * 1.002, (tall - 16) / (y1 - y0)); if (near > s) { s = near; b = [b[0], y0, b[2], y1]; H = Math.round(Math.min(tall, (y1 - y0) * s + 2 * spare)); } }
+      wideEnough = W / s <= side[1] - side[0];
+    }
     var ox = W / 2 - (b[0] + b[2]) / 2 * s, oy = H / 2 - (b[1] + b[3]) / 2 * s;
+    if (wideEnough) ox = Math.min(-side[0] * s, Math.max(W - side[1] * s, ox));
     function X(p) { return [p[0] * s + ox, p[1] * s + oy]; }
+    /* height lines as smooth curves */
+    function curve(a) {
+      var p = pts(a).map(X), n = p.length, f = function (q, r) { return ((q[0] + r[0]) / 2).toFixed(1) + ' ' + ((q[1] + r[1]) / 2).toFixed(1); }, k = function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); };
+      if (Math.hypot(a[0] - a[a.length - 2], a[1] - a[a.length - 1]) < 15) { p.pop(); n--; var o = 'M' + f(p[n - 1], p[0]); p.forEach(function (q, i) { o += 'Q' + k(q) + ' ' + f(q, p[(i + 1) % n]); }); return o + 'z'; }
+      var c = 'M' + k(p[0]); for (var i = 1; i < n - 1; i++) c += 'Q' + k(p[i]) + ' ' + (i === n - 2 ? k(p[n - 1]) : f(p[i], p[i + 1])); return c;
+    }
     function path(r, z) { return pts(r).map(function (p, i) { p = X(p); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + (z ? 'Z' : ''); }
     svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
     var id = 'isg-lt-' + (d.slug || 'm'), defs = el('defs', {}, svg), fade = 22;
     /* everything thins out at the frame, never a cut edge */
     [['x', W], ['y', H]].forEach(function (q) { var g = el('linearGradient', q[0] === 'x' ? { id: id + 'x' } : { id: id + 'y', x2: 0, y2: 1 }, defs); [[0, 0], [fade / q[1], 1], [1 - fade / q[1], 1], [1, 0]].forEach(function (c) { el('stop', { offset: c[0], 'stop-color': '#fff', 'stop-opacity': c[1] }, g); }); });
     var m1 = el('mask', { id: id + 'mx' }, defs), m2 = el('mask', { id: id + 'my' }, defs); el('rect', { width: W, height: H, fill: 'url(#' + id + 'x)' }, m1); el('rect', { width: W, height: H, fill: 'url(#' + id + 'y)' }, m2);
-    if (d.golf) hatch(defs, id + 'g');
-    var land = d.land ? el('g', {}, svg) : el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
+    if (d.golf) mow(defs, id + 'g');
+    var land = d.land || sheet ? el('g', {}, svg) : el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
     var g = d.golf;
     /* only roads that reach the lots by road inside the frame: a loose stub at the edge is left out */
     function joined() {
@@ -199,7 +216,7 @@ function isgLotCard(host, d, o) {
       /* a highway carries its sign, and the home's own road its name, so they stay */
       return kept.concat(bits.filter(function (b) { return hwy(b[0]) || ours(b[0]); }));
     }
-    if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'g)' }, land); });
+    if (sheet) (d.con || []).forEach(function (c) { if (c[1].length > 8 && (s > .24 || !(c[0] % 40) || !(c[0] % 100))) el('path', { d: curve(c[1]), fill: 'none', stroke: c[0] % 100 ? '#e3e3e7' : '#d6d6db', 'stroke-width': c[0] % 100 ? 1 : 1.75, 'stroke-linejoin': 'round' }, land); });
     /* anybody's vacant land (land.js), in the look of the lake pages: flat #eee land with solid edges, plain white roads, navy water */
     var air = d.land && aerial(W, H, s), hills = d.land && contours(W, H, s); if (d.land) ways();
     if (d.land) {
@@ -230,12 +247,12 @@ function isgLotCard(host, d, o) {
       });
     });
     /* the water side of a shore carries thin lines that follow it, so water never reads as empty paper */
-    if (!d.parcel && (d.water || []).length) {
+    if (!d.parcel && !sheet && (d.water || []).length) {
       var sea = d.water.map(function (r) { return path(r, 1); }).join(''); el('path', { d: sea, 'clip-rule': 'evenodd' }, el('clipPath', { id: id + 'w' }, defs));
       var tide = el('g', { 'clip-path': 'url(#' + id + 'w)' }, land); [[17, '#cfcfd5'], [11, '#b4b4bb'], [5.5, '#8a8a92']].forEach(function (c) { [[2 * c[0] + 1, c[1]], [2 * c[0] - 1, '#fff']].forEach(function (q) { el('path', { d: sea, fill: 'none', stroke: q[1], 'stroke-width': q[0], 'stroke-linejoin': 'round' }, tide); }); });
     }
     if (d.beach) { stipple(defs, id + 'b'); d.beach[1].forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'b)' }, land); }); }
-    (d.land ? [] : d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
+    (d.land ? [] : d.water || []).forEach(function (r) { el('path', sheet ? { d: path(r, 1), fill: '#0c0f24' } : { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
     if (air) (d.stream || []).forEach(function (r) { el('path', { d: path(r[1]), fill: 'none', stroke: '#fff', 'stroke-width': 4.5, 'stroke-opacity': .75, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     (d.stream || []).forEach(function (r) { el('path', { d: path(r[1]), fill: 'none', stroke: d.land ? '#0c0f24' : '#111', 'stroke-width': d.land ? 2 : 1.3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     var lakeBox = el('g', { opacity: air ? .6 : 1 }, land); (d.lakes || []).forEach(function (l) { el('path', { d: l[1].map(function (r) { return path(r, 1); }).join(''), fill: '#0c0f24', 'fill-rule': 'evenodd' }, lakeBox); });
@@ -243,17 +260,22 @@ function isgLotCard(host, d, o) {
     /* golf ponds and hole numbers stay out: beside a marked lot they read as other lots */
     /* each road once, in one weight, then the lots over it */
     function hwy(n) { return /highway|hwy/i.test(n) && !/^old /i.test(n); }
-    d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: d.land ? '#fff' : '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
+    var part = Math.max(1.2, Math.min(5, s * 7)).toFixed(1);
+    if (sheet) {
+      d.lots.forEach(function (l) { if (!(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: is(l) && !home ? '#94a6cd' : '#eee', stroke: '#fff', 'stroke-width': part, 'stroke-linejoin': 'round' }, land); });
+      if (g) [['f', 'url(#' + id + 'g)'], ['g', '#9ca8a0'], ['b', '#fff'], ['w', '#0c0f24']].forEach(function (k) { el('path', { d: (g[k[0]] || []).map(function (r) { return path(r, 1); }).join(''), fill: k[1] }, land); });
+    } else d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: d.land ? '#fff' : '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
     function ours(n) { return !!o.road && (n.toLowerCase() === o.road.toLowerCase() || shot(n).toLowerCase() === o.road.toLowerCase()); }
     var drawn = joined();
-    drawn.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: d.land ? '#fff' : '#dcdce1', 'stroke-width': d.land ? hwy(r[0]) ? 7 : r[0] ? 5 : 3 : hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
+    drawn.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: d.land ? '#fff' : sheet ? '#31303f' : '#dcdce1', 'stroke-width': d.land ? hwy(r[0]) ? 7 : r[0] ? 5 : 3 : sheet ? (hwy(r[0]) ? 1 : 0) + Math.max(1.8, Math.min(3.4, 1 + s * 4)) : hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     /* close up, a condominium building is its units */
     var split = home ? d.lots.filter(function (l) { return l.ur; }) : [];
     (d.bld || []).forEach(function (r) { var q = split.length && pts(r); if (!split.some(function (l) { return inside(center(q), pts(l.r)) || Object.keys(l.ur).some(function (k) { return inside(center(pts(l.ur[k])), q); }); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
     split.forEach(function (l) { Object.keys(l.ur).forEach(function (k) { if (k !== o.unit) el('path', { d: path(l.ur[k], 1), fill: '#e4e4e7', stroke: '#8a8a92', 'stroke-width': .9, 'stroke-linejoin': 'round' }, land); }); });
+    if (home && sheet) el('path', { d: path(home, 1), fill: '#fff', stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg);
     if (home) el('path', { d: path(home, 1), fill: '#111', stroke: '#111', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, svg);
-    if (d.parcel) outline(); else if (!home) mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg); });
-    if (own && !home && !d.parcel) (d.bld || []).forEach(function (r) { var c = center(pts(r)); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
+    if (d.parcel) outline(); else if (!home) mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: 'none', stroke: '#31303f', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, svg); });
+    if (own && !home && !d.parcel) (d.bld || []).forEach(function (r) { var c = center(pts(r)); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#686672' }, svg); });
 
     /* recorded walking paths, dotted as on any trail map, over the lots they cross */
     var walks = (d.paths || []).map(function (r) { return pts(r[1]).map(X); }), trail = el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
@@ -293,13 +315,13 @@ function isgLotCard(host, d, o) {
           lakes.forEach(function (l) { if (!inside([x, y], l) || cross(l.concat([l[0]]), box)) return; var g = Math.min(gap(l, [x - w / 2, y]), gap(l, [x + w / 2, y]), 60) - Math.hypot(x - W / 2, y - H / 2) / 40; if (!best || g > best[0]) best = [g, x, y, box, f]; });
         }
       });
-      if (!best) return; took.push(best[3]); var f = best[4]; f[1].forEach(function (t, i) { el('text', { 'class': 'isg-lt__road isg-lt__water', 'text-anchor': 'middle', x: best[1].toFixed(1), y: (best[2] + (i - (f[1].length - 1) / 2) * f[0] * 1.2 + f[0] * .35).toFixed(1), style: 'font-size:' + f[0] + 'px' + (d.land ? ';fill:#fff;stroke:#0c0f24' : '') }, names).textContent = t; });
+      if (!best) return; took.push(best[3]); var f = best[4]; f[1].forEach(function (t, i) { el('text', { 'class': 'isg-lt__road isg-lt__water', 'text-anchor': 'middle', x: best[1].toFixed(1), y: (best[2] + (i - (f[1].length - 1) / 2) * f[0] * 1.2 + f[0] * .35).toFixed(1), style: 'font-size:' + f[0] + 'px' + (d.land || sheet ? ';fill:#fff;stroke:#0c0f24' : '') }, names).textContent = t; });
     });
     var rows = {}; d.roads.forEach(function (r) { if (r[0]) (rows[r[0]] = rows[r[0]] || []).push(pts(r[2])); });
     var brooks = {}; (d.stream || []).forEach(function (r) { if (!r[0]) return; brooks[r[0]] = 1; (rows[r[0]] = rows[r[0]] || []).push(pts(r[1])); });
     function serves(n) { return rows[n].reduce(function (c, line) { return c + d.lots.filter(function (l) { return !is(l) && line.some(function (p) { return pts(l.r).some(function (q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 30; }); }); }).length; }, 0) || (d.lots.some(function (l) { var q = pts(l.r); return rows[n].some(function (line) { return line.some(function (p) { return inside(p, q) || gap(q.concat([q[0]]), p) < 30; }); }); }) ? .5 : 0); }
     var road = o.road ? Object.keys(rows).filter(function (n) { return shot(n).toLowerCase() === o.road.toLowerCase() || n.toLowerCase() === o.road.toLowerCase(); })[0] : null;
-    var list = Object.keys(rows).map(function (n) { return [n, n === road ? 1e6 : serves(n)]; }).filter(function (r) { return (r[1] > 0 || hwy(r[0]) || d.parcel) && (brooks[r[0]] || drawn.some(function (q) { return q[0] === r[0]; })); }).sort(function (a, b) { return b[1] - a[1]; });
+    var list = Object.keys(rows).map(function (n) { return [n, n === road ? 1e6 : serves(n)]; }).filter(function (r) { return (r[1] > 0 || hwy(r[0]) || d.parcel || sheet && drawn.some(function (q) { return q[0] === r[0] && walk(pts(q[2]).map(X)).long > 90; })) && (brooks[r[0]] || drawn.some(function (q) { return q[0] === r[0]; })); }).sort(function (a, b) { return b[1] - a[1]; });
     var missed = [], lines = d.roads.map(function (r) { return [r[0], pts(r[2]).map(X)]; }).concat((d.stream || []).map(function (r) { return [r[0], pts(r[1]).map(X)]; }));
     /* a level name never lies across another road, where it would read as that road's */
     function others(n, q) { return lines.some(function (r) { return r[0] !== n && cross(r[1], q); }); }
@@ -313,7 +335,7 @@ function isgLotCard(host, d, o) {
     function meets(m, w, c) { return [Math.max(m[0] - w / 2 - 2, Math.min(m[0] + w / 2 + 2, c[0])), Math.max(m[1] - 6, Math.min(m[1] + 6, c[1]))]; }
     function string(m, w, c) { var a = meets(m, w, c), far = Math.hypot(a[0] - c[0], a[1] - c[1]), k = Math.max(1, Math.ceil(far / 4)), q = []; for (var i = 0; i <= k; i++) { var x = c[0] + (a[0] - c[0]) * i / k, y = c[1] + (a[1] - c[1]) * i / k; q.push([x - 2.5, y - 2.5, x + 2.5, y + 2.5]); } return q; }
     function nearest(n, m) { var mineAt = 1e9, near = 1e9; lines.forEach(function (r) { var g = gap(r[1], m); if (r[0] === n) mineAt = Math.min(mineAt, g); else near = Math.min(near, g); }); return mineAt < near; }
-    function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
+    function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i]; if (a[0] <= q[0] && b[0] <= q[0] || a[0] >= q[2] && b[0] >= q[2] || a[1] <= q[1] && b[1] <= q[1] || a[1] >= q[3] && b[1] >= q[3]) continue; var k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
     list.filter(function (r) { return hwy(r[0]); }).forEach(function (r) { sign(r[0]); });
     /* the public beach by name, level on it or just off it, never on the path or the shore line */
     (function () {
@@ -334,20 +356,26 @@ function isgLotCard(host, d, o) {
       el('text', { 'class': 'isg-lt__road', x: (x + 16).toFixed(1), y: y + 4, style: 'font-size:12px' }, names).textContent = text;
     });
     /* a road left without a name goes first in the next try; the try that names the most roads is drawn */
+    var seas = [], wade = false, began = 0; if (sheet && (d.water || []).length) { var pool = document.createElement('canvas'), ink; pool.width = Math.ceil(W); pool.height = Math.ceil(H); ink = pool.getContext('2d'); d.water.forEach(function (r) { ink.beginPath(); pts(r).map(X).forEach(function (p) { ink.lineTo(p[0], p[1]); }); ink.fill(); }); seas = ink.getImageData(0, 0, pool.width, pool.height).data; }
     var tries = 0, base = took, pick = null, turn = list.filter(function (r) { return !hwy(r[0]); }), strict = true, small = 0, dry = true;
-    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 30 : 6); trial++) {
+    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 30 : sheet ? 12 : 6); trial++) {
       /* the last tries let a name nearer the path or the next road, before a road goes without its name */
       strict = walks.length && trial < 17; dry = walks.length && trial < 27; small = trial > 4 && trial < 27 ? (trial > 10 && trial < 17 || trial > 21 ? 9.5 : 10.5) : 0;
-      tries = trial; took = base.slice(); missed = []; var set = []; turn.forEach(function (r) { place(r, set); });
-      var score = (!walks.length || strict ? 0 : dry ? 300 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
+      if (!trial) began = Date.now(); else if (sheet && !walks.length && trial > 5 && Date.now() - began > 600) break;
+      wade = sheet && !walks.length && trial > 6; tries = trial; took = base.slice(); missed = []; var set = []; turn.forEach(function (r) { place(r, set); });
+      var score = (!walks.length || strict ? 0 : dry ? 300 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : sheet && !serves(n) ? 40 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
       if (!pick || score < pick[0]) pick = [score, set, missed, took, walks.length && (dry ? strict ? 0 : 1 : 2)];
-      if (!missed.length) break; turn = turn.filter(function (r) { return missed.indexOf(r[0]) >= 0; }).concat(turn.filter(function (r) { return missed.indexOf(r[0]) < 0; }));
+      if (!missed.length) break; turn = turn.filter(function (r) { return missed.indexOf(r[0]) >= 0 && (!sheet || r[1]); }).concat(turn.filter(function (r) { return missed.indexOf(r[0]) < 0 && (!sheet || r[1]); }), sheet ? turn.filter(function (r) { return !r[1]; }) : []);
     }
-    took = pick[3]; missed = pick[2];
+    took = pick[3]; missed = pick[2]; var shoal = null;
     pick[1].forEach(function (q) {
       var b = q[1]; if (b.on) tie(b);
       if (d.land && !b.on) beside(b, q[0]);
-      el('text', { 'class': 'isg-lt__road' + (soaked(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
+      /* a name that has to cross the shore is dark on the land and white on the water */
+      (b.wet === 2 ? [0, 1] : [b.wet]).forEach(function (wet, twice) {
+      if (twice && !shoal) { shoal = el('clipPath', { id: id + 'w' }, defs); d.water.forEach(function (r) { el('path', { d: path(r, 1) }, shoal); }); }
+      el('text', { 'class': 'isg-lt__road' + (soaked(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' + (wet ? ';fill:#fff;stroke:#0c0f24' : '') }, twice ? el('g', { 'clip-path': 'url(#' + id + 'w)' }, names) : names).textContent = q[0];
+      });
     });
     /* as on the lake maps, a name stands beside its road or river, on one ground, clear of the outline */
     function beside(b, text) {
@@ -366,6 +394,8 @@ function isgLotCard(host, d, o) {
     }
     /* a name never stands on the walking path */
     function onWalk(cells) { return dry && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
+    /* a name lies wholly on land, or wholly on the water, where it is white: never across the shore. 0 land, 1 water, 2 across */
+    function afloat(cells) { var n = 0, all = 0; cells.forEach(function (q) { [[0, 1], [2, 1], [0, 3], [2, 3]].forEach(function (k) { all++; if (seas[(Math.round(q[k[1]]) * Math.ceil(W) + Math.round(q[k[0]])) * 4 + 3] > 99) n++; }); }); return !n ? 0 : n === all ? 1 : 2; }
     function place(r, set) {
       var n = r[0], text = shot(n), size = 12, best = null;
       (small ? (n === road ? [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [small, 3]] : [[small, 1], [small, 2]]) : W < 500 && n !== road ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === road ? 6 : 4)).forEach(function (trial) { if (best) return; size = trial[0]; var pass = trial[1];
@@ -377,8 +407,8 @@ function isgLotCard(host, d, o) {
           var bow = 0; for (var k = 0; k <= 8; k++) { var p = run.at(at - w / 2 + w * k / 8); bow = Math.max(bow, Math.abs((p[0] - a[0]) * Math.sin(t) - (p[1] - a[1]) * Math.cos(t))); }
           if (bow > 5) continue; if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI;
           /* a stream is a dark line, so its name stands beside it */
-          (brooks[n] ? [10, -10] : [0]).forEach(function (off) {
-            var mid = [(a[0] + z[0]) / 2 - off * Math.sin(t), (a[1] + z[1]) / 2 + off * Math.cos(t)], cells = tiles(mid, t, w); if (!cells.every(free) || onWalk(cells) || off && cells.some(function (q) { return others('', [q[0] + 4, q[1] + 4, q[2] - 4, q[3] - 4]); })) return;
+          (brooks[n] ? [10, -10] : sheet ? [11, -11] : [0]).forEach(function (off) {
+            var mid = [(a[0] + z[0]) / 2 - off * Math.sin(t), (a[1] + z[1]) / 2 + off * Math.cos(t)], cells = tiles(mid, t, w); if (!cells.every(free) || onWalk(cells) || seas.length && !wade && afloat(cells) || off && cells.some(function (q) { return others('', [q[0] + 4, q[1] + 4, q[2] - 4, q[3] - 4]); })) return;
             var cost = bow * 2 + Math.abs(t) * 4 + Math.abs(at - run.long / 2) / run.long * 6; if (!best || cost < best.c) best = { c: cost, m: mid, t: t, k: cells, s: size };
           });
         }
@@ -392,10 +422,10 @@ function isgLotCard(host, d, o) {
           var clear = n === road ? 11 : 8; if (strict && pass < 3 && others(n, [c[0] - clear, c[1] - clear, c[0] + clear, c[1] + clear])) continue;
           /* close by first, then a little way off, where only the line to the road says whose name it is */
           [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11], [w / 2 + 16, 0], [-w / 2 - 16, 0], [w / 2 + 12, -14], [w / 2 + 12, 14], [-w / 2 - 12, -14], [-w / 2 - 12, 14], [0, -22], [0, 22]].concat(n === road || walks.length || tries > 2 ? [[w / 2 + 30, 0], [-w / 2 - 30, 0], [w / 2 + 46, 0], [-w / 2 - 46, 0], [0, 38], [0, 54], [w / 2 + 12, 24], [-w / 2 - 12, 24], [w / 2 + 12, -24], [-w / 2 - 12, -24], [0, 30], [0, -30]] : []).concat(tries > 2 ? [[0, -38], [0, -54], [w / 2 + 12, 40], [-w / 2 - 12, 40], [w / 2 + 12, -40], [-w / 2 - 12, -40], [w / 2 + 24, 32], [-w / 2 - 24, 32], [w / 2 + 24, -32], [-w / 2 - 24, -32], [w / 2 - 6, 24], [6 - w / 2, 24], [w / 2 - 6, -24], [6 - w / 2, -24]] : []).concat(n === road && tries > 2 ? [[w / 2 + 64, 0], [-w / 2 - 64, 0], [w / 2 + 40, 40], [-w / 2 - 40, 40], [w / 2 + 40, -40], [-w / 2 - 40, -40], [0, 70], [0, -70], [w / 2 + 14, 56], [-w / 2 - 14, 56], [w / 2 + 14, -56], [-w / 2 - 14, -56]] : []).forEach(function (v, i) {
-            var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0) + (i > 11 ? 20 : 0), cells = tiles(mid, 0, w); if (best && cost >= best.c || !cells.every(free) || onWalk(cells)) return;
+            var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0) + (i > 11 ? 20 : 0), cells = tiles(mid, 0, w), wet = seas.length ? afloat(cells) : 0; if (wet) cost += wet > 1 ? 60 : 12; if (wet > 1 && !wade || best && cost >= best.c || !cells.every(free) || onWalk(cells)) return;
             if (brooks[n] && cells.some(function (q) { return others('', q); })) return;
             var room = far && strict ? 4 : 0, over = cells.some(function (q) { return others(n, [q[0] - room, q[1] - room, q[2] + room, q[3] + room]); }); if (far ? over || leads(n, c, mid) : pass < 3 && (!nearest(n, mid) || over && pass < 2)) return;
-            if (n !== road && hides(run, cells) || !string(mid, w, c).every(clears)) return; best = { c: cost, m: mid, t: 0, k: cells, s: size, w: w, on: c };
+            if (n !== road && hides(run, cells) || !string(mid, w, c).every(clears)) return; best = { c: cost, m: mid, t: 0, k: cells, s: size, w: w, on: c, wet: wet };
           });
         }
       });
@@ -449,6 +479,22 @@ function isgLotCard(host, d, o) {
     }
     /* the shorter list under the photo keeps the longer one's room, so the page never moves on a switch */
     if (d.land) key.style.minHeight = air && key.offsetHeight ? key.offsetHeight + 'px' : '';
+    if (sheet && W >= 400) heights();
+    /* each line's height once, down the right side, round hundreds first, as on the subdivision's own page */
+    function heights() {
+      var x = W - 22, all = [], put = [];
+      (d.con || []).forEach(function (c) { var q = pts(c[1]).map(X); q.forEach(function (v, i) { var u = q[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > 10 && y < H - 10) all.push([y, c[0]]); }); });
+      all.sort(function (a, b) { return (a[1] % 100 ? 1 : 0) - (b[1] % 100 ? 1 : 0) || a[0] - b[0]; }).forEach(function (h) {
+        var q = [x - 32, h[0] - 7, x + 4, h[0] + 7];
+        if (put.some(function (t) { return Math.abs(t[0] - h[0]) < 13 || t[1] === h[1] && Math.abs(t[0] - h[0]) < H / 2; }) || !free(q) || others('', q) || (d.bld || []).concat(d.bld2 || []).some(function (r) { return cross(pts(r).map(X), q); })) return;
+        if (d.lots.some(function (l) { var r = pts(l.r).map(X); return [-32, -14, 2].some(function (e) { return inside([x + e, h[0]], r); }); }) || (d.water || []).some(function (r) { r = pts(r).map(X); return inside([x - 14, h[0]], r) || cross(r, q); })) return;
+        put.push(h);
+      });
+      if (put.length > 1) put.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (h, i) {
+        var at = { 'class': 'isg-lt__road', y: (h[0] + 4).toFixed(1), style: 'font-size:11px;' + (h[1] % 100 ? '' : 'font-weight:700') }; at.x = x; at['text-anchor'] = 'end'; el('text', at, names).textContent = comma(h[1]);
+        if (!i) { at.x = x + 4; at['text-anchor'] = 'start'; at.style = 'font-size:11px'; el('text', at, names).textContent = 'ft'; }
+      });
+    }
     key.innerHTML = '';
     if (d.land) {
       legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
@@ -461,10 +507,10 @@ function isgLotCard(host, d, o) {
       if (dug.length) legend('Small pond', function (v) { pond(v, 14, 11, 1); }, 28, 22);
     } else if (pin) legend('This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (d.paths) legend(d.paths[0][0], function (v) { el('path', { d: 'M3 11H27', fill: 'none', stroke: '#111', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5' }, v); }, 30, 22);
-    if (g) { legend('Golf course © OpenStreetMap', function (v) { hatch(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
+    if (g) { legend('Golf course © OpenStreetMap', function (v) { mow(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
   }
-  /* the golf course is hatched, so it never reads as a road */
-  function hatch(p, n) { var h = el('pattern', { id: n, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 1.2, height: 4, fill: '#b4b4bb' }, h); }
+  /* mown stripes, as on the subdivision's own page, so the course never reads as a lot or a road */
+  function mow(p, n) { var h = el('pattern', { id: n, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 8, height: 8, fill: '#c3cbc6' }, h); el('rect', { width: 4, height: 8, fill: '#b7c0ba' }, h); }
   /* wetland carries the marsh grass of a topo map (Alex 2026-12-30) */
   function tuft(p, x, y, pale) { el('path', { transform: 'translate(' + x + ' ' + y + ')', d: 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4', fill: 'none', stroke: pale ? '#fff' : '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, p); }
   /* a pond the state knows only as a point: one drawn size, the shape of a pond, with ripples */
