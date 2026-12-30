@@ -144,6 +144,7 @@ function isgLotCard(host, d, o) {
       /* a join at the very edge can't be seen, so it doesn't count */
       function clear(q) { var x = X(q); return x[0] > 8 && x[0] < W - 8 && x[1] > 8 && x[1] < H - 8; }
       function near(a, b, m) { return a.some(function (p) { return b.some(function (q) { return Math.abs(p[0] - q[0]) < m && Math.abs(p[1] - q[1]) < m; }); }); }
+      if (d.land && !d.lots.length) return bits;
       var lots = d.lots.map(function (l) { return pts(l.r); });
       bits = bits.filter(function (b) { if (lots.some(function (l) { return near(b[3], l, 30); })) { kept.push(b); return false; } return true; });
       while (more) { more = false; bits = bits.filter(function (b) { if (kept.some(function (k) { return near(b[3], k[3], 8); })) { kept.push(b); more = true; return false; } return true; }); }
@@ -466,12 +467,18 @@ function isgLandPull(q) {
   function m(p) { return [(p[0] - lon) * kx, (lat - p[1]) * ky]; }
   function rings(f) { return (f.geometry.rings || f.geometry.paths).map(function (r) { return r.map(m); }); }
   var side = Math.sqrt((q.acres || 5) * 4046.86), shape = Math.max(1.1, q.shape || 1.62), half = Math.min(3000, Math.max(180, side * 1.75)), fine = half / 400;
+  /* the statewide parcel service lets some requests hang (seen 2026-12-30): the same question goes out again after 4 and 9 seconds, and the first answer counts */
+  function sure(u, half, fields, fine) {
+    return new Promise(function (ok, no) {
+      var left = 3, timers = [0, 4000, 9000].map(function (w) { return setTimeout(function () { ask(u, half, fields, fine).then(function (f) { timers.forEach(clearTimeout); ok(f); }, function (e) { if (!--left) no(e); }); }, w); });
+    });
+  }
   function soft(p) { return p.catch(function () { return []; }); }
   /* no named road in the picture: it reaches to the nearest one, up to half a mile off */
   var ways = Promise.all([2, 6, 8].map(function (l) { return soft(ask(CEN + l, half + 800, 'NAME', fine)); })).then(function (g) { return g[0].concat(g[1], g[2]).map(function (f) { return { n: f.attributes.NAME, r: rings(f) }; }); });
-  function go(last) { return Promise.all([ask(PAR, half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
+  function go(last) { return Promise.all([q.bare ? [] : sure(PAR, half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
     var roads = f[1], all = f[0].map(function (x) { var r = rings(x); return { r: r, ac: area(r) / 4046.86, deed: +x.attributes.DEEDACRES || +x.attributes.GISACRES || 0, who: String(x.attributes.OWNERNME1 || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim() }; });
-    if (!all.length) return null;
+    if (!all.length && !q.bare) return null;
     var hit = isgLandFit(all, q.acres), own = hit ? all[hit.i] : null, b = own ? bounds([].concat.apply([], own.r)) : [0, 0, 0, 0];
     var pad = own ? Math.max(b[2] - b[0], b[3] - b[1]) * .08 + 12 : Math.max(120, side * .95), v = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], near = null, ins = Math.max(12, Math.min(45, (v[3] - v[1]) * .15));
     /* what the picture shows already: it is wider than it is tall */
@@ -773,7 +780,11 @@ function isgStreamDry(stream, water) {
     isgLandNotes(host.querySelector('.isg-lt__note'), x.ids[0]); card.draw(); keep(card, 1);
     function gone() { var h = host, b = h.getBoundingClientRect(); host = null; h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
     var svg = host.querySelector('.isg-lt__map svg'), W = svg.clientWidth, H = svg.clientHeight;
-    isgLandPull({ at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }).then(function (g) { if (!g) return gone(); say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }).catch(gone);
+    var q = { at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }, over = 0, shown = 0, trying = null;
+    function show(g) { if (!host) return; shown = 1; say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }
+    /* parcel lines slow to come: the wetlands and water are drawn without them around the pin, and the lines join when they arrive */
+    var wait = setTimeout(function () { trying = isgLandPull({ at: q.at, acres: q.acres, shape: q.shape, bare: 1 }).then(function (g) { if (!over) show(g); }).catch(function () {}); }, 4500);
+    isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); if (g) show(g); else if (host) gone(); }).catch(function () { clearTimeout(wait); (trying || Promise.resolve()).then(function () { if (!shown && host) gone(); }); });
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {
