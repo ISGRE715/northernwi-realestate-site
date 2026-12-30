@@ -1,4 +1,4 @@
-(function(){var CSS=".isg-lt{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px} .isg-lt *{box-sizing:border-box} .isg-lt__name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em} .isg-lt__go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111!important;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap} .isg-lt__go:hover,.isg-lt__go:focus-visible{background:#111;color:#fff!important} .isg-lt.is-low .isg-lt__top{display:flex;align-items:center;gap:14px}.isg-lt.is-low .isg-lt__go{margin:0;padding:4px 10px} .isg-lt__note{font-size:12px;line-height:18px;color:#686672;margin-top:4px} .isg-lt__map{position:relative;min-width:0} .isg-lt__map svg{display:block;width:100%;overflow:hidden} .isg-lt__key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:20px;margin-top:8px} .isg-lt__key span{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-lt__road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-lt__water{fill:#111;font-weight:500} .isg-lt__head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px} .isg-lt__part+.isg-lt__part{margin-top:18px} .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px} .isg-lt__fact>*{padding:7px 0} .isg-lt__fact>:last-child{white-space:pre-line;padding-left:12px;border-left:1.5px solid #c4c4ca} .isg-lt__fact+.isg-lt__fact{border-top:1.5px solid #c4c4ca} .isg-lt__k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase} .isg-lt__more{display:none;width:100%;margin-top:14px;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer} .isg-lt.is-wide{grid-template-columns:minmax(0,1fr) 272px;column-gap:32px} .isg-lt.is-wide .isg-lt__facts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;gap:20px} .isg-lt.is-wide .isg-lt__part+.isg-lt__part{margin-top:0} .isg-lt:not(.is-wide) .isg-lt__more{display:block} .isg-lt:not(.is-wide):not(.is-open) .isg-lt__part+.isg-lt__part{display:none} .isg-lt.is-open:not(.is-wide) .isg-lt__map{display:none} .isg-lt__plan{display:block;width:100%;margin-top:14px} .isg-lt__plan text{font:400 11px Roboto,sans-serif}.isg-lt__plan text.is-own{font-weight:700;font-size:12px} .isg-dm.is-shut>:not(.isg-lt-fold){display:none!important} .isg-dm>.isg-lt-fold~* .isg-dm-name{display:none} .isg-lt-fold{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#111;font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em;text-align:left;text-transform:none;cursor:pointer} .isg-lt-fold:hover,.isg-lt-fold:focus{background:none;color:#111} .isg-lt-fold__do{margin-left:auto;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap} .isg-lt-fold:hover .isg-lt-fold__do{text-decoration:underline;text-underline-offset:3px} .isg-lt-fold svg{flex:none}.isg-lt-fold[aria-expanded=true] svg{transform:rotate(180deg)} .isg-dm.is-lot>:not(.isg-lt){display:none!important} .isg-dm>.isg-lt{border:0!important;padding:0!important;margin:0!important;box-shadow:none!important} .isg-dm>.isg-lt[hidden]{display:none}.isg-dm:not([data-lot])>.isg-lt-note{visibility:hidden} .isg-dm .isg-dm-go+.isg-lt-turn{margin-left:8px} .isg-lt-turn{white-space:nowrap} button.isg-lt__go,button.isg-lt-turn{cursor:pointer;box-shadow:none;min-height:0;line-height:18px} .isg-land .isg-lt__road{stroke:#eee}.isg-land .isg-lt__road.is-wet{fill:#0c0f24;stroke:#d3d4db} .isg-land__say{font:500 15px/22px Roboto,sans-serif;margin-top:2px} .isg-land .isg-lt__note a{color:#686672;text-decoration:underline;white-space:nowrap} #isg-land-cta #isg-mapreq{margin:4px 0 0}#isg-land-cta #isg-mapreq .isg-mapreq__box{margin:0}#isg-land-cta .mg-container{width:auto;max-width:none;padding:0;margin:0}",PLACES={"bolder-pointe":["/wi/bayfield/bolder-pointe/",[46.857,-90.8255],[76258.72,111168.02],[-304,-344,270,392],["6092594","6092595","6093426","6093428","6093429","6107200","6109252","6109354","6109779","6111791","6111792","6113282","6116916","6118093","6123171"],["88740mariner","88800mariner","88850mariner","88910mariner"]],"apostle-highlands":["/wi/bayfield/apostle-highlands/",[46.81,-90.847],[76325.24,111167.1],[-621,-816,1188,789],["6051525","6052514","6052566","6054776","6056376","6057398","6059492","6068038","6068142","6068143","6068144","6068484","6068663","6068703","6068778","6069607","6069893","6070388","6070468","6070843","6071370","6073645","6073885","6079653","6081118","6081627","6082045","6083063","6086011","6092713","6093513","6093766","6094057","6094241","6098149","6098181","6098357","6099952","6100520","6101267","6102992","6103158","6104470","6105507","6106394","6106508","6107969","6109096","6109961","6110706","6112659","6113492","6113918","6114147","6114306","6116246","6118008","6118009","6119923","6121734","6121745","6122857"],["34415bear","34435pine","34480raspberry","34555bear","34557bear","34610s","34620raspberry","34625islandview","34630county","34640s","34650bear","34670s","34675bear","34680bear","34745madeline","34805highlander","34830little","34865highlander","34935highlander","34960hidden","34970highlander","34985highlander","35005whitetail","35015highlander","35080whitetail","35225whitetail","35230whitetail","35325whitetail","85060bonnie","85235sunset","85250sunset","85270apostle","85270longwood","85320longwood","85355apostle","85380apostle","85390pinecrest","85395longwood","85420shady","85440apple","85475sunset","85490shady","85495apple","85565eight","85580eight","85635eagle","85640eagle","85640woodland","85645woodland","85655eagle","85659eagle","85670eight","85680woodland","85685eight","85685woodland","85695eight","85705woodland","85745oak"]],"brickyard-creek":["/wi/bayfield/brickyard-creek/",[46.844,-90.792],[76277.13,111167.76],[-368,-555,376,600],["6048478","6049197","6055038","6055262","6056914","6057466","6057536","6057544","6058171","6058178","6058344","6058389","6059284","6059443","6059568","6078810","6078813","6084495","6084747","6085264","6090209","6091177","6091484","6095443","6096207","6101745","6103130","6107576","6114241","6114560","6116284","6118911","6121280","6123765"],["37377jordan","37379jordan","37380roys","37385jordan","37475sophie","37495sophie","37500madeleine","37503madeleine","37510madeleine","37515madeleine","37515sophie","37515white","37520black","37530black","37535madeleine","37555madeleine","37595madeleine","37600madeleine","37600sophie","37605madeleine","37610madeleine","37615brickyard","37620sophie","37625brickyard","37625madeleine","37625sophie","37630brickyard","37640sophie","37645madeleine","37645sophie","37650sophie","37655brickyard","37655madeleine","37655sophie","37670madeleine","37695creek","37705creek","37805tamarack","37807tamarack","37810tamarack","37812tamarack","87566tucker","87568tucker","87570tucker","87576tucker","87600tucker","87644bjorn","87645bjorn","87648bjorn","87662isabel","87770isabel","87785brickyard","87805olivia","87806olivia","87810brickyard","87815olivia","87825olivia","87835olivia","87855olivia","87860olivia","87895brickyard","88005casey","88035casey","88180casey"]],"sawgrass":["/wi/cornucopia/sawgrass/",[46.863,-91.0925],[76250.23,111168.13],[-376,-202,359,244],[],["22860state","22865n","22885tierra","22895tierra","22900tierra","22913n","22940tierra","22980tierra","23015tierra","23048loon","23075loon","23080loon","23145tierra","23190sawgrass","89071coqui","89081coqui","89095aster","89111coqui","89137n","89170meadow","89180meadow","89200meadow","89205n"]],"telemark-village":["/wi/cable/telemark-village/",[46.1855,-91.2495],[77204.07,111154.91],[-999,-832,966,861],[],["14905nordmor","14920nordmor","14925nordmor","14936nordmor","14940nordmor","14950nordmor","14985nordmor","14990nordmor","15060nordmor","15170nordmor","15180nordmor","15190nordmor","15260nordmor","15270nordmor","15280nordmor","15290nordmor","15300nordmor","15310nordmor","15315nordmor","15325nordmor","15335nordmor","15345nordmor","15355nordmor","15385nordmor","15855stormoen","16180village","16260village","16265village","16290village","16305village","16380village","16420village","18320village","41590nordic","41650nordic","41810valhalla","42095spider","42245snow"]],"port-superior":["/wi/bayfield/port-superior/",[46.79,-90.85],[76353.52,111166.71],[-542,-241,659,140],["6046289","6052015","6053041","6053213","6053383","6053396","6054509","6054512","6054689","6054690","6054691","6054692","6054693","6054694","6054695","6054811","6054959","6055555","6056382","6056423","6056793","6056871","6057296","6057365","6057727","6057842","6057947","6058333","6058462","6058477","6058622","6058623","6058878","6058889","6059057","6059108","6074064","6074428","6074751","6076078","6085181","6092012","6092423","6095522","6095723","6096506","6100804","6102621","6102671","6103795","6104680","6110404","6116978","6117920"],["34300port","34405port","34545pumphouse","34580bay","34590bay","34595bay","34600bay","34605pumphouse","34625bay","34645pumphouse","34705pumphouse","34825chequamegon","34855chequamegon","34885chequamegon","34915chequamegon","34970chequamegon","35005chequamegon"]],"lakewoods":["/wi/cable/lakewoods/",[46.1978,-91.125],[77186.85,111155.15],[-406,-355,540,382],[],["21330county","21550county","42560rock","42780oak","42800oak","42805lake","42810lake","42815lake","42820lake","42830lake","42835oak","42840lake","42845oak","42850lake","42850lakewoods","42860lake","42870lake","42890lake","42910lakewoods","42950lakewoods"]]},PARCELS={"1166367062":"6120395","1174463243":"204096","1176731868":"215674","1183967344":"6105469","1183969767":"6109699","1183969808":"6109695","1183971467":"6112523","1183972463":"6114806","1183972757":"6114707","1183973690":"6103984","1183973735":"6106506","1183982911":"6113371","1183982937":"6113372","1183983470":"6114644","1183985213":"6118555","1185745967":"6115871","1186387700":"6117542","1186387900":"6120466","1187111911":"1591416","1189254886":"1596011","1189397286":"1590316","1190675137":"6122581","1191075127":"6119781","1191248435":"215262","1191434156":"1595608","1191543154":"6122140","1191543155":"6122216","1192687978":"6129010","1193194068":"6129160","1194936343":"6123849","1196807637":"6114671","1196830788":"6125550","1196909212":"6126098","1198799223":"6127281","1198987305":"1602522","1199014054":"6126308","1199650287":"6125349","1199688296":"6126550","1200161814":"6124417","1200477329":"6124218","1200828932":"6126731","1201381710":"6127496","1201470876":"6128312","1201749382":"6126955"};
+(function(){var CSS=".isg-lt{border-top:2px solid #111;padding-top:14px;margin:0 0 28px;color:#111;font-family:Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px} .isg-lt *{box-sizing:border-box} .isg-lt__name{font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em} .isg-lt__go{display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111!important;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap} .isg-lt__go:hover,.isg-lt__go:focus-visible{background:#111;color:#fff!important} .isg-lt.is-low .isg-lt__top{display:flex;align-items:center;gap:14px}.isg-lt.is-low .isg-lt__go{margin:0;padding:4px 10px} .isg-lt__note{font-size:12px;line-height:18px;color:#686672;margin-top:4px} .isg-lt__map{position:relative;min-width:0} .isg-lt__map svg{display:block;width:100%;overflow:hidden} .isg-lt__key{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px 16px;font-size:14px;line-height:20px;margin-top:8px} .isg-lt__key span{display:flex;align-items:center;gap:8px;white-space:nowrap} .isg-lt__road{font:400 12px Roboto,sans-serif;fill:#686672;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round} .isg-lt__water{fill:#111;font-weight:500} .isg-lt.is-sheet .isg-lt__road{fill:#31303f} .isg-lt__head{font:800 14px/20px Manrope,sans-serif;padding-bottom:6px} .isg-lt__part+.isg-lt__part{margin-top:18px} .isg-lt__fact{display:grid;grid-template-columns:112px 1fr;font-size:14px;line-height:20px} .isg-lt__fact>*{padding:7px 0} .isg-lt__fact>:last-child{white-space:pre-line;padding-left:12px;border-left:1.5px solid #c4c4ca} .isg-lt__fact+.isg-lt__fact{border-top:1.5px solid #c4c4ca} .isg-lt__k{color:#333;font-size:12px;letter-spacing:.08em;text-transform:uppercase} .isg-lt__more{display:none;width:100%;margin-top:14px;padding:9px 16px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer} .isg-lt.is-wide{grid-template-columns:minmax(0,1fr) 272px;column-gap:32px} .isg-lt.is-wide .isg-lt__facts{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;gap:20px} .isg-lt.is-wide .isg-lt__part+.isg-lt__part{margin-top:0} .isg-lt:not(.is-wide) .isg-lt__more{display:block} .isg-lt:not(.is-wide):not(.is-open) .isg-lt__part+.isg-lt__part{display:none} .isg-lt.is-open:not(.is-wide) .isg-lt__map{display:none} .isg-lt__plan{display:block;width:100%;margin-top:14px} .isg-lt__plan text{font:400 11px Roboto,sans-serif}.isg-lt__plan text.is-own{font-weight:700;font-size:12px} .isg-dm.is-shut>:not(.isg-lt-fold){display:none!important} .isg-dm>.isg-lt-fold~* .isg-dm-name{display:none} .isg-lt-fold{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#111;font:800 20px/28px Manrope,sans-serif;letter-spacing:-.01em;text-align:left;text-transform:none;cursor:pointer} .isg-lt-fold:hover,.isg-lt-fold:focus{background:none;color:#111} .isg-lt-fold__do{margin-left:auto;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap} .isg-lt-fold:hover .isg-lt-fold__do{text-decoration:underline;text-underline-offset:3px} .isg-lt-fold svg{flex:none}.isg-lt-fold[aria-expanded=true] svg{transform:rotate(180deg)} .isg-dm.is-lot>:not(.isg-lt){display:none!important} .isg-dm>.isg-lt{border:0!important;padding:0!important;margin:0!important;box-shadow:none!important} .isg-dm>.isg-lt[hidden]{display:none}.isg-dm:not([data-lot])>.isg-lt-note{visibility:hidden} .isg-dm .isg-dm-go+.isg-lt-turn{margin-left:8px} .isg-lt-turn{white-space:nowrap} button.isg-lt__go,button.isg-lt-turn{cursor:pointer;box-shadow:none;min-height:0;line-height:18px} .isg-land .isg-lt__road{stroke:#eee}.isg-land .isg-lt__road.is-wet{fill:#0c0f24;stroke:#d3d4db} .isg-land__say{font:500 15px/22px Roboto,sans-serif;margin-top:2px} .isg-land .isg-lt__note a{color:#686672;text-decoration:underline;white-space:nowrap} #isg-land-cta #isg-mapreq{margin:4px 0 0}#isg-land-cta #isg-mapreq .isg-mapreq__box{margin:0;background:#eee;box-shadow:none}#isg-land-cta .mg-container{width:auto;max-width:none;padding:0;margin:0} .isg-lt.isg-land .isg-lt__top{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;align-items:center} .isg-lt__ways{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:8px;order:1} .isg-lt .isg-lt__way{margin:0;padding:11px 8px;min-width:0;min-height:0;border:0;border-radius:0;background:#fff;color:#0c0f24;font:500 13px/18px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:none} .isg-lt .isg-lt__way:hover,.isg-lt .isg-lt__way:focus-visible{background:#cfcfd5;color:#0c0f24}.isg-lt .isg-lt__way.is-on{background:#0c0f24;color:#fff} @media(min-width:700px){.isg-lt.isg-land .isg-lt__top{grid-template-columns:minmax(0,1fr) auto;column-gap:24px}.isg-land .isg-lt__ways{grid-column:2;grid-row:1/3;margin:0;grid-template-columns:repeat(2,112px)}} .isg-land .isg-lt__feet{font:500 11px Roboto,sans-serif;fill:#333;stroke-width:5px} .isg-lt__note [hidden]{display:none}",PLACES={"bolder-pointe":["/wi/bayfield/bolder-pointe/",[46.857,-90.8255],[76258.72,111168.02],[-304,-344,270,392],["6092594","6092595","6093426","6093428","6093429","6107200","6109252","6109354","6109779","6111791","6111792","6113282","6116916","6118093","6123171"],["88740mariner","88800mariner","88850mariner","88910mariner"]],"apostle-highlands":["/wi/bayfield/apostle-highlands/",[46.81,-90.847],[76325.24,111167.1],[-621,-816,1188,789],["6051525","6052514","6052566","6054776","6056376","6057398","6059492","6068038","6068142","6068143","6068144","6068484","6068663","6068703","6068778","6069607","6069893","6070388","6070468","6070843","6071370","6073645","6073885","6079653","6081118","6081627","6082045","6083063","6086011","6092713","6093513","6093766","6094057","6094241","6098149","6098181","6098357","6099952","6100520","6101267","6102992","6103158","6104470","6105507","6106394","6106508","6107969","6109096","6109961","6110706","6112659","6113492","6113918","6114147","6114306","6116246","6118008","6118009","6119923","6121734","6121745","6122857"],["34415bear","34435pine","34480raspberry","34555bear","34557bear","34610s","34620raspberry","34625islandview","34630county","34640s","34650bear","34670s","34675bear","34680bear","34745madeline","34805highlander","34830little","34865highlander","34935highlander","34960hidden","34970highlander","34985highlander","35005whitetail","35015highlander","35080whitetail","35225whitetail","35230whitetail","35325whitetail","85060bonnie","85235sunset","85250sunset","85270apostle","85270longwood","85320longwood","85355apostle","85380apostle","85390pinecrest","85395longwood","85420shady","85440apple","85475sunset","85490shady","85495apple","85565eight","85580eight","85635eagle","85640eagle","85640woodland","85645woodland","85655eagle","85659eagle","85670eight","85680woodland","85685eight","85685woodland","85695eight","85705woodland","85745oak"]],"brickyard-creek":["/wi/bayfield/brickyard-creek/",[46.844,-90.792],[76277.13,111167.76],[-368,-555,376,600],["6048478","6049197","6055038","6055262","6056914","6057466","6057536","6057544","6058171","6058178","6058344","6058389","6059284","6059443","6059568","6078810","6078813","6084495","6084747","6085264","6090209","6091177","6091484","6095443","6096207","6101745","6103130","6107576","6114241","6114560","6116284","6118911","6121280","6123765"],["37377jordan","37379jordan","37380roys","37385jordan","37475sophie","37495sophie","37500madeleine","37503madeleine","37510madeleine","37515madeleine","37515sophie","37515white","37520black","37530black","37535madeleine","37555madeleine","37595madeleine","37600madeleine","37600sophie","37605madeleine","37610madeleine","37615brickyard","37620sophie","37625brickyard","37625madeleine","37625sophie","37630brickyard","37640sophie","37645madeleine","37645sophie","37650sophie","37655brickyard","37655madeleine","37655sophie","37670madeleine","37695creek","37705creek","37805tamarack","37807tamarack","37810tamarack","37812tamarack","87566tucker","87568tucker","87570tucker","87576tucker","87600tucker","87644bjorn","87645bjorn","87648bjorn","87662isabel","87770isabel","87785brickyard","87805olivia","87806olivia","87810brickyard","87815olivia","87825olivia","87835olivia","87855olivia","87860olivia","87895brickyard","88005casey","88035casey","88180casey"]],"sawgrass":["/wi/cornucopia/sawgrass/",[46.863,-91.0925],[76250.23,111168.13],[-376,-202,359,244],[],["22860state","22865n","22885tierra","22895tierra","22900tierra","22913n","22940tierra","22980tierra","23015tierra","23048loon","23075loon","23080loon","23145tierra","23190sawgrass","89071coqui","89081coqui","89095aster","89111coqui","89137n","89170meadow","89180meadow","89200meadow","89205n"]],"telemark-village":["/wi/cable/telemark-village/",[46.1855,-91.2495],[77204.07,111154.91],[-999,-832,966,861],[],["14905nordmor","14920nordmor","14925nordmor","14936nordmor","14940nordmor","14950nordmor","14985nordmor","14990nordmor","15060nordmor","15170nordmor","15180nordmor","15190nordmor","15260nordmor","15270nordmor","15280nordmor","15290nordmor","15300nordmor","15310nordmor","15315nordmor","15325nordmor","15335nordmor","15345nordmor","15355nordmor","15385nordmor","15855stormoen","16180village","16260village","16265village","16290village","16305village","16380village","16420village","18320village","41590nordic","41650nordic","41810valhalla","42095spider","42245snow"]],"port-superior":["/wi/bayfield/port-superior/",[46.79,-90.85],[76353.52,111166.71],[-542,-241,659,140],["6046289","6052015","6053041","6053213","6053383","6053396","6054509","6054512","6054689","6054690","6054691","6054692","6054693","6054694","6054695","6054811","6054959","6055555","6056382","6056423","6056793","6056871","6057296","6057365","6057727","6057842","6057947","6058333","6058462","6058477","6058622","6058623","6058878","6058889","6059057","6059108","6074064","6074428","6074751","6076078","6085181","6092012","6092423","6095522","6095723","6096506","6100804","6102621","6102671","6103795","6104680","6110404","6116978","6117920"],["34300port","34405port","34545pumphouse","34580bay","34590bay","34595bay","34600bay","34605pumphouse","34625bay","34645pumphouse","34705pumphouse","34825chequamegon","34855chequamegon","34885chequamegon","34915chequamegon","34970chequamegon","35005chequamegon"]],"lakewoods":["/wi/cable/lakewoods/",[46.1978,-91.125],[77186.85,111155.15],[-406,-355,540,382],[],["21330county","21550county","42560rock","42780oak","42800oak","42805lake","42810lake","42815lake","42820lake","42830lake","42835oak","42840lake","42845oak","42850lake","42850lakewoods","42860lake","42870lake","42890lake","42910lakewoods","42950lakewoods"]]},PARCELS={"1166367062":"6120395","1174463243":"204096","1176731868":"215674","1183967344":"6105469","1183969767":"6109699","1183969808":"6109695","1183971467":"6112523","1183972463":"6114806","1183972757":"6114707","1183973690":"6103984","1183973735":"6106506","1183982911":"6113371","1183982937":"6113372","1183983470":"6114644","1183985213":"6118555","1185745967":"6115871","1186387700":"6117542","1186387900":"6120466","1187111911":"1591416","1189254886":"1596011","1189397286":"1590316","1190675137":"6122581","1191075127":"6119781","1191248435":"215262","1191434156":"1595608","1191543154":"6122140","1191543155":"6122216","1192687978":"6129010","1193194068":"6129160","1194936343":"6123849","1196807637":"6114671","1196830788":"6125550","1196909212":"6126098","1198799223":"6127281","1198987305":"1602522","1199014054":"6126308","1199650287":"6125349","1199688296":"6126550","1200161814":"6124417","1200477329":"6124218","1200828932":"6126731","1201381710":"6127496","1201470876":"6128312","1201749382":"6126955"};
 /* The lot map on listing and sold pages: the lake card's sister for a home in one of our subdivisions (Alex 2026-12-29).
    Black and white linework, the home's own lot in the bold line, and only what the lot files hold.
    isgLotCard(host, data, {lots: [index], at: [x, y], page: address, sales: state sales by tax number, room: function})  */
@@ -110,24 +110,90 @@ function isgLotCard(host, d, o) {
     var more = Math.max(12, (150 - (b[2] - b[0])) / 2), up = Math.max(12, (110 - (b[3] - b[1])) / 2); return [b[0] - more, b[1] - up, b[2] + more, b[3] + up];
   }
 
+  /* the land map two ways, plain or over an aerial photo, with contour lines as a light layer on both (Alex 2026-12-30: "topo should just be a layer on both").
+     The photo is fetched when its button is pressed, and goes back to the plain map when it can't be had. The map never waits for the contours */
+  var look = 'map', sky = {}, topo = {}, bar = null, tabs = {}, WAYS = { map: 'Map', sky: 'Satellite' };
+  if (d.land) {
+    bar = mk('isg-lt__ways', top); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Map view'); bar.style.visibility = 'hidden';
+    Object.keys(WAYS).forEach(function (k) { var b = tabs[k] = mk('isg-lt__way', bar, WAYS[k], 'button'); b.type = 'button'; b.onclick = function () { if (look !== k) { look = k; sky.no = 0; draw(); } }; });
+  }
+  function ways() {
+    bar.style.visibility = d.geo ? '' : 'hidden';
+    Object.keys(WAYS).forEach(function (k) { var b = tabs[k], it = k === 'sky' ? sky : {}; b.classList.toggle('is-on', look === k); b.setAttribute('aria-pressed', String(look === k)); b.textContent = look === k && it.wait ? 'Loading' : it.no ? 'Try again' : WAYS[k]; b.setAttribute('aria-label', it.no ? WAYS[k] + ' did not load, try again' : WAYS[k]); });
+  }
+  /* the ground the frame covers: its middle, half its width and height in metres, and its corners as latitude and longitude */
+  function ground(W, H, s) { var a = d.geo[0], n = d.geo[1], hw = W / 2 / s, hh = H / 2 / s, kx = 111320 * Math.cos(a * Math.PI / 180); return { id: [a, n, Math.round(hw), Math.round(hh)].join(), at: a + ',' + n + ',', hw: hw, hh: hh, kx: kx, w: n - hw / kx, e: n + hw / kx, s: a - hh / 111132, n: a + hh / 111132 }; }
+  function late(it, id, way, ok) { if (it.wait !== id) return; it.wait = null; if (ok) it.id = id; else { it.no = 1; if (look === way) look = 'map'; } draw(); }
+  function ready(it, q) { return it.id && it.id.indexOf(q.at) === 0; }
+  function aerial(W, H, s) {
+    if (look !== 'sky' || !d.geo) return null; var q = ground(W, H, s), id = q.id;
+    function merc(la, lo) { return [lo * 111319.4908, Math.log(Math.tan((90 + la) * Math.PI / 360)) * 6378137]; }
+    if (sky.id !== id && sky.wait !== id) {
+      var p = merc(q.s, q.w), t = merc(q.n, q.e), w = Math.min(2000, Math.round(W * Math.min(2, window.devicePixelRatio || 1))), pic = new Image();
+      var url = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?f=image&format=jpg&bboxSR=102100&imageSR=102100&bbox=' + p.concat(t).map(function (v) { return v.toFixed(1); }).join(',') + '&size=' + w + ',' + Math.round(w * (t[1] - p[1]) / (t[0] - p[0]));
+      var clock = setTimeout(function () { late(sky, id, 'sky', 0); }, 20000);
+      sky.wait = id; pic.onload = function () { clearTimeout(clock); if (sky.wait === id) { sky.url = url; sky.box = [-q.hw, -q.hh, 2 * q.hw, 2 * q.hh]; } late(sky, id, 'sky', 1); }; pic.onerror = function () { clearTimeout(clock); late(sky, id, 'sky', 0); }; pic.src = url;
+    }
+    return ready(sky, q) ? sky : null;
+  }
+  /* that service leaves about one ask in four hanging (12/30/2026): ask again, each time at a new address so the browser does not wait on the first, and take the first answer */
+  function again(ask, all) {
+    return new Promise(function (yes, no) {
+      var kill = [], clocks = [], done = 0, bad = 0, gaps = [0, 900, 2000, 3400, 5200, 7600];
+      function end(f, v, k) { if (done) return; done = 1; clocks.forEach(clearTimeout); kill.forEach(function (c, i) { if (c && i !== k) c.abort(); }); f(v); }
+      if (all) all.signal.addEventListener('abort', function () { end(no, 0, -1); });
+      gaps.forEach(function (ms, k) { clocks.push(setTimeout(function () { var c = kill[k] = window.AbortController ? new AbortController() : null; ask(k, c && c.signal).then(function (v) { if (!v || !v.features) throw 0; end(yes, v, k); }).catch(function () { if (++bad === gaps.length) end(no, 0, -1); }); }, ms)); });
+    });
+  }
+  /* the U.S. Geological Survey's own contour lines: the heavier ones carry their height, hollows carry ticks. A wide view keeps the heavier ones alone */
+  function contours(W, H, s) {
+    if (!d.geo) return null; var q = ground(W, H, s), id = q.id;
+    if (topo.id !== id && topo.wait !== id && topo.bad !== id) {
+      var stop = window.AbortController ? new AbortController() : null, last = topo.stop, clock = setTimeout(function () { if (stop) stop.abort(); none(); }, 15000), wide = q.hw > 2600 || q.hh > 2600;
+      topo.wait = id; topo.stop = stop; if (last) last.abort();
+      var none = function () { if (topo.wait === id) { topo.wait = null; topo.bad = id; } };
+      Promise.all((wide ? [25, 33] : [25, 33, 26, 34, 27, 35]).map(function (n) {
+        return again(function (k, sig) { return fetch('https://carto.nationalmap.gov/arcgis/rest/services/contours/MapServer/' + n + '/query?f=json&where=' + (k + 1) + '%3D' + (k + 1) + '&outFields=contourelevation,contourinterval&returnGeometry=true&inSR=4326&outSR=4326&geometryType=esriGeometryEnvelope&spatialRel=esriSpatialRelIntersects&geometryPrecision=6&maxAllowableOffset=0.00001&geometry=' + [q.w, q.s, q.e, q.n].map(function (v) { return v.toFixed(6); }).join(','), sig ? { signal: sig } : {}).then(function (r) { return r.json(); }); }, stop)
+          .then(function (j) { if (!j.features || j.exceededTransferLimit) throw 0; return j.features.map(function (f) { return { bold: n === 25 || n === 33, low: n > 32, ft: +f.attributes.contourelevation, by: +f.attributes.contourinterval, l: (f.geometry && f.geometry.paths || []).map(function (p) { return p.map(function (c) { return [(c[0] - d.geo[1]) * q.kx, (d.geo[0] - c[1]) * 111132]; }); }) }; }); });
+      })).then(function (r) { clearTimeout(clock); if (topo.wait !== id) return; topo.wait = null; topo.id = id; topo.stop = null; topo.lines = [].concat.apply([], r); topo.by = wide ? 0 : topo.lines.reduce(function (m, l) { return m || l.by; }, 0); draw(); }).catch(function () { clearTimeout(clock); none(); });
+    }
+    return ready(topo, q) ? topo : null;
+  }
+  /* a subdivision's map wears the area guide map's look (Alex 2026-12-30: "this just seems so plain compared to the area guide one"): height lines to the frame's edge, solid #eee lots parted by white gaps, dark roads, navy water, the home's lot in the for sale blue */
+  var sheet = !d.land && !d.parcel; if (sheet) host.classList.add('is-sheet');
   function draw() {
     if (host.classList.contains('is-open')) return;
     var all = host.clientWidth, wide = all >= 680 && !d.land; host.classList.toggle('is-wide', wide);
     var W = box.clientWidth; if (!W) return; units();
-    var b = frame(), spare = 26, most = Math.max(home ? 170 : 220, (o.room ? o.room() : 700) - 16 - top.offsetHeight - 12 - (wide ? 0 : facts.offsetHeight + 12) - 56);
+    var b = frame(), spare = 26, most = Math.max(home ? 170 : sheet && all < 680 ? 280 : 220, (o.room ? o.room() : 700) - 16 - top.offsetHeight - 12 - (wide ? 0 : facts.offsetHeight + 12) - 56);
     host.classList.toggle('is-low', (o.room ? o.room() : 700) < 320);
     var tall = Math.min(most, wide ? 560 : d.land ? Math.max(340, W * .6) : 480);
+    /* the way in from the main road shows wherever the lots stay large enough to read */
+    if (sheet && !home && d.show && Math.min((W - 2 * spare) / (d.show[2] - d.show[0]), (tall - 2 * spare) / (d.show[3] - d.show[1])) >= .42) b = d.show;
     var s = Math.min((W - 2 * spare) / (b[2] - b[0]), (tall - 2 * spare) / (b[3] - b[1])), H = Math.round(Math.min(tall, (b[3] - b[1]) * s + 2 * spare));
+    /* the ground is drawn only so far to each side: on a wide frame the map comes closer and shifts, so no edge stands empty and no road stops short */
+    var side = null, wideEnough = false; if (sheet) {
+      side = d.slug === 'lakewoods' ? [-980, 895] : (d.con || []).map(function (l) { return l[1]; }).concat(d.water || []).reduce(function (c, l) { for (var i = 0; i < l.length; i += 2) c = [Math.min(c[0], l[i]), Math.max(c[1], l[i])]; return c; }, [1e9, -1e9]);
+      if (W / s > side[1] - side[0]) { var y0 = 1e9, y1 = -1e9; d.lots.forEach(function (l) { pts(l.r).forEach(function (p) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); }); var near = Math.min(W / (side[1] - side[0]) * 1.002, (tall - 16) / (y1 - y0)); if (near > s) { s = near; b = [b[0], y0, b[2], y1]; H = Math.round(Math.min(tall, (y1 - y0) * s + 2 * spare)); } }
+      wideEnough = W / s <= side[1] - side[0];
+    }
     var ox = W / 2 - (b[0] + b[2]) / 2 * s, oy = H / 2 - (b[1] + b[3]) / 2 * s;
+    if (wideEnough) ox = Math.min(-side[0] * s, Math.max(W - side[1] * s, ox));
     function X(p) { return [p[0] * s + ox, p[1] * s + oy]; }
+    /* height lines as smooth curves */
+    function curve(a) {
+      var p = pts(a).map(X), n = p.length, f = function (q, r) { return ((q[0] + r[0]) / 2).toFixed(1) + ' ' + ((q[1] + r[1]) / 2).toFixed(1); }, k = function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); };
+      if (Math.hypot(a[0] - a[a.length - 2], a[1] - a[a.length - 1]) < 15) { p.pop(); n--; var o = 'M' + f(p[n - 1], p[0]); p.forEach(function (q, i) { o += 'Q' + k(q) + ' ' + f(q, p[(i + 1) % n]); }); return o + 'z'; }
+      var c = 'M' + k(p[0]); for (var i = 1; i < n - 1; i++) c += 'Q' + k(p[i]) + ' ' + (i === n - 2 ? k(p[n - 1]) : f(p[i], p[i + 1])); return c;
+    }
     function path(r, z) { return pts(r).map(function (p, i) { p = X(p); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + (z ? 'Z' : ''); }
     svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
     var id = 'isg-lt-' + (d.slug || 'm'), defs = el('defs', {}, svg), fade = 22;
     /* everything thins out at the frame, never a cut edge */
     [['x', W], ['y', H]].forEach(function (q) { var g = el('linearGradient', q[0] === 'x' ? { id: id + 'x' } : { id: id + 'y', x2: 0, y2: 1 }, defs); [[0, 0], [fade / q[1], 1], [1 - fade / q[1], 1], [1, 0]].forEach(function (c) { el('stop', { offset: c[0], 'stop-color': '#fff', 'stop-opacity': c[1] }, g); }); });
     var m1 = el('mask', { id: id + 'mx' }, defs), m2 = el('mask', { id: id + 'my' }, defs); el('rect', { width: W, height: H, fill: 'url(#' + id + 'x)' }, m1); el('rect', { width: W, height: H, fill: 'url(#' + id + 'y)' }, m2);
-    if (d.golf) hatch(defs, id + 'g');
-    var land = d.land ? el('g', {}, svg) : el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
+    if (d.golf) mow(defs, id + 'g');
+    var land = d.land || sheet ? el('g', {}, svg) : el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
     var g = d.golf;
     /* only roads that reach the lots by road inside the frame: a loose stub at the edge is left out */
     function joined() {
@@ -151,42 +217,69 @@ function isgLotCard(host, d, o) {
       /* a highway carries its sign, and the home's own road its name, so they stay */
       return kept.concat(bits.filter(function (b) { return hwy(b[0]) || ours(b[0]); }));
     }
-    if (g) (g.f || []).concat(g.g || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'g)' }, land); });
+    if (sheet) (d.con || []).forEach(function (c) { if (c[1].length > 8 && (s > .24 || !(c[0] % 40) || !(c[0] % 100))) el('path', { d: curve(c[1]), fill: 'none', stroke: c[0] % 100 ? '#e3e3e7' : '#d6d6db', 'stroke-width': c[0] % 100 ? 1 : 1.75, 'stroke-linejoin': 'round' }, land); });
     /* anybody's vacant land (land.js), in the look of the lake pages: flat #eee land with solid edges, plain white roads, navy water */
+    var air = d.land && aerial(W, H, s), hills = d.land && contours(W, H, s); if (d.land) ways();
     if (d.land) {
-      el('rect', { width: W, height: H, fill: '#eee' }, land); d.lots.forEach(function (l) { if (l.tone) el('path', { d: path(l.r, 1), fill: l.tone }, land); });
+      el('rect', { width: W, height: H, fill: '#eee' }, land);
+      if (air) { var o0 = X(air.box); el('image', { href: air.url, x: o0[0], y: o0[1], width: air.box[2] * s, height: air.box[3] * s, preserveAspectRatio: 'none' }, land); }
+      /* over the photo nothing is tinted, so the ground stays plain to see (Alex 2026-12-30: "satellite is impossible to see"): no owner shades, and wetland is its edge and a few pale tufts */
+      if (!air) d.lots.forEach(function (l) { if (l.tone) el('path', { d: path(l.r, 1), fill: l.tone }, land); });
       /* wetland is a pattern over the owners' shades, with its name on it, so it never rests on color alone. One mask holds every piece, so no seam shows between them */
       if ((d.wet || []).length) {
         var bog = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: '#fff', 'fill-rule': 'evenodd', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, bog); });
-        marsh(defs, id + 'q'); var wetBox = el('g', { mask: 'url(#' + id + 'm)' }, land); el('rect', { width: W, height: H, fill: '#434e76', 'fill-opacity': .16 }, wetBox);
+        marsh(defs, id + 'q', air); var wetBox = el('g', { mask: 'url(#' + id + 'm)' }, land); if (!air) el('rect', { width: W, height: H, fill: '#434e76', 'fill-opacity': .16 }, wetBox);
+        if (air) {
+          var rim = el('mask', { id: id + 'e', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); [['#fff', 5.2], ['#000', 2.6]].forEach(function (c) { d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: c[0], 'fill-rule': 'evenodd', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round' }, rim); }); });
+          /* the edge is dotted, so it never reads as a contour line, and the legend box is dotted the same */
+          var dots = el('g', { mask: 'url(#' + id + 'e)' }, land); d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: 'none', stroke: '#fff', 'stroke-width': 5.2, 'stroke-dasharray': '2.2 4.4', 'stroke-opacity': .9 }, dots); });
+        }
         /* whole tufts are left out under the name, never cut through */
         var tuftGap = el('mask', { id: id + 'n', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); el('rect', { width: W, height: H, fill: '#fff' }, tuftGap);
         el('rect', { width: W, height: H, fill: 'url(#' + id + 'q)', mask: 'url(#' + id + 'n)' }, wetBox);
       }
     }
+    if (hills) hills.lines.forEach(function (c) {
+      c.l.forEach(function (l) {
+        var q = l.map(X), way = q.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+        if (air) el('path', { d: way, fill: 'none', stroke: '#0c0f24', 'stroke-opacity': .4, 'stroke-width': c.bold ? 3.4 : 2.6, 'stroke-linejoin': 'round' }, land);
+        el('path', { d: way, fill: 'none', stroke: air ? '#fff' : '#686672', 'stroke-opacity': air ? .85 : .6, 'stroke-width': air ? (c.bold ? 1.8 : 1.1) : c.bold ? 1.3 : .7, 'stroke-linejoin': 'round' }, land);
+        if (!c.low || Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) > 2) return;
+        var run = walk(q), turn = q.reduce(function (a, p, i) { var n = q[(i + 1) % q.length]; return a + p[0] * n[1] - n[0] * p[1]; }, 0) > 0 ? 1 : -1, tick = '';
+        for (var at = 5; at < run.long - 1; at += 14) { var m = run.at(at), n = run.at(at + 1), k = Math.hypot(n[0] - m[0], n[1] - m[1]) || 1; tick += 'M' + m[0].toFixed(1) + ' ' + m[1].toFixed(1) + 'l' + (-(n[1] - m[1]) / k * 4 * turn).toFixed(1) + ' ' + ((n[0] - m[0]) / k * 4 * turn).toFixed(1); }
+        el('path', { d: tick, fill: 'none', stroke: air ? '#fff' : '#686672', 'stroke-opacity': air ? .85 : .6, 'stroke-width': 1 }, land);
+      });
+    });
     /* the water side of a shore carries thin lines that follow it, so water never reads as empty paper */
-    if (!d.parcel && (d.water || []).length) {
+    if (!d.parcel && !sheet && (d.water || []).length) {
       var sea = d.water.map(function (r) { return path(r, 1); }).join(''); el('path', { d: sea, 'clip-rule': 'evenodd' }, el('clipPath', { id: id + 'w' }, defs));
       var tide = el('g', { 'clip-path': 'url(#' + id + 'w)' }, land); [[17, '#cfcfd5'], [11, '#b4b4bb'], [5.5, '#8a8a92']].forEach(function (c) { [[2 * c[0] + 1, c[1]], [2 * c[0] - 1, '#fff']].forEach(function (q) { el('path', { d: sea, fill: 'none', stroke: q[1], 'stroke-width': q[0], 'stroke-linejoin': 'round' }, tide); }); });
     }
     if (d.beach) { stipple(defs, id + 'b'); d.beach[1].forEach(function (r) { el('path', { d: path(r, 1), fill: 'url(#' + id + 'b)' }, land); }); }
-    (d.land ? [] : d.water || []).forEach(function (r) { el('path', { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
+    (d.land ? [] : d.water || []).forEach(function (r) { el('path', sheet ? { d: path(r, 1), fill: '#0c0f24' } : { d: path(r, 1), fill: 'none', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, land); });
+    if (air) (d.stream || []).forEach(function (r) { el('path', { d: path(r[1]), fill: 'none', stroke: '#fff', 'stroke-width': 4.5, 'stroke-opacity': .75, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     (d.stream || []).forEach(function (r) { el('path', { d: path(r[1]), fill: 'none', stroke: d.land ? '#0c0f24' : '#111', 'stroke-width': d.land ? 2 : 1.3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
-    (d.lakes || []).forEach(function (l) { el('path', { d: l[1].map(function (r) { return path(r, 1); }).join(''), fill: '#0c0f24', 'fill-rule': 'evenodd' }, land); });
+    var lakeBox = el('g', { opacity: air ? .6 : 1 }, land); (d.lakes || []).forEach(function (l) { el('path', { d: l[1].map(function (r) { return path(r, 1); }).join(''), fill: '#0c0f24', 'fill-rule': 'evenodd' }, lakeBox); });
+    var dug = (d.ponds || []).map(X).filter(function (p) { return p[0] > 16 && p[0] < W - 16 && p[1] > 12 && p[1] < H - 12; });
     /* golf ponds and hole numbers stay out: beside a marked lot they read as other lots */
     /* each road once, in one weight, then the lots over it */
     function hwy(n) { return /highway|hwy/i.test(n) && !/^old /i.test(n); }
-    d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: d.land ? '#fff' : '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
+    var part = Math.max(1.2, Math.min(5, s * 7)).toFixed(1);
+    if (sheet) {
+      d.lots.forEach(function (l) { if (!(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: is(l) && !home ? '#94a6cd' : '#eee', stroke: '#fff', 'stroke-width': part, 'stroke-linejoin': 'round' }, land); });
+      if (g) [['f', 'url(#' + id + 'g)'], ['g', '#9ca8a0'], ['b', '#fff'], ['w', '#0c0f24']].forEach(function (k) { el('path', { d: (g[k[0]] || []).map(function (r) { return path(r, 1); }).join(''), fill: k[1] }, land); });
+    } else d.lots.forEach(function (l) { if (!is(l) && !(home && l.ur)) el('path', { d: path(l.f || l.r, 1), fill: 'none', stroke: d.land ? '#fff' : '#a3a3aa', 'stroke-width': W < 500 ? .8 : 1, 'stroke-linejoin': 'round' }, land); });
     function ours(n) { return !!o.road && (n.toLowerCase() === o.road.toLowerCase() || shot(n).toLowerCase() === o.road.toLowerCase()); }
     var drawn = joined();
-    drawn.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: d.land ? '#fff' : '#dcdce1', 'stroke-width': d.land ? hwy(r[0]) ? 7 : r[0] ? 5 : 3 : hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
+    drawn.forEach(function (r) { el('path', { d: path(r[2]), fill: 'none', stroke: d.land ? '#fff' : sheet ? '#31303f' : '#dcdce1', 'stroke-width': d.land ? hwy(r[0]) ? 7 : r[0] ? 5 : 3 : sheet ? (hwy(r[0]) ? 1 : 0) + Math.max(1.8, Math.min(3.4, 1 + s * 4)) : hwy(r[0]) ? 5 : 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, land); });
     /* close up, a condominium building is its units */
     var split = home ? d.lots.filter(function (l) { return l.ur; }) : [];
     (d.bld || []).forEach(function (r) { var q = split.length && pts(r); if (!split.some(function (l) { return inside(center(q), pts(l.r)) || Object.keys(l.ur).some(function (k) { return inside(center(pts(l.ur[k])), q); }); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, land); });
     split.forEach(function (l) { Object.keys(l.ur).forEach(function (k) { if (k !== o.unit) el('path', { d: path(l.ur[k], 1), fill: '#e4e4e7', stroke: '#8a8a92', 'stroke-width': .9, 'stroke-linejoin': 'round' }, land); }); });
+    if (home && sheet) el('path', { d: path(home, 1), fill: '#fff', stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg);
     if (home) el('path', { d: path(home, 1), fill: '#111', stroke: '#111', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, svg);
-    if (d.parcel) outline(); else if (!home) mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: '#fff', stroke: '#111', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg); });
-    if (own && !home && !d.parcel) (d.bld || []).forEach(function (r) { var c = center(pts(r)); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#a3a3aa' }, svg); });
+    if (d.parcel) outline(); else if (!home) mine.forEach(function (own) { el('path', { d: path(own.f || own.r, 1), fill: 'none', stroke: '#31303f', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, svg); });
+    if (own && !home && !d.parcel) (d.bld || []).forEach(function (r) { var c = center(pts(r)); if (mine.some(function (l) { return inside(c, pts(l.r)); })) el('path', { d: path(r, 1), fill: '#686672' }, svg); });
 
     /* recorded walking paths, dotted as on any trail map, over the lots they cross */
     var walks = (d.paths || []).map(function (r) { return pts(r[1]).map(X); }), trail = el('g', { mask: 'url(#' + id + 'my)' }, el('g', { mask: 'url(#' + id + 'mx)' }, svg));
@@ -209,6 +302,7 @@ function isgLotCard(host, d, o) {
     var bare = took.length;
     if (pin) { pin = X(pin); took.push([pin[0] - 10, pin[1] - 27, pin[0] + 10, pin[1] + 2]); }
     var bogs = d.land ? (d.wet || []).map(function (f) { return f.map(function (r) { return pts(r).map(X); }); }) : [];
+    dug.forEach(function (p) { pond(land, p[0], p[1], 1); took.push([p[0] - 13, p[1] - 9, p[0] + 13, p[1] + 9]); });
     if (pin) marker(svg, pin[0], pin[1], 1);
     function free(b) { return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }) && !edges.some(function (l) { return cross(l, [b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2]); }); }
     function soaked(p) { return bogs.some(function (f) { return f.reduce(function (c, r) { return inside(p, r) ? !c : c; }, false); }) && !(d.water || []).some(function (r) { return inside(p, pts(r).map(X)); }); }
@@ -225,13 +319,13 @@ function isgLotCard(host, d, o) {
           lakes.forEach(function (l) { if (!inside([x, y], l) || cross(l.concat([l[0]]), box)) return; var g = Math.min(gap(l, [x - w / 2, y]), gap(l, [x + w / 2, y]), 60) - Math.hypot(x - W / 2, y - H / 2) / 40; if (!best || g > best[0]) best = [g, x, y, box, f]; });
         }
       });
-      if (!best) return; took.push(best[3]); var f = best[4]; f[1].forEach(function (t, i) { el('text', { 'class': 'isg-lt__road isg-lt__water', 'text-anchor': 'middle', x: best[1].toFixed(1), y: (best[2] + (i - (f[1].length - 1) / 2) * f[0] * 1.2 + f[0] * .35).toFixed(1), style: 'font-size:' + f[0] + 'px' + (d.land ? ';fill:#fff;stroke:#0c0f24' : '') }, names).textContent = t; });
+      if (!best) return; took.push(best[3]); var f = best[4]; f[1].forEach(function (t, i) { el('text', { 'class': 'isg-lt__road isg-lt__water', 'text-anchor': 'middle', x: best[1].toFixed(1), y: (best[2] + (i - (f[1].length - 1) / 2) * f[0] * 1.2 + f[0] * .35).toFixed(1), style: 'font-size:' + f[0] + 'px' + (d.land || sheet ? ';fill:#fff;stroke:#0c0f24' : '') }, names).textContent = t; });
     });
     var rows = {}; d.roads.forEach(function (r) { if (r[0]) (rows[r[0]] = rows[r[0]] || []).push(pts(r[2])); });
     var brooks = {}; (d.stream || []).forEach(function (r) { if (!r[0]) return; brooks[r[0]] = 1; (rows[r[0]] = rows[r[0]] || []).push(pts(r[1])); });
     function serves(n) { return rows[n].reduce(function (c, line) { return c + d.lots.filter(function (l) { return !is(l) && line.some(function (p) { return pts(l.r).some(function (q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 30; }); }); }).length; }, 0) || (d.lots.some(function (l) { var q = pts(l.r); return rows[n].some(function (line) { return line.some(function (p) { return inside(p, q) || gap(q.concat([q[0]]), p) < 30; }); }); }) ? .5 : 0); }
     var road = o.road ? Object.keys(rows).filter(function (n) { return shot(n).toLowerCase() === o.road.toLowerCase() || n.toLowerCase() === o.road.toLowerCase(); })[0] : null;
-    var list = Object.keys(rows).map(function (n) { return [n, n === road ? 1e6 : serves(n)]; }).filter(function (r) { return (r[1] > 0 || hwy(r[0]) || d.parcel) && (brooks[r[0]] || drawn.some(function (q) { return q[0] === r[0]; })); }).sort(function (a, b) { return b[1] - a[1]; });
+    var list = Object.keys(rows).map(function (n) { return [n, n === road ? 1e6 : serves(n)]; }).filter(function (r) { return (r[1] > 0 || hwy(r[0]) || d.parcel || sheet && drawn.some(function (q) { return q[0] === r[0] && walk(pts(q[2]).map(X)).long > 90; })) && (brooks[r[0]] || drawn.some(function (q) { return q[0] === r[0]; })); }).sort(function (a, b) { return b[1] - a[1]; });
     var missed = [], lines = d.roads.map(function (r) { return [r[0], pts(r[2]).map(X)]; }).concat((d.stream || []).map(function (r) { return [r[0], pts(r[1]).map(X)]; }));
     /* a level name never lies across another road, where it would read as that road's */
     function others(n, q) { return lines.some(function (r) { return r[0] !== n && cross(r[1], q); }); }
@@ -245,7 +339,7 @@ function isgLotCard(host, d, o) {
     function meets(m, w, c) { return [Math.max(m[0] - w / 2 - 2, Math.min(m[0] + w / 2 + 2, c[0])), Math.max(m[1] - 6, Math.min(m[1] + 6, c[1]))]; }
     function string(m, w, c) { var a = meets(m, w, c), far = Math.hypot(a[0] - c[0], a[1] - c[1]), k = Math.max(1, Math.ceil(far / 4)), q = []; for (var i = 0; i <= k; i++) { var x = c[0] + (a[0] - c[0]) * i / k, y = c[1] + (a[1] - c[1]) * i / k; q.push([x - 2.5, y - 2.5, x + 2.5, y + 2.5]); } return q; }
     function nearest(n, m) { var mineAt = 1e9, near = 1e9; lines.forEach(function (r) { var g = gap(r[1], m); if (r[0] === n) mineAt = Math.min(mineAt, g); else near = Math.min(near, g); }); return mineAt < near; }
-    function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
+    function cross(l, q) { for (var i = 1; i < l.length; i++) { var a = l[i - 1], b = l[i]; if (a[0] <= q[0] && b[0] <= q[0] || a[0] >= q[2] && b[0] >= q[2] || a[1] <= q[1] && b[1] <= q[1] || a[1] >= q[3] && b[1] >= q[3]) continue; var k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (var j = 0; j <= k; j++) { var x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) return true; } } return false; }
     list.filter(function (r) { return hwy(r[0]); }).forEach(function (r) { sign(r[0]); });
     /* the public beach by name, level on it or just off it, never on the path or the shore line */
     (function () {
@@ -266,20 +360,26 @@ function isgLotCard(host, d, o) {
       el('text', { 'class': 'isg-lt__road', x: (x + 16).toFixed(1), y: y + 4, style: 'font-size:12px' }, names).textContent = text;
     });
     /* a road left without a name goes first in the next try; the try that names the most roads is drawn */
+    var seas = [], wade = false, began = 0; if (sheet && (d.water || []).length) { var pool = document.createElement('canvas'), ink; pool.width = Math.ceil(W); pool.height = Math.ceil(H); ink = pool.getContext('2d'); d.water.forEach(function (r) { ink.beginPath(); pts(r).map(X).forEach(function (p) { ink.lineTo(p[0], p[1]); }); ink.fill(); }); seas = ink.getImageData(0, 0, pool.width, pool.height).data; }
     var tries = 0, base = took, pick = null, turn = list.filter(function (r) { return !hwy(r[0]); }), strict = true, small = 0, dry = true;
-    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 30 : 6); trial++) {
+    for (var trial = 0; trial < (d.parcel ? 1 : walks.length ? 30 : sheet ? 12 : 6); trial++) {
       /* the last tries let a name nearer the path or the next road, before a road goes without its name */
       strict = walks.length && trial < 17; dry = walks.length && trial < 27; small = trial > 4 && trial < 27 ? (trial > 10 && trial < 17 || trial > 21 ? 9.5 : 10.5) : 0;
-      tries = trial; took = base.slice(); missed = []; var set = []; turn.forEach(function (r) { place(r, set); });
-      var score = (!walks.length || strict ? 0 : dry ? 300 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
+      if (!trial) began = Date.now(); else if (sheet && !walks.length && trial > 5 && Date.now() - began > 600) break;
+      wade = sheet && !walks.length && trial > 6; tries = trial; took = base.slice(); missed = []; var set = []; turn.forEach(function (r) { place(r, set); });
+      var score = (!walks.length || strict ? 0 : dry ? 300 : 500) + missed.reduce(function (c, n) { return c + (n === road ? 1e6 : sheet && !serves(n) ? 40 : 1000) + serves(n); }, 0) + set.reduce(function (c, b) { return c + b[1].c / 100; }, 0);
       if (!pick || score < pick[0]) pick = [score, set, missed, took, walks.length && (dry ? strict ? 0 : 1 : 2)];
-      if (!missed.length) break; turn = turn.filter(function (r) { return missed.indexOf(r[0]) >= 0; }).concat(turn.filter(function (r) { return missed.indexOf(r[0]) < 0; }));
+      if (!missed.length) break; turn = turn.filter(function (r) { return missed.indexOf(r[0]) >= 0 && (!sheet || r[1]); }).concat(turn.filter(function (r) { return missed.indexOf(r[0]) < 0 && (!sheet || r[1]); }), sheet ? turn.filter(function (r) { return !r[1]; }) : []);
     }
-    took = pick[3]; missed = pick[2];
+    took = pick[3]; missed = pick[2]; var shoal = null;
     pick[1].forEach(function (q) {
       var b = q[1]; if (b.on) tie(b);
       if (d.land && !b.on) beside(b, q[0]);
-      el('text', { 'class': 'isg-lt__road' + (soaked(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' }, names).textContent = q[0];
+      /* a name that has to cross the shore is dark on the land and white on the water */
+      (b.wet === 2 ? [0, 1] : [b.wet]).forEach(function (wet, twice) {
+      if (twice && !shoal) { shoal = el('clipPath', { id: id + 'w' }, defs); d.water.forEach(function (r) { el('path', { d: path(r, 1) }, shoal); }); }
+      el('text', { 'class': 'isg-lt__road' + (soaked(b.m) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + b.m[0].toFixed(1) + ' ' + b.m[1].toFixed(1) + ') rotate(' + (b.t * 180 / Math.PI).toFixed(1) + ')', dy: 4, style: 'font-size:' + b.s + 'px' + (wet ? ';fill:#fff;stroke:#0c0f24' : '') }, twice ? el('g', { 'clip-path': 'url(#' + id + 'w)' }, names) : names).textContent = q[0];
+      });
     });
     /* as on the lake maps, a name stands beside its road or river, on one ground, clear of the outline */
     function beside(b, text) {
@@ -298,6 +398,8 @@ function isgLotCard(host, d, o) {
     }
     /* a name never stands on the walking path */
     function onWalk(cells) { return dry && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
+    /* a name lies wholly on land, or wholly on the water, where it is white: never across the shore. 0 land, 1 water, 2 across */
+    function afloat(cells) { var n = 0, all = 0; cells.forEach(function (q) { [[0, 1], [2, 1], [0, 3], [2, 3]].forEach(function (k) { all++; if (seas[(Math.round(q[k[1]]) * Math.ceil(W) + Math.round(q[k[0]])) * 4 + 3] > 99) n++; }); }); return !n ? 0 : n === all ? 1 : 2; }
     function place(r, set) {
       var n = r[0], text = shot(n), size = 12, best = null;
       (small ? (n === road ? [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [small, 3]] : [[small, 1], [small, 2]]) : W < 500 && n !== road ? [[12, 1], [10.5, 1]] : [[12, 1], [10.5, 1], [12, 2], [10.5, 2], [12, 3], [10.5, 3]].slice(0, n === road ? 6 : 4)).forEach(function (trial) { if (best) return; size = trial[0]; var pass = trial[1];
@@ -309,8 +411,8 @@ function isgLotCard(host, d, o) {
           var bow = 0; for (var k = 0; k <= 8; k++) { var p = run.at(at - w / 2 + w * k / 8); bow = Math.max(bow, Math.abs((p[0] - a[0]) * Math.sin(t) - (p[1] - a[1]) * Math.cos(t))); }
           if (bow > 5) continue; if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI;
           /* a stream is a dark line, so its name stands beside it */
-          (brooks[n] ? [10, -10] : [0]).forEach(function (off) {
-            var mid = [(a[0] + z[0]) / 2 - off * Math.sin(t), (a[1] + z[1]) / 2 + off * Math.cos(t)], cells = tiles(mid, t, w); if (!cells.every(free) || onWalk(cells) || off && cells.some(function (q) { return others('', [q[0] + 4, q[1] + 4, q[2] - 4, q[3] - 4]); })) return;
+          (brooks[n] ? [10, -10] : sheet ? [11, -11] : [0]).forEach(function (off) {
+            var mid = [(a[0] + z[0]) / 2 - off * Math.sin(t), (a[1] + z[1]) / 2 + off * Math.cos(t)], cells = tiles(mid, t, w); if (!cells.every(free) || onWalk(cells) || seas.length && !wade && afloat(cells) || off && cells.some(function (q) { return others('', [q[0] + 4, q[1] + 4, q[2] - 4, q[3] - 4]); })) return;
             var cost = bow * 2 + Math.abs(t) * 4 + Math.abs(at - run.long / 2) / run.long * 6; if (!best || cost < best.c) best = { c: cost, m: mid, t: t, k: cells, s: size };
           });
         }
@@ -324,10 +426,10 @@ function isgLotCard(host, d, o) {
           var clear = n === road ? 11 : 8; if (strict && pass < 3 && others(n, [c[0] - clear, c[1] - clear, c[0] + clear, c[1] + clear])) continue;
           /* close by first, then a little way off, where only the line to the road says whose name it is */
           [[w / 2 + 6, 0], [-w / 2 - 6, 0], [0, -11], [0, 11], [w / 2 + 16, 0], [-w / 2 - 16, 0], [w / 2 + 12, -14], [w / 2 + 12, 14], [-w / 2 - 12, -14], [-w / 2 - 12, 14], [0, -22], [0, 22]].concat(n === road || walks.length || tries > 2 ? [[w / 2 + 30, 0], [-w / 2 - 30, 0], [w / 2 + 46, 0], [-w / 2 - 46, 0], [0, 38], [0, 54], [w / 2 + 12, 24], [-w / 2 - 12, 24], [w / 2 + 12, -24], [-w / 2 - 12, -24], [0, 30], [0, -30]] : []).concat(tries > 2 ? [[0, -38], [0, -54], [w / 2 + 12, 40], [-w / 2 - 12, 40], [w / 2 + 12, -40], [-w / 2 - 12, -40], [w / 2 + 24, 32], [-w / 2 - 24, 32], [w / 2 + 24, -32], [-w / 2 - 24, -32], [w / 2 - 6, 24], [6 - w / 2, 24], [w / 2 - 6, -24], [6 - w / 2, -24]] : []).concat(n === road && tries > 2 ? [[w / 2 + 64, 0], [-w / 2 - 64, 0], [w / 2 + 40, 40], [-w / 2 - 40, 40], [w / 2 + 40, -40], [-w / 2 - 40, -40], [0, 70], [0, -70], [w / 2 + 14, 56], [-w / 2 - 14, 56], [w / 2 + 14, -56], [-w / 2 - 14, -56]] : []).forEach(function (v, i) {
-            var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0) + (i > 11 ? 20 : 0), cells = tiles(mid, 0, w); if (best && cost >= best.c || !cells.every(free) || onWalk(cells)) return;
+            var far = i > 3, mid = [c[0] + v[0], c[1] + v[1]], cost = 40 + i + stub + (far ? 25 : 0) + (i > 11 ? 20 : 0), cells = tiles(mid, 0, w), wet = seas.length ? afloat(cells) : 0; if (wet) cost += wet > 1 ? 60 : 12; if (wet > 1 && !wade || best && cost >= best.c || !cells.every(free) || onWalk(cells)) return;
             if (brooks[n] && cells.some(function (q) { return others('', q); })) return;
             var room = far && strict ? 4 : 0, over = cells.some(function (q) { return others(n, [q[0] - room, q[1] - room, q[2] + room, q[3] + room]); }); if (far ? over || leads(n, c, mid) : pass < 3 && (!nearest(n, mid) || over && pass < 2)) return;
-            if (n !== road && hides(run, cells) || !string(mid, w, c).every(clears)) return; best = { c: cost, m: mid, t: 0, k: cells, s: size, w: w, on: c };
+            if (n !== road && hides(run, cells) || !string(mid, w, c).every(clears)) return; best = { c: cost, m: mid, t: 0, k: cells, s: size, w: w, on: c, wet: wet };
           });
         }
       });
@@ -340,7 +442,27 @@ function isgLotCard(host, d, o) {
       var at = meets(b.m, b.w, b.on), x = at[0], y = at[1];
       el('path', { d: 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + b.on[0].toFixed(1) + ' ' + b.on[1].toFixed(1), fill: 'none', stroke: '#686672', 'stroke-width': 1 }, names); el('circle', { cx: b.on[0].toFixed(1), cy: b.on[1].toFixed(1), r: 2, fill: '#686672' }, names);
     }
+    /* a pond the state marks only as a point says what it is */
+    dug.forEach(function (p) { meter.font = '500 12px Roboto, sans-serif'; var w = meter.measureText('Pond').width / 2 + 3; [[0, 20], [0, -18], [16 + w, 0], [-16 - w, 0]].some(function (o) { var x = p[0] + o[0], y = p[1] + o[1], q = [x - w, y - 7, x + w, y + 7]; if (!free(q) || others('', q)) return false; el('text', { 'class': 'isg-lt__road isg-lt__water', 'text-anchor': 'middle', x: x.toFixed(1), y: (y + 4.2).toFixed(1) }, names).textContent = 'Pond'; took.push(q); return true; }); });
     if (d.land) bogName();
+    /* the height on a heavy contour line, along it, on the straightest free stretch: one to a line, and a second far off on a long one */
+    if (hills) hills.lines.forEach(function (c) {
+      if (!c.bold || !(c.ft > 0)) return; var text = c.ft.toLocaleString('en-US') + ' ft'; meter.font = '500 11px Roboto, sans-serif'; var w = meter.measureText(text).width + 6;
+      c.l.forEach(function (l) {
+        var run = walk(l.map(X)), set = [];
+        for (var turns = 0; turns < 2; turns++) {
+          var best = null;
+          for (var at = w / 2; at <= run.long - w / 2; at += 8) {
+            var a = run.at(at - w / 2), z = run.at(at + w / 2), m = run.at(at), t = Math.atan2(z[1] - a[1], z[0] - a[0]), bow = 0; if (set.some(function (u) { return Math.hypot(u[0] - m[0], u[1] - m[1]) < 420; })) continue;
+            for (var k = 1; k < 6; k++) { var p = run.at(at - w / 2 + w * k / 6); bow = Math.max(bow, Math.abs((p[0] - a[0]) * Math.sin(t) - (p[1] - a[1]) * Math.cos(t))); }
+            if (bow > 5) continue; if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI;
+            var cost = bow + Math.abs(t) * 3; if (best && cost >= best[0]) continue; var cells = tiles(m, t, w); if (!cells.every(free) || cells.some(function (q) { return others('', q) || (d.water || []).some(function (l) { l = pts(l).map(X); return inside([(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], l) || cross(l, q); }); })) continue; best = [cost, m, t, cells];
+          }
+          if (!best) break; set.push(best[1]); took = took.concat(best[3]);
+          el('text', { 'class': 'isg-lt__road isg-lt__feet' + (soaked(best[1]) ? ' is-wet' : ''), 'text-anchor': 'middle', transform: 'translate(' + best[1][0].toFixed(1) + ' ' + best[1][1].toFixed(1) + ') rotate(' + (best[2] * 180 / Math.PI).toFixed(1) + ')', dy: 4 }, names).textContent = text;
+        }
+      });
+    });
     function bogName() {
       var c = own ? X(middle(pts(own.r))) : [W / 2, H / 2], w, at = []; meter.font = '500 13px Roboto, sans-serif'; w = meter.measureText('Wetland').width / 2 + 8;
       for (var y = 16; y < H - 16; y += 14) for (var x = w + 6; x < W - w - 6; x += 14) at.push([x, y, Math.hypot(x - c[0], y - c[1] - 34) + (own && !mine.some(function (l) { return inside([x, y], pts(l.r).map(X)); }) ? 1e4 : 0)]);
@@ -359,22 +481,47 @@ function isgLotCard(host, d, o) {
       rows[n].forEach(function (line) { var run = walk(line.map(X)); for (var at = 20; at < run.long - 20; at += 8) { var c = run.at(at), q = [c[0] - w / 2 - 3, c[1] - 12, c[0] + w / 2 + 3, c[1] + 12]; if (!b && c[0] > 26 && c[0] < W - 26 && c[1] > 15 && c[1] < H - 15 && free(q)) { b = c; took.push(q); } } });
       if (!b) return; if (d.land) el('rect', { x: b[0] - w / 2 - 2, y: b[1] - 10, width: w + 4, height: 20, rx: /county|^co /i.test(n) ? 0 : 10, fill: '#fff', stroke: '#0c0f24', 'stroke-width': 1.6 }, names); else el('rect', { x: b[0] - w / 2, y: b[1] - 9, width: w, height: 18, fill: '#0c0f24' }, names); var e = el('text', { x: b[0], y: b[1] + 4, 'text-anchor': 'middle', fill: d.land ? '#0c0f24' : '#fff', style: 'font:700 12px Roboto,sans-serif' }, names); e.textContent = t;
     }
+    /* the shorter list under the photo keeps the longer one's room, so the page never moves on a switch */
+    if (d.land) key.style.minHeight = air && key.offsetHeight ? key.offsetHeight + 'px' : '';
+    if (sheet && W >= 400) heights();
+    /* each line's height once, down the right side, round hundreds first, as on the subdivision's own page */
+    function heights() {
+      var x = W - 22, all = [], put = [];
+      (d.con || []).forEach(function (c) { var q = pts(c[1]).map(X); q.forEach(function (v, i) { var u = q[i - 1]; if (!i || (u[0] < x - 12) === (v[0] < x - 12)) return; var y = u[1] + (v[1] - u[1]) * (x - 12 - u[0]) / (v[0] - u[0]); if (y > 10 && y < H - 10) all.push([y, c[0]]); }); });
+      all.sort(function (a, b) { return (a[1] % 100 ? 1 : 0) - (b[1] % 100 ? 1 : 0) || a[0] - b[0]; }).forEach(function (h) {
+        var q = [x - 32, h[0] - 7, x + 4, h[0] + 7];
+        if (put.some(function (t) { return Math.abs(t[0] - h[0]) < 13 || t[1] === h[1] && Math.abs(t[0] - h[0]) < H / 2; }) || !free(q) || others('', q) || (d.bld || []).concat(d.bld2 || []).some(function (r) { return cross(pts(r).map(X), q); })) return;
+        if (d.lots.some(function (l) { var r = pts(l.r).map(X); return [-32, -14, 2].some(function (e) { return inside([x + e, h[0]], r); }); }) || (d.water || []).some(function (r) { r = pts(r).map(X); return inside([x - 14, h[0]], r) || cross(r, q); })) return;
+        put.push(h);
+      });
+      if (put.length > 1) put.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (h, i) {
+        var at = { 'class': 'isg-lt__road', y: (h[0] + 4).toFixed(1), style: 'font-size:11px;' + (h[1] % 100 ? '' : 'font-weight:700') }; at.x = x; at['text-anchor'] = 'end'; el('text', at, names).textContent = comma(h[1]);
+        if (!i) { at.x = x + 4; at['text-anchor'] = 'start'; at.style = 'font-size:11px'; el('text', at, names).textContent = 'ft'; }
+      });
+    }
     key.innerHTML = '';
     if (d.land) {
       legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
-      if (d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
-      legend('Mapped wetland', function (v) { marsh(el('defs', {}, v), id + 'l'); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#eee' }, v); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); el('rect', { x: 0, y: 2, width: 28, height: 18, fill: 'url(#' + id + 'l)' }, v); }, 28, 22);
+      if (!air && d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
+      legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: air ? '#686672' : '#eee' }, v); el('rect', air ? { x: 1.5, y: 3.5, width: 25, height: 15, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '1.6 2.4' } : { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); tuft(v, 14, 11.5, air); }, 28, 22);
       legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
+      /* its place is kept from the start, so nothing moves when the lines arrive */
+      legend(hills && !hills.by ? 'Contour lines' : 'Contour lines, every ' + (hills && hills.by || 10) + ' ft', function (v) { [[6, .8], [11, 1.5], [16, .8]].forEach(function (c) { el('path', { d: 'M0 ' + c[0] + 'q7-5 14 0t14 0', fill: 'none', stroke: '#686672', 'stroke-width': c[1] }, v); }); }, 28, 22);
+      if (!hills || !hills.lines.length) key.lastChild.style.visibility = 'hidden';
+      if (dug.length) legend('Small pond', function (v) { pond(v, 14, 11, 1); }, 28, 22);
     } else if (pin) legend('This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
     if (d.paths) legend(d.paths[0][0], function (v) { el('path', { d: 'M3 11H27', fill: 'none', stroke: '#111', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5' }, v); }, 30, 22);
-    if (g) { legend('Golf course © OpenStreetMap', function (v) { hatch(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
+    if (g) { legend('Golf course © OpenStreetMap', function (v) { mow(el('defs', {}, v), id + 'k'); el('path', { d: 'M3 12C3 4 25 2 27 9S20 20 12 19 3 18 3 12Z', fill: 'url(#' + id + 'k)' }, v); }, 30, 22); }
   }
-  /* the golf course is hatched, so it never reads as a road */
-  function hatch(p, n) { var h = el('pattern', { id: n, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 1.2, height: 4, fill: '#b4b4bb' }, h); }
+  /* mown stripes, as on the subdivision's own page, so the course never reads as a lot or a road */
+  function mow(p, n) { var h = el('pattern', { id: n, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 8, height: 8, fill: '#c3cbc6' }, h); el('rect', { width: 4, height: 8, fill: '#b7c0ba' }, h); }
   /* wetland carries the marsh grass of a topo map (Alex 2026-12-30) */
-  function marsh(p, n) {
-    var h = el('pattern', { id: n, width: 40, height: 32, patternUnits: 'userSpaceOnUse' }, p);
-    [[10, 8], [30, 24]].forEach(function (c) { el('path', { transform: 'translate(' + c + ')', d: 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4', fill: 'none', stroke: '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, h); });
+  function tuft(p, x, y, pale) { el('path', { transform: 'translate(' + x + ' ' + y + ')', d: 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4', fill: 'none', stroke: pale ? '#fff' : '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, p); }
+  /* a pond the state knows only as a point: one drawn size, the shape of a pond, with ripples */
+  function pond(p, x, y, k) { var m = el('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k + ')' }, p); el('path', { d: 'M-11 1C-12-4-6-7-1-6S6-8 10-4 11 5 5 6-1 5-5 7-10 5-11 1Z', fill: '#0c0f24', stroke: '#fff', 'stroke-width': 1.5 }, m); el('path', { d: 'M-6-.8q2-1.6 4 0t4 0M-2 2.8q2-1.6 4 0t4 0', fill: 'none', stroke: '#fff', 'stroke-width': 1, 'stroke-linecap': 'round' }, m); }
+  function marsh(p, n, pale) {
+    var k = pale ? 2 : 1, h = el('pattern', { id: n, width: 40 * k, height: 32 * k, patternUnits: 'userSpaceOnUse' }, p);
+    [[10, 8], [30, 24]].forEach(function (c) { tuft(h, c[0] * k, c[1] * k, pale); });
   }
   /* the beach is dotted, as sand is on a survey map */
   function stipple(p, n) { var h = el('pattern', { id: n, width: 5, height: 5, patternUnits: 'userSpaceOnUse' }, p); [[1.2, 1.2], [3.7, 3.7]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: .75, fill: '#77777f' }, h); }); }
@@ -449,37 +596,44 @@ function isgLotMatch(d, x) {
 /* Vacant land for sale: a light parcel map with mapped wetlands and open water, and the "Request a Map" panel at its foot (Alex 2026-12-29).
    It draws itself in the visitor's browser from free public services, so nothing is stored, scheduled or paid for:
    parcels: State Cartographer's statewide layer; wetlands and water: Wisconsin DNR; roads: US Census.
-   The parcel is outlined only when one under the pin fits the listing's acres; else the map is centered on the pin and says so.
+   The land is outlined when the parcel under the pin fits the listing's acres, or that parcel with same-owner parcels beside it does; else the map is centered on the pin and says so.
    A service that is down or changed means no map: the panel stays, the page is untouched. An owner's name only sorts the neighboring parcels into shades of grey (Alex 2026-12-29): it is never shown or written on the page. */
-var PAR = 'https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0',
+/* parcels: the DNR's copy of the statewide layer answers in under a second; the State Cartographer's own copy hung for Alex and in 10 of 10 tries (2026-12-30), so it is the second choice */
+var DNP = 'https://dnrmaps.wi.gov/arcgis/rest/services/DW_Map_Dynamic/EN_County_Tax_Parcels_WTM_Ext_Dynamic_L16/MapServer/0', PAR = 'https://services3.arcgis.com/n6uYoouQZW75n5WI/arcgis/rest/services/Wisconsin_Statewide_Parcels_DB/FeatureServer/0',
   DNR = 'https://dnrmaps.wi.gov/arcgis/rest/services/', WET = DNR + 'DW_Map_Dynamic/WT_Wisconsin_Wetland_Inventory_NWI_WTM_Ext_Dynamic_L16/MapServer/',
   HYD = DNR + 'WT_SWDV/WY_INLAND_WATER_RESOURCES/MapServer/', CEN = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';
 
 /* q: {at: [lat, lon], acres} -> promise of {own, near, wet, water, stream, roads, pct, half}; metres from the middle, y down */
 function isgLandPull(q) {
   var lat = q.at[0], lon = q.at[1], kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 111132;
-  function ask(u, half, fields, fine) {
+  function ask(u, half, fields, fine, where, from) {
     var p = new URLSearchParams({ f: 'json', geometry: [lon - half / kx, lat - half / ky, lon + half / kx, lat + half / ky].map(function (v) { return v.toFixed(5); }).join(','), geometryType: 'esriGeometryEnvelope', inSR: 4326, outSR: 4326,
-      spatialRel: 'esriSpatialRelIntersects', outFields: fields, geometryPrecision: 5, maxAllowableOffset: (fine / 1e5).toFixed(6) });
+      spatialRel: 'esriSpatialRelIntersects', outFields: fields, geometryPrecision: 5, maxAllowableOffset: (fine / 1e5).toFixed(6) }); if (where) p.set('where', where); if (from) p.set('resultOffset', from);
     var c = window.AbortController && new AbortController(), t = setTimeout(function () { if (c) c.abort(); }, 15000);
-    return fetch(u + '/query?' + p, c ? { signal: c.signal } : {}).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); if (!j.features) throw new Error('no answer'); return j.features.filter(function (f) { return f.geometry; }); });
+    return fetch(u + '/query?' + p, c ? { signal: c.signal } : {}).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); if (!j.features) throw new Error('no answer'); var g = j.features.filter(function (f) { return f.geometry; });
+      /* a layer hands out 1,000 shapes at a time: in a town the rest are asked for too */
+      return u === DNP && j.exceededTransferLimit && (from || 0) < 4000 ? ask(u, half, fields, fine, where, (from || 0) + j.features.length).then(function (n) { return g.concat(n); }) : g; });
   }
   function m(p) { return [(p[0] - lon) * kx, (lat - p[1]) * ky]; }
   function rings(f) { return (f.geometry.rings || f.geometry.paths).map(function (r) { return r.map(m); }); }
   var side = Math.sqrt((q.acres || 5) * 4046.86), shape = Math.max(1.1, q.shape || 1.62), half = Math.min(3000, Math.max(180, side * 1.75)), fine = half / 400;
-  /* the statewide parcel service lets some requests hang (seen 2026-12-30): the same question goes out again after 4 and 9 seconds, and the first answer counts */
-  function sure(u, half, fields, fine) {
+  /* the first copy that answers counts; one that fails or holds nothing here leaves it to the next */
+  function sure(half, fields, fine) {
     return new Promise(function (ok, no) {
-      var left = 3, timers = [0, 4000, 9000].map(function (w) { return setTimeout(function () { ask(u, half, fields, fine).then(function (f) { timers.forEach(clearTimeout); ok(f); }, function (e) { if (!--left) no(e); }); }, w); });
+      var left = 4, empty = 0, timers = [[DNP, 0], [DNP, 2000], [PAR, 2500], [PAR, 7000]].map(function (c) { return setTimeout(function () {
+        ask(c[0], half, fields, fine).then(function (f) { if (f.length) { timers.forEach(clearTimeout); ok(f); } else { empty = 1; end(); } }, end);
+      }, c[1]); });
+      function end(e) { if (--left) return; if (empty) ok([]); else no(e); }
     });
   }
   function soft(p) { return p.catch(function () { return []; }); }
   /* no named road in the picture: it reaches to the nearest one, up to half a mile off */
   var ways = Promise.all([2, 6, 8].map(function (l) { return soft(ask(CEN + l, half + 800, 'NAME', fine)); })).then(function (g) { return g[0].concat(g[1], g[2]).map(function (f) { return { n: f.attributes.NAME, r: rings(f) }; }); });
-  function go(last) { return Promise.all([q.bare ? [] : sure(PAR, half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
+  function go(last) { return Promise.all([q.bare ? [] : sure(half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
     var roads = f[1], all = f[0].map(function (x) { var r = rings(x); return { r: r, ac: area(r) / 4046.86, deed: +x.attributes.DEEDACRES || +x.attributes.GISACRES || 0, who: String(x.attributes.OWNERNME1 || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim() }; });
     if (!all.length && !q.bare) return null;
-    var hit = isgLandFit(all, q.acres), own = hit ? all[hit.i] : null, b = own ? bounds([].concat.apply([], own.r)) : [0, 0, 0, 0];
+    var hit = isgLandFit(all, q.acres), own = hit ? { all: hit.i.map(function (i) { return all[i]; }) } : null; if (own) { own.r = [].concat.apply([], own.all.map(function (a) { return a.r; })); own.ac = own.all.reduce(function (s, a) { return s + a.ac; }, 0); }
+    var b = own ? bounds([].concat.apply([], own.r)) : [0, 0, 0, 0];
     var pad = own ? Math.max(b[2] - b[0], b[3] - b[1]) * .08 + 12 : Math.max(120, side * .95), v = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], near = null, ins = Math.max(12, Math.min(45, (v[3] - v[1]) * .15));
     /* what the picture shows already: it is wider than it is tall */
     var wx = Math.max(0, ((v[3] - v[1]) * shape - (v[2] - v[0])) / 2), u = [v[0] - wx + ins, v[1] + ins, v[2] + wx - ins, v[3] - ins], named = roads.filter(function (w) { return w.n; });
@@ -493,13 +647,17 @@ function isgLandPull(q) {
     var need = view * shape + Math.max(Math.abs(mid[0]), Math.abs(mid[1])); if (!last && need > half && half < 3000) { half = Math.min(3000, need * 1.05); return go(1); }
     lon += mid[0] / kx; lat -= mid[1] / ky;
     function shift(l) { return l.map(function (r) { return r.map(function (p) { return [p[0] - mid[0], p[1] - mid[1]]; }); }); }
-    all.forEach(function (a) { a.r = shift(a.r); }); roads = roads.map(function (w) { return { n: w.n, r: shift(w.r) }; });
+    all.forEach(function (a) { a.r = shift(a.r); }); if (own) own.r = [].concat.apply([], own.all.map(function (a) { return a.r; })); roads = roads.map(function (w) { return { n: w.n, r: shift(w.r) }; });
     var wide = view * shape * 1.03;
     /* wetlands are the point of the map: when the state's layer does not answer there is no map, never one that reads as dry */
-    return Promise.all([ask(WET + 2, wide, 'OBJECTID', fine), ask(WET + 8, wide, 'OBJECTID', fine), ask(HYD + 3, wide, 'WATERBODY_ROW_NAME', fine), soft(ask(HYD + 2, wide, 'ROW_NAME', fine))]).then(function (g) {
-      var d = { own: own && own.r, near: all.filter(function (a) { return a !== own; }), box: [-hx, -hy, hx, hy], at: [-mid[0], -mid[1]], roads: roads, half: view, acres: own ? own.ac : 0 };
+    return Promise.all([ask(WET + 2, wide, 'OBJECTID', fine), ask(WET + 8, wide, 'OBJECTID', fine), ask(HYD + 3, wide, 'WATERBODY_ROW_NAME', fine), soft(ask(HYD + 2, wide, 'ROW_NAME', fine)),
+      /* ponds, open water and ditches the wetland inventory holds and the lake layer leaves out, and dug ponds it marks with a point only (Alex 2026-12-30: "missing any surface water layers?") */
+      soft(ask(WET + 12, wide, 'OBJECTID', fine)), soft(ask(WET + 11, wide, 'OBJECTID', fine)), soft(ask(WET + 5, wide, 'OBJECTID', fine, "WETLAND_SYMBOL_DESC LIKE '%pond%' AND WETLAND_SYMBOL_DESC NOT LIKE 'Filled%'"))]).then(function (g) {
+      var d = { geo: [lat, lon], ponds: [], own: own && own.r, parts: own ? own.all.length : 0, near: all.filter(function (a) { return !own || own.all.indexOf(a) < 0; }), box: [-hx, -hy, hx, hy], at: [-mid[0], -mid[1]], roads: roads, half: view, acres: own ? own.ac : 0 };
       var edge = wide * 1.02; function cut(f) { return rings(f).map(function (l) { return isgLandCut(l, edge); }).filter(function (l) { return l.length > 2; }); }
       d.wet = g[0].concat(g[1]).map(cut); d.water = g[2].map(function (f) { return { n: f.attributes.WATERBODY_ROW_NAME, r: isgLandShore(cut(f)) }; });
+      g[4].concat(g[5]).forEach(function (f) { var c = cut(f); if (c.length) d.water.push({ n: '', r: isgLandShore(c) }); });
+      g[6].forEach(function (f) { d.ponds.push(m([f.geometry.x, f.geometry.y])); });
       d.stream = g[3].map(function (f) { return { n: f.attributes.ROW_NAME, r: rings(f) }; });
       d.pct = own ? isgLandWet(d) : null; return d;
     });
@@ -509,17 +667,40 @@ function isgLandPull(q) {
   function bounds(r) { return r.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [1e9, 1e9, -1e9, -1e9]); }
 }
 
-/* the parcel under the pin, when its size agrees with the listing's within a tenth, and no parcel beside it agrees far better; never a guess */
 /* within 10% of the listed acres and no more than 1 acre off (Alex 2026-12-29) */
+/* which land is for sale: {i: [places in all], off}. One parcel under the pin that fits the listing's acres, or that parcel with the ones beside it
+   held by the same owner when together they do (Alex 2026-12-30: a Brule listing of three forties showed only a pin). Never a guess: two ways to reach the acres means none */
 function isgLandFit(all, acres) {
   if (!acres) return null;
+  function fits(geo, deed) { var o = Math.min(Math.abs(geo - acres), deed ? Math.abs(deed - acres) : 1e9); return o <= 1 && o / acres <= .1 ? o / acres : -1; }
   function off(a) { return Math.min(Math.abs(a.ac - acres), a.deed ? Math.abs(a.deed - acres) : 1e9) / acres; }
   function on(rs) { return rs.reduce(function (c, r) { for (var i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > 0) !== (r[j][1] > 0) && 0 < (r[i][0] - r[j][0]) * -r[j][1] / (r[i][1] - r[j][1]) + r[j][0]) c = !c; return c; }, false); }
-  var hits = all.map(function (a, i) { return { i: i, on: on(a.r), off: off(a) }; }), mine = hits.filter(function (h) { return h.on && h.off <= .1 && h.off * acres <= 1; }).sort(function (a, b) { return a.off - b.off; })[0];
-  if (!mine) return null;
+  var hits = all.map(function (a, i) { return { i: i, on: on(a.r), off: off(a) }; }), under = hits.filter(function (h) { return h.on; }), mine = under.filter(function (h) { return h.off <= .1 && h.off * acres <= 1; }).sort(function (a, b) { return a.off - b.off; })[0];
   function reach(a) { return Math.min.apply(0, a.r[0].map(function (p) { return Math.hypot(p[0], p[1]); })); }
-  if (mine.off > .03 && hits.some(function (h) { return !h.on && h.off < .01 && reach(all[h.i]) < 120; })) return null;
-  return mine;
+  if (mine) return mine.off > .03 && hits.some(function (h) { return !h.on && h.off < .01 && reach(all[h.i]) < 120; }) ? null : { i: [mine.i], off: mine.off };
+  var base = under.sort(function (a, b) { return all[a.i].ac - all[b.i].ac; })[0]; if (!base || !isgLandNamed(all[base.i].who) || all[base.i].ac > acres) return null;
+  var kin = hits.filter(function (h) { return h !== base && all[h.i].who === all[base.i].who && all[h.i].ac > .02; }).map(function (h) { return h.i; }), set = [base.i];
+  for (var k = 0; k < set.length; k++) kin = kin.filter(function (i) { if (!isgLandTouch(all[set[k]].r, all[i].r)) return true; set.push(i); return false; });
+  if (set.length < 2 || set.length > 14) return null;
+  function sum(l) { return l.reduce(function (s, i) { return [s[0] + all[i].ac, s[1] + (all[i].deed || all[i].ac)]; }, [0, 0]); }
+  var t = sum(set), f = fits(t[0], t[1]); if (f >= 0) return { i: set, off: f };
+  if (Math.max(t[0], t[1]) < acres) return null;
+  /* the owner holds more than is for sale: only when one connected choice of parcels, and no other, comes to the acres */
+  var link = set.map(function (a) { return set.reduce(function (m, b, n) { return a !== b && isgLandTouch(all[a].r, all[b].r) ? m | 1 << n : m; }, 0); }), good = [];
+  for (var m = 3; m < 1 << set.length && good.length < 2; m += 2) {
+    var l = set.filter(function (a, n) { return m >> n & 1; }), u = sum(l), g = fits(u[0], u[1]); if (g < 0 || g > .02) continue;
+    for (var got = 1, was = 0; got !== was;) { was = got; for (var n = 0; n < set.length; n++) if (got >> n & 1) got |= link[n] & m; }
+    if (got === m) good.push({ i: l, off: g, part: 1 });
+  }
+  return good.length === 1 ? good[0] : null;
+}
+function isgLandNamed(who) { return who && !/^(NOT AVAILABLE|UNKNOWN|N A|OWNER)/.test(who); }
+/* side by side, or across a road: 25 metres apart at most */
+function isgLandTouch(a, b) {
+  function box(rs) { return rs.reduce(function (o, r) { r.forEach(function (p) { o = [Math.min(o[0], p[0]), Math.min(o[1], p[1]), Math.max(o[2], p[0]), Math.max(o[3], p[1])]; }); return o; }, [1e9, 1e9, -1e9, -1e9]); }
+  var A = box(a), B = box(b), G = 25; if (A[0] - B[2] > G || B[0] - A[2] > G || A[1] - B[3] > G || B[1] - A[3] > G) return false;
+  function near(x, y) { return x.some(function (r) { return r.some(function (p) { return y.some(function (s) { for (var i = 1; i < s.length; i++) { var u = s[i - 1], v = s[i], dx = v[0] - u[0], dy = v[1] - u[1], t = Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(u[0] + dx * t - p[0], u[1] + dy * t - p[1]) <= G) return true; } return false; }); }); }); }
+  return near(a, b) || near(b, a);
 }
 /* a shape cut to the picture. The state answers with whole lakes: all of Lake Superior came back for a lot on Madeline Island and froze the page (2026-12-30) */
 function isgLandCut(l, e) {
@@ -567,7 +748,7 @@ function isgLandCard(g, slug) {
   g.water.forEach(function (w, i) { var n = real(w.n), k = n || ' ' + i; (lakes[k] = lakes[k] || [n, []])[1].push.apply(lakes[k][1], w.r.map(flat)); });
   d.lots = lots; d.roads = bare.concat(isgRoadTidy(roads, slug)); d.lakes = Object.keys(lakes).map(function (k) { return lakes[k]; }); d.water = [].concat.apply([], d.lakes.map(function (l) { return l[1]; }));
   d.stream = isgStreamDry([].concat.apply([], g.stream.map(function (s) { return s.r.map(function (r) { return [real(s.n), flat(r)]; }); })), d.water);
-  d.wet = g.wet.map(function (rs) { return rs.map(flat); }); if (!g.own) d.pin = g.at;
+  d.geo = g.geo; d.ponds = g.ponds; d.wet = g.wet.map(function (rs) { return rs.map(flat); }); if (!g.own) d.pin = g.at;
   return d;
 }
 /* neighboring parcels in quiet greys: one owner, one shade; owners side by side get different ones where the four shades allow */
@@ -582,11 +763,12 @@ function isgLandShade(near) {
 }
 /* the line under the title */
 function isgLandSay(g) {
-  return !g.own ? 'The map pin marks an approximate location.' : g.pct === null ? '' : g.pct < 1 ? 'No mapped wetland on this parcel.' : g.pct > 97 ? 'This parcel is almost entirely mapped wetland.' : 'Approximately ' + g.pct + '% of this parcel is mapped wetland.';
+  var it = g.parts > 1 ? 'these ' + g.parts + ' parcels' : 'this parcel';
+  return !g.own ? 'Locations are approximate, not a survey.' : g.pct === null ? '' : g.pct < 1 ? 'No mapped wetland on ' + it + '.' : g.pct > 97 ? (g.parts > 1 ? 'These ' + g.parts + ' parcels are' : 'This parcel is') + ' almost entirely mapped wetland.' : 'Approximately ' + g.pct + '% of ' + it + ' is mapped wetland.';
 }
 function isgLandNotes(note, no) {
   note.textContent = '';
-  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries and percentages are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau. Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
+  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries and percentages are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau, U.S. Geological Survey (elevation and imagery). Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
   var a = document.createElement('a'); a.textContent = 'Report an error'; a.href = 'mailto:ashland@northernwi.realestate?subject=' + encodeURIComponent('Parcel map on ' + (no ? 'MLS ' + no : document.title)); note.lastChild.appendChild(a);
 }
 /* One property's parcel map file: its own parcel(s), the parcels around it, named roads, buildings and water, from public services that answer any page.
@@ -808,7 +990,7 @@ function isgStreamDry(stream, water) {
     function gone() { var h = host, b = h.getBoundingClientRect(); host = null; h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
     var svg = host.querySelector('.isg-lt__map svg'), W = svg.clientWidth, H = svg.clientHeight;
     var q = { at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }, over = 0, shown = 0, trying = null;
-    function show(g) { if (!host) return; shown = 1; say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }
+    function show(g) { if (!host) return; shown = 1; say.textContent = isgLandSay(g); host.querySelector('.isg-lt__note').firstChild.hidden = !g.own; card.fill(isgLandCard(g, slug)); }
     /* parcel lines slow to come: the wetlands and water are drawn without them around the pin, and the lines join when they arrive */
     var wait = setTimeout(function () { trying = isgLandPull({ at: q.at, acres: q.acres, shape: q.shape, bare: 1 }).then(function (g) { if (!over) show(g); }).catch(function () {}); }, 4500);
     isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); if (g) show(g); else if (host) gone(); }).catch(function () { clearTimeout(wait); (trying || Promise.resolve()).then(function () { if (!shown && host) gone(); }); });
@@ -848,7 +1030,7 @@ function isgStreamDry(stream, water) {
   /* Lofty's own names for the two typefaces, one name for each weight, and its white lifted panel */
   function lofty(css) {
     return css.replace(/font:([0-9]+) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace('font-family:Roboto,', 'font-family:font-Roboto-400,Roboto,').replace('font-weight:700', 'font-family:font-Roboto-700,Roboto') +
-      '.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
+      '.isg-lt .isg-lt__way:not(.is-on):not(:hover){background:#eee}.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
   }
   function road(d) {
     return d.roads.map(function (r) { return r[0]; }).filter(function (n) { var w = n.toLowerCase().split(' '); if (w.length > 1) w.pop(); return ('-' + slug.toLowerCase() + '-').indexOf('-' + w.join('-') + '-') >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];
