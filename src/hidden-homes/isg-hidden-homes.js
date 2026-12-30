@@ -85,7 +85,7 @@
   }
   function own(l){return l&&l.id&&location.pathname.indexOf('/listing-detail/'+l.id)===0;}
   /* the page's own home comes from Northwest Wisconsin MLS: say so after the agent and office */
-  var credit=0,MLS='Northwest Wisconsin MLS';
+  var credit=0,tries=0,MLS='Northwest Wisconsin MLS';
   function whose(t){
     if(credit||typeof t!=='string'||t.indexOf('"mlsOrgId":700')<0)return;
     var m=location.pathname.match(/(?:listing-detail|sold-listing[/]detail)[/]([0-9]+)/);if(!m)return;
@@ -228,7 +228,12 @@
       }
     }
     var p=credit&&document.querySelector('p.lofty-mls-info');
-    if(p&&/Listed by/.test(p.textContent)&&p.textContent.indexOf(MLS)<0)p.appendChild(document.createTextNode(' • '+MLS));
+    if(!p||p.textContent.indexOf(MLS)>=0)return;
+    /* a sold page's lines are relabeled "Listing Agent" and "Selling Agent" by isg-ld-soldnames: the name goes on the first one */
+    if(location.pathname.indexOf('/sold-listing/')===0){
+      var s=p.querySelector('.isg-sold-agent');
+      if(s&&/^Listing Agent/.test(s.textContent))s.textContent+=' • '+MLS;else if(tries++<60)setTimeout(line,250);
+    }else if(/Listed by/.test(p.textContent))p.appendChild(document.createTextNode(' • '+MLS));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',line);else line();
   window.addEventListener('load',line);
