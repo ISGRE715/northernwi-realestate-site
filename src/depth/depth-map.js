@@ -715,6 +715,13 @@ function isgDepthMap(host, data, home, address, room) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);
       return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 5 : 4 }, pens), lots: r[3] || 0, p: p, link: r[5] };
     });
+    if (data.span && L.al === 'side') isgAside(list, OWN, L.off, [L.open, true]).forEach(function (runs, i) {
+      if (!runs) return;
+      var r = list[i], n = r.pen;
+      list[i] = runs.map(function (p) { var q = n.cloneNode(false); q.setAttribute('d', curve(p)); pens.insertBefore(q, n); return Object.assign({}, r, { p: p, pen: q }); });
+      n.remove();
+    });
+    list = [].concat.apply([], list);
     marks.forEach(function (k) { var b = k[1], x = X(k[0]), y = Y(k[0]); walls.push([x - b[0] - 3, y - b[1] - 3, x + b[2] + 3, y + b[3] + 3]); });
     walls = walls.concat(nameBoxes);
     var shore = [].concat.apply([], COAST.map(function (r) { return dense(r.map(function (p) { return [X(p), Y(p)]; }), 4); }));
@@ -794,7 +801,7 @@ function isgDepthMap(host, data, home, address, room) {
     list.forEach(function (r, i) {
       r.key = r.link ? '#' + i : r.name && names.scraps.indexOf(r.name) < 0 && run(r.p) < 18 && list.some(function (o) { return o !== r && o.name === r.name && run(o.p) >= 18; }) ? '#' + i : r.name;
     });
-    var out = isgLeaveOut(list.map(function (r) { return { name: r.key, p: r.p }; }), names.scraps.filter(function (n) { return data.city || n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), L.off);
+    var out = isgLeaveOut(list.map(function (r) { return { name: r.key, p: r.p }; }), names.scraps.filter(function (n) { return data.city || n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), data.span && L.al === 'side' ? [L.open ? -1e9 : 0, 0, 1e9, L.M] : L.off);   /* behind the facts is not off the map: see isgAside */
     list = list.filter(function (r) { if (!r.key || out.indexOf(r.key) < 0) return true; r.pen.remove(); return false; });
     /* a short road kept only because another one hangs on it gets its name last, in the room the other names left; none of them moves */
     var kept = held ? names.scraps.filter(function (n) { return n && out.indexOf(n) < 0; }) : [];

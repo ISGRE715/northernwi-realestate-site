@@ -21,12 +21,15 @@ const P=pens.map(e=>{const n=e.getTotalLength(),o=[];for(let t=0;t<=n;t+=Math.ma
 const O=window.__off,out=p=>p[0]<16||p[1]<16||p[0]>W-16||p[1]>M-16||p[0]<O[0]+4||p[0]>O[2]-4||B.some(b=>p[0]>b[0]-4&&p[0]<b[2]+4&&p[1]>b[1]-4&&p[1]<b[3]+4);
 const bb=P.map(p=>p.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[1e9,1e9,-1e9,-1e9]));
 const par=P.map((_,i)=>i),fnd=i=>par[i]===i?i:par[i]=fnd(par[i]);
-const cell={},wd=pens.map(e=>+e.getAttribute('stroke-width'));P.forEach((p,i)=>p.forEach(q=>{const x=Math.floor(q[0]/5),y=Math.floor(q[1]/5);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const [j,z] of cell[(x+a)+'_'+(y+b)]||[])if(j!==i&&fnd(i)!==fnd(j)&&Math.hypot(z[0]-q[0],z[1]-q[1])<(wd[i]+wd[j])/2-.2)par[fnd(i)]=fnd(j);(cell[x+'_'+y]=cell[x+'_'+y]||[]).push([i,q])}));
+const cell={},wd=pens.map(e=>+e.getAttribute('stroke-width'));P.forEach((p,i)=>p.forEach(q=>{if(O[0]>0&&q[0]<O[0]+4||O[2]<W&&q[0]>O[2]-4)return;const x=Math.floor(q[0]/5),y=Math.floor(q[1]/5);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const [j,z] of cell[(x+a)+'_'+(y+b)]||[])if(j!==i&&fnd(i)!==fnd(j)&&Math.hypot(z[0]-q[0],z[1]-q[1])<(wd[i]+wd[j])/2-.2)par[fnd(i)]=fnd(j);(cell[x+'_'+y]=cell[x+'_'+y]||[]).push([i,q])}));
 const C={};P.forEach((p,i)=>{(C[fnd(i)]=C[fnd(i)]||[]).push(i)});let near=-1,nd=1e9;const pin=[...svg.querySelectorAll('.isg-dm-pin')][0];
 const tot=c=>c.reduce((n,i)=>n+P[i].filter(p=>!out(p)).length*1.5,0);
-let comps=Object.values(C).map(c=>({edge:c.some(i=>P[i].some(out)),len:Math.round(tot(c)),names:[...new Set(c.map(i=>pens[i].dataset.n))].join('/'),at:P[c[0]][P[c[0]].length>>1].map(Math.round)})).filter(c=>c.len>3).sort((a,b)=>b.len-a.len);
+// beside the facts of a river map a road stops in white: one side of them alone is no way off the map
+const inn=p=>p[0]>=O[0]+4&&p[0]<=O[2]-4,LF=O[0]>0,RF=O[2]<W,fr=p=>inn(p)&&out(p)||!LF&&p[0]<16||!RF&&p[0]>W-16;
+const off=c=>{const a=f=>c.some(i=>P[i].some(f));return a(fr)||LF&&RF&&a(p=>p[0]<O[0]+4)&&a(p=>p[0]>O[2]-4)};
+let comps=Object.values(C).map(c=>({edge:c.some(i=>P[i].some(out)),off:off(c),len:Math.round(tot(c)),names:[...new Set(c.map(i=>pens[i].dataset.n))].join('/'),at:P[c[0]][P[c[0]].length>>1].map(Math.round)})).filter(c=>c.len>3).sort((a,b)=>b.len-a.len);
 const OWN=isgOwnRoad(d.road.filter(r=>d.city||!r[4]),addr);
-const loose=comps.filter((c,i)=>!c.edge&&(i||comps.some(o=>o.edge)));const stub=comps.filter((c,i)=>i&&c.edge&&c.len<45);
+const loose=comps.filter((c,i)=>!c.edge&&(i||comps.some(o=>o.edge))||i&&!c.off&&!(OWN&&c.names.split('/').includes(OWN)));const stub=comps.filter((c,i)=>i&&c.edge&&c.len<45);
 return {own:OWN,ownDrawn:OWN&&pens.some(p=>p.dataset.n===OWN),ownLoose:!!OWN&&loose.some(c=>c.names.split('/').includes(OWN)),loose,stub,pens:pens.length,h:h.offsetHeight,ms:Math.round(ms),names:[...h.querySelectorAll('.isg-dm-road')].map(e=>e.textContent).join('|')}}
 (async()=>{const t0=Date.now(),SH=(process.env.SHARD||'0/1').split('/'),J=JSON.parse(fs.readFileSync(JOBS)).concat(process.env.OK?JSON.parse(fs.readFileSync(R+'/src/depth/check/spots.json')):[]).filter((_,i)=>i%SH[1]==SH[0]),jobs=[],res=[];let none=0;for(const j of J){const z=await pick(j[3],j[4],j[2]);if(!z){none++;continue}if(process.env.KIND&&(z.d.river?'river':'lake')!==process.env.KIND)continue;for(const w of j[5]?[366,812]:WS.split(','))jobs.push([j,z,+w])}console.log('picked',Date.now()-t0);
 const br=await chromium.launch();await Promise.all(Array.from({length:os.cpus().length},async()=>{let p=await br.newPage({deviceScaleFactor:PNG?2:1});let w0=0;while(jobs.length){const [j,z,w]=jobs.pop();
