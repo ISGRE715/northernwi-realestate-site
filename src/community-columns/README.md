@@ -1,0 +1,7 @@
+# Community pages: words and map on one line, About heading above its facts
+- Alex 12/30 1:04 and 1:05 PM CT, screenshots of Bolder Pointe on a computer: "alignment kind of sucks between the two columns"; "same here too. crunched togehter while htere is dead space on the right".
+- Cause: the same AgentFire builder update as home-reviews-stack.md. It centers the opening row's columns (row_dl60f7b47ac .cbl__row-box) and lays .cbl__container out as a row, so our script-made About heading sat beside its facts.
+- Fix, one Head box save 1:19 PM CT, 5715302e to ea2765de: new block isg-hero-stretch-css right before isg-type-css (source: community-columns.html beside this note), and one line in isg-lake-fold: spare height under a short text is split evenly above and below it (--lf-pt and --lf-pb), it all went below before.
+- Rollback: take the block out and put the one line back, or Olympus IndexedDB isgBak key head-before-hero-stretch-2026-12-30; refresh the seven pages (2572, 2093, 2089, 2595, 2747, 2748, 2749).
+- Seen live on a computer, 1920 wide, after the save: all seven, top and About section. Bolder Pointe: map 213 to 613, buttons end 613. Hayward, Bayfield County, Robinson Lake live: the block changes nothing, so no site-wide refresh was run.
+- Saved copies: Chrome 1707, 1366, 1038, 1024, 820, 412 wide; Safari's engine 1280 and 393 wide. Phone and tablet tops unchanged; About heading was squeezed there too, now full width.
