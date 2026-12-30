@@ -10,7 +10,6 @@ function isgLotCard(host, d, o) {
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function pts(r) { for (var q = [], i = 0; i < r.length; i += 2) q.push([r[i], r[i + 1]]); return q; }
   function comma(n) { return Math.round(n).toLocaleString('en-US'); }
-  var K = window.__isgLook || 'a';
   host.className = 'isg-lt'; host.innerHTML = '';
   var top = mk('isg-lt__top', host); mk('isg-lt__name', top, d.name);
   var go = o.page ? mk('isg-lt__go', top, 'See More', 'a') : o.back ? mk('isg-lt__go', top, o.back[0], 'button') : null;
@@ -366,13 +365,11 @@ function isgLotCard(host, d, o) {
   }
   /* the golf course is hatched, so it never reads as a road */
   function hatch(p, n) { var h = el('pattern', { id: n, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, p); el('rect', { width: 1.2, height: 4, fill: '#b4b4bb' }, h); }
+  /* wetland carries the marsh grass of a topo map (Alex 2026-12-30) */
   function marsh(p, n) {
-    var t = { a: [40, 32, .16], b: [36, 20, .16], c: [9, 9, .16] }[K], h = el('pattern', { id: n, width: t[0], height: t[1], patternUnits: 'userSpaceOnUse' }, p), ink = { fill: 'none', stroke: '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' };
-    el('rect', { width: t[0], height: t[1], fill: '#434e76', 'fill-opacity': t[2] }, h);
-    [[t[0] / 4, t[1] / 4], [t[0] * 3 / 4, t[1] * 3 / 4]].forEach(function (c) {
-      if (K === 'c') el('circle', { cx: c[0], cy: c[1], r: 1.15, fill: '#434e76' }, h);
-      else el('path', Object.assign({ transform: 'translate(' + c[0] + ' ' + c[1] + ')', d: K === 'a' ? 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4' : 'M-6 0H6' }, ink), h);
-    });
+    var h = el('pattern', { id: n, width: 40, height: 32, patternUnits: 'userSpaceOnUse' }, p);
+    el('rect', { width: 40, height: 32, fill: '#434e76', 'fill-opacity': .16 }, h);
+    [[10, 8], [30, 24]].forEach(function (c) { el('path', { transform: 'translate(' + c + ')', d: 'M-7 4H7M0 1.5V-5M-2.6 1.5L-4.6-3.4M2.6 1.5L4.6-3.4', fill: 'none', stroke: '#434e76', 'stroke-width': 1.3, 'stroke-linecap': 'round' }, h); });
   }
   /* the beach is dotted, as sand is on a survey map */
   function stipple(p, n) { var h = el('pattern', { id: n, width: 5, height: 5, patternUnits: 'userSpaceOnUse' }, p); [[1.2, 1.2], [3.7, 3.7]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: .75, fill: '#77777f' }, h); }); }
