@@ -344,7 +344,7 @@ function isgLotCard(host, d, o) {
       at.some(function (p) {
         var q = [p[0] - w, p[1] - 13, p[0] + w, p[1] + 13]; if (!free(q) || others('', q)) return false;
         if (![[0, 1], [0, 3], [2, 1], [2, 3]].every(function (k) { return soaked([q[k[0]], q[k[1]]]); }) || !soaked(p)) return false;
-        el('text', { 'class': 'isg-lt__road is-wet', 'text-anchor': 'middle', x: p[0].toFixed(1), y: (p[1] + 4.5).toFixed(1), style: 'font-size:13px;font-weight:500;stroke-width:7px;fill:#0c0f24' }, names).textContent = 'Wetland'; took.push(q); return true;
+        el('text', { 'class': 'isg-lt__road is-wet', 'text-anchor': 'middle', x: p[0].toFixed(1), y: (p[1] + 4.5).toFixed(1), style: 'font-size:13px;font-weight:500;stroke-width:18px;fill:#0c0f24' }, names).textContent = 'Wetland'; took.push(q); return true;
       });
     }
     svg.setAttribute('data-missed', missed.join(', ')); svg.setAttribute('data-loose', pick[4] || 0);
