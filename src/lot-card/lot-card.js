@@ -230,7 +230,8 @@ function isgLotCard(host, d, o) {
         marsh(defs, id + 'q', air); var wetBox = el('g', { mask: 'url(#' + id + 'm)' }, land); if (!air) el('rect', { width: W, height: H, fill: '#434e76', 'fill-opacity': .16 }, wetBox);
         if (air) {
           var rim = el('mask', { id: id + 'e', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); [['#fff', 5.2], ['#000', 2.6]].forEach(function (c) { d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: c[0], 'fill-rule': 'evenodd', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round' }, rim); }); });
-          el('rect', { width: W, height: H, fill: '#fff', 'fill-opacity': .7, mask: 'url(#' + id + 'e)' }, land);
+          /* the edge is dotted, so it never reads as a contour line, and the legend box is dotted the same */
+          var dots = el('g', { mask: 'url(#' + id + 'e)' }, land); d.wet.forEach(function (f) { el('path', { d: f.map(function (r) { return path(r, 1); }).join(''), fill: 'none', stroke: '#fff', 'stroke-width': 5.2, 'stroke-dasharray': '2.2 4.4', 'stroke-opacity': .9 }, dots); });
         }
         /* whole tufts are left out under the name, never cut through */
         var tuftGap = el('mask', { id: id + 'n', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs); el('rect', { width: W, height: H, fill: '#fff' }, tuftGap);
@@ -239,11 +240,13 @@ function isgLotCard(host, d, o) {
     }
     if (hills) hills.lines.forEach(function (c) {
       c.l.forEach(function (l) {
-        var q = l.map(X); el('path', { d: q.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''), fill: 'none', stroke: air ? '#fff' : '#686672', 'stroke-opacity': air ? .45 : .6, 'stroke-width': c.bold ? 1.3 : .7, 'stroke-linejoin': 'round' }, land);
+        var q = l.map(X), way = q.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+        if (air) el('path', { d: way, fill: 'none', stroke: '#0c0f24', 'stroke-opacity': .4, 'stroke-width': c.bold ? 3.4 : 2.6, 'stroke-linejoin': 'round' }, land);
+        el('path', { d: way, fill: 'none', stroke: air ? '#fff' : '#686672', 'stroke-opacity': air ? .85 : .6, 'stroke-width': air ? (c.bold ? 1.8 : 1.1) : c.bold ? 1.3 : .7, 'stroke-linejoin': 'round' }, land);
         if (!c.low || Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) > 2) return;
         var run = walk(q), turn = q.reduce(function (a, p, i) { var n = q[(i + 1) % q.length]; return a + p[0] * n[1] - n[0] * p[1]; }, 0) > 0 ? 1 : -1, tick = '';
         for (var at = 5; at < run.long - 1; at += 14) { var m = run.at(at), n = run.at(at + 1), k = Math.hypot(n[0] - m[0], n[1] - m[1]) || 1; tick += 'M' + m[0].toFixed(1) + ' ' + m[1].toFixed(1) + 'l' + (-(n[1] - m[1]) / k * 4 * turn).toFixed(1) + ' ' + ((n[0] - m[0]) / k * 4 * turn).toFixed(1); }
-        el('path', { d: tick, fill: 'none', stroke: air ? '#fff' : '#686672', 'stroke-opacity': air ? .45 : .6, 'stroke-width': 1 }, land);
+        el('path', { d: tick, fill: 'none', stroke: air ? '#fff' : '#686672', 'stroke-opacity': air ? .85 : .6, 'stroke-width': 1 }, land);
       });
     });
     /* the water side of a shore carries thin lines that follow it, so water never reads as empty paper */
@@ -499,7 +502,7 @@ function isgLotCard(host, d, o) {
     if (d.land) {
       legend(d.pin ? 'Approximate location' : 'This property', function (v) { marker(v, 9, 23, .82); }, 18, 24);
       if (!air && d.lots.some(function (l) { return l.tone; })) legend('Neighbors shaded by owner', function (v) { ['#e4e4e7', '#dcdce1', '#cfcfd5'].forEach(function (c, i) { el('rect', { x: i * 9.33, y: 2, width: 9.34, height: 18, fill: c }, v); }); }, 28, 22);
-      legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: air ? '#686672' : '#eee' }, v); if (!air) el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); tuft(v, 14, 11.5, air); }, 28, 22);
+      legend('Mapped wetland', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: air ? '#686672' : '#eee' }, v); el('rect', air ? { x: 1.5, y: 3.5, width: 25, height: 15, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '1.6 2.4' } : { x: 0, y: 2, width: 28, height: 18, fill: '#434e76', 'fill-opacity': .16 }, v); tuft(v, 14, 11.5, air); }, 28, 22);
       legend('Open water', function (v) { el('rect', { x: 0, y: 2, width: 28, height: 18, fill: '#0c0f24' }, v); }, 28, 22);
       /* its place is kept from the start, so nothing moves when the lines arrive */
       legend(hills && !hills.by ? 'Contour lines' : 'Contour lines, every ' + (hills && hills.by || 10) + ' ft', function (v) { [[6, .8], [11, 1.5], [16, .8]].forEach(function (c) { el('path', { d: 'M0 ' + c[0] + 'q7-5 14 0t14 0', fill: 'none', stroke: '#686672', 'stroke-width': c[1] }, v); }); }, 28, 22);
