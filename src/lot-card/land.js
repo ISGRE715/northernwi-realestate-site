@@ -83,7 +83,9 @@ function isgLandDraw(box, d) {
   [['#8a8a92', 6], ['#fff', 4]].forEach(function (c) { el('path', { d: d.roads.map(function (r) { return path(r.r); }).join(''), fill: 'none', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg); });
   if (d.own) [['#fff', 8], ['#111', 4.5]].forEach(function (c) { el('path', { d: path(d.own, 1), fill: 'none', stroke: c[0], 'stroke-width': c[1], 'stroke-linejoin': 'round' }, svg); });
   else { var g = el('g', { transform: 'translate(' + W / 2 + ' ' + H / 2 + ') scale(1.5)' }, svg); el('path', { d: 'M0 0C-3-6-9-10-9-17A9 9 0 1 1 9-17C9-10 3-6 0 0Z', fill: '#111', stroke: '#fff', 'stroke-width': 1.5 }, g); el('circle', { cx: 0, cy: -17, r: 3.4, fill: '#fff' }, g); took.push([W / 2 - 18, H / 2 - 44, W / 2 + 18, H / 2 + 6]); }
-  function free(b) { return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] + 6 && b[2] > t[0] - 6 && b[1] < t[3] + 4 && b[3] > t[1] - 4; }); }
+  /* no name stands on the parcel's own line */
+  var line = []; (d.own || []).forEach(function (r) { r.map(X).forEach(function (p, i, a) { var n = a[(i + 1) % a.length], c = Math.max(1, Math.ceil(Math.hypot(n[0] - p[0], n[1] - p[1]) / 6)); for (var k = 0; k < c; k++) line.push([p[0] + (n[0] - p[0]) * k / c, p[1] + (n[1] - p[1]) * k / c]); }); });
+  function free(b) { if (line.some(function (p) { return p[0] > b[0] - 2 && p[0] < b[2] + 2 && p[1] > b[1] - 1 && p[1] < b[3] + 1; })) return false; return b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < H - 4 && !took.some(function (t) { return b[0] < t[2] + 6 && b[2] > t[0] - 6 && b[1] < t[3] + 4 && b[3] > t[1] - 4; }); }
   function word(t, x, y, a, light) { var e = el('text', { x: x.toFixed(1), y: (y + 4.5).toFixed(1), 'text-anchor': 'middle', transform: 'rotate(' + a.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')', 'class': 'isg-land__name' + (light ? ' is-water' : '') }, svg); e.textContent = t; }
   /* a name lies on the straightest stretch that has room for it */
   function along(list, tidy) {
