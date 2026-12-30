@@ -84,14 +84,13 @@
      Its room is kept from the start, so the page does not move when it is drawn; no answer from the map services, no map */
   function land(x) {
     if (!/^[/]listing-detail[/]/.test(location.pathname) || !x.at || !/land|lot/i.test(row('Property Type')) || !/^wi/i.test(row('State') || (document.title.match(/, (WI)\b/) || [])[1] || '')) return;
-    css(); host = document.createElement('section'); host.className = 'isg-lt isg-land'; host.style.gridColumn = '1 / -1';
-    host.innerHTML = '<div class="isg-lt__top"><div class="isg-lt__name">Parcel Map</div><div class="isg-land__say">&nbsp;</div></div><div class="isg-lt__map"><div class="isg-land__box"></div><div class="isg-lt__key">&nbsp;</div><div class="isg-lt__note"></div></div><div id="isg-land-cta"></div>';
-    put(); if (!host.parentNode) { host = null; return; }
-    var box = host.querySelector('.isg-land__box'), d = null, was = 0; box.style.height = isgLandTall(box.clientWidth) + 'px';
-    function gone() { var h = host, b = h.getBoundingClientRect(); host = null; clearInterval(tick); h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
-    function draw() { was = box.clientWidth; isgLandDraw(box, d); box.style.height = ''; }
-    var tick = setInterval(function () { if (!host) return; put(); if (box.clientWidth !== was) { if (d) draw(); else box.style.height = isgLandTall(was = box.clientWidth) + 'px'; } }, ISG ? 1000 : 400);
-    isgLandPull({ at: x.at, acres: x.acres, shape: box.clientWidth / isgLandTall(box.clientWidth) }).then(function (got) { if (!got) return gone(); d = got; isgLandSay(host, d, x.ids[0]); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); }).catch(gone);
+    css(); host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (!host.parentNode) { host = null; return; }
+    var card = isgLotCard(host, { land: 1, parcel: 1, slug: 'land', name: 'Parcel Map', lots: [], roads: [], box: [-1, -1, 1, 1] }, { room: room }), say = document.createElement('div'), cta = document.createElement('div');
+    host.classList.add('isg-land'); say.className = 'isg-land__say'; say.innerHTML = '&nbsp;'; host.querySelector('.isg-lt__top').appendChild(say); cta.id = 'isg-land-cta'; host.appendChild(cta);
+    isgLandNotes(host.querySelector('.isg-lt__note'), x.ids[0]); card.draw(); keep(card, 1);
+    function gone() { var h = host, b = h.getBoundingClientRect(); host = null; h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
+    var svg = host.querySelector('.isg-lt__map svg'), W = svg.clientWidth, H = svg.clientHeight;
+    isgLandPull({ at: x.at, acres: x.acres, shape: Math.max(W, H) / (Math.min(W, H) - 52) }).then(function (g) { if (!g) return gone(); say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug)); }).catch(gone);
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {

@@ -40,9 +40,6 @@
 .isg-dm .isg-dm-go+.isg-lt-turn{margin-left:8px}
 .isg-lt-turn{white-space:nowrap}
 button.isg-lt__go,button.isg-lt-turn{cursor:pointer;box-shadow:none;min-height:0;line-height:18px}
-.isg-land__say{font:500 16px/24px Roboto,sans-serif;margin-top:2px}
-.isg-land__box{background:#f4f4f6;overflow:hidden}.isg-land .isg-lt__map svg{width:auto;max-width:100%}
-.isg-land .isg-lt__key svg{flex:none}.isg-land__name{font:500 12px Roboto,sans-serif;fill:#333;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
-.isg-land__name.is-water{fill:#fff;stroke:#0c0f24;font-size:13px}
-#isg-land-cta #isg-mapreq{margin:4px 0 0}#isg-land-cta #isg-mapreq .isg-mapreq__box{margin:0}#isg-land-cta .mg-container{width:auto;max-width:none;padding:0;margin:0}
+.isg-land__say{font:500 15px/22px Roboto,sans-serif;margin-top:2px}
 .isg-land .isg-lt__note a{color:#686672;text-decoration:underline;white-space:nowrap}
+#isg-land-cta #isg-mapreq{margin:4px 0 0}#isg-land-cta #isg-mapreq .isg-mapreq__box{margin:0}#isg-land-cta .mg-container{width:auto;max-width:none;padding:0;margin:0}
