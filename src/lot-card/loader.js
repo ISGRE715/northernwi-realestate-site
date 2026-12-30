@@ -72,13 +72,26 @@
   function lakeKnown() { return new Promise(function (done) { var n = 0; (function look() { var v = H.getAttribute('data-isg-dm'); if (v || n++ > 60) return done(v === '1' ? document.querySelector('.isg-dm') : null); setTimeout(look, 50); })(); }); }
   function alone(x) {
     return parcel(x).then(function (d) {
-      if (!d) return;
+      if (!d) return land(x);
       return lakeKnown().then(function (lake) {
         css(); var own = d.lots.map(function (l, i) { return l.own ? i : -1; }).filter(function (i) { return i >= 0; }), o = { lots: own, acres: x.acres, road: d.road, room: room };
         if (lake && lake.isgLand) return within(lake, d, o);
         host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (host.parentNode) keep(isgLotCard(host, d, o), 1);
       });
     });
+  }
+  /* anybody's vacant land for sale in Wisconsin: the light wetland map (land.js), with the "Request a Map" panel at its foot (Alex 2026-12-29).
+     Its room is kept from the start, so the page does not move when it is drawn; no answer from the map services, no map */
+  function land(x) {
+    if (!/^[/]listing-detail[/]/.test(location.pathname) || !x.at || !/land|lot/i.test(row('Property Type')) || !/^wi/i.test(row('State') || (document.title.match(/, (WI)\b/) || [])[1] || '')) return;
+    css(); host = document.createElement('section'); host.className = 'isg-lt isg-land'; host.style.gridColumn = '1 / -1';
+    host.innerHTML = '<div class="isg-lt__top"><div class="isg-lt__name">Parcel Map</div><div class="isg-land__say">&nbsp;</div></div><div class="isg-lt__map"><div class="isg-land__box"></div><div class="isg-lt__key">&nbsp;</div><div class="isg-lt__note"></div></div><div id="isg-land-cta"></div>';
+    put(); if (!host.parentNode) { host = null; return; }
+    var box = host.querySelector('.isg-land__box'), d = null, was = 0; box.style.height = isgLandTall(box.clientWidth) + 'px';
+    function gone() { var h = host, b = h.getBoundingClientRect(); host = null; clearInterval(tick); h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
+    function draw() { was = box.clientWidth; isgLandDraw(box, d); box.style.height = ''; }
+    var tick = setInterval(function () { if (!host) return; put(); if (box.clientWidth !== was) { if (d) draw(); else box.style.height = isgLandTall(was = box.clientWidth) + 'px'; } }, ISG ? 1000 : 400);
+    isgLandPull({ at: x.at, acres: x.acres }).then(function (got) { if (!got) return gone(); d = got; isgLandSay(host, d); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); }).catch(gone);
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {

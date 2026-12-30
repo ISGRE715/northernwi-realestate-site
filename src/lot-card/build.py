@@ -10,6 +10,6 @@ for s,page in PAGES.items():
 M=json.load(open('src/parcels/listings.json'))
 M={os.path.basename(p)[:-5]:M[os.path.basename(p)[:-5]] for p in sorted(glob.glob('parcels/*.json'))}
 R=lambda f:open('src/lot-card/'+f).read()
-js='(function(){var CSS='+json.dumps(' '.join(l.strip() for l in R('lot-card.css').splitlines()))+',PLACES='+json.dumps(P,separators=(',',':'))+',PARCELS='+json.dumps(M,separators=(',',':'))+';\n'+R('lot-card.js')+R('match.js')+R('../parcels/pull.js')+R('loader.js')+'})();\n'
+js='(function(){var CSS='+json.dumps(' '.join(l.strip() for l in R('lot-card.css').splitlines()))+',PLACES='+json.dumps(P,separators=(',',':'))+',PARCELS='+json.dumps(M,separators=(',',':'))+';\n'+R('lot-card.js')+R('match.js')+R('land.js')+R('../parcels/pull.js')+R('loader.js')+'})();\n'
 for o in glob.glob('js/isg-lot-card-*.js'): os.remove(o)
 f=f"js/isg-lot-card-{hashlib.sha256(js.encode()).hexdigest()[:8]}.js"; open(f,'w').write(js); print(f,len(js))
