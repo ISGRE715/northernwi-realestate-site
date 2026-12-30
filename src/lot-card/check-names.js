@@ -1,0 +1,9 @@
+// Roads left without a name, old card against new: node check-names.js OLD.js [chromium|webkit]
+const pw=require('playwright'),fs=require('fs'),R=__dirname,[,,OLD,ENG='chromium']=process.argv;
+const css=fs.readFileSync(R+'/lot-card.css','utf8'),src={old:fs.readFileSync(OLD,'utf8'),now:fs.readFileSync(R+'/lot-card.js','utf8')};
+(async()=>{const br=await pw[ENG].launch();let worse=0;
+for(const f of ['sawgrass','bolder-pointe','apostle-highlands','brickyard-creek','telemark-village','port-superior','lakewoods']){const d=JSON.parse(fs.readFileSync(R+`/../../community/${f}.json`));const out={};
+for(const v of ['old','now']){const p=await br.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.setContent(`<style>body{margin:0;font-family:Roboto,Arial}${css}</style><section id=r></section>`);
+out[v]=await p.evaluate(([s,d])=>{(0,eval)(s+';window.isgLotCard=isgLotCard');const o=[];let slow=0,step=Math.max(1,Math.floor(d.lots.length/14));for(const w of [343,370,704,1100])for(let i=0;i<d.lots.length;i+=step){const l=d.lots[i];const r=document.getElementById('r');r.style.width=w+'px';const road=(l.addr||'').replace(/^\d+\s+/,'').replace(/ #.*/,'');const u=l.ur?Object.keys(l.ur)[0]:undefined;const t=performance.now();isgLotCard(r,d,{lots:[i],unit:u,road,page:'#',sales:{},room:()=>760});slow=Math.max(slow,performance.now()-t);const m=r.querySelector('.isg-lt__map svg').getAttribute('data-missed');o.push([w,i,m?m.split(', ').length:0,m])}return{o,slow}},[src[v],d]);out[v].errs=errs;await p.close()}
+const n=k=>out[k].o.reduce((a,q)=>a+q[2],0);if(process.env.V)console.log(out.now.o.filter(q=>q[2]).map(q=>q.join(' ')).join('; '));const w=out.now.o.filter((q,i)=>q[2]>out.old.o[i][2]);worse+=w.length;console.log(f,'missed',n('old'),'->',n('now'),'worse',w.length,JSON.stringify(w.slice(0,3)),'ms',Math.round(out.old.slow),Math.round(out.now.slow),out.now.errs)}
+console.log('worse',worse);await br.close()})()
