@@ -61,6 +61,28 @@
   function fresh() { /* another listing opened without a page load */
     PATH = location.pathname; SOLD = /^[/]sold-listing[/]detail[/]/.test(PATH); who = ''; sold = false; var b = D.getElementById('isg-tby'); if (b) b.remove(); D.body.classList.remove('isg-tby-ask');
   }
+  /* northernwi.realestate, side by side widths: the note and the agent box beside it end on one line (Alex 2026-12-30: "misaligns", "no its not").
+     The difference is shared out in small parts, as the page opens. Too far apart to share out (a very long address): nothing is touched. */
+  var lvSig = '';
+  function level() {
+    var n = D.getElementById('isg-tby'), c = D.querySelector('.lofty-right-panel > .lofty-request-tour.lofty-right-container'), p = c && c.parentNode, g = c && c.querySelector('.isg-ld-agent'), H = D.documentElement;
+    if (IDX || SOLD || !n || !p) return;
+    var w = window.innerWidth, col = p.parentNode, sig = function () { return [w, c.offsetHeight, n.offsetHeight, Math.round(n.getBoundingClientRect().top - col.getBoundingClientRect().top)].join('|'); };
+    if (sig() === lvSig) return;
+    [[n, 'margin-top'], [n, 'padding-top'], [n, 'padding-bottom'], [c, 'padding-bottom'], [g, 'margin-top']].forEach(function (x) { if (x[0]) x[0].style.removeProperty(x[1]); });
+    var on = w >= 992 && getComputedStyle(p).position !== 'fixed' && c.offsetWidth && p.getBoundingClientRect().left > n.getBoundingClientRect().right, d = 0, px = function (e, k) { return parseFloat(getComputedStyle(e)[k]) || 0; };
+    function add(e, k, v) { if (e && v) e.style.setProperty(k, Math.round((px(e, k) + v) * 100) / 100 + 'px', 'important'); }
+    if (on) {
+      d = col.getBoundingClientRect().top + px(c, 'marginTop') + c.getBoundingClientRect().height - n.getBoundingClientRect().bottom;
+      on = Math.abs(d) <= 40;
+    }
+    if (on && d < 0) add(c, 'padding-bottom', -d);
+    if (on && d > 0) {
+      var x = g ? Math.min(8, d) : 0, y = Math.min(6, d - x), z = (d - x - y) / 2;
+      add(g, 'margin-top', -x); add(n, 'margin-top', y); add(n, 'padding-top', z); add(n, 'padding-bottom', z);
+    }
+    H.classList.toggle('isg-tby-lv', !!on); lvSig = sig();
+  }
   function names(l) { return l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
   function put() {
     var at = spot(), a, box = D.getElementById('isg-tby'); if (!at || !data) return false;
@@ -98,6 +120,7 @@
   }
   fetch(FILE, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     data = j; var s = mk('style'); s.id = 'isg-tby-css'; s.textContent = isgTourStyle; D.head.appendChild(s);
-    (function look() { if (location.pathname !== PATH) fresh(); put(); if (++n < 80 || IDX) setTimeout(look, n < 40 ? 250 : 1000); })();
+    window.addEventListener('resize', function () { setTimeout(level, 80); });
+    (function look() { if (location.pathname !== PATH) fresh(); put(); level(); if (++n < 80 || IDX) setTimeout(look, n < 40 ? 250 : 1000); })();
   }).catch(function () { });
 })();
