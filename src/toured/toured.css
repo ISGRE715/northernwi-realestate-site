@@ -1,7 +1,8 @@
-#isg-tby{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;box-sizing:border-box;clear:both;width:100%;margin:4px 0 32px;padding:16px 24px;background:#eee;text-align:left}
+#isg-tby{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;box-sizing:border-box;clear:both;width:100%;margin:4px 0 32px;padding:21px 24px;background:#eee;text-align:left}
 #isg-tby.is-idx{margin:0 0 32px;background:#fff;box-shadow:var(--isg-sh-2,0 2px 8px rgba(12,15,36,.12))}
-#isg-tby .isg-tby__pics{display:flex;flex:none}
-#isg-tby .isg-tby__pics img{display:block;box-sizing:border-box;width:60px;height:60px;max-width:none;margin:0;border:3px solid #eee;border-radius:50%;object-fit:cover;background:#fff}
+/* the 3px ring is the color of the box, so it is pulled outside the padding: the photo itself (48px, as tall as the button) lines up with the button */
+#isg-tby .isg-tby__pics{display:flex;flex:none;margin:-3px}
+#isg-tby .isg-tby__pics img{display:block;box-sizing:border-box;width:54px;height:54px;max-width:none;margin:0;border:3px solid #eee;border-radius:50%;object-fit:cover;background:#fff}
 #isg-tby.is-idx .isg-tby__pics img{border-color:#fff}
 #isg-tby .isg-tby__pics img+img{margin-left:-14px}
 /* a narrow column (half screens, upright tablets): the button drops under the words and fills the line */
