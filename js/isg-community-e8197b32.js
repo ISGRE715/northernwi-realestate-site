@@ -526,7 +526,7 @@ function isgCommunityMap(host, data, feed, state_sales) {
       for (var x = -160; x <= 160; x += 16) for (var y = -110; y <= 110; y += 10) { var q = [m[0] + x, m[1] + y], b = [q[0] - w / 2, q[1] - 8, q[0] + w / 2, q[1] + 8], far = Math.hypot(x, y * 1.5); if (b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4 || hits(b) || (best && far >= best[1]) || onroad(b)) continue; best = [q, far, b]; }
       if (best) { used.push(best[2]); text(best[0], golf.name, 'isg-cm__course'); }
     }
-    (data.roads || []).forEach(function (r) { road(r); }); if (data.paths && !open) { reach('Walking path easement', data.paths[0][1]); shorts.forEach(function (r) { reach(r[0], r[1]); }); } if (data.beach) document.getElementById(uid + 's').setAttribute('patternTransform', 'scale(' + (1 / k).toFixed(4) + ')');
+    (data.roads || []).forEach(function (r) { road(r); }); if (data.paths && !open) { tieName('Walking path easement', data.paths[0][1]); shorts.forEach(function (r) { tieName(r[0], r[1]); }); } if (data.beach) document.getElementById(uid + 's').setAttribute('patternTransform', 'scale(' + (1 / k).toFixed(4) + ')');
 
     function zones(o) {
       o.g.classList.remove('is-live', 'is-hold'); o.lines.classList.remove('is-live');
@@ -682,18 +682,20 @@ function isgCommunityMap(host, data, feed, state_sales) {
         var on = s.filter(function (q) { return rings.some(function (r) { return inside(q, r); }); }).length; if (!on) continue;
         if (!best || on > best.on) best = { on: on, p: p };
       } });
-      if (!best) return reach(t, data.beach[1][0], 1); used.push(free(best.p, w, 16)); el('rect', { x: (best.p[0] - w / 2 + 2).toFixed(1), y: (best.p[1] - 8).toFixed(1), width: w - 4, height: 16, fill: '#fff' }, tags); text(best.p, t, 'isg-cm__r', 0).setAttribute('style', 'fill:#0C0F24;font-weight:500');
+      if (!best) return tieName(t, data.beach[1][0], 1); used.push(free(best.p, w, 16)); el('rect', { x: (best.p[0] - w / 2 + 2).toFixed(1), y: (best.p[1] - 8).toFixed(1), width: w - 4, height: 16, fill: '#fff' }, tags); text(best.p, t, 'isg-cm__r', 0).setAttribute('style', 'fill:#0C0F24;font-weight:500');
     }
-    function reach(t, line, dark) {
-      var p = pts(line).map(at), w = wide(t, '400 12px Roboto') + 6, best = null, walks = (data.paths || []).map(function (r) { return pts(r[1]).map(at); });
+    /* a long side is cut into short ones, so a name can hang from any part of it */
+    function fine(a) { var o = [a[0]]; for (var i = 1; i < a.length; i++) for (var n = Math.ceil(Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]) / 12) || 1, q = 1; q <= n; q++) o.push([a[i - 1][0] + (a[i][0] - a[i - 1][0]) * q / n, a[i - 1][1] + (a[i][1] - a[i - 1][1]) * q / n]); return o; }
+    function tieName(t, line, dark) {
+      var p = fine(pts(line).map(at)), w = wide(t, '400 12px Roboto') + 6, best = null, walks = (data.paths || []).map(function (r) { return pts(r[1]).map(at); });
       var wet = (data.water || []).concat(data.beach ? data.beach[1] : []).map(function (r) { return pts(r).map(at); });
       function soak(b) { return [0, .25, .5, .75, 1].some(function (f) { return [b[1], b[3]].some(function (y) { return wet.some(function (r) { return inside([b[0] + f * (b[2] - b[0]), y], r); }); }); }); }
       function near(b) { return walks.some(function (l) { for (var i = 1; i < l.length; i++) for (var n = Math.ceil(Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) / 5) || 1, q = 0; q <= n; q++) { var x = l[i - 1][0] + (l[i][0] - l[i - 1][0]) * q / n, y = l[i - 1][1] + (l[i][1] - l[i - 1][1]) * q / n; if (x > b[0] - 3 && x < b[2] + 3 && y > b[1] - 3 && y < b[3] + 3) return true; } return false; }); }
-      p.forEach(function (a, i) { if (!i) return; var z = [(a[0] + p[i - 1][0]) / 2, (a[1] + p[i - 1][1]) / 2];
+      p.forEach(function (a, i) { if (!i) return; var z = [(a[0] + p[i - 1][0]) / 2, (a[1] + p[i - 1][1]) / 2]; if (z[0] < 4 || z[1] < 4 || z[0] > W - 4 || z[1] > H - 20) return;
         for (var d = 10; d <= 60; d += 5) for (var j = 0; j < 16; j++) {
           var cs = Math.cos(j * Math.PI / 8), sn = Math.sin(j * Math.PI / 8), c = [z[0] + cs * (d + w / 2 * Math.abs(cs)), z[1] + sn * d], b = free(c, w, 15); if (!b || onroad(b) || near(b) || soak(b)) continue;
           if (lots.some(function (o) { return o.live && away(c, o.ring.map(at)) < 6; })) continue;
-          if (!best || d < best.d) best = { d: d, z: z, c: c, b: b };
+          var e = [Math.max(b[0] + 3, Math.min(b[2] - 3, z[0])), Math.max(b[1] + 2, Math.min(b[3] - 2, z[1]))], m = d + ([.35, .55, .75, .95].some(function (f) { var x = z[0] + (e[0] - z[0]) * f, y = z[1] + (e[1] - z[1]) * f; return Math.hypot(x - z[0], y - z[1]) > 7 && onroad([x, y, x, y]); }) ? 40 : 0); if (!best || m < best.d) best = { d: m, z: z, c: c, b: b };
         } });
       if (!best) return; used.push(best.b); var e = [Math.max(best.b[0] + 3, Math.min(best.b[2] - 3, best.z[0])), Math.max(best.b[1] + 2, Math.min(best.b[3] - 2, best.z[1]))];
       tags.insertBefore(el('path', { d: 'M' + best.z.map(function (q) { return q.toFixed(1); }).join(' ') + 'L' + e.map(function (q) { return q.toFixed(1); }).join(' '), 'class': 'isg-cm__reach' }, tags), tags.firstChild); var e2 = text(best.c, t, 'isg-cm__r', 0); if (dark) e2.setAttribute('style', 'fill:#0C0F24;font-weight:500');
