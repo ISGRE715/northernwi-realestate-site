@@ -3,7 +3,7 @@
 One file for listing and sold pages, loaded by one line in the site's Body box:
 
 - area.js: puts the area guides' own Area Map (src/community/area-map.js, area-map.css and the full screen part of map-switch.js)
-  into the "What's Nearby" section, and the row of similar properties for sale under it. Everything about the map itself
+  into the "What's Nearby" section. The row of small similar home cards under it is switched off on both sites (Alex 2026-12-27 and 2026-12-29). Everything about the map itself
   (towns, categories, routes, cards, full screen) is changed in src/community, never here.
   Under 992 px the map in the page only opens full screen. From 992 px it is an open panel in the page.
 - sheet.js: Share > Print gives the one-page client data sheet. It reads the sold page labels "Listing Agent" and "Selling Agent" set by src/listing-sold-names.

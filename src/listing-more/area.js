@@ -192,7 +192,7 @@
     fit();
     function look() {
       if (BOT) return; var r = slot.getBoundingClientRect(); if (r.top > innerHeight + 900 || r.bottom < -900) return;
-      if (!look.near) { look.near = 1; if (IDX) homes(); /* northernwi.realestate has its own section of regular listing cards further down (isg-listing-detail, .isg-ld-similar): never a second row (Alex 2026-12-27) */ } if (r.top < innerHeight + 250 && r.bottom > -250) { window.removeEventListener('scroll', look); start(); }
+      if (!look.near) { look.near = 1; /* no homes under the map on either site: each has one section of regular listing cards further down (Alex 2026-12-27; 2026-12-29 of the Portal, "still showing the old cards") */ } if (r.top < innerHeight + 250 && r.bottom > -250) { window.removeEventListener('scroll', look); start(); }
     }
     window.addEventListener('scroll', look, { passive: true });
   }
