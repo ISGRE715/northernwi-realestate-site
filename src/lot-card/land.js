@@ -20,18 +20,20 @@ function isgLandPull(q) {
   function rings(f) { return (f.geometry.rings || f.geometry.paths).map(function (r) { return r.map(m); }); }
   var side = Math.sqrt((q.acres || 5) * 4046.86), shape = Math.max(1.1, q.shape || 1.62), half = Math.min(3000, Math.max(180, side * 1.75)), fine = half / 400;
   function soft(p) { return p.catch(function () { return []; }); }
-  /* no road close by: the picture reaches to the nearest one, up to half a mile off */
+  /* no named road in the picture: it reaches to the nearest one, up to half a mile off */
   var ways = Promise.all([2, 6, 8].map(function (l) { return soft(ask(CEN + l, half + 800, 'NAME', fine)); })).then(function (g) { return g[0].concat(g[1], g[2]).map(function (f) { return { n: f.attributes.NAME, r: rings(f) }; }); });
   function go(last) { return Promise.all([ask(PAR, half, 'OWNERNME1,GISACRES,DEEDACRES', fine), ways]).then(function (f) {
     var roads = f[1], all = f[0].map(function (x) { var r = rings(x); return { r: r, ac: area(r) / 4046.86, deed: +x.attributes.DEEDACRES || +x.attributes.GISACRES || 0, who: String(x.attributes.OWNERNME1 || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim() }; });
     if (!all.length) return null;
     var hit = isgLandFit(all, q.acres), own = hit ? all[hit.i] : null, b = own ? bounds([].concat.apply([], own.r)) : [0, 0, 0, 0];
-    var pad = own ? Math.max(b[2] - b[0], b[3] - b[1]) * .08 + 12 : Math.max(120, side * .95), v = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], near = null;
-    roads.forEach(function (w) { w.r.forEach(function (l) { l.forEach(function (p, i) {
+    var pad = own ? Math.max(b[2] - b[0], b[3] - b[1]) * .08 + 12 : Math.max(120, side * .95), v = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], near = null, ins = Math.max(12, Math.min(45, (v[3] - v[1]) * .15));
+    /* what the picture shows already: it is wider than it is tall */
+    var wx = Math.max(0, ((v[3] - v[1]) * shape - (v[2] - v[0])) / 2), u = [v[0] - wx + ins, v[1] + ins, v[2] + wx - ins, v[3] - ins], named = roads.filter(function (w) { return w.n; });
+    (named.length ? named : roads).forEach(function (w) { w.r.forEach(function (l) { l.forEach(function (p, i) {
       if (!i) return; var a = l[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 25));
-      for (var k = 0; k <= n; k++) { var x = a[0] + (p[0] - a[0]) * k / n, y = a[1] + (p[1] - a[1]) * k / n, d = Math.hypot(Math.max(v[0] - x, 0, x - v[2]), Math.max(v[1] - y, 0, y - v[3])); if (!near || d < near[0]) near = [d, x, y]; }
+      for (var k = 0; k <= n; k++) { var x = a[0] + (p[0] - a[0]) * k / n, y = a[1] + (p[1] - a[1]) * k / n, d = Math.hypot(Math.max(u[0] - x, 0, x - u[2]), Math.max(u[1] - y, 0, y - u[3])); if (!near || d < near[0]) near = [d, x, y]; }
     }); }); });
-    if (near && near[0] > 0 && near[0] < 800) v = [Math.min(v[0], near[1] - 45), Math.min(v[1], near[2] - 45), Math.max(v[2], near[1] + 45), Math.max(v[3], near[2] + 45)];
+    if (near && near[0] > 0 && near[0] < 800) v = [Math.min(v[0], near[1] - ins), Math.min(v[1], near[2] - ins), Math.max(v[2], near[1] + ins), Math.max(v[3], near[2] + ins)];
     var mid = [(v[0] + v[2]) / 2, (v[1] + v[3]) / 2], hx = (v[2] - v[0]) / 2, hy = (v[3] - v[1]) / 2, view = Math.max(hx, hy);
     /* a long parcel, a pin at its end or a road farther off reaches past the first look: one wider look */
     var need = view * shape + Math.max(Math.abs(mid[0]), Math.abs(mid[1])); if (!last && need > half && half < 3000) { half = Math.min(3000, need * 1.05); return go(1); }
