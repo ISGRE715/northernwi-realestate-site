@@ -292,6 +292,7 @@ function isgLotCard(host, d, o) {
         if (!best || cost < best[0]) best = [cost, m];
       });
       if (best[0] < 50) b.m = best[1];
+      for (var k = -1; k <= 1; k += .25) took.push([b.m[0] + c * w * k - 6, b.m[1] + n * w * k - 9, b.m[0] + c * w * k + 6, b.m[1] + n * w * k + 9]);
     }
     /* a name never stands on the walking path */
     function onWalk(cells) { return dry && walks.some(function (l) { return cells.some(function (q) { return cross(l, [q[0], q[1] + 1, q[2], q[3] - 1]); }); }); }
