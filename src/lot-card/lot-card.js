@@ -120,7 +120,9 @@ function isgLotCard(host, d, o) {
       /* the look of the home page's Search and Map pair (Alex 2026-12-30) */
       el('path', { d: k === 'map' ? 'M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5ZM9 4v13.5M15 6.5V20' : 'M10 6 6.5 2.5 2.5 6.5 6 10M14 18l3.5 3.5 4-4L18 14M6.5 9.5l5-5 8 8-5 5ZM4 15.5A4.5 4.5 0 0 0 8.5 20M9.7 14.3 7 17' }, el('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, b)); b.onclick = function () { if (look !== k) { look = k; sky.no = 0; draw(); } }; });
   }
+  function whole() { return !!(d.land && d.landid && !sky.off); }
   function ways() {
+    bar.style.display = whole() ? 'none' : '';
     bar.style.visibility = d.geo ? '' : 'hidden';
     Object.keys(WAYS).forEach(function (k) { var b = tabs[k], it = k === 'sky' ? sky : {}; b.classList.toggle('is-on', look === k); b.setAttribute('aria-pressed', String(look === k)); b.firstChild.textContent = look === k && it.wait ? 'Loading' : it.no ? 'Try again' : WAYS[k]; b.setAttribute('aria-label', it.no ? WAYS[k] + ' did not load, try again' : WAYS[k]); });
   }
@@ -129,7 +131,7 @@ function isgLotCard(host, d, o) {
   function late(it, id, way, ok) { if (it.wait !== id) return; it.wait = null; if (ok) it.id = id; else { it.no = 1; if (look === way) look = 'map'; } draw(); }
   function ready(it, q) { return it.id && it.id.indexOf(q.at) === 0; }
   function aerial(W, H, s) {
-    if (look !== 'sky' || !d.geo || d.landid && !sky.off) return null; var q = ground(W, H, s), id = q.id;
+    if (look !== 'sky' || !d.geo) return null; var q = ground(W, H, s), id = q.id;
     function merc(la, lo) { return [lo * 111319.4908, Math.log(Math.tan((90 + la) * Math.PI / 360)) * 6378137]; }
     if (sky.ask !== id || sky.no) {
       var p = merc(q.s, q.w), t = merc(q.n, q.e), w = Math.min(2000, Math.round(W * Math.min(2, window.devicePixelRatio || 1))), left = 2;
@@ -147,18 +149,27 @@ function isgLotCard(host, d, o) {
     }
     return ready(sky, q) ? sky : null;
   }
-  /* our own listing with a finished Land id map whose outline agrees with ours (Alex 2026-12-30: "should we just embed landid maps for our listings"): Satellite shows that map in the same frame,
-     fetched when the button is pressed; when it can't be had, our own photo view takes its place */
+  /* our own listing with a finished Land id map whose outline agrees with ours: that map is the whole map, no Map or Satellite picker (Alex 2026-12-30: "when we have a landid map on our listing there should be
+     no map vs satellite picker. the totality of our custom mapping will be the embedded landid map"). When it can't be had our own map takes its place */
   var live = null, LINES = { way: ['Trail or drive', 2.4, '#111', '0 5', 'round'], power: ['Power line', 1.8, '#0c0f24', '9 3 2 3'], fiber: ['Fiber line', 1.8, '#0c0f24', '3 3'], easement: ['Easement', 2.2, '#686672', '12 5'] };
   function landid() {
-    var on = look === 'sky' && !!d.landid && !sky.off;
-    if (on && !live) {
-      var at = 'https://id.land/maps/' + d.landid + '/embed/unbranded/minimal/1', none = function () { if (!live || live.isgIn) return; clearTimeout(clock); live.remove(); live = null; sky.off = 1; sky.wait = null; draw(); }, clock = setTimeout(none, 20000);
-      sky.wait = 'live'; live = mk('isg-lt__live', null, null, 'iframe'); live.title = 'Satellite map of this property, by Land id'; live.setAttribute('allowfullscreen', '');
-      live.onload = function () { if (!live) return; clearTimeout(clock); live.isgIn = 1; sky.wait = null; draw(); }; live.src = at; box.insertBefore(live, key);
-      if (window.fetch) fetch(at, { mode: 'no-cors' }).catch(none);
+    var on = whole(); key.style.display = on ? 'none' : ''; svg.style.visibility = on ? 'hidden' : ''; box.classList.toggle('is-live', on); if (!on) return;
+    if (!live) {
+      var at = 'https://id.land/maps/' + d.landid + '/embed/unbranded/minimal/1', clock = 0, tap = mk('isg-lt__tap', box, null, 'button');
+      live = mk('isg-lt__live', null, null, 'iframe'); live.title = 'Map of this property, by Land id'; live.setAttribute('allowfullscreen', ''); box.insertBefore(live, tap);
+      tap.type = 'button'; mk('', tap, 'Tap for full screen', 'span'); el('path', { d: 'M2 8V2H8M20 2H26V8M26 20V26H20M8 26H2V20M14 10.5a3.5 3.5 0 1 0 .01 0', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, tap.firstChild.insertBefore(el('svg', { viewBox: '0 0 28 28', 'aria-hidden': 'true' }, tap.firstChild), tap.firstChild.firstChild));
+      isgLotFull(tap, at, o.place || d.name, o.root);
+      /* a frame that was refused still says it loaded, so a refused fetch wins over it */
+      var none = function (sure) { if (!live || (live.isgIn && !sure)) return; clearTimeout(clock); live.remove(); tap.remove(); live = null; sky.off = 1; draw(); if (o.off) o.off(); };
+      var go = function () {
+        clock = setTimeout(function () { none(); }, 20000); live.onload = function () { if (!live) return; clearTimeout(clock); live.isgIn = 1; }; live.src = at;
+        if (window.fetch) fetch(at, { mode: 'no-cors' }).catch(function () { none(true); });
+      };
+      /* asked for when the visitor comes near it, so the top of the page loads as before */
+      if (window.IntersectionObserver) { var eye = new IntersectionObserver(function (e) { if (e.some(function (v) { return v.isIntersecting; })) { eye.disconnect(); go(); } }, { rootMargin: '700px 0px' }); eye.observe(box); } else go();
     }
-    if (live) { var up = on && !!live.isgIn; live.classList.toggle('is-up', up); live.tabIndex = up ? 0 : -1; live.setAttribute('aria-hidden', String(!up)); live.style.height = key.offsetTop + key.offsetHeight + 'px'; [svg, key].forEach(function (e) { e.style.visibility = up ? 'hidden' : ''; }); }
+    /* the picture's own height: the small print stands under it in the same box */
+    [live, live.nextSibling].forEach(function (e) { e.style.height = svg.clientHeight + 'px'; });
   }
   /* that service leaves about one ask in four hanging (12/30/2026): ask again, each time at a new address so the browser does not wait on the first, and take the first answer */
   function again(ask, all) {
@@ -599,4 +610,30 @@ function isgLotCard(host, d, o) {
   var was = innerWidth; window.addEventListener('resize', function () { if (innerWidth !== was) { was = innerWidth; draw(); } });
   /* the land map keeps its room first and gets its data later */
   return { draw: draw, fill: function (n) { d = n; mine = d.lots.filter(function (l) { return l.own; }); own = mine[0] || null; draw(); } };
+}
+
+/* a phone or tablet: the map on the page only opens full screen, under the shared top bar (Alex 2026-12-26: "Any map on a scrollable page should behave that way"). An up or down swipe scrolls the page;
+   a tap, a long press, a sideways drag or two fingers opens it; the X, Escape and the phone's Back close it on the same spot */
+function isgLotFull(tap, at, title, root) {
+  var layer = null, said = 0, x0 = 0, y0 = 0, hold = 0, tries = 0;
+  function bar() { if (window.isgMapBar || document.getElementById('isg-lbbar')) return; var f = document.createElement('script'); f.id = 'isg-lbbar'; f.async = true; f.src = root + 'js/isg-mapbar-0434895f.js'; document.head.appendChild(f); }
+  function open() {
+    clearTimeout(hold); if (layer || tries) return; bar(); tries = 100;
+    (function wait() { if (window.isgMapBar) { tries = 0; return build(); } if (--tries) setTimeout(wait, 60); })();
+  }
+  function build() {
+    layer = document.createElement('div'); layer.className = 'isg-lt-fs'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-label', 'Map of ' + title); document.body.appendChild(layer);
+    window.isgMapBar(layer, { title: title, reset: function () {}, close: shut });
+    var f = document.createElement('iframe'); f.title = 'Map of ' + title + ', by Land id'; f.src = at; layer.appendChild(f);
+    var n = document.createElement('div'); n.className = 'isg-lt-fs__say'; n.textContent = 'Not a survey. Lot lines are approximate.'; layer.appendChild(n);
+    document.documentElement.classList.add('isg-lt-big'); history.pushState({ isgMap: 1 }, ''); said = 1;
+    var x = layer.querySelector('.is-close'); if (x) x.focus({ preventScroll: true });
+  }
+  function shut() { if (!layer) return; var l = layer; layer = null; document.documentElement.classList.remove('isg-lt-big'); if (said) { said = 0; history.back(); } l.remove(); tap.focus({ preventScroll: true }); }
+  window.addEventListener('popstate', function () { if (layer) { said = 0; shut(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  tap.addEventListener('click', open); tap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  tap.addEventListener('touchstart', function (e) { bar(); if (e.touches.length > 1) return open(); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; clearTimeout(hold); hold = setTimeout(open, 550); }, { passive: true });
+  tap.addEventListener('touchmove', function (e) { var a = Math.abs(e.touches[0].clientX - x0), b = Math.abs(e.touches[0].clientY - y0); if (a > 8 || b > 8) clearTimeout(hold); if (a > 24 && a > 2 * b) open(); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (n) { tap.addEventListener(n, function () { clearTimeout(hold); }, { passive: true }); });
 }

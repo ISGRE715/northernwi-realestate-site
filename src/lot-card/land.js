@@ -188,8 +188,8 @@ function isgLandShade(near) {
 function isgLandSay(g) {
   return 'Locations are approximate, not a survey.';
 }
-function isgLandNotes(note, no, ours) {
+function isgLandNotes(note, no, ours, landid) {
   note.textContent = '';
-  ['Not a survey. Lot lines are approximate.', 'Wetland boundaries are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau, U.S. Geological Survey (elevation and imagery)' + (ours ? ', FEMA (buildings)' : '') + '. Not provided by the MLS. '].forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
+  (landid ? ['Not a survey. Lot lines are approximate.', 'Map by Land id. Not provided by the MLS. '] : ['Not a survey. Lot lines are approximate.', 'Wetland boundaries are approximate and are not a wetland delineation.', 'Sources: Wisconsin DNR, Wisconsin State Cartographer\u2019s Office, U.S. Census Bureau, U.S. Geological Survey (elevation and imagery)' + (ours ? ', FEMA (buildings)' : '') + '. Not provided by the MLS. ']).forEach(function (t) { var e = document.createElement('div'); e.textContent = t; note.appendChild(e); });
   var a = document.createElement('a'); a.textContent = 'Report an error'; a.href = 'mailto:ashland@northernwi.realestate?subject=' + encodeURIComponent('Parcel map on ' + (no ? 'MLS ' + no : document.title)); note.lastChild.appendChild(a);
 }

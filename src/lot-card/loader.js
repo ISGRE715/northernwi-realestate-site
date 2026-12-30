@@ -74,7 +74,7 @@
     return parcel(x).then(function (d) {
       if (!d) return land(x);
       return lakeKnown().then(function (lake) {
-        css(); var o = { acres: x.acres, road: d.road, room: room, no: x.ids[0] };
+        css(); var o = { acres: x.acres, road: d.road, room: room, no: x.ids[0], root: ROOT, place: isgLotPlace(ISG) };
         if (lake && lake.isgLand) return within(lake, d, o);
         host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (host.parentNode) keep(full(host, d, o, 1), 1);
       });
@@ -102,14 +102,17 @@
     var d = isgLandOwn(f), say = document.createElement('div'), over = 0, lost = 0; o.lots = d.lots.map(function (l, i) { return l.own ? i : -1; }).filter(function (i) { return i >= 0; });
     var card = isgLotCard(el, d, o); el.classList.add('isg-land'); el.classList.add('is-ours'); say.className = 'isg-land__say'; say.innerHTML = '&nbsp;'; el.querySelector('.isg-lt__top').appendChild(say);
     if (foot && /^[/]listing-detail[/]/.test(location.pathname)) { var cta = document.createElement('div'); cta.id = 'isg-land-cta'; el.appendChild(cta); }
-    isgLandNotes(el.querySelector('.isg-lt__note'), o.no, d.bld.length); card.draw();
+    var note = el.querySelector('.isg-lt__note'); if (d.landid) { isgLandNotes(note, o.no, 0, 1); say.textContent = isgLandSay(); } else isgLandNotes(note, o.no, d.bld.length);
+    if (d.landid) { o.off = function () { isgLandNotes(note, o.no, d.bld.length); pull(); }; card.draw(); return card; }
+    card.draw(); pull(); return card;
+    function pull() {
     var svg = el.querySelector('.isg-lt__map svg'), W = svg.clientWidth || 1, H = svg.clientHeight || 1, q = isgLandAsk(d, Math.max(W, H) / Math.max(60, Math.min(W, H) - 52));
     /* never a map that reads as dry: when the state doesn't answer, it says so */
     function none() { if (++lost < 2) return; d.got = 1; say.textContent = 'Wetland data is not available right now.'; card.fill(d); }
     function show(g) { lost = -9; say.textContent = isgLandSay(g); card.fill(isgLandCard(g, slug, d)); }
     var wait = setTimeout(function () { var p = {}; for (var k in q) p[k] = q[k]; p.bare = 1; isgLandPull(p).then(function (g) { if (!over) show(g); }).catch(none); }, 4500);
     isgLandPull(q).then(function (g) { over = 1; clearTimeout(wait); show(g); }).catch(none);
-    return card;
+    }
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {
@@ -125,6 +128,11 @@
     }
     b.onclick = function () { turn(true); };
     lake.isgLand(d.lots.filter(function (l) { return l.own; }).map(function (l) { for (var p = [], i = 0; i < l.r.length; i += 2) p.push([d.at[0] - l.r[i + 1] / d.k[1], d.at[1] + l.r[i] / d.k[0]]); return p; }));
+  }
+  /* the street for the full screen bar, as the page writes it */
+  function isgLotPlace(idx) {
+    var e = all(idx ? '.address .street, .address-container .street' : '.isg-ld-head .lofty-address-text').filter(function (e) { return e.textContent.trim(); })[0], t = e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
+    return t.split(',')[0].trim() || 'Parcel Map';
   }
   function css() { if (document.getElementById('isg-lot-css')) return; var st = document.createElement('style'); st.id = 'isg-lot-css'; st.textContent = ISG ? lofty(CSS) : CSS; document.head.appendChild(st); }
   function keep(card, put_) { var e = host, was = 0; setInterval(function () { if (put_) put(); var w = e ? e.clientWidth : innerWidth; if (was && w !== was) card.draw(); was = w; }, ISG ? 1000 : 400); }
@@ -146,7 +154,7 @@
   /* Lofty's own names for the two typefaces, one name for each weight, and its white lifted panel */
   function lofty(css) {
     return css.replace(/font:([0-9]+) ([^;}]*?)(Roboto|Manrope),/g, 'font:400 $2font-$3-$1,$3,').replace('font-family:Roboto,', 'font-family:font-Roboto-400,Roboto,').replace('font-weight:700', 'font-family:font-Roboto-700,Roboto') +
-      '.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
+      '.isg-lt-fs .isg-mbar__t{font-family:font-Manrope-800,Manrope,sans-serif!important;font-weight:400!important}.isg-lt{background:#fff;border-top:0;padding:24px;margin:0 0 32px;box-shadow:var(--isg-sh-2,0 8px 24px rgba(12,15,36,.12))}@media(max-width:767px){.isg-lt{padding:18px 15px}}' ;
   }
   function road(d) {
     return d.roads.map(function (r) { return r[0]; }).filter(function (n) { var w = n.toLowerCase().split(' '); if (w.length > 1) w.pop(); return ('-' + slug.toLowerCase() + '-').indexOf('-' + w.join('-') + '-') >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];
