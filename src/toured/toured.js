@@ -62,8 +62,9 @@
     PATH = location.pathname; SOLD = /^[/]sold-listing[/]detail[/]/.test(PATH); who = ''; sold = false; var b = D.getElementById('isg-tby'); if (b) b.remove(); D.body.classList.remove('isg-tby-ask');
   }
   /* northernwi.realestate, side by side widths: the note and the agent box beside it end on one line (Alex 2026-12-30: "misaligns", "no its not").
-     The difference is shared out in small parts, as the page opens. Too far apart to share out (a very long address): nothing is touched. */
-  var lvSig = '';
+     The difference is shared out in small parts. While the note is on screen both move with the page; once it has gone under the header the agent box slides
+     in and follows as before. Too far apart to share out (a very long address): nothing is touched. */
+  var lvSig = '', lvEye = null, lvFirst = true;
   function level() {
     var n = D.getElementById('isg-tby'), c = D.querySelector('.lofty-right-panel > .lofty-request-tour.lofty-right-container'), p = c && c.parentNode, g = c && c.querySelector('.isg-ld-agent'), H = D.documentElement;
     if (IDX || SOLD || !n || !p) return;
@@ -82,6 +83,17 @@
       add(g, 'margin-top', -x); add(n, 'margin-top', y); add(n, 'padding-top', z); add(n, 'padding-bottom', z);
     }
     H.classList.toggle('isg-tby-lv', !!on); lvSig = sig();
+    if (lvEye) { lvEye.disconnect(); lvEye = null; }
+    if (!on || !window.IntersectionObserver) { H.classList.remove('isg-tby-on'); return; }
+    lvFirst = true;
+    lvEye = new IntersectionObserver(function (l) {
+      var r = l[l.length - 1], see = r.isIntersecting || r.boundingClientRect.top > 160, was = p.getBoundingClientRect().top, off;
+      if (see === H.classList.contains('isg-tby-on')) { lvFirst = false; return; }
+      H.classList.toggle('isg-tby-on', see); off = was - p.getBoundingClientRect().top;
+      if (!lvFirst && Math.abs(off) > 2 && p.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) p.animate([{ transform: 'translateY(' + off + 'px)' }, { transform: 'none' }], { duration: 350, easing: 'ease-out' });
+      lvFirst = false;
+    }, { rootMargin: '-160px 0px 0px 0px' });
+    lvEye.observe(n);
   }
   function names(l) { return l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
   function put() {
