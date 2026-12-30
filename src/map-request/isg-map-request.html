@@ -1,0 +1,47 @@
+<style id="isg-mapreq-css">
+#isg-mapreq{margin:32px 0 40px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:32px;background:#eee;text-align:left}
+#isg-mapreq h2{margin:0 0 2px;padding:0;font:800 22px/1.25 Manrope,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#0c0f24;text-align:left}
+#isg-mapreq p{margin:0;max-width:720px;font:400 16px/1.55 Roboto,Arial,sans-serif;color:#111;text-align:left}
+#isg-mapreq .isg-mapreq__go{flex:none;height:48px;margin:0;padding:0 32px;border:0;border-radius:0;background:#0c0f24;color:#fff;font:700 16px/1 Manrope,Arial,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s}
+#isg-mapreq .isg-mapreq__go:hover{background:#283362}
+#isg-mapreq .isg-mapreq__via{display:none}
+@media(max-width:800px){#isg-mapreq{display:block;margin:0 0 28px;padding:16px}#isg-mapreq h2{font-size:20px}#isg-mapreq .isg-mapreq__go{display:block;width:100%;margin-top:14px}}
+</style>
+<script id="isg-mapreq-js">
+/* "Request a Map" on every listing that is for sale, never on a sold page (Alex 2026-12-27). Sits just above What's Nearby. The button opens the
+   page's own question form (block isg-tour-form) with the request written in, so it reaches Follow Up Boss as every listing question does. */
+(function(){
+  if(location.pathname.indexOf("/listing-detail/")!==0)return;
+  var n=0,timer;
+  function street(){
+    var e=[].filter.call(document.querySelectorAll(".isg-ld-head .lofty-address-text"),function(x){return x.textContent.trim();})[0],
+        c=e&&e.cloneNode(true),s="";
+    if(c){[].forEach.call(c.querySelectorAll(".lofty-city-address"),function(x){x.remove();});s=c.textContent.trim().split(String.fromCharCode(10))[0].trim();}
+    if(s.charAt(s.length-1)===",")s=s.slice(0,-1);
+    return !s||/undisclosed|not disclosed/i.test(s)?"this property":s;
+  }
+  function make(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+  function put(){
+    var map=document.querySelector(".lofty-listing-detail-page .lofty-detail-map"),s=document.getElementById("isg-mapreq");
+    if(!map||!document.querySelector(".isg-ld-head"))return;
+    if(!s){
+      s=make("section");s.id="isg-mapreq";
+      var t=make("div"),go=make("button","isg-mapreq__go","Request a Map"),via=make("div","isg-mapreq__via"),w=make("textarea","message-textarea"),b=make("button","get-touch-submit-btn");
+      t.appendChild(make("h2","","Want a map of this property?"));t.appendChild(make("p","","We’ll send you an aerial map with the property lines drawn on it."));
+      go.type=b.type="button";via.setAttribute("aria-hidden","true");via.appendChild(w);via.appendChild(b);
+      b.focus=function(){go.focus();};
+      go.addEventListener("click",function(){
+        w.value="Map request: please send me a map of "+street()+" showing the property lines.";b.click();
+        var h=document.getElementById("isg-tf-h");if(h)h.textContent="Request a map";
+      });
+      [t,go,via].forEach(function(e){s.appendChild(e);});
+    }
+    /* at the foot of a land listing's parcel map when it has one (Alex 2026-12-29) */
+    var slot=document.getElementById("isg-land-cta");
+    if(slot){if(s.parentNode!==slot)slot.appendChild(s);}
+    else if(s.nextElementSibling!==map)map.parentNode.insertBefore(s,map);
+  }
+  document.addEventListener("isg:lead",function(e){var q=e.detail;if(q&&q.kind==="message"&&q.payload&&String(q.payload.question).indexOf("Map request:")===0)q.formName="Map request";},true);
+  timer=setInterval(function(){put();if(++n>120)clearInterval(timer);},500);put();
+})();
+</script>

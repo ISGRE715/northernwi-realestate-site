@@ -91,7 +91,7 @@
     function gone() { var h = host, b = h.getBoundingClientRect(); host = null; clearInterval(tick); h.remove(); if (b.bottom < 0) scrollBy(0, -b.height); }
     function draw() { was = box.clientWidth; isgLandDraw(box, d); box.style.height = ''; }
     var tick = setInterval(function () { if (!host) return; put(); if (box.clientWidth !== was) { if (d) draw(); else box.style.height = isgLandTall(was = box.clientWidth) + 'px'; } }, ISG ? 1000 : 400);
-    isgLandPull({ at: x.at, acres: x.acres, shape: box.clientWidth / isgLandTall(box.clientWidth) }).then(function (got) { if (!got) return gone(); d = got; isgLandSay(host, d); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); }).catch(gone);
+    isgLandPull({ at: x.at, acres: x.acres, shape: box.clientWidth / isgLandTall(box.clientWidth) }).then(function (got) { if (!got) return gone(); d = got; isgLandSay(host, d, x.ids[0]); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); }).catch(gone);
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
   function within(lake, d, o) {
