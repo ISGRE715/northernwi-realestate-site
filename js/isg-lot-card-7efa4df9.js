@@ -508,13 +508,13 @@ function isgLandTall(W) { return Math.round(Math.min(W < 600 ? W * .95 : W * .62
 function isgLandSay(host, d) {
   function mk(c, p, t) { var e = document.createElement('div'); if (c) e.className = c; if (t) e.textContent = t; p.appendChild(e); return e; }
   var say = host.querySelector('.isg-land__say'), key = host.querySelector('.isg-lt__key'), note = host.querySelector('.isg-lt__note'), wet = d.wet.length;
-  say.textContent = !d.own ? 'Approximate location. The pin is where the listing puts it.' : d.pct === null ? '' : d.pct < 1 ? 'No wetland is mapped on this parcel.' : d.pct > 97 ? 'All or nearly all of this parcel is mapped as wetland.' : 'About ' + d.pct + '% of this parcel is mapped as wetland.';
+  say.textContent = !d.own ? 'Approximate location, from the listing\u2019s map pin.' : d.pct === null ? '' : d.pct < 1 ? 'No wetland is mapped on this parcel.' : d.pct > 97 ? 'All or nearly all of this parcel is mapped as wetland.' : 'About ' + d.pct + '% of this parcel is mapped as wetland.';
   key.innerHTML = '';
   [[1, d.own ? 'This parcel' : 'Listing pin', d.own ? '<path d="M3 3H27V19H3Z" fill="#fff" stroke="#111" stroke-width="3.5"/>' : '<path d="M15 20C13 17 8 13 8 9A7 7 0 1 1 22 9C22 13 17 17 15 20Z" fill="#111"/><circle cx="15" cy="9" r="2.6" fill="#fff"/>'],
    [1, wet ? 'Mapped wetland' : 'Mapped wetland (none here)', '<path d="M1 1H29V21H1Z" fill="#dfe4ee"/><path d="M1 8L8 1M1 17L17 1M6 21L26 1M15 21L29 7M24 21L29 16" stroke="#5d6b95" stroke-width="2.2"/>'],
    [d.water.length || d.stream.length, 'Open water', '<path d="M1 1H29V21H1Z" fill="#0c0f24"/>']].forEach(function (k) { if (!k[0]) return; var s = document.createElement('span'); s.innerHTML = '<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true">' + k[2] + '</svg>'; s.appendChild(document.createTextNode(k[1])); key.appendChild(s); });
   note.textContent = '';
-  mk('', note, 'Not a survey. Lot lines are approximate.'); mk('', note, 'Wetlands are the state\u2019s mapping, not a delineation.'); mk('', note, 'From public records, not the MLS: Wisconsin DNR, State Cartographer\u2019s Office, US Census.');
+  mk('', note, 'Not a survey. Lot lines are approximate.'); mk('', note, 'Wetlands are from the state\u2019s map and are approximate.'); mk('', note, 'From public records, not the MLS: Wisconsin DNR, State Cartographer\u2019s Office, US Census.');
 }
 /* One property's parcel map file: its own parcel(s), the parcels around it, named roads, buildings and water, from public services that answer any page.
    isgParcelPull(q) -> promise of the file src/lot-card/lot-card.js draws, or null.
