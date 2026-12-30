@@ -976,7 +976,7 @@ function isgDepthMap(host, data, home, address, room) {
     var row = size('isg-dm-row'), col = size('isg-dm-col'), narrow = W < 600;
     /* the lake is drawn as large as its space allows: with facts beside it, as tall as they are; else up to this height */
     var maxH = narrow ? Math.min(W, 480) : info ? 500 : 420, best = null, by = {};
-    var legends = ['under', 'bl', 'br', 'tr', 'row'].concat(data.city ? [] : 'low');   /* low: the legend in a row under the map and the name above it, both clear of the roads; only for a road they would cut off */
+    var legends = ['under', 'bl', 'br', 'tr', 'row'].concat('low');   /* low: the legend in a row under the map and the name above it, both clear of the roads; only for a road they would cut off */
     var sides = [];
     if (info && W >= 600) [300, 260, 230].forEach(function (w) { 
       var o = { tight: step > 0 };
@@ -1086,7 +1086,7 @@ function isgDepthMap(host, data, home, address, room) {
   function aside(list, L) { return isgAside(list.map(function (r) { return { name: r.hwy || r.name, p: r.p }; }), OWN, L.seen, data.span && L.al === 'side' ? [L.open, true] : [false, false], wordBoxes(L), 60, !!data.span); }
   /* the words go where they cut no road from the rest of the map (Hwy 169, Bad River, on a phone), when that costs the water little of its size */
   function clear(W, L) {
-    if (data.city || !data.road || !L.other) return L;
+    if (!data.road || !L.other) return L;
     function worth(o) {
       setLegend(o); setOff(W, o);
       var all = aside(ROADS.map(function (r) { for (var i = 0, p = []; i < r[2].length; i += 2) p.push([o.ox + (r[2][i] - x0) * o.s, o.oy + (r[2][i + 1] - y0) * o.s]); return { name: r[0], p: p }; }), o), cut = all.lost;
@@ -1398,11 +1398,10 @@ function isgDepthMap(host, data, home, address, room) {
     var pens = el('g', { mask: 'url(#' + id + ')', fill: 'none', stroke: '#eee', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
     var list = ROADS.map(function (r) {
       for (var i = 0, p = []; i < r[2].length; i += 2) p.push([X([r[2][i], 0]), Y([0, r[2][i + 1]])]);
-      return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 5 : 4 }, pens), lots: r[3] || 0, p: p, link: r[5] };
+      return { name: r[0], big: r[1], pen: el('path', { d: curve(p), 'stroke-width': r[1] ? 5 : 4 }, pens), lots: r[3] || 0, p: p, link: r[5] === 1 ? '' : r[5] };   /* 1: a stretch superior-links.py put back, a road like any other */
     });
     /* what the words, the facts and the frame cut off is not drawn */
     function trim() {
-      if (data.city) return;
       var cut = aside(list, L);
       list = [].concat.apply([], list.map(function (r, i) {
         var n = r.pen;
@@ -1493,13 +1492,13 @@ function isgDepthMap(host, data, home, address, room) {
       r.key = r.link ? '#' + i : r.name && names.scraps.indexOf(r.name) < 0 && run(r.p) < 18 && list.some(function (o) { return o !== r && o.name === r.name && run(o.p) >= 18; }) ? '#' + i : r.name;
     });
     /* roads join only where the eye sees them join: never under the words or behind the facts */
-    var eye = data.city ? list.map(function (r) { return { name: r.key, p: r.p }; }) : aside(list, L).runs.map(function (q) { return { name: list[q.i].key, p: q.p }; }),
-      rim = data.city ? L.off : [data.span && L.open ? -1e9 : L.seen[0] + 7, 7, data.span && L.al === 'side' ? 1e9 : L.seen[2] - 7, L.M - 7];   /* behind the facts of a river map is not off the map: see isgAside */
-    var out = isgLeaveOut(eye, names.scraps.filter(function (n) { return data.city || n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), rim);
+    var eye = aside(list, L).runs.map(function (q) { return { name: list[q.i].key, p: q.p }; }),
+      rim = [data.span && L.open ? -1e9 : L.seen[0] + 7, 7, data.span && L.al === 'side' ? 1e9 : L.seen[2] - 7, L.M - 7];   /* behind the facts of a river map is not off the map: see isgAside */
+    var out = isgLeaveOut(eye, names.scraps.filter(function (n) { return n !== OWN; }).concat(list.map(function (r) { return r.key; }).filter(function (k) { return k.charAt(0) === '#'; })), rim);
     list = list.filter(function (r) { if (!r.key || out.indexOf(r.key) < 0) return true; r.pen.remove(); return false; });
     trim();
     /* no sign stands where its road is no longer drawn */
-    if (!data.city) signs = signs.filter(function (t) { return list.some(function (r) { return r.hwy === t[0].hwy; }); });
+    signs = signs.filter(function (t) { return list.some(function (r) { return r.hwy === t[0].hwy; }); });
     /* a short road kept only because another one hangs on it gets its name last, in the room the other names left; none of them moves */
     var kept = held ? names.scraps.filter(function (n) { return n && out.indexOf(n) < 0; }) : [];
     if (held) list.forEach(function (r) { if (r.link && r.link !== ' ' && kept.indexOf(r.link) < 0 && !names.some(function (t) { return t.name === r.link; }) && !list.some(function (o) { return o.name === r.link; })) kept.push(r.link); });
