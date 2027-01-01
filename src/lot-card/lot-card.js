@@ -13,6 +13,7 @@ function isgLotCard(host, d, o) {
   var top = mk('isg-lt__top', host); mk('isg-lt__name', top, d.name);
   var go = o.page ? mk('isg-lt__go', top, 'See More', 'a') : o.back ? mk('isg-lt__go', top, o.back[0], 'button') : null;
   if (go && o.page) { go.href = o.page; go.setAttribute('aria-label', 'See more of ' + d.name); } else if (go) { go.type = 'button'; go.onclick = o.back[1]; }
+  if (o.tabs) isgLotTabs(top, o.tabs);
   var box = mk('isg-lt__map', host), svg = el('svg', { role: 'img', 'aria-label': d.parcel ? 'Map of this property and the parcels around it' : 'Map of the lots at ' + d.name }, box), key = mk('isg-lt__key', box), keyRoom = [];
   mk('isg-lt__note', box, 'Not a survey. Lot lines are approximate.');
   var facts = mk('isg-lt__facts', host);
@@ -162,6 +163,10 @@ function isgLotCard(host, d, o) {
       /* a frame that was refused still says it loaded, so a refused fetch wins over it */
       var none = function (sure) { if (!live || (live.isgIn && !sure)) return; clearTimeout(clock); live.remove(); tap.remove(); live = null; sky.off = 1; draw(); if (o.off) o.off(); };
       var go = function () {
+        /* a map deleted in Land id: our own takes its place before Land id's error page can show */
+        isgLandidAlive(d.landid).then(function (ok) { if (ok) load(); else none(true); });
+      };
+      var load = function () {
         clock = setTimeout(function () { none(); }, 20000); live.onload = function () { if (!live) return; clearTimeout(clock); live.isgIn = 1; }; live.src = at;
         if (window.fetch) fetch(at, { mode: 'no-cors' }).catch(function () { none(true); });
       };
@@ -610,6 +615,30 @@ function isgLotCard(host, d, o) {
   var was = innerWidth; window.addEventListener('resize', function () { if (innerWidth !== was) { was = innerWidth; draw(); } });
   /* the land map keeps its room first and gets its data later */
   return { draw: draw, fill: function (n) { d = n; mine = d.lots.filter(function (l) { return l.own; }); own = mine[0] || null; draw(); } };
+}
+
+/* whether Land id still has the map (Alex 2027-01-01: "if a landid map ever gets deleted make sure the site does not break in its absense"). Its public record answers 404, or carries the day it was deleted.
+   No answer at all is not a no: then the frame's own checks decide */
+function isgLandidAlive(code) {
+  var all = isgLandidAlive.all = isgLandidAlive.all || {};
+  return all[code] || (all[code] = new Promise(function (done) {
+    if (!/^[0-9a-f]{32}$/.test(code)) return done(false);
+    if (!window.fetch) return done(true);
+    setTimeout(function () { done(true); }, 3000);
+    fetch('https://gateway.id.land/api/maps/' + code + '/share.json').then(function (r) {
+      if (r.status === 404 || r.status === 410 || r.status === 401 || r.status === 403) return done(false);
+      return r.ok ? r.json().then(function (j) { done(!j.deleted_at); }) : done(true);
+    }).catch(function () { done(true); });
+  }));
+}
+/* two maps of one home behind a pair of buttons, as Map and Satellite: {names: [first, second], on: 0 or 1, pick: function (n)} */
+function isgLotTabs(into, t) {
+  var bar = document.createElement('div'); bar.className = 'isg-lt__ways isg-lt__pair'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Which map');
+  t.names.forEach(function (n, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'isg-lt__way' + (i === t.on ? ' is-on' : ''); b.textContent = n; b.setAttribute('aria-pressed', String(i === t.on));
+    b.onclick = function () { if (i !== t.on) t.pick(i); }; bar.appendChild(b);
+  });
+  into.appendChild(bar); return bar;
 }
 
 /* a phone or tablet: the map on the page only opens full screen, under the shared top bar (Alex 2026-12-26: "Any map on a scrollable page should behave that way"). An up or down swipe scrolls the page;

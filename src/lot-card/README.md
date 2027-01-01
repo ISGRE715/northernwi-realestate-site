@@ -21,3 +21,10 @@ Every listing of ours, for sale and sold, shows its own parcel. Off the water: a
 - Pictures: `check-look.js`. The subdivision page's own map shows the same path and beach through `src/community/patch-walk.py`, run on the live `isg-community` file; look at it with `src/community/test/walk-look.js`.
 - A line from a name to its road never runs through another name: `check-lines.js`, "touch" must be 0 on every map (until 2026-12-29 8:20 PM CT it did on 160 of 288 Sawgrass maps).
 - Sawgrass: the First Addition plat (2005) calls the spur by lots 20 to 22 "Creekside Trail". The county's road and address layers call the whole road North Sawgrass Road (read 2026-12-29), so the map does too.
+
+## Land id maps (2027-01-01)
+- `data/landid-maps.json` on `main`, read at every visit with cache `no-cache`: `{"maps": {listing id: [share code, MLS number, one or more words of its road joined by "-"]}}`. The listing id is the number in the page's address. Adding or taking out a line is all it takes; no build, no site save.
+- Somebody else's listing shows its map only while it is for sale; on a sold page nothing of it loads. Ours keep theirs, and a line in the list wins over the `landid` in `parcels/`.
+- It takes the place of the Map and Satellite card. On a lake or river map it sits behind a second button (Lake / Map, River / Map), in our subdivisions behind Community / Map. The lake or community map opens first.
+- Before anything is drawn, Land id's public record of the map is asked for (`isgLandidAlive`): 404 or a `deleted_at` day means the page is exactly as it would be without one. No answer: the frame's own checks decide, as before.
+- Check: `node src/lot-card/check-landid.js js/isg-lot-card-HASH.js OUTDIR`, 23 cases, before any save.

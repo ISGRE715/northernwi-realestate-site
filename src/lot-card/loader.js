@@ -7,6 +7,19 @@
   var ISG = /(^|[.])inter-state[.]realestate$/.test(location.hostname), HOME = ISG ? 'https://northernwi.realestate' : '';
   var H = document.documentElement, slug = decodeURIComponent(location.pathname.replace(/[/]+$/, '').split('/').pop()), files = {}, tries = 0, host = null;
   function get(s) { return files[s] || (files[s] = fetch(BASE + s + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })); }
+  /* Land id maps put on a listing by hand (Alex 2027-01-01: "when I ask (and only when I specifically ask) landid maps get embedded for other listings"): data/landid-maps.json on main, {listing id: [share code, MLS number, a word of its road]}.
+     Read at every visit, so a map goes on or comes off with no new build. Somebody else's listing keeps it only while it is for sale */
+  var SOLD = !/^[/]listing-detail[/]/.test(location.pathname), sent = window.fetch ? fetch('https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/main/data/landid-maps.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }) : Promise.resolve({});
+  function page() { return (location.pathname.match(/[/]([0-9]{9,11})(?:[/]|$)/) || [])[1]; }
+  function mine(x) { var id = page(); return !!PARCELS[id] || Object.keys(PARCELS).some(function (k) { return x.ids.indexOf(PARCELS[k]) >= 0; }) || ours(); }
+  function asked(x) {
+    var late = new Promise(function (done) { setTimeout(function () { done({}); }, 6000); });
+    return Promise.race([sent, late]).then(function (j) {
+      var m = j.maps || {}, e = m[page()] || Object.keys(m).map(function (k) { return m[k]; }).filter(function (v) { return v[1] && v[2] && x.ids.indexOf(String(v[1])) >= 0 && ('-' + slug.toLowerCase() + '-').indexOf('-' + v[2].toLowerCase() + '-') >= 0; })[0];
+      if (!e || (SOLD || /^(sold|closed)/i.test(row('Status') || row('Listing Status'))) && !mine(x)) return '';
+      return isgLandidAlive(e[0]).then(function (ok) { return ok ? e[0] : ''; });
+    }).catch(function () { return ''; });
+  }
   function sales() {
     function read(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
     return read('https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/claude/project-thread-ffulzj/community/sales.json').catch(function () { return read(BASE + 'sales.json'); }).then(function (j) { return j.sales || {}; }).catch(function () { return {}; });
@@ -72,13 +85,39 @@
   function lakeKnown() { return new Promise(function (done) { var n = 0; (function look() { var v = H.getAttribute('data-isg-dm'); if (v || n++ > 60) return done(v === '1' ? document.querySelector('.isg-dm') : null); setTimeout(look, 50); })(); }); }
   function alone(x) {
     return parcel(x).then(function (d) {
-      if (!d) return land(x);
-      return lakeKnown().then(function (lake) {
+      if (!d) return x.code ? guest(x) : land(x);
+      if (x.code) d.landid = x.code;
+      return Promise.resolve(d.landid ? isgLandidAlive(d.landid) : true).then(function (ok) { if (!ok) delete d.landid; return lakeKnown(); }).then(function (lake) {
         css(); var o = { acres: x.acres, road: d.road, room: room, no: x.ids[0], root: ROOT, place: isgLotPlace(ISG) };
         if (lake && lake.isgLand) return within(lake, d, o);
         host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (host.parentNode) keep(full(host, d, o, 1), 1);
       });
     });
+  }
+  /* a Land id map he asked for, on a listing we have no parcel file of: in place of the land map, or behind its own button on a lake or river map. When Land id fails the page is as it would have been without it */
+  function bare(x) { return { land: 1, parcel: 1, slug: 'land', name: 'Parcel Map', lots: [], roads: [], box: [-1, -1, 1, 1], landid: x.code }; }
+  function guest(x) {
+    return lakeKnown().then(function (lake) {
+      css(); var o = { acres: x.acres, room: room, no: x.ids[0], root: ROOT, place: isgLotPlace(ISG) };
+      if (lake) return within(lake, bare(x), o, 1);
+      host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (!host.parentNode) { host = null; return; }
+      o.off = function () { var h = host, b = h.getBoundingClientRect(); host = null; h.remove(); x.code = ''; if (b.bottom < 0) scrollBy(0, -b.height); land(x); };
+      keep(only(host, bare(x), o, 1), 1);
+    });
+  }
+  /* the card when Land id's map is all there is to show */
+  function only(el, d, o, foot) {
+    var card = isgLotCard(el, d, o), say = document.createElement('div'); el.classList.add('isg-land'); say.className = 'isg-land__say'; say.textContent = isgLandSay(); el.querySelector('.isg-lt__top').insertBefore(say, el.querySelector('.isg-lt__name').nextSibling);
+    isgLandNotes(el.querySelector('.isg-lt__note'), o.no, 0, 1); if (foot && !SOLD) { var cta = document.createElement('div'); cta.id = 'isg-land-cta'; el.appendChild(cta); }
+    card.draw(); return card;
+  }
+  /* a home in one of our subdivisions with a Land id map: Community and Map buttons (Alex 2027-01-01: "perhaps we should tab it so that there is lake/map and community/map same as there is currently map/satellite") */
+  function pair(x, first) {
+    var a = document.createElement('section'), b = document.createElement('section'), names = ['Community', 'Map'], card, other = null, bar;
+    host.classList.add('isg-lt-two'); host.appendChild(a); host.appendChild(b); b.hidden = true;
+    function turn(n) { a.hidden = n === 1; b.hidden = n !== 1; if (n && !other) { var o = { acres: x.acres, room: room, no: x.ids[0], root: ROOT, place: isgLotPlace(ISG), tabs: { names: names, on: 1, pick: turn }, off: function () { turn(0); b.remove(); bar.remove(); other = null; card.draw(); } }; other = only(b, bare(x), o); } else if (n) other.draw(); else card.draw(); var f = (n ? b : a).querySelector('.isg-lt__pair .is-on'); if (f) f.focus({ preventScroll: true }); }
+    card = first(a, { names: names, on: 0, pick: turn }); bar = a.querySelector('.isg-lt__pair');
+    return { draw: function () { if (!a.hidden) card.draw(); else if (other) other.draw(); } };
   }
   /* anybody's vacant land for sale in Wisconsin: the light wetland map (land.js), with the "Request a Map" panel at its foot (Alex 2026-12-29).
      Its room is kept from the start, so the page does not move when it is drawn; no answer from the map services, no map */
@@ -115,19 +154,24 @@
     }
   }
   /* on the water: the land is outlined on the lake or river map, and a button turns the same card to the lot close up */
-  function within(lake, d, o) {
+  function within(lake, d, o, alone_) {
     var name = lake.querySelector('.isg-dm-name'), title = name && name.parentNode; if (!title || lake.querySelector('.isg-lt')) return;
-    var kind = /river|creek|brook|branch|fork/i.test(name.textContent) ? 'River Map' : 'Lake Map', b = document.createElement('button'), near = document.createElement('section'), note = document.createElement('div'), card = null;
-    b.type = 'button'; b.className = 'isg-dm-go isg-lt-turn'; b.textContent = 'Parcel Map'; title.appendChild(b);
-    note.className = 'isg-lt__note isg-lt-note'; note.textContent = 'Not a survey. Lot lines are approximate.'; lake.appendChild(note); lake.appendChild(near); near.hidden = true;
+    var kind = /river|creek|brook|branch|fork/i.test(name.textContent) ? 'River Map' : 'Lake Map', b = document.createElement('button'), near = document.createElement('section'), note = document.createElement('div'), card = null, bar = null, names = [kind.split(' ')[0], 'Map'];
+    b.type = 'button'; b.className = 'isg-dm-go isg-lt-turn'; b.textContent = 'Parcel Map'; if (d.landid) { bar = isgLotTabs(title, { names: names, on: 0, pick: function () { turn(true); } }); b = bar.lastChild; } else title.appendChild(b);
+    note.className = 'isg-lt__note isg-lt-note'; note.textContent = 'Not a survey. Lot lines are approximate.'; if (!alone_) lake.appendChild(note); lake.appendChild(near); near.hidden = true;
+    function back() { turn(false); (bar ? bar.firstChild : b).focus({ preventScroll: true }); }
     function turn(on) {
       lake.classList.toggle('is-lot', on); near.hidden = !on;
-      if (on && !card) { o.back = [kind, function () { turn(false); b.focus({ preventScroll: true }); }]; card = full(near, d, o); keep(card); } else if (on) card.draw();
-      if (on) near.querySelector('.isg-lt__go').focus({ preventScroll: true });
+      if (on && !card) {
+        if (bar) o.tabs = { names: names, on: 1, pick: back }; else o.back = [kind, back];
+        if (alone_) o.off = function () { turn(false); bar.remove(); near.remove(); };
+        card = (alone_ ? only : full)(near, d, o); keep(card);
+      } else if (on) card.draw();
+      if (on) { var f = near.querySelector('.isg-lt__pair .is-on,.isg-lt__go'); if (f) f.focus({ preventScroll: true }); }
       var top = lake.getBoundingClientRect().top; if (top < 0) scrollBy(0, top - 100);
     }
-    b.onclick = function () { turn(true); };
-    lake.isgLand(d.lots.filter(function (l) { return l.own; }).map(function (l) { for (var p = [], i = 0; i < l.r.length; i += 2) p.push([d.at[0] - l.r[i + 1] / d.k[1], d.at[1] + l.r[i] / d.k[0]]); return p; }));
+    if (!bar) b.onclick = function () { turn(true); };
+    if (!alone_) lake.isgLand(d.lots.filter(function (l) { return l.own; }).map(function (l) { for (var p = [], i = 0; i < l.r.length; i += 2) p.push([d.at[0] - l.r[i + 1] / d.k[1], d.at[1] + l.r[i] / d.k[0]]); return p; }));
   }
   /* the street for the full screen bar, as the page writes it */
   function isgLotPlace(idx) {
@@ -164,8 +208,12 @@
     if ((!at || !spot()) && ISG && ++tries < 60) return setTimeout(start, 250); // Lofty draws the page after it loads
     if (!spot()) return;
     var id = (row('MLS Listing ID') + ' ' + document.title).match(/(?:LSA|MLS#?)[A-Z]*([0-9]{6,8})/), x = { ids: id ? [id[1]] : [], slug: slug, at: at, acres: acres() }, near = place(x);
+    if (near.length) H.classList.add('isg-ltw'); if (H.classList.contains('isg-ldh')) { H.classList.add('isg-lth'); setTimeout(show, near.length ? 2500 : 1200); }
+    asked(x).then(function (code) { x.code = code; begin(x, near); });
+  }
+  function begin(x, near) {
     if (!near.length) {
-      if (H.classList.contains('isg-ldh') && (Object.keys(PARCELS).some(function (k) { return location.pathname.indexOf('/' + k) > 0; }) || ours())) { H.classList.add('isg-lth'); setTimeout(show, 2500); }
+      if (H.classList.contains('isg-ldh') && (Object.keys(PARCELS).some(function (k) { return location.pathname.indexOf('/' + k) > 0; }) || ours())) { H.classList.add('isg-lth'); setTimeout(show, 2500); } else if (!x.code) show();
       return alone(x).then(show, show);
     }
     /* a lake map that is ready first waits, so it never opens and then folds */
@@ -177,7 +225,8 @@
       return !hit ? alone(x) : money.then(function (sold) {
         css();
         host = document.createElement('section'); host.style.gridColumn = '1 / -1'; put(); if (!host.parentNode) return;
-        var card = isgLotCard(host, hit.d, { lots: hit.m.lots, part: hit.m.part, unit: hit.m.unit, page: HOME + PLACES[hit.s][0], sales: sold, room: room, road: road(hit.d) });
+        var first = function (el, tabs) { return isgLotCard(el, hit.d, { lots: hit.m.lots, part: hit.m.part, unit: hit.m.unit, page: HOME + PLACES[hit.s][0], sales: sold, room: room, road: road(hit.d), tabs: tabs }); };
+        var card = x.code ? pair(x, first) : first(host);
         var was = host.clientWidth, n = 0;
         setInterval(function () { put(); if (host.clientWidth !== was) { was = host.clientWidth; card.draw(); } }, ISG ? 1000 : 400);
         /* the lake map comes at its own time and is folded as it does */
