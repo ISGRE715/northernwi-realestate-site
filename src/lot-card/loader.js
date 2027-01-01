@@ -8,15 +8,15 @@
   var H = document.documentElement, slug = decodeURIComponent(location.pathname.replace(/[/]+$/, '').split('/').pop()), files = {}, tries = 0, host = null;
   function get(s) { return files[s] || (files[s] = fetch(BASE + s + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })); }
   /* Land id maps put on a listing by hand (Alex 2027-01-01: "when I ask (and only when I specifically ask) landid maps get embedded for other listings"): data/landid-maps.json on main, {listing id: [share code, MLS number, a word of its road]}.
-     Read at every visit, so a map goes on or comes off with no new build. Somebody else's listing keeps it only while it is for sale */
+     Read at every visit, so a map goes on or comes off with no new build. No sold page shows a Land id map, ours included (Alex 2027-01-01: "lets suppress them on sales altogether. I dont want someone relying on a landid map as if it were a survey post-closing") */
   var SOLD = !/^[/]listing-detail[/]/.test(location.pathname), sent = window.fetch ? fetch('https://raw.githubusercontent.com/ISGRE715/northernwi-realestate-site/main/data/landid-maps.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }) : Promise.resolve({});
   function page() { return (location.pathname.match(/[/]([0-9]{9,11})(?:[/]|$)/) || [])[1]; }
-  function mine(x) { var id = page(); return !!PARCELS[id] || Object.keys(PARCELS).some(function (k) { return x.ids.indexOf(PARCELS[k]) >= 0; }) || ours(); }
+  function closed() { return SOLD || /^(sold|closed)/i.test(row('Status') || row('Listing Status')); }
   function asked(x) {
     var late = new Promise(function (done) { setTimeout(function () { done({}); }, 6000); });
     return Promise.race([sent, late]).then(function (j) {
       var m = j.maps || {}, e = m[page()] || Object.keys(m).map(function (k) { return m[k]; }).filter(function (v) { return v[1] && v[2] && x.ids.indexOf(String(v[1])) >= 0 && ('-' + slug.toLowerCase() + '-').indexOf('-' + v[2].toLowerCase() + '-') >= 0; })[0];
-      if (!e || (SOLD || /^(sold|closed)/i.test(row('Status') || row('Listing Status'))) && !mine(x)) return '';
+      if (!e || closed()) return '';
       return isgLandidAlive(e[0]).then(function (ok) { return ok ? e[0] : ''; });
     }).catch(function () { return ''; });
   }
@@ -86,7 +86,7 @@
   function alone(x) {
     return parcel(x).then(function (d) {
       if (!d) return x.code ? guest(x) : land(x);
-      if (x.code) d.landid = x.code;
+      if (x.code) d.landid = x.code; else if (closed()) delete d.landid;
       return Promise.resolve(d.landid ? isgLandidAlive(d.landid) : true).then(function (ok) { if (!ok) delete d.landid; return lakeKnown(); }).then(function (lake) {
         css(); var o = { acres: x.acres, road: d.road, room: room, no: x.ids[0], root: ROOT, place: isgLotPlace(ISG) };
         if (lake && lake.isgLand) return within(lake, d, o);

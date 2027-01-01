@@ -20,9 +20,14 @@ const cases=[
  ['other house on a lake, map deleted','/listing-detail/2000000001/100-sample-rd',reg('2000000001',A),{type:home,at:land,lake:1},404,{tabs:0,frame:0}],
  ['other house on a lake, sold','/sold-listing/detail/2000000001/100-sample-rd',reg('2000000001',A),{type:home,at:land,lake:1},200,{tabs:0,frame:0}],
  ['ours with a map',`/listing-detail/${has}/x-y`,{}, {type:home,at:land},200,{frame:1,card:1}],
- ['ours with a map, sold',`/sold-listing/detail/${has}/x-y`,{}, {type:home,at:land},200,{frame:1,card:1}],
+ ['ours with a map, sold',`/sold-listing/detail/${has}/x-y`,{}, {type:home,at:land},200,{frame:0,card:1,ways:1}],
+ ['ours with a map, sold, at its for sale address',`/listing-detail/${has}/x-y`,{}, {type:home,at:land,status:'Sold'},200,{frame:0,card:1,ways:1}],
+ ['ours on a lake, sold',`/sold-listing/detail/${has}/x-y`,{}, {type:home,at:land,lake:1},200,{tabs:0,frame:0,button:1}],
+ ['other house, asked, sold, at its for sale address','/listing-detail/2000000001/100-sample-rd',reg('2000000001',A),{type:home,at:land,status:'Closed'},200,{frame:0,card:0}],
+ ['subdivision, asked, sold','/sold-listing/detail/2000000001/100-sample-rd',reg('2000000001',C),{type:home,at:'bp'},200,{tabs:0,frame:0,card:1}],
  ['ours, map deleted',`/listing-detail/${has}/x-y`,{}, {type:home,at:land},404,{frame:0,card:1,ways:1}],
- ['ours, map added by the list, sold',`/sold-listing/detail/${not}/x-y`,reg(not,B),{type:home,at:land},200,{frame:1,card:1}],
+ ['ours, map added by the list',`/listing-detail/${not}/x-y`,reg(not,B),{type:home,at:land},200,{frame:1,card:1}],
+ ['ours, map added by the list, sold',`/sold-listing/detail/${not}/x-y`,reg(not,B),{type:home,at:land},200,{frame:0,card:1,ways:1}],
  ['ours on a lake',`/listing-detail/${has}/x-y`,{}, {type:home,at:land,lake:1},200,{tabs:1,frame:1}],
  ['ours on a lake, map deleted',`/listing-detail/${has}/x-y`,{}, {type:home,at:land,lake:1},404,{tabs:0,frame:0,button:1}],
  ['subdivision, asked','/listing-detail/2000000001/100-sample-rd',reg('2000000001',C),{type:home,at:'bp'},200,{tabs:1,frame:1}],
@@ -34,7 +39,7 @@ const bp=JSON.parse(fs.readFileSync(ROOT+'/community/bolder-pointe.json')),l=bp.
 const bpAt=[bp.at[0]-cy/bp.k[1],bp.at[1]+cx/bp.k[0]];
 function html(c){const p=c[3],at=p.at==='bp'?bpAt:p.at;return `<!doctype html><html><head><title>Listing ${p.mls?'MLS#'+p.mls:''}</title><meta name=viewport content="width=device-width"></head><body style="margin:0;font-family:Arial"><input type=hidden value='${JSON.stringify({mapCenter:{lat:at[0],lng:at[1]}})}'><div style="height:500px;background:#ccc">photo</div><div class="isg-ld-head" style="max-width:960px;margin:20px auto;padding:0 16px"><div class="lofty-address-text">100 Sample Rd</div>
 ${p.lake?'<section class="isg-dm"><div class="isg-dm-title" style="position:static"><div class="isg-dm-name">Sample Lake</div><a class="isg-dm-go" href="#" style="display:inline-block;margin:12px 0 0;padding:9px 16px;border:1.5px solid #111;font:500 13px/18px Roboto;letter-spacing:.08em">SEE MORE</a></div><div style="height:300px;background:#dde">lake map</div></section><script>document.documentElement.setAttribute("data-isg-dm","1");document.querySelector(".isg-dm").isgLand=function(r){this.setAttribute("data-lot",r.length)}</script>':'<script>document.documentElement.setAttribute("data-isg-dm","0")</script>'}
-<div class="lofty-info-title">Key Details</div><div><span class="lofty-key">Property Type</span><span>${p.type}</span></div><div><span class="lofty-key">Lot Size</span><span>5 acres</span></div><div><span class="lofty-key">State</span><span>WI</span></div></div><div style="height:900px"></div><script src="/pkg/${FILE}"></script></body></html>`}
+<div class="lofty-info-title">Key Details</div><div><span class="lofty-key">Property Type</span><span>${p.type}</span></div><div><span class="lofty-key">Lot Size</span><span>5 acres</span></div>${p.status?`<div><span class="lofty-key">Status</span><span>${p.status}</span></div>`:''}<div><span class="lofty-key">State</span><span>WI</span></div></div><div style="height:900px"></div><script src="/pkg/${FILE}"></script></body></html>`}
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const br=await pw[ENG].launch();let bad=0;const q=cases.map((c,i)=>[c,i]);
 async function one([c,i]){const [name,url,maps,pg,gw,want]=c,w=i%2?390:1280;const cx=await br.newContext({viewport:{width:w,height:861},hasTouch:w<500,isMobile:ENG==='chromium'&&w<500}),p=await cx.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
 await p.route('**/*',r=>{const u=new URL(r.request().url());const H={'access-control-allow-origin':'*'};
