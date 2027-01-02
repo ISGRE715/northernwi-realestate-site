@@ -598,7 +598,8 @@ function isgLotCard(host, d, o) {
   /* the beach is dotted, as sand is on a survey map */
   function stipple(p, n) { var h = el('pattern', { id: n, width: 5, height: 5, patternUnits: 'userSpaceOnUse' }, p); [[1.2, 1.2], [3.7, 3.7]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: .75, fill: '#77777f' }, h); }); }
   function legend(t, f, w, h) { var s = document.createElement('span'), v = el('svg', { width: w, height: h, style: 'width:' + w + 'px;flex:none', 'aria-hidden': 'true' }, s); f(v); s.appendChild(document.createTextNode(t)); key.appendChild(s); }
-  function marker(p, x, y, k, pale) { var m = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + k + ')' }, p); el('path', { d: 'M0 0C-3-6-9-10-9-17A9 9 0 1 1 9-17C9-10 3-6 0 0Z', fill: pale ? '#fff' : '#283362' }, m); el('circle', { cx: 0, cy: -17, r: 3.4, fill: pale ? '#0c0f24' : '#fff' }, m); }
+  /* on a community map the pin is amber with a hole for its dot, as on the Just Sold cards (Alex 2027-01-02: "don't put a brand blue pointer on a Navy blue shaded parcel") */
+  function marker(p, x, y, k, pale) { var m = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + k + ')' }, p); el('path', { d: 'M0 0C-3-6-9-10-9-17A9 9 0 1 1 9-17C9-10 3-6 0 0Z' + (d.land ? '' : 'M-3.4-17a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0Z'), 'fill-rule': 'evenodd', fill: pale ? '#fff' : d.land ? '#283362' : '#EF9F27' }, m); if (d.land) el('circle', { cx: 0, cy: -17, r: 3.4, fill: pale ? '#0c0f24' : '#fff' }, m); }
   function center(p) { return p.reduce(function (a, q) { return [a[0] + q[0] / p.length, a[1] + q[1] / p.length]; }, [0, 0]); }
   function inside(p, r) { for (var i = 0, j = r.length - 1, c = false; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
   /* the roomiest point of a lot, so the pin never stands on its line */
@@ -638,7 +639,7 @@ function isgLotTabs(into, t) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'isg-lt__way' + (i === t.on ? ' is-on' : ''); b.textContent = n; b.setAttribute('aria-pressed', String(i === t.on));
     b.onclick = function () { if (i !== t.on) t.pick(i); }; bar.appendChild(b);
   });
-  into.appendChild(bar); return bar;
+  into.insertBefore(bar, into.querySelector('.isg-dm-go,.isg-lt__go')); if (into.classList.contains('isg-lt__top')) { into.classList.add('has-tabs'); var nm = into.querySelector('.isg-lt__name'); if (nm && nm.textContent.length > 30) nm.classList.add('is-long'); } return bar;
 }
 
 /* a phone or tablet: the map on the page only opens full screen, under the shared top bar (Alex 2026-12-26: "Any map on a scrollable page should behave that way"). An up or down swipe scrolls the page;

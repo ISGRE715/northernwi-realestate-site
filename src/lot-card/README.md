@@ -4,7 +4,7 @@ The lake card's sister for homes in our seven subdivisions, above Key Details on
 `build.py` writes `js/isg-lot-card-<hash>.js` from `loader.js`, `match.js`, `lot-card.js` and `lot-card.css`. Both sites load the same file, each from a pinned commit: change both the same day.
 `isgLotCard(host, data, {lots, unit, part, road, page, sales, room})`: `data` is a file from `community/`, `sales` is `sales` in `community/sales.json`.
 Rules: isgdev-agentfire live rules 181 (the "Not a survey" line) and 182.
-Lake homes: the lot map comes first and the lake or river map is folded under it, shut, with a Show / Hide line (`fold` in `loader.js`; Alex 2026-12-29).
+One map section with a button per map (`deck` in `loader.js`; 2027-01-02): Lake or River, then Community, then Map (the Land id map), whichever the home has. It opens on the first. A single map has no buttons. The pin on a community map is amber `#EF9F27` with a see-through dot; on the lake map and land map it stays `#283362`.
 Condos: `units.py FOLDER` writes `ur`, each unit's own shape by tax id, into the `community/` files from county pulls. Drawn: all of Port Superior, Valhalla Townhouses, Forest Ridges, Oak Ridge. The county draws Telemark Condominiums and Lakewoods Villages as one shape per building, so there the unit is named and only the building is marked.
 
 ## Our own listings (2026-12-29)
@@ -27,4 +27,5 @@ Every listing of ours, for sale and sold, shows its own parcel. Off the water: a
 - No sold page loads a Land id map, ours included (Alex 2027-01-01); it shows its usual map. The test is the sold address or a Sold or Closed status. While for sale, a line in the list wins over the `landid` in `parcels/`.
 - It takes the place of the Map and Satellite card. On a lake or river map it sits behind a second button (Lake / Map, River / Map), in our subdivisions behind Community / Map. The lake or community map opens first.
 - Before anything is drawn, Land id's public record of the map is asked for (`isgLandidAlive`): 404 or a `deleted_at` day means the page is exactly as it would be without one. No answer: the frame's own checks decide, as before.
-- Check: `node src/lot-card/check-landid.js js/isg-lot-card-HASH.js OUTDIR`, 28 cases, before any save.
+- Check: `node src/lot-card/check-landid.js js/isg-lot-card-HASH.js OUTDIR`, 33 cases, before any save.
+- Check: `node src/lot-card/check-tabs.js js/isg-lot-card-HASH.js LAKEPACKAGE OUTDIR`, the buttons on the real lake card at six widths (LAKEPACKAGE: the unpacked commit the site loads `isg-depth` from).
