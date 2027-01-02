@@ -21,7 +21,7 @@ await Promise.all((ENG==='webkit'?[[390,760]]:[[390,760],[412,720],[820,1100],[7
  await p.evaluate(y=>scrollTo(0,y),top);await p.waitForTimeout(700);let s=await say();
  if(mouse){if(s)fail('shown on a computer')}else{
   if(!s||s.o<.99||!s.in||Math.abs(s.mid)>1)fail('not whole at its place '+JSON.stringify(s));await p.screenshot({path:`${OUT}/say-${ENG}-${w}-on.png`});
-  await p.waitForTimeout(4200);if(await say())fail('still there after 5 seconds');await p.screenshot({path:`${OUT}/say-${ENG}-${w}-off.png`});
+  await p.waitForTimeout(900);if(!await say())fail('gone too soon');await p.waitForTimeout(1700);if(await say())fail('still there after 3.3 seconds');await p.screenshot({path:`${OUT}/say-${ENG}-${w}-off.png`});
   await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);await p.evaluate(y=>scrollTo(0,y),top);await p.waitForTimeout(500);if(await say())fail('came a second time');
   await p.evaluate(()=>{window.isgMapBar=function(l,o){const b=document.createElement('button');b.className='is-close';b.onclick=o.close;l.appendChild(b)}});
   const at=await p.evaluate(()=>{const b=document.querySelector('.isg-lt__tap').getBoundingClientRect();return[b.left+b.width/2,Math.max(b.top,90)+40]});

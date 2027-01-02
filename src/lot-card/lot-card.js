@@ -643,8 +643,8 @@ function isgLotTabs(into, t) {
   into.insertBefore(bar, into.querySelector('.isg-dm-go,.isg-lt__go')); if (into.classList.contains('isg-lt__top')) { into.classList.add('has-tabs'); var nm = into.querySelector('.isg-lt__name'); if (nm && nm.textContent.length > 30) nm.classList.add('is-long'); } return bar;
 }
 
-/* "Tap for full screen", as every other map on the site says it (isg-pinch): it fades in once the whole map is on the screen, goes after 4 seconds or when the map opens, and comes once a visit
-   (Alex 2027-01-02: "This needs to dismiss itself after a moment like the others do"). The map still opens on a tap after it has gone */
+/* "Tap for full screen", as every other map on the site says it (isg-pinch): it fades in once the whole map is on the screen, goes after 2.5 seconds or when the map opens, and comes once a visit
+   (Alex 2027-01-02: "This needs to dismiss itself after a moment like the others do"; then, at 4 seconds, "takes a little too long"). The map still opens on a tap after it has gone */
 function isgLotSay(tap) {
   var said = 0;
   function look() {
@@ -657,7 +657,7 @@ function isgLotSay(tap) {
     s.innerHTML = '<svg viewBox="0 0 28 28"><circle class="isg-lt-p0" cx="14" cy="14" r="3.5" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.5"><path class="isg-lt-p1" d="M2 8V2H8"/><path class="isg-lt-p2" d="M20 2H26V8"/><path class="isg-lt-p3" d="M26 20V26H20"/><path class="isg-lt-p4" d="M8 26H2V20"/></g></svg>Tap for full screen';
     tap.appendChild(s); setTimeout(function () { s.classList.add('is-on'); }, 30);
     function off() { s.classList.remove('is-on'); setTimeout(function () { s.remove(); }, 300); }
-    setTimeout(off, 4000); tap.addEventListener('click', off);
+    setTimeout(off, 2500); tap.addEventListener('click', off);
   }
   window.addEventListener('scroll', look, { passive: true }); window.addEventListener('resize', look); return look;
 }
