@@ -1,0 +1,503 @@
+<script id="isg-homesec-js">(function(){
+  /* ISG home, below the hero (2026-11-19). Never touches .isg-wi or anything the hero measures.
+     1) Photo grid: sharper sources (the CDN serves w1200_ for every w600_ image).
+     2) Gap: the home map section is as tall as its Wisconsin svg, leaving blank white land under the photo
+        grid. Pull the next section up over that blank part (negative top margin on the NEXT block only). */
+  if(location.pathname!=='/')return;
+  /* At rest (2027-01-02): the passes below write and measure in turn, up to a hundred layouts each, and ran 45 times whether or not
+     anything had moved. seen() reads, in one go, everything they depend on; rest(f) runs f only when that differs from what it was
+     after f's last pass, once two passes in a row have ended the same. Anything that moves the page later starts them again. */
+  var SEE=['.isg-wi.is-home','.isg-wi.is-home > svg','.isg-wi.is-home .isg-hp','#isg-hsb','.pv4tw','.pv4c','.pv4c svg.isg-om','.isg-hsb__lm','.pv4lm .pvc__ad','.isg-hsb__tx',
+    '.isg-wi.is-home .isg-hx__row','.isg-wi.is-home .isg-hx__row form','.isg-wi.is-home .isg-hx__i','.isg-wi.is-home .pv4tg','.isg-wi.is-home .isg-hx__map','#isg-homesec-pin circle','.bigger-hero-text','.isg-hp .isg-hx__g','.row_2c9qocdx2la5','.block_1nmuti8w9wj7'];
+  function seen(){
+    var sy=window.scrollY,f=document.fonts,o=[window.innerWidth,window.innerHeight,document.documentElement.clientWidth,f?f.status:'',document.body.className.indexOf('isgpv4'),!!(window.ISG&&ISG.WI&&ISG.WI.pj)],w=document.querySelector('.isg-wi.is-home'),sv=w&&w.querySelector(':scope > svg'),bl=w&&w.closest('.afe-block'),nx=bl&&bl.nextElementSibling;
+    if(sv)o.push(sv.getAttribute('viewBox'),!!sv.querySelector(':scope > path.isg-wi__sup2'),!!sv.getScreenCTM(),!!w.querySelector('.isg-hp__co p'));
+    SEE.map(function(s){return document.querySelector(s);}).concat(bl,nx).forEach(function(e){
+      if(!e){o.push('-');return;}var r=e.getBoundingClientRect();o.push(r.left.toFixed(1),(r.top+sy).toFixed(1),r.width.toFixed(1),r.height.toFixed(1));});
+    ['.bigger-hero-text','.isg-hsb__lm','.pv4lm .pvc__ad','.isg-hsb__tx','.isg-wi.is-home .isg-hx__i'].forEach(function(s){var e=document.querySelector(s);if(!e)return;var c=getComputedStyle(e);o.push(c.fontFamily,c.fontSize,c.letterSpacing,c.marginBottom);});
+    return o.join('|');
+  }
+  window.ISG_REST=function(f){var end=null,done=null;return function(){
+    if(done!==null&&seen()===done)return;
+    f();var e=seen();done=e===end?e:null;end=e;};};
+  function sharpen(){
+    var g=document.querySelector('.isg-hp .isg-hx__g');if(!g)return false;
+    [].forEach.call(g.querySelectorAll('img'),function(im){
+      var s=im.getAttribute('src')||'';
+      if(s.indexOf('w600_')>-1&&!im.dataset.isgSharp){im.dataset.isgSharp='1';im.setAttribute('srcset',s+' 600w, '+s.replace('w600_','w1200_')+' 1200w');im.setAttribute('sizes','(min-width:992px) 50vw, 100vw');}
+    });
+    return true;
+  }
+  function pull(){
+    var w=document.querySelector('.isg-wi.is-home'),hp=w&&w.querySelector('.isg-hp'),blk=w&&w.closest('.afe-block'),nx=blk&&blk.nextElementSibling;
+    if(!hp||!nx||!hp.offsetHeight)return;
+    if(getComputedStyle(hp).position!=='absolute'){nx.style.marginTop='';return;}
+    nx.style.marginTop='0px';
+    var off=Math.floor(blk.getBoundingClientRect().bottom-hp.getBoundingClientRect().bottom);
+    nx.style.position='relative';nx.style.zIndex='1';
+    /* off > 0: blank white under the grid (desktop) -> pull up. off < 0: the grid runs past the section and
+       the next section drew underneath it (phones, found 2026-11-19) -> push down. */
+    nx.style.marginTop=(-off)+'px';
+  }
+  /* 3) Copy (Alex 2026-11-19): "Superior to Wausau" now reads "Superior to Rhinelander". The same edit is in
+        engine/live/isg-site.live.js; drop this once a bundle with it is live. */
+  function reword(){
+    var co=document.querySelector('.isg-hp .isg-hp__co');if(!co)return;
+    var w=document.createTreeWalker(co,4),nd;
+    while((nd=w.nextNode())){if(nd.nodeValue.indexOf('Superior to Wausau')>-1)nd.nodeValue=nd.nodeValue.replace('Superior to Wausau','Superior to Rhinelander');}
+  }
+  /* 4) Search band (Alex 2026-11-19, live to ponder): a #eeeeee band behind View Map + search, inside the land.
+        It is an svg rect drawn just before the second Lake Superior path, so the water covers it and the band
+        reads as cut off by the shoreline, the horizontal twin of the /wi/ grey column. */
+  var NS='http://www.w3.org/2000/svg';
+  function band(){
+    var svg=document.querySelector('.isg-wi.is-home > svg'),row=document.querySelector('.isg-wi.is-home .isg-hx__row');
+    if(!svg||!row||!svg.getScreenCTM())return;
+    var sup2=svg.querySelector(':scope > path.isg-wi__sup2');if(!sup2)return;
+    var r=document.getElementById('isg-homesec-band');
+    if(!r){r=document.createElementNS(NS,'rect');r.id='isg-homesec-band';r.setAttribute('fill','#eeeeee');r.setAttribute('pointer-events','none');r.style.opacity='0';r.style.transition='opacity .9s ease';}
+    if(r.nextSibling!==sup2)svg.insertBefore(r,sup2);
+    var rr=row.getBoundingClientRect();
+    if(!rr.height||getComputedStyle(row).display==='none'){r.setAttribute('height','0');return;}
+    var pad=rr.height*0.275,inv=svg.getScreenCTM().inverse();
+    function pt(x,y){var p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(inv);}
+    var a=pt(-20,rr.top-pad),b=pt(document.documentElement.clientWidth+20,rr.bottom+pad);
+    r.setAttribute('x',a.x);r.setAttribute('y',a.y);r.setAttribute('width',b.x-a.x);r.setAttribute('height',b.y-a.y);
+    /* fades in once on load (Alex 2026-11-19) */
+    if(!r.__in){r.__in=1;setTimeout(function(){r.style.opacity='1';},80);}
+  }
+  /* 5) Bridge (Alex 2026-11-19): office pin on the map at 715 Main St W, Ashland; a line down to the ISG mark;
+        the company paragraph set large, wrapping around the mark, before Featured Areas. The paragraph moves
+        out of the about row (name, phone and email stay there beside the photo). */
+  var OFFICE=[-90.89160,46.58818];
+  function bridge(){
+    var hp=document.querySelector('.isg-wi.is-home .isg-hp'),svg=document.querySelector('.isg-wi.is-home > svg'),wrap=document.querySelector('.isg-wi.is-home');
+    if(!hp||!svg||!wrap||!window.ISG||!ISG.WI||!ISG.WI.pj||!svg.getScreenCTM())return;
+    var b=document.getElementById('isg-hsb');
+    if(!b){
+      var src=[].filter.call(document.querySelectorAll('.isg-hp__co p'),function(x){return /Our company is located/.test(x.textContent);})[0];
+      if(!src)return;
+      b=document.createElement('div');b.id='isg-hsb';b.className='isg-hsb';
+      var fl=document.createElement('div');fl.className='isg-hsb__fl';var lm=document.createElement('span');lm.className='isg-hsb__lm';lm.textContent='INTER-STATE GROUP';fl.appendChild(lm);
+      var tx=document.createElement('p');tx.className='isg-hsb__tx';tx.textContent=src.textContent.replace(/[ ]+/g,' ').trim().replace('Superior to Wausau','Superior to Rhinelander');
+      b.appendChild(fl);b.appendChild(tx);hp.insertBefore(b,hp.firstChild);src.style.display='none';
+    }
+    var PJ=ISG.WI.pj,sx=(OFFICE[0]-PJ[0])*PJ[2]*PJ[3],sy=(PJ[1]-OFFICE[1])*PJ[3],k=1/svg.getScreenCTM().a,s=14*k;
+    var g=document.getElementById('isg-homesec-pin');
+    if(!g){g=document.createElementNS(NS,'g');g.id='isg-homesec-pin';g.setAttribute('pointer-events','none');}
+    if(g.parentNode!==svg||g.nextSibling)svg.appendChild(g);
+    g.innerHTML='<circle cx="'+sx+'" cy="'+sy+'" r="'+(s/2)+'" fill="#0c0f24" stroke="#ffffff" stroke-width="'+(s/5)+'"/>';
+    var P=svg.createSVGPoint();P.x=sx;P.y=sy;var sc=P.matrixTransform(svg.getScreenCTM());
+    var f=b.querySelector('.isg-hsb__fl'),lmE=b.querySelector('.isg-hsb__lm'),wide=window.innerWidth>=992,br=b.getBoundingClientRect();
+    /* text column ends 28px left of the dot so the leader drops through the gutter */
+    var ml=wide?Math.max(32,(br.right-sc.x+28)-lmE.offsetWidth):0;f.style.marginLeft=ml+'px';
+    var ln=document.getElementById('isg-hsb-line');
+    if(!ln){ln=document.createElement('div');ln.id='isg-hsb-line';wrap.appendChild(ln);}
+    var lr=lmE.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),top=sc.y+7,mid=lr.top+lr.height/2,end=lr.left-14;
+    if(!wide||mid-top<20||end-sc.x<20){ln.style.display='none';return;}
+    ln.style.display='block';ln.style.left=(sc.x-wr.left-1)+'px';ln.style.top=(top-wr.top)+'px';ln.style.width=(end-sc.x+1)+'px';ln.style.height=(mid-top)+'px';
+  }
+  var lay=window.ISG_REST(function(){band();bridge();pull();}),n=0,t=setInterval(function(){sharpen();reword();lay();if(++n>40)clearInterval(t);},250);
+  /* only a real width change re-lays out: phones and tablets fire resize while scrolling (2026-11-19) */
+  var hsW=window.innerWidth,rT;window.addEventListener('resize',function(){if(window.innerWidth===hsW)return;hsW=window.innerWidth;setTimeout(function(){band();bridge();},350);setTimeout(function(){band();bridge();pull();},1200);clearTimeout(rT);rT=setTimeout(pull,300);});
+  window.addEventListener('load',pull);
+})();
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var CSS=[
+  /* text block, all variants */
+  'body.isgpv .isg-hsb{display:flex;align-items:flex-start}',
+  'body.isgpv .isg-hsb__fl{display:none!important}','body.isgpv .isg-hsb::after{display:none!important}',
+  'body.isgpv .isg-hsb__tx{order:1;flex:1 1 auto;font-weight:300!important;font-size:clamp(18px,1.3vw,22px)!important;line-height:1.7!important;letter-spacing:.01em!important;padding-right:56px}',
+  'body.isgpv .pvc{order:2;flex:0 0 auto;display:flex;flex-direction:column;gap:12px;padding:0 0 2px 30px;box-sizing:border-box}',
+  'body.isgpv .pvc .isg-hsb__lm{font-size:clamp(16px,1.15vw,20px)!important;line-height:1.2!important}',
+  'body.isgpv .pvc__ad{font-family:Manrope,sans-serif;font-weight:300;font-size:16px;line-height:1.55;letter-spacing:.04em;color:#0c0f24}',
+  'body.isgpv-elbow .pvc{align-items:flex-end;text-align:right;padding:0}',
+  'body.isgpv-elbow .isg-hsb__tx{padding-right:72px}',
+  '#isgpv-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}',
+  /* search: shared */
+  'body.isgpv .isg-wi.is-home .isg-hx__row{gap:0!important}',
+  'body.isgpv .isg-wi.is-home .isg-hx__row .isg-hx__map{margin:0!important}',
+  /* s1: one outlined bar, map | search | button */
+  'body.isgpv-s1 .isg-wi.is-home .isg-hx__row .isg-hx__map{border:2px solid #0c0f24!important;border-right:0!important}',
+  'body.isgpv-s1 .isg-wi.is-home .isg-hx__row form{border:2px solid #0c0f24!important;border-radius:0!important}',
+  'body.isgpv-s1 .isg-wi.is-home .isg-hx__row .isg-hx__b{margin:-2px -2px -2px 0!important;height:auto!important;align-self:stretch}',
+  /* s2: underline field with a rule after View Map */
+  'body.isgpv-s2 .isg-wi.is-home .isg-hx__row .isg-hx__map{border:0!important;padding-right:28px!important;position:relative}',
+  'body.isgpv-s2 .isg-wi.is-home .isg-hx__row .isg-hx__map::after{content:"";position:absolute;right:0;top:24px;bottom:24px;width:2px;background:#0c0f24}',
+  'body.isgpv-s2 .isg-wi.is-home .isg-hx__row form{margin-left:28px!important;border:0!important;border-bottom:2px solid #0c0f24!important;border-radius:0!important;height:56px!important;align-self:center}',
+  'body.isgpv-s2 .isg-wi.is-home .isg-hx__row form .isg-hx__b{height:56px!important}',
+  'body.isgpv-s2 .isg-wi.is-home .isg-hx__row form svg{margin-left:0!important}',
+  /* s3: solid navy bar, grey button inset */
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row .isg-hx__map{background:#0c0f24!important;color:#fff!important;border:0!important;border-right:1px solid rgba(255,255,255,.28)!important}',
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row .isg-hx__map svg{color:#fff!important}',
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row form{background:#0c0f24!important;border:0!important;border-radius:0!important;padding:8px!important;box-sizing:border-box}',
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row form svg{color:#fff!important}',
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row input{color:#fff!important}',
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row input::placeholder{color:rgba(255,255,255,.72)!important}',
+  'body.isgpv-s3 .isg-wi.is-home .isg-hx__row .isg-hx__b{background:#eeeeee!important;color:#0c0f24!important;height:auto!important;align-self:stretch}'
+  ].join('');
+  var V={'1':{dot:'ring',mode:'rule',s:'s2'},'2':{dot:'solid',mode:'elbow',s:'s3'},'3':{dot:'square',mode:'rule',s:'s1'}};
+  window.isgPv=function(k){
+    var v=V[k],b=document.getElementById('isg-hsb'),wrap=document.querySelector('.isg-wi.is-home'),pin=document.querySelector('#isg-homesec-pin circle');
+    if(!v||!b||!wrap||!pin)return 'not ready';
+    var cl=document.body.classList;['isgpv-rule','isgpv-elbow','isgpv-s1','isgpv-s2','isgpv-s3'].forEach(function(c){cl.remove(c);});
+    cl.add('isgpv','isgpv-'+v.mode,'isgpv-'+v.s);
+    var st=document.getElementById('isgpv-css');if(!st){st=document.createElement('style');st.id='isgpv-css';document.head.appendChild(st);}st.textContent=CSS;
+    var col=b.querySelector('.pvc');
+    if(!col){col=document.createElement('div');col.className='pvc';col.appendChild(b.querySelector('.isg-hsb__lm'));
+      var ad=document.createElement('span');ad.className='pvc__ad';ad.innerHTML='715 Main St W<br>Ashland, WI 54806';col.appendChild(ad);b.appendChild(col);}
+    var ln=document.getElementById('isg-hsb-line');if(ln)ln.style.visibility='hidden';
+    pin.parentNode.style.opacity='0';
+    var pr=pin.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),br=b.getBoundingClientRect();
+    var cx=pr.left+pr.width/2,px=Math.round(cx-wr.left),py=Math.round(pr.top+pr.height/2-wr.top);
+    col.style.width=v.mode==='rule'?Math.round(br.right-cx+1)+'px':'';var tx=b.querySelector('.isg-hsb__tx');tx.style.paddingRight=v.mode==='elbow'?'0px':'';tx.style.maxWidth=v.mode==='elbow'?Math.round(cx-br.left-44)+'px':'';b.style.justifyContent=v.mode==='elbow'?'space-between':'';
+    var cr=col.getBoundingClientRect(),lr=col.querySelector('.isg-hsb__lm').getBoundingClientRect();
+    var y0=v.dot==='ring'?py+6:py,d;
+    if(v.mode==='rule')d='M'+px+' '+y0+'V'+Math.round(cr.bottom-wr.top);
+    else d='M'+px+' '+y0+'V'+(Math.round(lr.top+lr.height/2-wr.top))+'H'+Math.round(lr.left-wr.left-18);
+    var dot=v.dot==='ring'?'<circle cx="'+px+'" cy="'+py+'" r="6" fill="#eeeeee" stroke="#0c0f24" stroke-width="2"/>':
+      v.dot==='square'?'<rect x="'+(px-6)+'" y="'+(py-6)+'" width="12" height="12" fill="#0c0f24"/>':'<circle cx="'+px+'" cy="'+py+'" r="6" fill="#0c0f24"/>';
+    var s=document.getElementById('isgpv-svg');if(!s){s=document.createElementNS(NS,'svg');s.id='isgpv-svg';wrap.appendChild(s);}
+    s.setAttribute('width',Math.round(wr.width));s.setAttribute('height',Math.round(Math.max(wr.height,cr.bottom-wr.top+20)));
+    s.innerHTML='<path d="'+d+'" fill="none" stroke="#0c0f24" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"/>'+dot;
+    return 'ok '+k;
+  };
+  var K=(location.search.match(/isgpv=([1-3])/)||[])[1];
+  if(K){var n=0,t=setInterval(function(){window.isgPv(K);if(++n>44)clearInterval(t);},250);
+    window.addEventListener('resize',function(){setTimeout(function(){window.isgPv(K);},1300);});}
+})();
+(function(){
+  /* Preview 4 (?isgpv=4): office inset map under the v1 ring and rule, lettermark and address spanning to the
+     right content margin, paragraph justified at the standard weight; search as option E with a List / Map toggle. */
+  if(location.pathname!=='/')return; /* live 2026-11-19 (Alex: patch it) */
+  /* back button: a page restored from the back/forward cache comes back mid-animation and sticks; rebuild it fresh (Alex 2026-11-19) */
+  window.addEventListener('pageshow',function(e){if(e.persisted){document.documentElement.classList.remove('isg-leave');location.reload();}});
+  var NS='http://www.w3.org/2000/svg',MAP='<svg class="isg-om" xmlns="http://www.w3.org/2000/svg" viewBox="-200 31 699 299" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of downtown Ashland with the Inter-State Group office at 715 Main St W"><defs><clipPath id="isg-om-clip"><rect x="-200" width="730" height="330"/></clipPath></defs><g clip-path="url(#isg-om-clip)"><rect x="-200" width="730" height="330" fill="#eeeeee"/><path d="M225.6 140.7L232.1 136.7L235.8 134.6L236.7 135.9L242.4 132.5L240.9 130L239.1 126.9L238 127.6L227 109.7L225.8 110.4L221.2 102.9L208.9 110.4L212.5 116.9L211.5 117.6L225.6 140.7Z" fill="#cdcdcd"/><g fill="#dedede"><path d="M-140.9 292.3L-110.5 339.1L-63.5 309.2L-80.4 282.2L-76.4 279.6L-88.4 259.8L-140.9 292.3Z"/><path d="M-42.9 263.8L-20.8 299.7L-7.1 291.4L-26.5 260L-29.3 255.5L-42.9 263.8Z"/><path d="M-55 226.3L-36.1 214.3L-29.8 223.8L-48.9 236.6L-55 226.3Z"/><path d="M539.9 174.3L560 205.5L576 195.5L581 203.5L592.1 196.3L587.1 188.5L622.4 166.3L606.5 141.7L602.2 135.1L539.9 174.3Z"/><path d="M-57.5 142.6L-41 168.3L-30.4 161.6L-47 135.9L-57.5 142.6Z"/><path d="M3.8 234.2L5.6 237.4L12 247.5L31.2 235.7L32.7 234.9L24.5 221.6L3.8 234.2Z"/><path d="M387.5 116.1L366.8 81.4L380.8 72.9L387.8 68.7L394.2 64.7L409.1 89L407.8 89.8L402.5 93.1L400.7 94.1L406.6 103.9L401.3 107.2L387.5 116.1Z"/><path d="M358.6 59.1L367.2 53.5L356.4 36.3L345.3 18.8L336.6 24.2L338 26.4L358.6 59.1Z"/><path d="M323.3 78L336 70L319.6 44.8L308.7 51.3L323.3 78Z"/><path d="M308.7 51.3L308.4 50.7L306.9 51.7L306 50.4L304.3 47.7L303.5 46.5L294.2 52.4L299.9 62.3L301.7 65L298.9 66.9L312.1 87.8L324.5 80.1L323.3 78L308.7 51.3Z"/><path d="M306 50.4L308.7 48.9L306.9 46.1L304.3 47.7L306 50.4Z"/><path d="M312.1 87.8L298.8 96.3L284.1 72.1L297.1 64L298.9 66.9L312.1 87.8Z"/><path d="M284.1 72.1L278 62.2L264.9 70.1L285.7 104.3L298.8 96.3L284.1 72.1Z"/><path d="M261.7 118.7L273.3 112.1L256.9 86.3L245.4 93.3L261.5 118.4L261.7 118.7Z"/><path d="M295.2 175.3L274 139.1L289.9 129.6L301.2 148L311.5 165.9L295.2 175.3Z"/><path d="M289.9 129.6L294 127.1L305.4 145.5L301.2 148L289.9 129.6Z"/><path d="M294 127.1L300.4 123.4L313 143.9L306.8 147.8L305.4 145.5L294 127.1Z"/><path d="M313 143.9L316 142.1L317.5 144.5L324.5 140.2L322.8 137.4L324.7 136.3L326.7 135.1L314.4 114.9L300.4 123.4L313 143.9Z"/><path d="M324.7 136.3L329.7 145.2L341.7 137.8L345.1 143.3L357.7 135.2L359.7 134L337.9 99.8L314.4 114.9L326.7 135.1L324.7 136.3Z"/><path d="M337.9 99.8L350 92.2L372.3 127.3L360.3 134.9L359.7 134L337.9 99.8Z"/><path d="M434 40.5L444.9 58.8L447.1 62.6L457.8 56.2L444.4 34L434 40.5Z"/><path d="M434 40.5L425.8 45.5L436.5 63.7L442.3 60.3L444.9 58.8L434 40.5Z"/><path d="M394.2 64.7L400.9 60.6L419.6 91.3L411.6 96.1L407.8 89.8L409.1 89L394.2 64.7Z"/><path d="M400.9 60.6L408.1 56.3L424.6 82.7L428.8 89.7L427.2 90.7L421.4 94.4L419.6 91.3L400.9 60.6Z"/><path d="M408.1 56.3L415.2 51.9L428.4 73.7L431.4 78.6L424.6 82.7L408.1 56.3Z"/><path d="M415.2 51.9L421.4 48.2L433.3 68.1L434.5 70.1L428.4 73.7L415.2 51.9Z"/><path d="M433.3 68.1L437.8 65.5L436.5 63.7L425.8 45.5L421.4 48.2L433.3 68.1Z"/><path d="M367.2 53.5L376.7 47.5L365.5 30.4L356.4 36.3L367.2 53.5Z"/><path d="M376.7 47.5L381.3 44.5L368.6 24.4L363.6 27.6L365.5 30.4L376.7 47.5Z"/><path d="M381.3 44.5L391.2 38.1L379.5 20.5L375.7 14L365.9 20.1L368.6 24.4L381.3 44.5Z"/><path d="M391.2 38.1L394.6 36L382.7 18.5L379.5 20.5L391.2 38.1Z"/><path d="M394.6 36L400.8 32L389.5 15.4L378.2 -1.4L371.9 2.4L382.7 18.5L394.6 36Z"/><path d="M400.8 32L407.1 27.9L396.4 11.2L389.5 15.4L400.8 32Z"/><path d="M407.1 27.9L413.6 23.8L401.3 5L395 9L396.4 11.2L407.1 27.9Z"/><path d="M413.6 23.8L430.3 13L408.4 -20.5L391.7 -9.7L401.3 5L413.6 23.8Z"/><path d="M348.5 8.2L329.6 -21.1L337.2 -26L338.1 -24.5L349 -31.4L366.9 -3.4L348.5 8.2Z"/><path d="M461.2 21L474.8 12.4L493.9 43L496.8 47.6L483.1 56L461.2 21Z"/><path d="M474.8 12.4L487.6 4.2L507.1 35.1L493.9 43L474.8 12.4Z"/><path d="M487.6 4.2L493.9 0.4L513.1 31.4L507.1 35.1L487.6 4.2Z"/><path d="M500.4 -3.8L493.9 0.4L513.1 31.4L514.5 33.6L521.2 29.5L517.9 24.1L530.6 16.3L532.3 18.9L539 14.5L541.7 18.7L559.1 7.2L537.3 -27.1L500.4 -3.8Z"/><path d="M447.8 2.8L468.1 -10.1L451.5 -35.9L445.9 -45.5L425.5 -33L447.8 2.8Z"/><path d="M468.1 -10.1L484.2 -20.3L467.6 -46L465.5 -44.7L451.5 -35.9L468.1 -10.1Z"/><path d="M382.4 170.9L384.8 169.6L386.6 161.1L381.7 153.2L374.4 158L382.4 170.9Z"/><path d="M475.6 82.9L469 73L456.4 81.2L462.9 91.1L475.6 82.9Z"/><path d="M475.3 109.8L464.5 116.5L462.1 112.8L472.9 106.1L475.3 109.8Z"/><path d="M494.2 75.2L507.7 97L524.2 86.8L517.8 76.5L510.7 65L506.8 67.4L494.2 75.2Z"/><path d="M524.2 86.8L534.1 80.7L529.3 73L524.5 76L522.9 73.4L517.8 76.5L524.2 86.8Z"/><path d="M538.5 77.6L551.8 69.2L536 44.3L523.1 52.4L533.7 69.8L538.5 77.6Z"/><path d="M494.2 75.2L490 68.6L502.8 61L506.8 67.4L494.2 75.2Z"/><path d="M490 68.6L485.7 61.4L498.6 53.9L502.8 61L490 68.6Z"/><path d="M321.1 214.8L313.4 202.8L334.4 189.6L341.7 202.3L321.1 214.8Z"/><path d="M5.6 237.4L-1.3 241.7L6.7 254.2L12.3 250.7L13.5 249.8L12 247.5L5.6 237.4Z"/><path d="M560.6 252.5L544.8 228.2L533.9 220.8L543.2 207.4L551.6 212.5L555.3 207.4L560.3 210.8L570.7 204.5L573.8 209.4L577.4 207.3L593.5 232L560.6 252.5Z"/><path d="M511.1 220.1L492.2 190.3L490.3 187.2L467 150.4L435.8 170.2L434.4 176.9L433 183.7L453.3 215.1L466.4 206.8L473.2 217.9L467 221.9L478.4 240.3L510.6 220.4L511.1 220.1Z"/><path d="M490.4 254.6L493.4 259.1L498 256.2L497.9 255.9L495 251.6L490.4 254.6Z"/><path d="M107.6 218.9L119.6 211.6L112.9 199.9L103.4 206.5L104.5 208.7L102.1 210.4L107.6 218.9Z"/><path d="M119.6 211.6L125.4 207.8L117.9 195.1L116.3 192.3L110.5 195.7L112.9 199.9L119.6 211.6Z"/><path d="M125.4 207.8L132.2 203.5L124.5 191.4L117.9 195.1L125.4 207.8Z"/><path d="M132.2 203.5L139.3 199L129.3 183.3L122.2 187.7L124.5 191.4L132.2 203.5Z"/><path d="M102.1 188.3L109.4 184.1L102.9 172.9L95.6 177.1L102.1 188.3Z"/><path d="M166.4 151.2L176.6 166.8L190.2 158.3L204.1 149.6L191.7 130.8L198.2 126.6L185.5 105.5L180.3 108.7L178.3 109.9L187.7 124.8L178.1 130.2L177.7 129.5L170.2 134.1L170.1 134.5L169.6 136.8L169.2 138.4L169 139.3L173.7 146.7L166.4 151.2Z"/><path d="M48.3 172.7L42.2 163.3L43.1 159.8L49.7 155.7L48.8 154L68 142.6L69.2 144.5L71.9 142.8L76.9 150.6L74.3 152.3L75.3 154L54.7 166.8L55.5 168.2L48.3 172.7Z"/><path d="M61.9 273.6L71.4 288.9L77.5 284.9L67.9 270.2L61.9 273.6Z"/><path d="M61.9 273.6L55.3 277.7L64.6 293.1L71.4 288.9L61.9 273.6Z"/><path d="M55.3 277.7L50.5 280.8L65 304.2L69.6 301.4L64.6 293.1L55.3 277.7Z"/><path d="M50.5 280.8L27.9 294.7L42.4 318.1L65 304.2L50.5 280.8Z"/><path d="M201.6 234.4L205.6 240.9L221 231.4L216.9 224.9L201.6 234.4Z"/><path d="M223.2 262L228.2 270.7L236.1 266.1L237 267.7L244.7 263.2L244 261.9L251.7 257.4L246.5 248.6L223.2 262Z"/><path d="M174.9 307.5L209.2 286L203.8 278.9L185.8 290.1L174.9 296.9L169.7 300.1L174.9 307.5Z"/><path d="M168.9 299.1L174 296.1L165.7 282.9L164.1 280.4L158.4 283.7L168.9 299.1Z"/><path d="M210.9 178.6L217.7 174.5L219.3 177.1L229.3 192.9L222.5 197.1L221.6 195.6L210.9 178.6Z"/><path d="M210.9 178.6L205 182.4L217.2 202.7L219.4 206.2L222.4 204.3L218.8 197.3L221.6 195.6L210.9 178.6Z"/><path d="M205 182.4L197.6 186.9L210.3 207.5L217.2 202.7L205 182.4Z"/><path d="M197.6 186.9L191 191.2L203.7 211.5L210.3 207.5L197.6 186.9Z"/><path d="M191 191.2L186.3 194.3L198.9 214.3L203.7 211.5L191 191.2Z"/><path d="M186.3 194.3L178.6 199.1L191.3 219.1L198.9 214.3L186.3 194.3Z"/><path d="M136.5 227.2L163.2 211.3L182.6 242.3L162.7 254.5L156.3 258.6L151 250.3L136.5 227.2Z"/><path d="M182.6 242.3L186.6 248.4L168.9 259.2L166.6 260.8L162.7 254.5L182.6 242.3Z"/><path d="M186.6 248.4L190.4 254.5L172.4 265.3L168.9 259.2L186.6 248.4Z"/><path d="M172.4 265.3L176.2 271.5L194.2 260.7L190.4 254.5L172.4 265.3Z"/><path d="M78.9 314.1L103.4 353.2L77.9 369L53.4 329.8L73.1 317.6L77.9 314.7L78.9 314.1Z"/><path d="M450 301.7L444.7 292.9L464.5 281.2L485.3 316L457.3 332.5L448.4 317.7L460.4 310.7L453.7 299.5L450 301.7Z"/><path d="M413.9 320.5L427.4 312L453.2 352.6L372.6 403.1L344.4 358.7L358.2 350L378.1 381.3L431.3 348L413.9 320.5Z"/><path d="M-146 224.3L-152.3 214L-142 207.7L-143.5 205.4L-134.5 199.9L-128 210.4L-128.7 213.8L-146 224.3Z"/><path d="M-181 241.5L-167 233.7L-169.9 228.4L-174.9 231.2L-175.8 229.7L-184.8 234.7L-181 241.5Z"/><path d="M-103.7 196.4L-98.2 193.2L-94.6 199.4L-100 202.5L-103.7 196.4Z"/><path d="M-79.4 184L-85.1 175L-66.8 163.5L-64.2 167.6L-65.9 168.7L-62.8 173.6L-79.4 184Z"/><path d="M-20.2 121.6L-5.7 144.9L4.9 138.4L-9.6 115.1L-20.2 121.6Z"/><path d="M6.7 134.2L-5.8 114.4L5.9 107.1L8.7 111.5L23.5 102.3L34.3 95.6L44 111L16 128.4L6.7 134.2Z"/><path d="M111.9 42.4L123.9 35.2L134.4 52.3L122.4 59.5L119.6 54.9L113.6 58.5L106 46L111.9 42.4Z"/><path d="M160.6 28.4L167.5 24.3L171.7 31.4L164.8 35.5L160.6 28.4Z"/><path d="M230.8 -23.8L238.3 -11.8L239.1 -12.3L240.3 -10.4L245.3 -13.4L244.2 -15.3L245 -15.8L237.6 -27.8L230.8 -23.8Z"/><path d="M242.6 -33.4L244.8 -30L251.2 -19.8L252.1 -18.5L258.4 -22.5L257.6 -23.8L258.1 -24.1L255.6 -28.1L255.9 -29.6L254.8 -31.6L253.2 -31.8L251.6 -34.3L251 -33.9L248.9 -37.3L242.6 -33.4Z"/><path d="M462.9 91.1L472.9 106.1L475.3 109.8L478 114L490.4 106.1L475.6 82.9L462.9 91.1Z"/><path d="M186.4 -16.2L190.7 -9.9L185.5 -6.4L181.2 -12.6L186.4 -16.2Z"/><path d="M62.7 84L69.3 94.8L67.3 96L62.4 99L55.8 88.2L62.7 84Z"/><path d="M-20 222.4L-24 216L10.6 194.3L14.6 200.7L-20 222.4Z"/><path d="M-174.6 242.4L-151.5 227.7L-148 233.1L-171.1 247.8L-174.6 242.4Z"/><path d="M125.1 283.8L110.5 293.8L106.2 287.7L120.9 277.7L125.1 283.8Z"/><path d="M134.5 293.5L126.3 298.7L122.5 292.8L130.7 287.6L134.5 293.5Z"/><path d="M139.9 294.8L145.4 291.3L148.3 295.8L142.9 299.3L139.9 294.8Z"/><path d="M157.5 294.2L159.9 298.9L156.6 300.6L154.2 295.8L157.5 294.2Z"/><path d="M134.7 314L130.2 317L124.6 308.4L132.7 303.2L136.2 308.5L132.6 310.9L134.7 314Z"/><path d="M217.7 315.8L214.1 309.8L221.5 305.4L233.4 325.2L211.3 338.4L206.5 330.5L205.8 329.2L211.3 325.9L208.5 321.3L209 321L217.7 315.8Z"/><path d="M-186.8 326.9L-203.3 336.9L-211.7 323.2L-195.2 313.1L-186.8 326.9Z"/><path d="M-166.7 320L-161.5 329.4L-164.3 330.9L-162.7 333.7L-177.7 342.2L-180.9 336.6L-171 331L-174.7 324.5L-166.7 320Z"/><path d="M231.7 335.3L239 330.7L245.2 340.8L221 355.7L216.5 348.4L233.4 338L231.7 335.3Z"/><path d="M201.1 339.3L202.3 340.8L205.5 345.3L201.2 348.5L196.8 342.4L201.1 339.3Z"/><path d="M164.4 348.2L166.8 351.8L154.5 359.6L149.9 352.4L166.6 341.7L169 345.3L164.4 348.2Z"/><path d="M-161 353.3L-151.5 347.2L-144.5 358L-140.8 355.6L-133.8 366.4L-158.2 382.2L-164.6 372.3L-161 370L-165.1 363.7L-157.4 358.7L-161 353.3Z"/><path d="M384.5 -34.8L392.7 -22L386 -17.7L385.4 -17.4L377.2 -30.2L377.7 -30.5L384.5 -34.8Z"/><path d="M289 23.8L282.1 13L285 11.2L283 8.1L287.9 5.1L289.8 8.2L290.6 7.7L297.5 18.5L296.6 19.1L298.2 21.7L291.3 26L289.6 23.4L289 23.8Z"/><path d="M279 24.8L276.4 26.4L276.7 26.7L272.9 29.1L270.1 24.9L268.3 26L264 19.1L265.6 18.1L265.4 17.7L271.2 14.1L275.2 20.5L276 20L279 24.8Z"/><path d="M267.2 34.1L261.6 37.9L252.9 25.2L258.5 21.4L267.2 34.1Z"/><path d="M307.2 34.6L298.7 39.3L294.5 31.8L303 27.1L307.2 34.6Z"/><path d="M281.6 40.3L286.4 48L280.3 51.8L275.5 44.1L281.6 40.3Z"/><path d="M441.7 123.3L443.7 122.1L445.4 121.1L448.1 125.7L446.2 126.9L435.1 133.3L436.5 135.7L415.4 148L412.8 149.5L397 122.7L402.2 119.7L400.8 117.4L422.6 104.6L431.6 119.9L437.6 116.4L441.7 123.3Z"/><path d="M356.9 145.1L360.8 150.3L355.6 154.1L351.8 148.9L356.9 145.1Z"/><path d="M369.7 175.6L361.6 162.4L368.1 158.5L376.2 171.8L369.7 175.6Z"/><path d="M351.8 167.3L359.2 162.9L367.2 176.3L359.4 180.9L351.8 167.3Z"/><path d="M337.5 171.2L340.7 169.4L350.4 186.1L343 190.4L333.3 173.6L336.5 171.8L337.5 171.2Z"/><path d="M407.9 211.4L407 210L399.8 198.3L409.2 192.7L409.8 193.8L411.7 192.7L415.2 198.4L413.3 199.5L416.3 204.4L415.1 205.1L416 206.5L407.9 211.4Z"/><path d="M397.4 213.2L391.4 216.8L384.2 204.9L392.4 199.9L398.3 209.5L396 210.9L397.4 213.2Z"/><path d="M291.1 210.8L300.2 225.4L284.1 235.3L272.8 217L277.4 214.2L279.7 217.9L291.1 210.8Z"/><path d="M271.7 235.2L262.1 241.1L255 229.8L264.6 223.8L271.7 235.2Z"/><path d="M350 245.9L344.3 248.8L335.9 232.6L341.7 229.7L350 245.9Z"/><path d="M442 242.5L437.4 249.5L426.6 242.4L431.2 235.4L442 242.5Z"/><path d="M319.9 258.3L317.2 260L319.2 263.2L314.1 266.2L306.8 254.4L314.6 249.6L319.9 258.3Z"/><path d="M356.6 266.3L353.6 261.8L360.4 257.4L363.3 261.9L356.6 266.3Z"/><path d="M296.5 264.7L302.4 261L304.9 265.2L299 268.8L296.5 264.7Z"/><path d="M365.2 274.2L362.6 270.8L368.5 266.2L371.2 269.6L365.2 274.2Z"/><path d="M278.3 298.9L265.8 307.3L264.6 305.6L253 313.3L248.2 306.2L262.4 296.6L253.7 283.8L272.9 270.9L280.7 282.4L272.2 288.1L270.1 285L266.6 287.4L270.2 292.7L272.9 290.9L278.3 298.9Z"/><path d="M319.1 288.9L312.6 292.6L309.4 287L315.9 283.3L319.1 288.9Z"/><path d="M376.4 292.6L373.5 286.9L380.2 283.5L383.1 289.2L376.4 292.6Z"/><path d="M334.8 291.2L333.8 289.8L340 285.6L345.8 294L333.5 302.5L328.6 295.4L334.8 291.2Z"/><path d="M292.8 330L296 335.6L281 344.1L276.5 336.2L287.2 330.1L288.6 332.4L292.8 330Z"/><path d="M314.6 340.4L308.1 344.1L302.5 334.3L309.1 330.6L314.6 340.4Z"/><path d="M8.2 331.6L14.8 327.4L13.8 325.8L30.8 315.5L29.8 313.9L31.4 312.9L22.6 298.6L16.9 302.1L15.6 299.9L8.6 304.1L9.7 305.9L4.1 309.4L2.9 307.5L-4.7 312.1L-3.7 313.7L-9.7 317.4L-0.4 332.6L1.9 331.2L3 333L7.4 330.3L8.2 331.6Z"/><path d="M350.9 167.8L358.5 181.4L353.8 184.2L345 169.4L350.1 166.4L350.9 167.8Z"/><path d="M242 55.7L239.4 56.7L240.9 60.6L243.5 59.6L242 55.7Z"/><path d="M133.9 186L134.8 183.9L137.3 183.7L138.7 185.6L137.8 187.9L135.2 188.2L133.9 186Z"/><path d="M214.5 56.5L214.1 59.5L219 60.1L219.3 57.1L214.5 56.5Z"/><path d="M14.8 327.4L8.2 331.6L9.8 334.1L11.7 337.1L14.4 341.4L21 337.3L18.3 333L16.4 329.9L14.8 327.4Z"/><path d="M203.7 81.8L203.6 84.6L207.6 84.8L207.7 82L203.7 81.8Z"/></g><g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"><path d="M568.8 4L561.4 8.8L511.7 40.7L482.8 59.4L474.7 64.4L467.9 68.6L450 80.5L437.2 88.8L427.4 94.8L388 118.9L381.2 123.6L374.6 128.2L364.7 134.1L313.7 164.4" stroke-width="4.5"/><path d="M198.1 106.6L220.7 93.2L230.5 87.4L254 72.8L264.7 65.9L278.1 57.8L293.1 48.8L314.8 35.6L321.8 30.5L328.3 25.5L338.4 19.4L379.2 -6.6L397.8 -18.9L408.1 -25.7L414.5 -29.9L421.9 -34.5L448.8 -51L466.6 -61.9L502.7 -84.1L510 -88.8" stroke-width="4.5"/><path d="M195.8 37.7L189.1 27.6L186.3 23.5L167.6 -4.3L161.9 -14L160.7 -15.9L159.6 -17.6L158.4 -19L157.2 -20.4L155.4 -22.1L154.5 -22.8L152.3 -24.2L150.4 -25.2L148.3 -26.1L146.3 -26.7L144.5 -27.1L141.7 -27.5" stroke-width="4.5"/><path d="M175.1 318.4L179.4 327.4L186.9 339.7L190.2 345L197.3 357.6L205.4 371.8" stroke-width="4.5"/><path d="M190.1 235.2L197.1 230.9L224.3 214.1L232.1 209.8L234 209.3L235.7 209.1L238.6 209.3L240 209.3L241.4 209.1L242.9 208.6L246.4 206.6L271.2 192L279.8 187L287.6 182.5" stroke-width="4.5"/><path d="M-16 228.5L-8.5 224.2L21 207.5L23.5 206.1L25.1 205.1L26.7 204.2L33.2 200.6" stroke-width="4.5"/><path d="M87.5 244.3L82.1 235.8L64.2 207L52.7 188.4" stroke-width="4.5"/><path d="M87 141.2L83 138.4L80.1 136.3L78.2 134.6L76.9 133.3L74.6 130.1L67.6 119.1" stroke-width="4.5"/><path d="M576.1 15.4L568.7 20L544.3 34.7L554.3 50.9L555.4 50.2L579.2 35.7L586.3 31.4" stroke-width="4.5"/><path d="M540.4 160L528.9 141.2L523.1 132.9L522.1 131.8L521 131.1L519.6 130.4L517.9 129.8L513.6 128.5" stroke-width="4.5"/><path d="M533.3 164.4L540.4 160L542.5 158.7L569.9 141.9L579.7 135.7L582.9 133.8L585.5 132.5L588.8 131.2L593.6 129.5L597.4 127.9L602.8 125.5L618.8 117L625.7 112.9L634.6 107.5" stroke-width="4.5"/><path d="M582.9 133.8L561.4 99.5L559.4 96.3L555.3 89.7L550.6 82.3" stroke-width="4.5"/><path d="M471.8 132.1L467.1 124.5L458.6 110.8L459.4 107.1L459.8 103.4L460.1 100.5L459.7 99.2L458.6 95.8L457.4 93.4L450 80.5" stroke-width="4.5"/><path d="M318.3 -21.3L317 -23.2L309.5 -34.6" stroke-width="4.5"/><path d="M478.7 127.6L483.5 135.3L490.1 145.9L502.1 165L517.3 155.7L523.9 165L525.2 166.5L526.9 168.4" stroke-width="4.5"/><path d="M531.1 172.7L520.5 179.7L500.6 192.4" stroke-width="4.5"/><path d="M464.5 136.7L468.8 144.1L489.6 178.4L491 180.1L492.7 181.9L493.8 183.1L495.3 184.8L496.3 186L497.2 187.4L500.6 192.4L514.6 214.2L515.4 215.7L515.9 217.1L516.2 218.6L516.8 222.7L517.1 224.2L517.6 225.6L518.4 227.1L524.1 237.7" stroke-width="4.5"/><path d="M514.6 214.2L534 202.9L546.8 195" stroke-width="4.5"/><path d="M542.1 87.6L537.2 80.3L529.8 69.5L518.1 51.1L511.7 40.7" stroke-width="4.5"/><path d="M94.2 292.9L87 297.2L46.7 321.3" stroke-width="4.5"/><path d="M378.3 325.3L384.2 321.7L390 318.3L428.7 294.3L444.9 319.9" stroke-width="4.5"/><path d="M269.2 153.8L261.5 158.7L257.1 161.4L252.9 164.2L229.5 178.8L228.4 181.1L228 183.2L228.3 185.7L233.8 195.8L260.2 179.1L270.6 172.6L278.4 168" stroke-width="4.5"/><path d="M66.6 193.2L88 179.8L111.8 165.5L128.4 154.8L135.7 150" stroke-width="4.5"/><path d="M122.7 129.4L129.1 125.5L139.7 119" stroke-width="4.5"/><path d="M-86.3 252.6L-77.3 247L-69.8 242.3" stroke-width="4.5"/><path d="M-142.8 337.6L-135.7 332.9L-130.4 329.4L-124.2 325.2" stroke-width="4.5"/><path d="M2.9 297.9L-2.2 289.5L-16.3 266.3L-3.6 258.5L10 280.9L15.4 290" stroke-width="4.5"/><path d="M-3.6 258.5L-2.5 255L-2.7 251.7L-5.6 245.7L-11.2 236.3L-16 228.5" stroke-width="4.5"/><path d="M50.5 267.8L44.4 257.9L41 252.3L40.3 251.2L37.9 245.9L38.1 241.2L37.4 234.8L32.5 225.5L27.1 217.1L21 207.5" stroke-width="4.5"/><path d="M38.1 241.2L35 242.1L15.3 255.5L10.9 258.5L12.7 262.1L16.5 264.7L19.6 264.7L22.5 263.4L41 252.3" stroke-width="4.5"/><path d="M-28.8 209.7L-30.7 208.1L-32.8 207.6L-35.9 208L-56 220.6L-60.2 225.1L-61.3 228.2L-60 233.7L-49.9 249.5" stroke-width="4.5"/><path d="M-34.9 183.9L-28.8 194.4L-25.2 200.5L-25.2 203.4L-26.8 206.7L-28.8 209.7" stroke-width="4.5"/><path d="M208.7 264.3L215.8 260.3L244 242.2L254.7 259.2L258.2 265.3" stroke-width="4.5"/><path d="M198.8 248.8L205.6 244.2L231.9 226.7L224.3 214.1" stroke-width="4.5"/><path d="M212.3 270L204.3 274.4L184 287L177.7 290.7" stroke-width="4.5"/><path d="M64.2 207L69.2 203.6" stroke-width="4.5"/><path d="M-97.8 405.8L-90.7 401L-86 397.8L-101 371.8L-104.4 365.9" stroke-width="4.5"/><path d="M102.5 306L95.5 310.6L89.3 314.8L111 349.8L115 356.3" stroke-width="4.5"/><path d="M394.9 180.3L390.7 172.9L388.6 169.6" stroke-width="4.5"/><path d="M184.4 -52.7L160.7 -48.8L159.4 -46.4L158.4 -44L157.6 -41.3L157 -38.5L156.5 -34.9L156 -31.1L155.7 -27.9L155.1 -25.1L154.5 -22.8" stroke-width="4.5"/><path d="M221.1 -13.6L230.2 1.4L236.6 11.8" stroke-width="4.5"/><path d="M-50.2 170.9L-58.2 175.9L-84 191.9" stroke-width="4.5"/><path d="M-84 191.9L-80.1 198.1L-73.6 208.3" stroke-width="4.5"/><path d="M-117.5 193.6L-104.8 213.6L-99.7 221.7" stroke-width="4.5"/><path d="M-35 125.9L-15.4 157L-8.8 167.4" stroke-width="4.5"/><path d="M45.4 87.1L58.5 109.9L64.8 120.9" stroke-width="4.5"/><path d="M141.3 25.7L154.8 49.2L160.9 59.9" stroke-width="4.5"/><path d="M-183.3 278.5L-189.7 267.6L-192.7 263.1L-211.9 275.1" stroke-width="4.5"/><path d="M111.8 165.5L122.5 182.2" stroke-width="4.5"/><path d="M101.8 202L88 179.8" stroke-width="4.5"/><path d="M274.9 254.5L280.4 263.2L302.8 298.6" stroke-width="4.5"/><path d="M-16 228.5L-20.2 222.3L-23.5 217.3L-26.3 213.1L-27.5 211.3L-28.8 209.7" stroke-width="4.5"/><path d="M-60.9 256.3L-53.7 251.8L-52.2 250.9L-49.9 249.5L-48.7 248.7L-47.3 247.8L-16 228.5" stroke-width="4.5"/><path d="M11.7 337.1L3.5 342.2L-3.5 346.6" stroke-width="4.5"/><path d="M18.6 288L22.9 294.6L35.7 315.2L36.2 316.1L36.6 317L37 317.9L37.5 319.1L38 320.4L39.2 323.9" stroke-width="4.5"/><path d="M39.2 323.9L39.9 326L40.2 327.2L40.6 328.5L40.9 330L41.3 331.4L41.7 332.6L42.5 334.2L43.5 335.9L52.9 351L61.4 365L61.9 367.5L67.8 377.8L71.8 384.3" stroke-width="4.5"/><path d="M52.9 351L32.8 363.5L21.5 370.6L14.6 374.9" stroke-width="4.5"/><path d="M198.1 106.6L222.3 148.1L227 155.9" stroke-width="4.5"/><path d="M295.7 -25.8L289.1 -36.3L278.5 -53.2L308.5 -71L309.9 -71.7L312 -72.2L314.4 -72.7L324.1 -58.1L330.6 -48" stroke-width="4.5"/><path d="M345.9 392.1L347 391.3L348.1 389.9L349 387.9L349.4 386.1L349.2 383.8L348.5 381.4L347.1 378.3L345.6 375.2L332.3 353.8" stroke-width="4.5"/><path d="M-114.7 241L-120 231L-123.2 225.2L-125.9 220.5L-188 260L-184.9 264.6L-179.5 273.2L-177.5 276.1" stroke-width="4.5"/><path d="M141.7 -27.5L139.6 -27.7L116 -30.8" stroke-width="4.5"/><path d="M46.7 321.3L43.4 323.3L42.4 323.7L41.8 323.8L40.6 323.9L39.2 323.9" stroke-width="4.5"/><path d="M124.7 220.7L129.2 228.1L134.9 237.5L142.6 250L105.4 272.4L95.1 278.6L87.8 283" stroke-width="4.5"/><path d="M205.4 371.8L230.2 356L248.9 344.1L256.5 339.3" stroke-width="4.5"/><path d="M144 267.1L170.6 310.9L175.1 318.4" stroke-width="4.5"/><path d="M-189.3 351.5L-173.8 344.6L-170.4 343.1L-167.5 341.7L-165 340.4L-161.4 338.4L-153.6 333.8L-148.4 330.6" stroke-width="4.5"/><path d="M-210.3 346.5L-225 318.7L-230.5 308.2" stroke-width="4.5"/><path d="M-240.2 314.4L-233.9 324.3L-232.1 327.6L-237.7 339.1L-254.8 349.9L-262 354.6" stroke-width="4.5"/><path d="M354.8 -31.4L347.6 -42.9L340.1 -54" stroke-width="4.5"/><path d="M247.3 -19L250.9 -13.3L258.1 -1.9" stroke-width="4.5"/><path d="M260.4 -26.8L264 -21.2L270.7 -9.9" stroke-width="4.5"/><path d="M369.8 -20.6L379.2 -6.6" stroke-width="4.5"/><path d="M427.4 94.8L443.7 122.1" stroke-width="4.5"/><path d="M513.6 128.5L514.2 131.2L514.7 133.1L515.2 135.1L515.8 136.5L516.7 138.1L520.7 144.4L533.3 164.4" stroke-width="4.5"/><path d="M513.6 128.5L508.7 121.1L507.9 119.7L506.9 117.8L505.9 115.6L504.2 111.6" stroke-width="4.5"/><path d="M526.9 168.4L530.5 166.2L533.3 164.4" stroke-width="4.5"/><path d="M524.1 237.7L523.3 240.7L522.5 243.2L521.6 245.3L520.3 247.5L518 250.4L515.2 253.7L511.4 257.5L507.4 261.1L502.5 265L496.5 269.1L487.8 274.9L480.4 279.4" stroke-width="4.5"/><path d="M526.9 168.4L529 170.5L531.1 172.7L532.6 174.3L533.6 175.3L535 177.1L536.8 179.8L546.8 195" stroke-width="4.5"/><path d="M546.8 195L553.6 205.4" stroke-width="4.5"/><path d="M439.9 215.7L433.4 220.4L430.4 222.5L426.4 225.2L422.7 227.9L420 230.4L417.8 232.8L416.4 235.6L415.8 238.1L415.5 239.8L415.5 241.6L415.8 243.7L416.7 245.6L418.4 247.9L421.8 251.5L423.7 253.2L425.8 254.1L427.5 254.6L429.3 254.9L431.4 254.8L433.5 254.5L435.4 253.7L437.5 252.6L449 244.9L455.7 240.5" stroke-width="4.5"/><path d="M421.2 186.2L427.3 182.3L428.3 181.6L429 180.7L429.3 179.8L429.3 179L429.1 177.9L428.1 175.4L427.8 174.4L427.6 172.9L427.7 171.5L428.4 169.1L428.6 168L428.6 166.9L428.3 165.8L427.7 164.7L425.9 161" stroke-width="4.5"/><path d="M400.3 203.1L393.4 191.9L388.7 184.1" stroke-width="4.5"/><path d="M377.2 247.5L357.3 214.5L352.3 206.4" stroke-width="4.5"/><path d="M389 218.5L378.1 201.5L373.1 193.7" stroke-width="4.5"/><path d="M446.2 126.9L446.5 127.7L446.9 128.9L447.6 130.6L448.2 132L449.1 133.4L450.1 135.1L454.8 142.8" stroke-width="4.5"/><path d="M443.7 122.1L445.7 125.8L446.2 126.9" stroke-width="4.5"/><path d="M190.5 -5.3L186 -2.8L183.9 -4.5L182.8 -5.5L181.3 -7L179.9 -8.8L178.3 -10.8L171.9 -7L167.6 -4.3" stroke-width="4.5"/><path d="M150.9 135L139.6 142.1L133.2 146.1" stroke-width="4.5"/><path d="M139.7 119L140.4 119.9L141.2 120.8L142 121.7L142.9 122.8L143.8 124L149.7 133L150.9 135" stroke-width="4.5"/><path d="M186.9 339.7L199.3 332.5L210.4 342.3L236.9 325.7L244.7 320.8" stroke-width="4.5"/><path d="M97.8 159.9L120.4 144.9L121.7 144.1L129 139.4" stroke-width="4.5"/><path d="M97.8 159.9L93.3 152.1L87 141.2" stroke-width="4.5"/><path d="M52.7 188.4L97.8 159.9" stroke-width="4.5"/><path d="M24.9 146.1L32 157.3L41.1 170.5L47 179.5L52.7 188.4" stroke-width="4.5"/><path d="M33.2 200.6L42.5 194.8L52.7 188.4" stroke-width="4.5"/><path d="M39.2 323.9L37.8 323.9L36.7 323.9L35.5 323.9L34.3 324.1L33.3 324.3L32 324.7L30.9 325.3L29.4 326.1L18.3 333" stroke-width="4.5"/><path d="M18.3 333L11.7 337.1" stroke-width="4.5"/><path d="M273 49.9L278.1 57.8" stroke-width="4.5"/><path d="M287.1 38.7L293.1 48.8" stroke-width="4.5"/><path d="M306.2 30.5L310 28.3L317.6 23.9" stroke-width="4.5"/><path d="M298.5 19.7L302.9 17.1L310.3 12.6" stroke-width="4.5"/><path d="M-164.2 347.8L-162.4 345.8L-161 344.6L-159.6 343.4L-157.7 342.1L-150.9 338L-145.3 334.4" stroke-width="4.5"/><path d="M197.3 357.6L204.7 353.1L207.6 351.3L209.7 350L211.4 349L225.7 338.6L231.8 334.3L234.2 332.5L236.9 329.9L238.5 328.3L245.3 321.7" stroke-width="4.5"/><path d="M-50.2 170.9L-46.1 176.6L-39 186.5" stroke-width="4.5"/><path d="M26.5 122.4L30.1 127.9L37 138.5" stroke-width="4.5"/><path d="M73.3 89.7L89 80.2L93 77.8L105.8 70.1" stroke-width="4.5"/><path d="M102 97.4L101.3 95.7L100.5 93L99.8 90.2L99.3 88.4L98.6 87.1L97.5 85.2L93 77.8" stroke-width="4.5"/><path d="M-58.2 175.9L-54.6 181.8L-48.3 192.4" stroke-width="4.5"/><path d="M112.7 357.8L117.3 365.2L124.4 377L134.2 370.6L140.9 366.3" stroke-width="4.5"/><path d="M504.2 111.6L501.3 105.4L500.5 103.6L499.8 102.2L499 100.9L474.7 64.4L451.4 27.7L450.1 25.5L444.8 17.5L439.8 9.5L437.2 5.4L414.5 -29.9L395.4 -59.4L390.1 -67.6L389 -69.4L384.9 -75.6L378.5 -85.2" stroke-width="10"/><path d="M315.9 228.6L312.2 222.7L310.3 219.7L299.6 202.1L287.6 182.5L278.4 168L269.2 153.8L264 145.9L263.6 145.2L262.8 143.8L262.1 142.4L260.2 138.8L258.8 135.8L255.8 128.8L255.3 127.6L254.9 126.7L254.5 125.8L254.1 125.1L253.7 124.4L251.2 120.5L230.5 87.4" stroke-width="10"/><path d="M634.6 107.5L630.4 101L618.2 81.7L608.1 65.8L605 60.9L603.7 58.9L599.1 51.6L594.5 44.3L592.7 41.6L586.3 31.4L578 18.4L576.1 15.4L571.4 8L568.8 4L545.4 -32.9L544.4 -34.5L539.3 -42.6L534.2 -50.6L532.3 -53.6L510 -88.8L497.2 -109.1L496.6 -110.2L485.8 -127.1L484.2 -129.7L477.1 -141" stroke-width="10"/><path d="M284.7 383.4L291.5 379L295.1 376.6L332.3 353.8L367.4 332.1L378.3 325.3" stroke-width="10"/><path d="M6.3 157.8L13 169.4L27.4 193.3L29.4 196.2L31.2 198.4L33.2 200.6" stroke-width="10"/><path d="M542.1 87.6L550.6 82.3L591.6 56.3L599.1 51.6L606 47.3L646.2 22L649.2 20.1L658.4 14.3L664.7 10.3L673.6 4.7" stroke-width="10"/><path d="M33.2 200.6L62 243.2L64.5 246.9L70.1 255.3L75.3 263.4L76.6 265.5L87.8 283L91.8 289.2L94.2 292.9L102.5 306L122.8 337.7L124.3 340L129 347.4L133.6 354.8L135.5 357.8L140.9 366.3L146 374.5L153.5 386.3L179.3 426.3L185.8 436.1" stroke-width="10"/><path d="M-183.3 278.5L-176.5 288.1L-148.4 330.6" stroke-width="10"/><path d="M589.7 451.4L585.2 444.4L582.1 439.5L578.7 434.1L566.3 414.6L530.3 357.8" stroke-width="10"/><path d="M411.1 170.4L418.5 165.7L421.5 163.8L424.1 162.1L425.9 161L454.8 142.8L464.5 136.7L471.8 132.1L478.7 127.6L480 126.9L497.5 115.8L504.2 111.6" stroke-width="10"/><path d="M351.3 76.9L346.1 68.6L343.5 64.6L321.8 30.5L317.6 23.9L310.3 12.6L297.1 -8L295.7 -10.1L288.7 -21.4" stroke-width="10"/><path d="M-58.4 467L-51.8 462.8L-30.1 449L-11.6 437.3L7.3 425.3L28.6 411.8L35.3 407.6L42.6 402.9L71.8 384.3L81.1 378.1L112.7 357.8L115 356.3L122.2 351.7L129 347.4L136.7 342.5L175.1 318.4L215.6 293L223.7 287.9L231.2 283L258.2 265.3L261.2 263.3L274.9 254.5L284.6 248.3L308.8 233L315.9 228.6L323.6 223.9L347.6 209.2L352.3 206.4L373.1 193.7L388.7 184.1L394.9 180.3L402.5 175.6L403.8 174.9L411.1 170.4" stroke-width="10"/><path d="M-58.4 467L-63.5 459.1L-64.5 457.5L-76.2 439.4L-84.5 426.5L-93.5 412.6L-97.8 405.8L-111.6 384.1L-113.7 380.9L-117.8 374.4L-123.5 366L-125.3 363.4L-142.8 337.6L-145.3 334.4L-148.4 330.6" stroke-width="10"/><path d="M530.3 357.8L483.7 284.6L480.4 279.4L470.7 264.1L455.7 240.5L439.9 215.7L421.2 186.2L417.2 180L415.7 177.6L411.1 170.4" stroke-width="10"/><path d="M35.3 407.6L30.2 399.5L29.3 398.1L20.1 383.6L14.6 374.9L10.1 367.9L-3.5 346.6L-17.6 324.4L-20.3 320.1L-23.7 314.8L-28.9 306.6L-30.5 304.1L-60.9 256.3L-69.8 242.3L-77.5 230.2L-79.2 227.6L-86.3 216.4" stroke-width="10"/><path d="M504.2 111.6L512.5 106.3L542.1 87.6" stroke-width="10"/><path d="M411.1 170.4L406.3 162.9L404 159.3L381.2 123.6L358.1 87.5L356.3 84.7L351.3 76.9" stroke-width="10"/><path d="M378.3 325.3L322.7 238.7L321.6 237.2L315.9 228.6" stroke-width="10"/><path d="M-325.3 505.8L-312.2 497.6L-305.6 493.4L-298.1 488.7L-256.8 462.5L-218.5 438.2L-211.9 434L-204.6 429.4L-164.8 404.2L-124.9 378.9L-117.8 374.4L-111.1 370.2L-104.4 365.9L-61.9 339L-46.4 329.2L-31.5 319.7L-23.7 314.8L-16.6 310.3L2.9 297.9L15.4 290L18.6 288L50.5 267.8L63.2 259.7L70.1 255.3L77.8 250.4L87.5 244.3L124.7 220.7L154.8 201.6L157.3 200.1L164.7 195.4L171.7 191L174.7 189L199.8 173.1L227 155.9L250.2 141.2L258.8 135.8L265.2 131.6L282.2 120.8" stroke-width="12"/><path d="M282.2 120.8L286.3 118.2L342.2 82.7L343.9 81.6L351.3 76.9L359 72L362 70.1L437.8 21.9L444.8 17.5L452.9 12.3L531.6 -37.7L539.3 -42.6L546.6 -47.2L587.4 -73.2L604.3 -83.9" stroke-width="12"/><path d="M403.6 569.5L398.9 562.4L396.5 558.7L387.3 544.2L374.2 523.7L366.5 511.8L358.3 498.9L355.4 494.4L343.2 475.2L332.6 458.4L325.5 447.3L318.7 436.6L305.9 416.4L295.3 400.2L289.1 390.8L284.7 383.4L278.4 373.7L267.5 356.3L256.5 339.3L245.3 321.7L244.7 320.8L230 297.7L228.9 296L223.7 287.9L219.6 281.4L217.8 278.7L212.3 270L208.7 264.3L198.8 248.8L190.1 235.2L170.7 204.7L169.7 203.1L164.7 195.4L159.7 187.6L156.9 183.2L135.7 150L133.2 146.1L129 139.4L122.7 129.4L109.1 108.2L102 97.4" stroke-width="12"/><path d="M-396.1 412.6L-367.1 394.3L-328.5 370L-273.9 335.6L-240.2 314.4L-230.5 308.2L-196.9 287.1L-183.3 278.5" stroke-width="15"/><path d="M-86.3 216.4L-99.7 221.7L-108.6 225.6L-120 231L-121.9 232L-133.5 238.2L-142.5 244.1L-156.4 253.2L-157.7 254.1" stroke-width="15"/><path d="M-86.3 216.4L-73.6 208.3L-48.3 192.4L-39 186.5L-34.9 183.9L-8.8 167.4L6.3 157.8L24.9 146.1L37 138.5L64.8 120.9L67.6 119.1L102 97.4" stroke-width="15"/><path d="M-183.3 278.5L-178.2 276.3L-177.5 276.1L-172.4 275L-164.6 272.2L-136.2 254.4L-119 243.7L-114.7 241L-108.3 237L-102.9 232.7L-86.3 216.4" stroke-width="15"/><path d="M102 97.4L107.2 97L109.7 96.8L111.5 96.6L113.3 96.3L114.5 95.9L115.8 95.4L117 94.7L122.6 91.2L145 76.8L146 76L147 75L147.8 74.2L148.8 72.9L149.6 71.4L150.5 69.8L152.6 65.1" stroke-width="15"/><path d="M242.7 7.9L258.1 -1.9L270.7 -9.9L288.7 -21.4" stroke-width="15"/><path d="M152.6 65.1L147.7 65.9L144.9 66.4L142.4 66.8L140.3 67.3L139 67.7L137.5 68.1L135.9 68.8L134.1 69.7L126.6 74.5L118.6 79.6L115.8 81.5L112.8 83.6L111.2 84.8L110 85.9L108.9 87.1L107.7 88.4L106.7 89.8L105.6 91.3L104.3 93.5L102 97.4" stroke-width="15"/><path d="M-157.7 254.1L-162.9 257.7L-167.9 261.6L-174.5 267.8L-179.5 273.2L-183.3 278.5" stroke-width="15"/><path d="M152.6 65.1L160.9 59.9L195.8 37.7L236.6 11.8L242.7 7.9" stroke-width="15"/><path d="M288.7 -21.4L295.7 -25.8L309.5 -34.6L330.6 -48L340.1 -54" stroke-width="15"/></g><g fill="#0c0f24"><path d="M99.2 224.3L87 205.2L95.3 199.9L107.6 218.9Z"/></g><g font-family="Roboto,Arial,sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.2" fill="#000000" text-anchor="middle" dominant-baseline="central"><text transform="translate(59.1 124.4) rotate(-32.4)" font-weight="700">LAKE SHORE DR W</text><text transform="translate(58 237.3) rotate(56)" font-weight="700">MACARTHUR AVE</text><text transform="translate(153.3 177.5) rotate(57.5)" font-weight="700">CHAPPLE AVE</text><text transform="translate(212.7 164.9) rotate(-32.4)" font-weight="700">MAIN ST W</text><path d="M228.4 123.8L209.7 100.3" stroke="#000000" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round" fill="none"/><circle cx="228.4" cy="123.8" r="2.6" fill="#ffffff" stroke="#0c0f24" stroke-width="1.2"/><text font-size="11" font-weight="300" letter-spacing="1.4" fill="#000000" text-anchor="end"><tspan x="205.2" y="94.8">ASHLAND</tspan><tspan x="205.2" y="107.8">CITY HALL</tspan></text><rect x="158.2" y="39.2" width="42" height="22" rx="3" fill="#ffffff" stroke="#000000" stroke-width="1.6"/><text x="179.2" y="50.7" font-size="12" font-weight="700" letter-spacing=".5" fill="#000000" text-anchor="middle" dominant-baseline="central">US 2</text><path d="M101 217.8L121.4 243.1" stroke="#0c0f24" stroke-width="1.6" stroke-linecap="round"/><rect x="115.3" y="243.1" width="64" height="64" fill="#0c0f24"/><g transform="translate(115.3 243.1) scale(0.02133)"><g transform="translate(600.000,1032.000) scale(6.474836)" fill="#fff"><path d="M20.991,69.484q1.05,9.443,7.345,14.693a23,23,0,0,0,15.22,5.248,25.05,25.05,0,0,0,13.207-3.238,36.606,36.606,0,0,0,9.358-8.133L81.164,89.425a42.627,42.627,0,0,1-16.442,12.943,48.465,48.465,0,0,1-19.067,3.849,50.408,50.408,0,0,1-17.844-3.149,42.8,42.8,0,0,1-14.518-8.922,42.288,42.288,0,0,1-9.708-13.9A44.4,44.4,0,0,1,0,62.136,44.4,44.4,0,0,1,3.585,44.031a42.306,42.306,0,0,1,9.708-13.907A42.766,42.766,0,0,1,27.811,21.2a50.408,50.408,0,0,1,17.844-3.149,40.8,40.8,0,0,1,16,3.061A34.336,34.336,0,0,1,74.08,29.949a40.854,40.854,0,0,1,8.045,14.257,60.465,60.465,0,0,1,2.888,19.5v5.773ZM64.022,53.739q-.176-9.447-5.773-14.693T42.681,33.8q-9.447,0-14.956,5.423T20.991,53.739Z"/><path d="M186.786,20.155h19.943V32.748h.35a26.242,26.242,0,0,1,12.244-11.282,40.523,40.523,0,0,1,16.617-3.411,42.294,42.294,0,0,1,17.317,3.411,38.824,38.824,0,0,1,13.12,9.358A40.111,40.111,0,0,1,274.6,44.817a52.424,52.424,0,0,1,2.8,17.319,49.551,49.551,0,0,1-2.974,17.317,43.052,43.052,0,0,1-8.309,13.993,38.343,38.343,0,0,1-12.857,9.361,39.367,39.367,0,0,1-16.442,3.41,40.834,40.834,0,0,1-10.408-1.225,35.733,35.733,0,0,1-8.134-3.149,31.965,31.965,0,0,1-5.948-4.11,29.771,29.771,0,0,1-4.024-4.287h-.524V144H186.786Zm69.62,41.981a27.33,27.33,0,0,0-1.661-9.445,23.782,23.782,0,0,0-4.9-8.049,24.815,24.815,0,0,0-36.209,0,23.7,23.7,0,0,0-4.9,8.049,27.684,27.684,0,0,0,0,18.89,23.628,23.628,0,0,0,4.9,8.047,24.81,24.81,0,0,0,36.209,0,23.706,23.706,0,0,0,4.9-8.047A27.313,27.313,0,0,0,256.406,62.136Z"/><polygon points="144.25 62.13 176.273 104.114 150.737 104.114 131.458 78.851 112.225 104.114 86.688 104.114 166.086 0 191.624 0 144.25 62.13"/><polygon points="112.238 20.154 86.698 20.154 112.537 54.074 125.293 37.309 112.238 20.154"/><path d="M19.4,119.838a.612.612,0,0,1,.612-.612h9.2a6.971,6.971,0,0,1,7.017,6.919,7.1,7.1,0,0,1-4.763,6.5l4.408,8.174a.609.609,0,0,1-.547.933H31.947a.551.551,0,0,1-.515-.289l-4.279-8.528H23.581v8.206a.633.633,0,0,1-.612.611h-2.96a.611.611,0,0,1-.612-.611Zm9.46,9.654a3.277,3.277,0,0,0,3.185-3.283,3.2,3.2,0,0,0-3.185-3.121H23.613v6.4Z"/><path d="M49.834,119.838a.612.612,0,0,1,.612-.612h13.1a.61.61,0,0,1,.61.612v2.638a.61.61,0,0,1-.61.612H54.018v5.277h7.948a.633.633,0,0,1,.61.612v2.671a.61.61,0,0,1-.61.611H54.018v5.632h9.525a.609.609,0,0,1,.61.611v2.639a.609.609,0,0,1-.61.611h-13.1a.611.611,0,0,1-.612-.611Z"/><path d="M72.9,140.916l10.01-21.657a.575.575,0,0,1,.546-.355h.322a.546.546,0,0,1,.547.355l9.911,21.657a.567.567,0,0,1-.547.836h-2.8a.925.925,0,0,1-.934-.643l-1.578-3.476H78.758l-1.576,3.476a.969.969,0,0,1-.932.643h-2.8A.568.568,0,0,1,72.9,140.916Zm13.9-6.855-3.218-7.08h-.1l-3.153,7.08Z"/><path d="M103.6,119.838a.61.61,0,0,1,.61-.612h2.962a.633.633,0,0,1,.61.612v18.053h8.206a.611.611,0,0,1,.612.611v2.639a.611.611,0,0,1-.612.611H104.209a.609.609,0,0,1-.61-.611Z"/><path d="M130.594,123.088h-4.923a.611.611,0,0,1-.612-.612v-2.638a.611.611,0,0,1,.612-.612h14.061a.612.612,0,0,1,.612.612v2.638a.612.612,0,0,1-.612.612h-4.923v18.053a.633.633,0,0,1-.612.611H131.2a.632.632,0,0,1-.61-.611Z"/><path d="M158.072,130.908l-7.337-10.748a.6.6,0,0,1,.513-.934h3.282a.64.64,0,0,1,.517.29l5.148,7.4,5.148-7.4a.642.642,0,0,1,.515-.29h3.314a.6.6,0,0,1,.517.934l-7.434,10.715v10.266a.633.633,0,0,1-.612.611h-2.96a.61.61,0,0,1-.611-.611Z"/><path d="M276.541,3.21A6.245,6.245,0,0,0,274.176.859a6.655,6.655,0,0,0-6.541,0,6.237,6.237,0,0,0-2.37,2.351,6.543,6.543,0,0,0-.023,6.427,6.331,6.331,0,0,0,2.347,2.376,6.6,6.6,0,0,0,6.647-.008,6.322,6.322,0,0,0,2.337-2.386,6.533,6.533,0,0,0-.032-6.409Zm-.367,3.226a5.252,5.252,0,0,1-.7,2.653,5.159,5.159,0,0,1-1.92,1.918,5.35,5.35,0,0,1-5.286.013A5.154,5.154,0,0,1,266.343,9.1a5.325,5.325,0,0,1,0-5.308,5.088,5.088,0,0,1,1.929-1.909,5.394,5.394,0,0,1,5.29.008,5.1,5.1,0,0,1,1.92,1.905A5.209,5.209,0,0,1,276.174,6.436Z"/><path d="M273.341,6.217a2.016,2.016,0,0,0,.314-1.157,1.816,1.816,0,0,0-.68-1.513,3.058,3.058,0,0,0-1.932-.535h-2.625V9.79h1.455V7.309h1.161l1.325,2.481h1.563V9.725l-1.529-2.77A2.11,2.11,0,0,0,273.341,6.217ZM271.9,5.91a1.239,1.239,0,0,1-.85.267h-1.175V4.143h1.17a1.215,1.215,0,0,1,.872.275,1,1,0,0,1,.284.754A.939.939,0,0,1,271.9,5.91Z"/></g></g><circle cx="101" cy="217.8" r="2.6" fill="#ffffff" stroke="#0c0f24" stroke-width="1.2"/></g></g></svg>';
+  var CSS=[
+  'body.isgpv4 .isg-hsb{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:80px}',
+  'body.isgpv4 .isg-hsb__fl,body.isgpv4 .isg-hsb::after{display:none!important}',
+  'body.isgpv4 .isg-hsb__tx{margin-top:-6px!important;font-family:Roboto,Arial,sans-serif!important;font-weight:400!important;line-height:1.6!important;letter-spacing:.5px!important;text-align:justify!important;hyphens:none!important}',
+  'body.isgpv4 .pv4c{order:2;flex:0 0 auto;display:flex;flex-direction:column}',
+  'body.isgpv4 .pv4c svg.isg-om{display:block;width:100%;height:auto}',
+  'body.isgpv4 .pv4tw{order:1;flex:0 0 auto}',
+  'body.isgpv4 .pv4lm{float:right;text-align:right;margin:0 0 14px 44px}',
+  'body.isgpv4 .pv4tw>.isg-hsb__lm{display:block;width:max-content;white-space:nowrap;text-align:left;line-height:1.15!important;margin:0 0 34px}',
+  'body.isgpv4 .pv4lm .pvc__ad{display:block;margin:0 -.16em 0 0;font-family:Manrope,sans-serif;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#0c0f24}',
+  'body.isgpv4 #isg-homesec-band{display:none!important}',
+  /* wherever the site moves the search bar into the text block (below about 1080px wide), it goes first, above the wordmark (Alex 2026-11-19) */
+  'body.isgpv4 .isg-hp{display:flex;flex-direction:column}',
+  'body.isgpv4 .isg-hp>.isg-hx__row{order:-1;margin-top:0!important;margin-bottom:32px!important}',
+
+  '#isgpv-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}',
+  /* search: the band is the field */
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row{gap:0!important;align-items:center!important;justify-content:flex-start!important;margin-left:0!important;padding:4px 4px 4px 18px!important;background:#eeeeee!important;box-sizing:border-box}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row .isg-hx__map{display:none!important}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row form{flex:1 1 auto;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;align-items:center!important;gap:24px!important;height:56px!important}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row form>svg{width:28px!important;height:28px!important;color:#0c0f24!important;margin:0!important;position:static!important;flex:0 0 auto}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row input{font-family:Roboto,Arial,sans-serif!important;font-size:24px!important;color:#0c0f24!important;background:transparent!important;caret-color:#0c0f24;padding:0!important;height:56px!important;margin:0!important}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row input::placeholder{color:#0c0f24!important;opacity:1}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row input,body.isgpv4 .isg-wi.is-home .isg-hx__row input:focus,body.isgpv4 .isg-wi.is-home .isg-hx__row form,body.isgpv4 .isg-wi.is-home .isg-hx__row form:focus-within{outline:0!important;border:0!important;box-shadow:none!important}',
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row .isg-hx__b{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important}',
+  'body.isgpv4 .pv4cur{position:absolute;top:50%;width:1.5px;height:1.15em;font-size:24px;transform:translateY(-52%);background:#0c0f24;animation:pv4blink 1.06s steps(1) infinite;pointer-events:none}',
+  '@keyframes pv4blink{50%{opacity:0}}',
+  'body.isgpv4 .pv4tg{position:relative;flex:0 0 auto;display:flex;height:56px;padding:4px;margin-left:24px;background:#ffffff;box-shadow:none;box-sizing:border-box;cursor:pointer;user-select:none}',
+  'body.isgpv4 .pv4tg__k{position:absolute;top:4px;left:4px;height:48px;background:#0c0f24;overflow:hidden;z-index:2;pointer-events:none;transition:transform .42s cubic-bezier(.65,0,.35,1),width .42s cubic-bezier(.65,0,.35,1)}',
+  'body.isgpv4 .pv4tg button{position:relative;z-index:1;display:flex;align-items:center;gap:9px;height:48px;padding:0 18px;border:0;background:none;color:#0c0f24;font:500 14px/1 Roboto,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}',
+  /* labels never fade: the knob carries a white copy of them, so its edge inverts the text as it slides (Alex 2026-11-19) */
+  'body.isgpv4 .pv4tg__kin{position:absolute;top:-4px;left:-4px;display:flex;padding:4px;box-sizing:border-box;transition:transform .42s cubic-bezier(.65,0,.35,1)}',
+  'body.isgpv4 .pv4tg__kin button{color:#ffffff!important;pointer-events:none}',
+  'body.isgpv4 .pv4tg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}',
+  'body.isgpv4 .pv4tg svg.pv4ar{width:16px;height:16px;margin-left:-1px;stroke-width:2.2;stroke-linecap:square}',
+  /* leaving for the map */
+  /* consistency pass below the map (Alex 2026-11-19): one section gap (96, phones 56), heading or subtitle to content 32,
+     no eyebrow, no grey band, contact block set as a section heading plus the address style */
+  'body.isgpv4 .isg-hsb{margin-bottom:96px!important}',
+  /* hero sizes now live in the Head box (isg-hero-size-css), so they apply before first paint (Alex 2026-11-19) */
+  'body.isgpv4 .isg-hp>.isg-hp__h{margin-bottom:32px!important}',
+  'body.isgpv4 .isg-hp__car{margin-bottom:0!important}',/* the photo mosaic moved under the reviews; the reviews block supplies the gap */
+  '.pv4gw{display:block!important;position:static!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;transform:none!important;margin:96px 0 0!important;padding:0!important}',
+  'body.isgpv4 .isg-hp__co{display:none!important}',/* contact block removed (Alex 2026-11-19) */
+  /* CTA band: left on the content margin like every other section (Alex 2026-11-19) */
+  '.block_2fyrurpgzp0p .cbl__row{margin:0!important}',
+  '.block_2fyrurpgzp0p .cbl__column,.block_2fyrurpgzp0p .cbl__column *{text-align:left!important}',
+  '.block_2fyrurpgzp0p .cbl__column h1{max-width:900px}',
+  '.block_2fyrurpgzp0p .cbl__column [class*=button],.block_2fyrurpgzp0p .cbl__column [class*=btn-wrap],.block_2fyrurpgzp0p .cbl__column-box,.block_2fyrurpgzp0p .sp-raw-content>div{justify-content:flex-start!important;margin-left:0!important}',
+  /* How We Work (replaces the numbered Local Expertise cards, Alex 2026-11-19) */
+  '.block_1nmuti8w9wj7:not(.pv4lx-on) .cbl__container{visibility:hidden}',
+  '.pv4lx__h{margin:0 0 32px!important;font:600 48px/1.2 Manrope,sans-serif!important;letter-spacing:6px!important;color:#000000!important;text-transform:none!important}',
+  '.pv4lx__g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px}',
+  '.pv4lx__i{border-top:2px solid #0c0f24;padding-top:24px}',
+  '.pv4lx__i h3{margin:0 0 12px!important;font:700 24px/1.25 Manrope,sans-serif!important;letter-spacing:.6px!important;color:#0c0f24!important;text-transform:none!important}',
+  '.pv4lx__i p{margin:0!important;font:400 16px/1.7 Roboto,Arial,sans-serif!important;letter-spacing:.3px!important;color:#0c0f24!important}',
+  '@media (max-width:1079px){.pv4lx__g{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px}}',
+  'body.isgpv4 .isg-hp__who{margin:0!important;font:600 20px/1.7 Manrope,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:#0c0f24}',
+  'body.isgpv4 .isg-hp__who br{display:none}',
+  'body.isgpv4 .isg-hp__who b{display:block;margin:0 0 24px;font:600 48px/1.2 Manrope,sans-serif;letter-spacing:6px;text-transform:none;color:#000000}',
+  'body.isgpv4 .isg-hp__who b::after{content:"REALTOR® · eXp Realty";display:block;margin-top:12px;font:600 20px/1.7 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#0c0f24}',
+  'body.isgpv4 .isg-hp__who a{display:block;color:#0c0f24!important;text-decoration:none!important;font:inherit;letter-spacing:inherit}',
+  'body.isgpv4 .isg-hp__who a:hover{text-decoration:underline!important}',
+  '.block_1xhlyn3pe6fz{padding:86px 0 96px!important}',/* the heading widget sits 10px into its row */
+  '.widget_28kphx2d5hkp{display:none!important}',
+  '.row_2c9qocdx2la5{margin-top:32px!important}',
+  '.row_2c9qocdx2la5 .isg-rw{margin-top:0!important}',
+  '.block_1nmuti8w9wj7{display:none!important}',/* How We Work / Local Expertise removed (Alex 2026-11-19) */
+  '.row_5ktcv4obm45{display:none!important}',/* old numbered cards, replaced by How We Work */
+  /* below-the-fold load (Alex 2026-11-19): the office block waits hidden and fades in on the first scroll */
+  'body.isgpv4 .pv4tw,body.isgpv4 .pv4c,#isgpv-svg{transition:opacity .7s ease}',
+  'html.pv4-fold body.isgpv4 .pv4tw,html.pv4-fold body.isgpv4 .pv4c,html.pv4-fold #isgpv-svg{opacity:0!important}',
+  '.isg-wi-cue.pv4cue{position:fixed;z-index:6}',
+  '#isg-veil{position:fixed;inset:0;background:#ffffff;opacity:0;pointer-events:none;z-index:2147483646;transition:opacity .5s ease}',
+  'html.isg-leave #isg-veil{opacity:1}',
+  /* phones: map, then wordmark and paragraph stacked; search in a full-width #eeeeee bar (Alex 2026-11-19) */
+  '@media (max-width:767px){'+
+  'body.isgpv4 .isg-hsb{flex-direction:column;align-items:stretch;margin-bottom:48px}'+
+  'body.isgpv4 .pv4c{order:2;width:100%!important;margin-top:32px!important}'+
+  'body.isgpv4 .pv4tw{order:1;width:auto!important;margin-top:0!important}'+
+  'body.isgpv4 .pv4lm{float:none;text-align:left;margin:0 0 20px}'+
+  'body.isgpv4 .isg-hsb__tx{text-align:justify!important;font-size:17px!important;margin-top:0!important}'+
+  'body.isgpv4 #isgpv-svg{display:none}'+
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row{flex-direction:row!important;flex-wrap:wrap!important;background:#eeeeee;width:calc(100% + 32px)!important;max-width:none!important;margin-left:-16px!important;margin-right:-16px!important;padding:16px!important;box-sizing:border-box;gap:12px!important}'+
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row form{flex:1 1 100%!important;width:100%!important;height:48px!important;gap:12px!important}'+
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row form>svg{width:22px!important;height:22px!important}'+
+  'body.isgpv4 .isg-wi.is-home .isg-hx__row input{font-size:17px!important;height:48px!important;width:auto!important;flex:1 1 auto!important;min-width:0!important}'+
+  'body.isgpv4 .pv4cur{font-size:17px}'+
+  'body.isgpv4 .pv4tg{margin-left:0!important;flex:1 1 100%;width:100%;height:52px;background:#ffffff}'+
+  'body.isgpv4 .pv4tg__k{height:44px}'+
+  'body.isgpv4 .pv4tg button{flex:1 1 50%;justify-content:center;height:44px}'+
+  'body.isgpv4 .isg-hsb{margin-bottom:56px!important}'+
+  '.pv4gw{margin-top:56px!important}'+
+  '.pv4lx__g{grid-template-columns:1fr;gap:32px}'+
+  '.pv4lx__h{font-size:32px!important;letter-spacing:3px!important}'+
+  'body.isgpv4 .isg-hp__who{font-size:16px!important}'+
+  'body.isgpv4 .isg-hp__who b{font-size:32px;letter-spacing:3px;margin-bottom:16px}'+
+  'body.isgpv4 .isg-hp__who b::after{font-size:16px}'+
+  '.block_1xhlyn3pe6fz{padding-top:46px!important}'+
+  '.block_1xhlyn3pe6fz{padding-bottom:56px!important}'+
+  /* phones: search bar above the map and text (Alex 2026-11-19) */
+  '}'
+  ].join('');
+  var IC_S='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>',
+      IC_M='<svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" stroke-linejoin="round"/></svg>';
+  function search(){
+    var row=document.querySelector('.isg-wi.is-home .isg-hx__row'),form=row&&row.querySelector('form'),inp=form&&form.querySelector('input');
+    if(!row||!form||!inp)return;
+    var tg=row.querySelector('.pv4tg');
+    if(!tg){
+      tg=document.createElement('div');tg.className='pv4tg';tg.setAttribute('role','group');tg.setAttribute('aria-label','Search or open the map');
+      tg.innerHTML='<span class="pv4tg__k"></span><button type="button" class="on" data-v="list">Search<svg class="pv4ar" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button><button type="button" data-v="map">Map'+IC_M+'</button>';
+      row.appendChild(tg);
+      var cur=document.createElement('span');cur.className='pv4cur';form.style.position='relative';form.appendChild(cur);
+      tg.addEventListener('click',function(e){
+        var b=e.target.closest('button');if(!b)return;
+        if(b.getAttribute('data-v')==='list'){if(inp.value.trim()){var sb=form.querySelector('.isg-hx__b');if(sb)sb.click();}else inp.focus();return;}
+        tg.__go=1;knob(tg,b);
+        var href=(document.querySelector('.isg-hx__map')||{}).getAttribute?document.querySelector('.isg-hx__map').getAttribute('href'):'/wi/#map';
+        try{sessionStorage.setItem('isgFade','1');}catch(x){}
+        var vl=document.getElementById('isg-veil');if(!vl){vl=document.createElement('div');vl.id='isg-veil';document.body.appendChild(vl);vl.getBoundingClientRect();}setTimeout(function(){document.documentElement.classList.add('isg-leave');},380);
+        setTimeout(function(){location.href=href||'/wi/#map';},950);
+      });
+      window.addEventListener('pageshow',function(ev){if(ev.persisted){document.documentElement.classList.remove('isg-leave');tg.__go=0;knob(tg,tg.querySelector('[data-v=list]'));}});
+      /* the knob follows the pointer (Alex 2026-11-19): hover or focus slides it to that button, leaving puts it back on Search; a click then does the action */
+      /* phones and tablets keep tap = animation + action (Alex 2026-11-19) */
+      if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches)['mouseover','focusin'].forEach(function(t){tg.addEventListener(t,function(e){var b=e.target.closest&&e.target.closest('button');if(b&&!tg.__go)knob(tg,b);});});
+      if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches)['mouseleave','focusout'].forEach(function(t){tg.addEventListener(t,function(e){if(t==='focusout'&&e.relatedTarget&&tg.contains(e.relatedTarget))return;if(!tg.__go)knob(tg,tg.querySelector('[data-v=list]'));});});
+      inp.addEventListener('focus',caret);inp.addEventListener('blur',caret);inp.addEventListener('input',caret);
+    }
+    if(!tg.__k||tg.__w!==tg.offsetWidth){knob(tg,tg.querySelector(':scope>button.on'));tg.__w=tg.offsetWidth;}
+    var cs0=getComputedStyle(inp),cv0=document.createElement('canvas').getContext('2d');cv0.font=(window.innerWidth<768?'17px':'24px')+' '+cs0.fontFamily;inp.style.width=Math.ceil(cv0.measureText(inp.placeholder).width+parseFloat(cs0.paddingLeft)+parseFloat(cs0.paddingRight)+2)+'px';inp.style.flex='0 0 auto';form.style.flex='0 0 auto';row.style.width='auto';
+    caret();
+    function caret(){
+      var c=form.querySelector('.pv4cur');if(!c)return;
+      if(document.activeElement===inp||inp.value){c.style.display='none';return;}
+      var cs=getComputedStyle(inp);
+      var ir=inp.getBoundingClientRect(),fr=form.getBoundingClientRect();
+      c.style.display='block';c.style.left=(ir.left-fr.left+parseFloat(cs.paddingLeft)-1)+'px';
+    }
+  }
+  function knob(tg,b){
+    var k=tg.querySelector('.pv4tg__k');tg.__k=1;
+    [].forEach.call(tg.querySelectorAll(':scope>button'),function(x){x.classList.toggle('on',x===b);});
+    var ki=k.querySelector('.pv4tg__kin');if(!ki){ki=document.createElement('div');ki.className='pv4tg__kin';ki.setAttribute('aria-hidden','true');[].forEach.call(tg.querySelectorAll(':scope>button'),function(x){var c=x.cloneNode(true);c.tabIndex=-1;c.removeAttribute('data-v');c.className='';ki.appendChild(c);});k.appendChild(ki);}
+    ki.style.width=tg.offsetWidth+'px';ki.style.height=tg.offsetHeight+'px';
+    k.style.width=b.offsetWidth+'px';k.style.transform='translateX('+(b.offsetLeft-4)+'px)';ki.style.transform='translateX('+(4-b.offsetLeft)+'px)';
+  }
+  /* wordmark fitted so its letters run edge to edge of the column (ink of the last letter on the right margin) */
+  function fitMark(el,box){var f=20,W=box.clientWidth;el.style.marginRight='0px';for(var q=0;q<4;q++){el.style.setProperty('font-size',f.toFixed(2)+'px','important');var ls=parseFloat(getComputedStyle(el).letterSpacing)||0,w=el.scrollWidth;if(w>0)f=f*(W+ls)/w;}el.style.setProperty('font-size',f.toFixed(2)+'px','important');
+    var tn=el.firstChild;if(tn&&tn.nodeType===3&&tn.textContent.length){var L=el.getBoundingClientRect().left,T=box.getBoundingClientRect().right;for(var k=0;k<3;k++){var t=tn.textContent,r=document.createRange();r.setStart(tn,t.length-1);r.setEnd(tn,t.length);var cs=getComputedStyle(el),cv=document.createElement('canvas').getContext('2d');cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;var ir=r.getBoundingClientRect().left+cv.measureText(t.slice(-1)).actualBoundingBoxRight;if(ir>L)f=f*(T-L)/(ir-L);el.style.setProperty('font-size',f.toFixed(2)+'px','important');}}
+    el.style.marginRight=(-(parseFloat(getComputedStyle(el).letterSpacing)||0)).toFixed(1)+'px';}
+  function bridge(){
+    var b=document.getElementById('isg-hsb'),wrap=document.querySelector('.isg-wi.is-home'),pin=document.querySelector('#isg-homesec-pin circle');
+    if(!b||!wrap||!pin)return;
+    var col=b.querySelector('.pv4c');
+    if(!col){col=document.createElement('div');col.className='pv4c';col.innerHTML=MAP;b.appendChild(col);
+      var tw0=document.createElement('div');tw0.className='pv4tw';var p0=b.querySelector('.isg-hsb__tx');b.insertBefore(tw0,p0);
+      var lmX=b.querySelector('.isg-hsb__lm');var lm0=document.createElement('div');lm0.className='pv4lm';
+      var ad=document.createElement('span');ad.className='pvc__ad';ad.innerHTML='715 Main Street West<br>Ashland, WI 54806';lm0.appendChild(ad);
+      tw0.appendChild(lmX);tw0.appendChild(lm0);tw0.appendChild(p0);p0.textContent=p0.textContent.split('up-to-date').join('up‑to‑date');/* never break at its hyphens */}
+    var ln=document.getElementById('isg-hsb-line');if(ln)ln.style.visibility='hidden';
+    pin.parentNode.style.opacity='0';
+    if(window.innerWidth<768){
+      col.style.width='';col.style.marginTop='';var omM=col.querySelector('svg.isg-om');if(omM){omM.style.width='100%';omM.style.height=Math.round(col.getBoundingClientRect().width)+'px';}var tw1=b.querySelector('.pv4tw');tw1.style.width='';tw1.style.marginTop='';
+      var lm1=b.querySelector('.pv4tw>.isg-hsb__lm'),ad1=b.querySelector('.pv4lm .pvc__ad'),tx1=b.querySelector('.isg-hsb__tx');
+      tx1.style.removeProperty('font-size');lm1.style.removeProperty('line-height');lm1.style.removeProperty('margin-bottom');ad1.parentNode.style.marginTop='';ad1.parentNode.style.marginLeft='';ad1.parentNode.style.marginBottom='';ad1.style.fontSize='15px';ad1.style.lineHeight='1.45';ad1.style.marginTop='0px';
+      /* the address grows until its widest line reaches the right margin (Alex 12/13 2:29 PM) */
+      ad1.style.setProperty('text-align','left','important');ad1.style.setProperty('text-align-last','auto','important');var rgA=document.createRange();rgA.selectNodeContents(ad1);var awA=rgA.getBoundingClientRect().width,lwA=ad1.getBoundingClientRect().width;ad1.style.whiteSpace='nowrap';if(awA>20&&lwA>awA){ad1.style.fontSize=(Math.floor(Math.min(26,15*lwA/awA)*100)/100)+'px';}ad1.style.removeProperty('text-align');ad1.style.removeProperty('text-align-last');if(window.ISG_FITADDR)ISG_FITADDR(ad1);
+      fitMark(lm1,tw1);
+      return;}
+    var pr=pin.getBoundingClientRect(),wr=wrap.getBoundingClientRect(),br=b.getBoundingClientRect();
+    var cx=pr.left+pr.width/2,px=Math.round(cx-wr.left),py=Math.round(pr.top+pr.height/2-wr.top);
+    var cw=Math.round(br.right-cx+1);col.style.width=cw+'px';
+    var tw=b.querySelector('.pv4tw'),tx=b.querySelector('.isg-hsb__tx');var tgE=document.querySelector('.isg-wi.is-home .pv4tg'),tgR=tgE?tgE.getBoundingClientRect().right:0;/* column as wide as the search bar (Alex 2026-11-19) */tw.style.width=Math.round(tgR>br.left+200?Math.min(tgR-br.left,cx-br.left-64):cx-br.left-64)+'px';tx.style.width='auto';
+    var omS=col.querySelector('svg.isg-om');omS.style.width=cw+'px';omS.style.height=cw+'px';
+    var mr=omS.getBoundingClientRect();
+    /* paragraph type sized so the block is exactly as tall as the map (weight stays standard) */
+    var lmE=b.querySelector('.pv4tw>.isg-hsb__lm'),adE=b.querySelector('.pv4lm .pvc__ad');
+    /* lettermark one size up from the paragraph and exactly one text line tall; the address takes the next text line (two half lines) */
+    /* wordmark spans the full column (Alex 2026-11-19); the paragraph starts under it and wraps the address only */
+    /* type never larger than the hero's (Alex 2026-11-19: on a big screen the block outgrew the hero); the wordmark stops at the hero headline size and is tracked out to the column instead */
+    var hsE=document.querySelector('.bigger-hero-text'),hpE=hsE&&hsE.closest('p'),HP=hpE?parseFloat(getComputedStyle(hpE).fontSize):24,HH=hsE?parseFloat(getComputedStyle(hsE).fontSize):38;if(!(HP>10))HP=24;if(!(HH>16))HH=38;
+    function fitLm(){lmE.style.removeProperty('margin-right');fitMark(lmE,tw);var f=parseFloat(getComputedStyle(lmE).fontSize);if(f>HH){lmE.style.setProperty('font-size',HH+'px','important');var ls0=parseFloat(getComputedStyle(lmE).letterSpacing)||0,lo=ls0,hi=ls0+60;for(var k=0;k<22;k++){var m=(lo+hi)/2;lmE.style.setProperty('letter-spacing',m+'px','important');var rg=document.createRange();rg.selectNodeContents(lmE);if(rg.getBoundingClientRect().width-m>tw.clientWidth)hi=m;else lo=m;}lmE.style.setProperty('letter-spacing',lo.toFixed(2)+'px','important');}else{lmE.style.removeProperty('letter-spacing');}}
+    /* address: same size as the paragraph, one paragraph line per address line, nothing under it; words shorten (West, then Street) when it would crowd the paragraph (Alex 2026-11-19) */
+    var ADV=['715 Main Street West','715 Main Street W','715 Main St W'];
+    function sz(v){tx.style.setProperty('font-size',v+'px','important');var lh=v*1.6;fitLm();adE.style.fontSize=v.toFixed(1)+'px';adE.style.lineHeight=(lh*.84).toFixed(1)+'px';adE.parentNode.style.marginBottom='0px';/* Alex 2026-11-19: address lines set a little tighter than the paragraph, so the paragraph keeps its grid and the space under the address grows */
+      var lim=tw.clientWidth*.52;for(var q=0;q<ADV.length;q++){adE.innerHTML=ADV[q]+'<br>Ashland, WI 54806';if(adE.getBoundingClientRect().width<=lim)break;}}
+    /* Alex 2026-11-19: type sizes and spacing stay fixed; the column WIDTH is solved so wordmark + paragraph is exactly as tall as the map, and the search bar takes that same width */
+    sz(22);
+    function capO(){var c=getComputedStyle(lmE),fs=parseFloat(c.fontSize),lh=parseFloat(c.lineHeight)||fs*1.2,cv=document.createElement('canvas').getContext('2d');cv.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;var m=cv.measureText('I'),o=(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+(m.fontBoundingBoxAscent-m.actualBoundingBoxAscent);return (o>=0&&o<lh)?o:(lh-fs)/2+fs*.2;}
+    var rowE=document.querySelector('.isg-wi.is-home .isg-hx__row'),inpE=rowE&&rowE.querySelector('input'),tgB=rowE&&rowE.querySelector('.pv4tg');
+    var maxW=Math.round(cx-br.left-88),minW=360;
+    var phW=0;if(inpE&&tgB){phW=parseFloat(inpE.style.width)||inpE.getBoundingClientRect().width;minW=Math.max(minW,Math.ceil(inpE.getBoundingClientRect().left-br.left+phW+24+tgB.offsetWidth+4));}
+    minW=Math.min(minW,maxW);
+    /* first line of the paragraph and the street address share a cap top (Alex 2026-11-19) */
+    function capTop(el){var c=getComputedStyle(el),fs=parseFloat(c.fontSize),lh=parseFloat(c.lineHeight)||fs*1.2,cv=document.createElement('canvas').getContext('2d');cv.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;var m=cv.measureText('M'),o=(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+(m.fontBoundingBoxAscent-m.actualBoundingBoxAscent);return el.getBoundingClientRect().top+((o>=0&&o<lh)?o:(lh-fs)/2+fs*.2);}
+    var lmBox=adE.parentNode;
+    function met(el){var c=getComputedStyle(el),fs=parseFloat(c.fontSize),lh=parseFloat(c.lineHeight)||fs*1.2,cv=document.createElement('canvas').getContext('2d');cv.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;var m=cv.measureText('M'),hl=(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2;return {lh:lh,base:hl+m.fontBoundingBoxAscent,asc:m.fontBoundingBoxAscent,capA:m.actualBoundingBoxAscent};}
+    /* equal space: wordmark baseline to address cap top == address baseline to the cap top of the first paragraph line under it (Alex 2026-11-19) */
+    function alignAd(){lmBox.style.marginTop='0px';adE.style.marginTop='0px';lmBox.style.marginTop=Math.round(capTop(tx)-capTop(adE))+'px';
+      var ma=met(adE),mt=met(tx),ml=met(lmE),ar=adE.getBoundingClientRect(),aBase=ar.bottom-ma.lh+ma.base,fb=lmBox.getBoundingClientRect().bottom;
+      /* Alex 2026-11-19 (2): space left of the address = space under it = space from the wordmark down to the first paragraph line */
+      var r=document.createRange();r.selectNodeContents(tx);var under=null;[].forEach.call(r.getClientRects(),function(q){if(q.top>=fb-1&&(under===null||q.top<under))under=q.top;});
+      if(under===null)return;var gU=0;for(var it=0;it<3;it++){ar=adE.getBoundingClientRect();aBase=ar.bottom-ma.lh+ma.base;fb=lmBox.getBoundingClientRect().bottom;under=null;[].forEach.call(r.getClientRects(),function(q){if(q.top>=fb-1&&(under===null||q.top<under))under=q.top;});if(under===null)return;gU=under+(mt.asc-mt.capA)-aBase;lmBox.style.marginLeft=Math.max(16,Math.round(gU))+'px';}
+      var gA=capTop(adE)-(lmE.getBoundingClientRect().top+ml.base);
+      var cur=parseFloat(getComputedStyle(lmE).marginBottom)||0;lmE.style.setProperty('margin-bottom',Math.max(4,Math.round(cur+gU-gA))+'px','important');
+      lmBox.style.marginTop='0px';lmBox.style.marginTop=Math.round(capTop(tx)-capTop(adE))+'px';}
+    /* Alex 2026-11-19: widest column (up to the map gap) whose block can still be grown to the map height; paragraph and address grow together, capped at the wordmark size; computed once per viewport width */
+    function over(){return tw.getBoundingClientRect().height-capO()>mr.height+1;}
+    function grow(w,st){tw.style.width=w+'px';fitLm();var cap=Math.min(parseFloat(getComputedStyle(lmE).fontSize)||22,HP),s0=Math.min(22,cap),ok=s0,hit=false;sz(s0);alignAd();if(over())return {v:s0,hit:true};for(var g=s0+st;g<=cap+.001;g+=st){sz(g);alignAd();if(over()){hit=true;break;}ok=g;}return {v:ok,hit:hit};}
+    var key=window.innerWidth+'|'+Math.round(mr.height),wA,vOk;
+    if(b.__fit&&b.__fit.key===key){wA=b.__fit.w;vOk=b.__fit.v;}
+    else{
+      /* Alex 2026-11-19: column (and search bar) = the wordmark's own width at the hero headline size; nothing stretches it */
+      lmE.style.removeProperty('letter-spacing');lmE.style.setProperty('font-size',HH+'px','important');var rgN=document.createRange();rgN.selectNodeContents(lmE);var wNat=Math.ceil(rgN.getBoundingClientRect().width-(parseFloat(getComputedStyle(lmE).letterSpacing)||0));
+      if(wNat>=minW&&wNat<=maxW)wA=wNat;else if(grow(maxW,.5).hit)wA=maxW;else if(!grow(minW,.5).hit)wA=maxW;/* capped type can't reach the map: widest column, map shortens to the text */else{var lo2=minW,hi2=maxW;while(hi2-lo2>8){var md2=Math.round((lo2+hi2)/2);if(grow(md2,.5).hit)lo2=md2;else hi2=md2;}wA=lo2;}
+      vOk=grow(wA,.25).v;
+      /* last line of the paragraph at least ~60% of the column (Alex 2026-11-19: no lone "Claire to Bayfield."); steps the type down slightly if needed */
+      var fill=function(){var r=document.createRange();r.selectNodeContents(tx);var rs=r.getClientRects(),lb=null;for(var i=0;i<rs.length;i++){if(!lb||rs[i].bottom>lb.bottom+1)lb=rs[i];}return lb?lb.width/tx.clientWidth:1;};
+      sz(vOk);alignAd();var bf=fill(),best=vOk;if(bf<.6){for(var gg=vOk-.25;gg>=vOk-3;gg-=.25){sz(gg);alignAd();var ff=fill();if(ff>bf){bf=ff;best=gg;}if(ff>=.6)break;}}vOk=best;
+      b.__fit={key:key,w:wA,v:vOk};}
+    tw.style.width=wA+'px';fitLm();sz(vOk);alignAd();
+    /* Alex 2026-11-19: when the text cannot reach the square map's height, the map gets shorter and shows more on each side (never past 2.3:1) */
+    var hb=Math.round(tw.getBoundingClientRect().height-capO());if(hb<cw-1)omS.style.height=Math.max(Math.round(cw/2.3),hb)+'px';
+    if(inpE&&tgB){var avail=Math.floor(wA-(inpE.getBoundingClientRect().left-br.left)-24-tgB.offsetWidth-4);inpE.style.removeProperty('font-size');var curE=document.querySelector('.isg-wi.is-home .pv4cur');if(curE)curE.style.fontSize='';
+      /* the bar always spans exactly the text column; if the placeholder would not fit, its type scales down (Alex 2026-11-19) */
+      if(phW>avail&&avail>40){var fz=Math.max(14,24*avail/phW);inpE.style.setProperty('font-size',fz.toFixed(1)+'px','important');if(curE)curE.style.fontSize=fz.toFixed(1)+'px';}
+      inpE.style.width=Math.max(0,avail)+'px';}
+    /* map top level with the top of the wordmark (Alex 2026-11-19) */
+    tw.style.marginTop='0px';col.style.marginTop='0px';var lcs=getComputedStyle(lmE),lfs=parseFloat(lcs.fontSize),llh=parseFloat(lcs.lineHeight)||lfs*1.2,cvx=document.createElement('canvas').getContext('2d');cvx.font=lcs.fontWeight+' '+lcs.fontSize+' '+lcs.fontFamily;var mI=cvx.measureText('I'),capOff=(llh-(mI.fontBoundingBoxAscent+mI.fontBoundingBoxDescent))/2+(mI.fontBoundingBoxAscent-mI.actualBoundingBoxAscent);if(!(capOff>=0&&capOff<llh))capOff=(llh-lfs)/2+lfs*.2;col.style.marginTop=Math.max(0,Math.round(lmE.getBoundingClientRect().top+capOff-col.getBoundingClientRect().top))+'px';
+    
+    /* search row spans the same column as the paragraph */
+    var row=document.querySelector('.isg-wi.is-home .isg-hx__row');
+    mr=col.querySelector('svg.isg-om').getBoundingClientRect();
+    px=Math.min(px,Math.round(mr.left-wr.left)-1);var d='M'+px+' '+(py+6)+'V'+Math.round(mr.bottom-wr.top);/* one straight line: pin, then down the outside of the map's left edge (no jog) *//* full stroke just outside the map's left edge (Alex 2026-11-19) *//* the line carries on down the whole left side of the street map (Alex 2026-11-19) */
+    var s=document.getElementById('isgpv-svg');if(!s){s=document.createElementNS(NS,'svg');s.id='isgpv-svg';wrap.appendChild(s);}
+    s.setAttribute('width',Math.round(wr.width));s.setAttribute('height',Math.round(Math.max(wr.height,mr.bottom-wr.top+20)));
+    s.innerHTML='<path d="'+d+'" fill="none" stroke="#0c0f24" stroke-width="2" stroke-linecap="square"/><circle cx="'+px+'" cy="'+py+'" r="6" fill="#eeeeee" stroke="#0c0f24" stroke-width="2"/>';
+  }
+  var LX='<div class="pv4lx"><h2 class="pv4lx__h">How We Work</h2><div class="pv4lx__g">'+
+    '<div class="pv4lx__i"><h3>Not Only Our Own Listings</h3><p>Search pulls from the regional MLS, so you can look at property other brokerages have listed too.</p></div>'+
+    '<div class="pv4lx__i"><h3>Priced From Recorded Sales</h3><p>We judge a price against what actually sold nearby, not against what other sellers are asking.</p></div>'+
+    '<div class="pv4lx__i"><h3>The Land Gets Read First</h3><p>Wetlands, road access, frontage and septic decide what a parcel up here can be used for. We look at them before an offer goes in.</p></div>'+
+    '<div class="pv4lx__i"><h3>An Office in Ashland</h3><p>We work out of 715 Main Street West and show the property ourselves.</p></div>'+
+    '</div></div>';
+  function local(){var b=document.querySelector('.block_1nmuti8w9wj7');if(!b||b.classList.contains('pv4lx-on'))return;var cs=b.querySelectorAll('.cbl__container');if(!cs.length)return;cs[0].innerHTML=LX;for(var i=1;i<cs.length;i++)cs[i].parentNode.removeChild(cs[i]);b.classList.add('pv4lx-on');}
+  /* hero text block as wide as its headline (Alex 2026-11-19) */
+  function hero(){var hs=document.querySelector('.isg-wi-home .bigger-hero-text'),hw=document.querySelector('.isg-wi-home');if(!hs||!hw)return;if(window.innerWidth<1080){hw.style.removeProperty('width');return;}var r=document.createRange();r.selectNodeContents(hs);var w=Math.ceil(r.getBoundingClientRect().width-(parseFloat(getComputedStyle(hs).letterSpacing)||0));if(w>300)hw.style.setProperty('width',w+'px','important');}
+  /* photo mosaic sits under the reviews (Alex 2026-11-19); its wrapper keeps the isg-hp class so the mosaic styles still apply */
+  function gal(){var g=document.querySelector('.isg-hp>.isg-hx__g'),rv=document.querySelector('.row_2c9qocdx2la5');if(!g||!rv||document.querySelector('.pv4gw'))return;var w=document.createElement('div');w.className='isg-hp pv4gw';rv.parentNode.insertBefore(w,rv.nextSibling);w.appendChild(g);}
+  /* On load: if the office block (wordmark, text, map, pin line) is not wholly on screen, hide it and fade it in on the first scroll.
+     If the search bar is not wholly on screen either, show the site's own Scroll down cue (the /wi/ one) at the bottom of the view,
+     white over water, navy over land; it fades on the first scroll (Alex 2026-11-19) */
+  function fold(){if(window.__pv4fold)return;var tw=document.querySelector('.pv4tw'),col=document.querySelector('.pv4c'),row=document.querySelector('.isg-wi.is-home .isg-hx__row');if(!tw||!col||!row||window.scrollY>30)return;window.__pv4fold=1;
+    var vh=window.innerHeight,bot=Math.max(tw.getBoundingClientRect().bottom,col.getBoundingClientRect().bottom);
+    if(bot>vh)document.documentElement.classList.add('pv4-fold');
+    var cue=null;if(row.getBoundingClientRect().bottom>vh){cue=document.createElement('div');cue.className='isg-wi-cue pv4cue';cue.innerHTML='Scroll down<i></i>';var cx=Math.round(window.innerWidth/2),cy=vh-84;cue.style.left=cx+'px';cue.style.top=cy+'px';
+      var wp=document.querySelector('path.isg-wi__sup2'),wet=false;try{if(wp){var m=wp.getScreenCTM().inverse(),pt=new DOMPoint(cx,cy+20).matrixTransform(m);wet=wp.isPointInFill(pt);}}catch(x){}
+      if(!wet)cue.classList.add('is-land');document.body.appendChild(cue);setTimeout(function(){cue.classList.add('is-on');},600);}
+    window.addEventListener('scroll',function on(){if(window.scrollY<=30)return;document.documentElement.classList.remove('pv4-fold');if(cue){cue.classList.remove('is-on');setTimeout(function(){if(cue&&cue.parentNode)cue.parentNode.removeChild(cue);},900);}window.removeEventListener('scroll',on);},{passive:true});}
+  function run(){
+    document.body.classList.add('isgpv4');
+    var st=document.getElementById('isgpv4-css');if(!st){st=document.createElement('style');st.id='isgpv4-css';document.head.appendChild(st);st.textContent=CSS;}
+    search();local();gal();bridge();fold();
+  }
+  /* header switches to its white state before the search bar reaches it (Alex 2026-11-19). The site bundle turns the header on when no
+     water touches the top edge of the screen (isPointInFill on the Lake Superior path); while the search bar is at or above the header's
+     bottom edge, that test is told there is no water there. */
+  (function(){var P=window.SVGGeometryElement&&SVGGeometryElement.prototype;if(!P||P.isPointInFill.__isg)return;var native=P.isPointInFill;
+    /* is this point of the map in the lake: the answer hangs on the shape and the point alone (both in the map's own units), so it is kept (2027-01-02). The shape is read again once in every task */
+    var kept=window.WeakMap&&window.Map&&window.Promise?new WeakMap():null,fresh=[],total=0;
+    function orig(p){
+      if(!kept||!p||!this.getAttribute)return native.call(this,p);
+      var k=kept.get(this);if(!k){k={d:null,x:null,at:NaN,col:null};kept.set(this,k);}
+      if(fresh.indexOf(this)<0){if(!fresh.length)Promise.resolve().then(function(){fresh=[];});fresh.push(this);
+        var d=this.getAttribute('d')+'|'+getComputedStyle(this).fillRule;if(d!==k.d||total>400000){k.d=d;k.x=new Map();k.at=NaN;if(total>400000)total=0;}}
+      if(k.at!==p.x){k.at=p.x;k.col=k.x.get(p.x);if(!k.col){k.col=new Map();k.x.set(p.x,k.col);}}
+      var a=k.col.get(p.y);if(a===undefined){a=native.call(this,p);k.col.set(p.y,a);total++;}
+      return a;
+    }
+    /* only the header's own question, asked 1px under the top edge of the screen, gets that answer; the code that measures the hero gets the true one (2026-12-25) */
+    var edge=function(el,p){var s=p&&el.ownerSVGElement,m=s&&s.getScreenCTM();return !!m&&Math.abs(p.x*m.b+p.y*m.d+m.f-1)<0.02;};
+    var f=function(p){if(window.__isgEarlyHdr&&edge(this,p)){if(this.classList&&this.classList.contains('isg-wi__sup2'))return false;if(this.closest&&this.closest('#isgwi-wib'))return true;}return orig.apply(this,arguments);};f.__isg=1;P.isPointInFill=f;
+    function chk(){var row=document.querySelector('.isg-wi.is-home .isg-hx__row'),h=document.querySelector('.sp-header');if(!row||!h)return;window.__isgEarlyHdr=row.getBoundingClientRect().top<=h.getBoundingClientRect().bottom+24;}
+    window.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',chk);chk();})();
+  /* search suggestions (Alex 2026-11-19): Wisconsin results only; the list spans the grey bar, white, no frame, type set like the bar */
+  (function(){
+    var CSSX='body.isgpv4 .isg-wi.is-home .isg-hx__row .isg-hx__l{border:0!important;border-radius:0!important;background:#ffffff!important;box-shadow:0 14px 30px rgba(12,15,36,.16)!important;padding:6px 0 10px!important;max-height:420px!important;scrollbar-width:thin;scrollbar-color:#c9cbd2 transparent}'+
+      'body.isgpv4 .isg-wi.is-home .isg-hx__l a{display:block!important;padding:9px 18px!important;font:400 18px/1.35 Roboto,Arial,sans-serif!important;color:#0c0f24!important;letter-spacing:.2px;cursor:pointer;background:transparent}'+
+      'body.isgpv4 .isg-wi.is-home .isg-hx__l a:hover,body.isgpv4 .isg-wi.is-home .isg-hx__l a.is-on,body.isgpv4 .isg-wi.is-home .isg-hx__l a:focus{background:#eeeeee!important}'+
+      'body.isgpv4 .isg-wi.is-home .isg-hx__l a.isg-hx__kw{font-weight:500!important}'+
+      'body.isgpv4 .isg-wi.is-home .isg-hx__l h6{margin:0!important;padding:16px 18px 6px!important;font:600 12px/1 Manrope,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:#6b6f7d!important}'+
+      'body.isgpv4 .isg-wi.is-home .isg-hx__l::-webkit-scrollbar{width:8px}body.isgpv4 .isg-wi.is-home .isg-hx__l::-webkit-scrollbar-thumb{background:#c9cbd2}';
+    var st=document.createElement('style');st.id='isgpv4-sugg';st.textContent=CSSX;document.head.appendChild(st);
+    function tidy(l){var busy=l.__busy;if(busy)return;l.__busy=1;
+      [].forEach.call(l.querySelectorAll('a'),function(a){if(a.classList.contains('isg-hx__kw'))return;var t=(a.textContent||'').trim();if(!/, *WI( +[0-9]{5}(-[0-9]{4})?)?$/i.test(t))a.remove();/* addresses end in the zip (Peterson Hill Rd was dropped, Alex 2026-11-19) */});
+      [].forEach.call(l.querySelectorAll('h6'),function(h){var n=h.nextElementSibling;if(!n||n.tagName!=='A')h.remove();});
+      var row=document.querySelector('.isg-wi.is-home .isg-hx__row'),inp=row&&row.querySelector('input'),f=l.offsetParent;
+      if(row&&inp&&f){var rr=row.getBoundingClientRect(),fr=f.getBoundingClientRect(),pad=Math.round(inp.getBoundingClientRect().left-rr.left);
+        l.style.setProperty('left',Math.round(rr.left-fr.left)+'px','important');l.style.setProperty('width',Math.round(rr.width)+'px','important');l.style.setProperty('top',Math.round(rr.bottom-fr.top)+'px','important');
+        [].forEach.call(l.querySelectorAll('a,h6'),function(e){e.style.setProperty('padding-left',pad+'px','important');});}
+      l.__busy=0;}
+    var mo=new MutationObserver(function(){var l=document.querySelector('.isg-wi.is-home .isg-hx__l');if(l)tidy(l);});
+    /* an address picked from the list opens its listing page when exactly one listing matches; otherwise the search page (Alex 2026-11-19) */
+    function isAddr(a){var e=a.previousElementSibling;while(e&&e.tagName!=='H6')e=e.previousElementSibling;return !!(e&&/address/i.test(e.textContent||''));}
+    function goAddr(a){var full=(a.textContent||'').trim(),street=full.split(',')[0],cond=JSON.stringify({location:{streetAddress:[full]}});
+      var srch='/listing/?condition='+encodeURIComponent(cond)+'&address='+encodeURIComponent(street)+'&pageKey=search&pageSize=12&currPage=1&listingSort=RELEVANCE&hideMap=0&zoom=18';
+      var q=new URLSearchParams({action:'lofty_idx_api',path:'/search/realTimeListings',mobile:'false',listingSort:'RELEVANCE',condition:cond,timezone:'GMT-0600'});
+      fetch('/wp-admin/admin-ajax.php?'+q.toString()).then(function(r){return r.json();}).then(function(j){var L=(j&&j.data&&j.data.listings)||[];var low=full.toLowerCase(),M=L.filter(function(x){return x.detailUrl&&String(x.address||'').trim()===full;});if(!M.length)M=L.filter(function(x){return x.detailUrl&&String(x.address||'').trim().toLowerCase()===low;});if(!M.length&&L.length===1&&L[0].detailUrl)M=L;var one=M.filter(function(x){return x.listingStatus==='Active';})[0]||M[0];location.href=one?one.detailUrl:srch;}).catch(function(){location.href=srch;});}
+    function hit(e){var a=e.target&&e.target.closest&&e.target.closest('.isg-wi.is-home .isg-hx__l a');if(!a||a.classList.contains('isg-hx__kw')||!isAddr(a))return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click')goAddr(a);}
+    ['mousedown','mouseup','click','touchend'].forEach(function(t){document.addEventListener(t,function(e){hit(e);if(t==='touchend'){var a=e.target&&e.target.closest&&e.target.closest('.isg-wi.is-home .isg-hx__l a');if(a&&!a.classList.contains('isg-hx__kw')&&isAddr(a))goAddr(a);}},true);});
+    document.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var a=document.querySelector('.isg-wi.is-home .isg-hx__l a.is-on,.isg-wi.is-home .isg-hx__l a.on');if(!a||a.classList.contains('isg-hx__kw')||!isAddr(a))return;e.preventDefault();e.stopImmediatePropagation();goAddr(a);},true);
+    var tw0=setInterval(function(){var row=document.querySelector('.isg-wi.is-home .isg-hx__row');if(row){clearInterval(tw0);mo.observe(row,{childList:true,subtree:true});}},250);
+  })();
+  var lay=window.ISG_REST?window.ISG_REST(run):run,n=0,t=setInterval(function(){lay();if(++n>44)clearInterval(t);},250);
+  /* phones and tablets fire resize while scrolling (address bar); only a real width change re-lays out (Alex 2026-11-19: block flickered on scroll) */
+  var lastW=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth===lastW)return;lastW=window.innerWidth;setTimeout(run,300);});
+  /* self-heal (Alex 2026-11-20: text sat under the land after scrolling back up): when the land, its padding or the panel moves
+     without a full layout pass, rerun the site layout and this one once scrolling stops */
+  (function(){var sig0='',tS=null;
+    function sig(){var w=document.querySelector('.isg-wi.is-home');if(!w)return '';var sv=w.querySelector('.isg-wi__svg'),hp=w.querySelector('.isg-hp');if(!sv||!hp)return '';return [w.style.paddingTop,Math.round(sv.getBoundingClientRect().top+window.scrollY),sv.getAttribute('viewBox'),hp.style.top,document.documentElement.clientWidth].join('|');}
+    function heal(){var g=sig();if(!g)return;if(!sig0){sig0=g;return;}if(g===sig0)return;try{if(window.ISG&&ISG.homeRefit)ISG.homeRefit();}catch(x){}setTimeout(function(){run();setTimeout(function(){sig0=sig();},400);},150);}
+    setTimeout(function(){sig0=sig();},12000);
+    window.addEventListener('scroll',function(){clearTimeout(tS);tS=setTimeout(heal,220);},{passive:true});
+  })();
+})();</script>
