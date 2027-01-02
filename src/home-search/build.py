@@ -31,6 +31,8 @@ sub("      if(!a.length){plain();return;}\n","""      if(!a.length){
         return;
       }
 """)
+# one address spelled two ways (Rd, RD) is one search, named by its address
+sub("      go('streetAddress',a.map(","      a=a.filter(function(e,i){return a.findIndex(function(x){return HOMES.same(x.label)===HOMES.same(e.label);})===i;});\n      go('streetAddress',a.map(")
 # looks
 sub("P+'a:not(.isg-hx__gd)::before{","P+'a:not(.isg-hx__gd):not(.isg-hx__ls)::before{")
 sub("      P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+\n","""      P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+

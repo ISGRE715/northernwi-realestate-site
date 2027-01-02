@@ -46,6 +46,7 @@
           else plain();});
         return;
       }
+      a=a.filter(function(e,i){return a.findIndex(function(x){return HOMES.same(x.label)===HOMES.same(e.label);})===i;});
       go('streetAddress',a.map(function(e){return e.value;}),a.length===1?a[0].label:v);
     });
   }
@@ -77,9 +78,9 @@
       for(;at<w.length;at++){if(w[at]===t||(n===q.length-1&&w[at].indexOf(t)===0)){at++;return true;}if(!n)return false;}return false;});};}
     function soldAt(v){
       var st=v.split(',')[0].trim(),ok=fits(v),cut=st.split(' ').slice(0,-1).join(' ');
-      return ask({location:{none:[st]}},true).then(function(r){
-        r=r.filter(ok);if(r.length||toks(st).length<2)return r;
-        return ask({location:{none:[cut]}},true).then(function(x){return x.filter(ok);});
+      /* both at once: a half typed last word finds nothing on its own */
+      return Promise.all([ask({location:{none:[st]}},true),toks(st).length>1?ask({location:{none:[cut]}},true):[]]).then(function(r){
+        var a=r[0].filter(ok);return a.length?a:r[1].filter(ok);
       });
     }
     /* the same sale entered in two MLSs is one sale */
@@ -102,10 +103,12 @@
       return keys.map(function(k){var g=by[k];g.act.sort(function(a,b){return hit(b)-hit(a);});g.all=g.old;g.old=sales(g.old);g.hit=g.act.concat(g.all).filter(hit)[0];return g;});
     }
     /* the homes for a typed text and the addresses suggested for it */
-    function find(v,labels){
-      var no=mlsNo(v),sale=labels.filter(numbered);
-      var first=no?both({mlsListingId:no.all}):numbered(v)&&toks(v).length>1?soldAt(v):Promise.resolve([]);
-      return Promise.all([first,labels.length?ask({location:{streetAddress:labels}},false):[],sale.length?ask({location:{streetAddress:sale}},true):[]]).then(function(r){
+    function prime(v){var no=mlsNo(v);return no?both({mlsListingId:no.all}):numbered(v)&&toks(v).length>1?soldAt(v):Promise.resolve([]);}
+    /* part is called with the homes on the market as soon as they are in; the past sales follow */
+    function find(v,labels,part){
+      var no=mlsNo(v),sale=labels.filter(numbered),first=prime(v),act=labels.length?ask({location:{streetAddress:labels}},false):Promise.resolve([]);
+      if(part&&labels.length)act.then(function(r){var k=labels.map(same);part(group(labels,r.filter(function(l){return k.indexOf(same(l.address))>=0;}),no).slice(0,8));});
+      return Promise.all([first,act,sale.length?ask({location:{streetAddress:sale}},true):[]]).then(function(r){
         var keys=labels.map(same),rows=r[0].concat(r[1].concat(r[2]).filter(function(l){return keys.indexOf(same(l.address))>=0;}));
         /* an MLS number brings the home's other listing and its sales along */
         var more=no?r[0].map(function(l){return l.address;}).filter(numbered):[];
@@ -118,7 +121,7 @@
     function status(l){var s=String(l.listingStatus||'').trim();return WORD[s.toLowerCase()]||s;}
     function search(labels,isSold,name){return '/listing/?condition='+encodeURIComponent(JSON.stringify({location:{streetAddress:labels}}))+'&address='+encodeURIComponent(name)+(isSold?'&status=sold':'');}
     function soldUrl(g){return g.old.length===1?g.old[0].detailUrl:search(g.all.map(function(l){return l.address;}).filter(function(a,i,x){return x.map(same).indexOf(same(a))===i;}),true,g.label.split(',')[0]);}
-    return {find:find,mlsNo:mlsNo,same:same,wi:wi,status:status,search:search,soldUrl:soldUrl};
+    return {find:find,prime:prime,mlsNo:mlsNo,same:same,wi:wi,status:status,search:search,soldUrl:soldUrl};
   })();
   function money(n){return +n>0?'$'+Math.round(+n).toLocaleString('en-US'):'';}
   function day(s){var m=String(s||'').match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/);return m?+m[2]+'/'+ +m[3]+'/'+m[1].slice(2):'';}
@@ -154,7 +157,7 @@
     if(now.key!==key){
       now={key:key,v:v,labels:labels,homes:null,wait:null};
       if(labels.length||/[0-9]/.test(v)){
-        var mine=now;mine.wait=HOMES.find(v,labels).then(function(h){mine.homes=h;if(now===mine)put(l);return h;});
+        var mine=now;mine.wait=HOMES.find(v,labels,function(h){if(!mine.homes){mine.part=h;if(now===mine)put(l);}}).then(function(h){mine.homes=h;if(now===mine)put(l);return h;});
       }
     }
     put(l,old);
@@ -165,7 +168,7 @@
     var on=l.querySelector('a.isg-hx__ls.on'),was=on&&on.getAttribute('href'),top=l.scrollTop,end=null;
     if(old){end=old.nextElementSibling;while(end&&end.tagName==='A'){var x=end.nextElementSibling;end.remove();end=x;}old.remove();}
     [].forEach.call(l.querySelectorAll('.isg-hx__ls,.isg-hx__lh'),function(e){if(e.nextElementSibling&&!e.nextElementSibling.matches('.isg-hx__ls,.isg-hx__lh'))end=e.nextElementSibling;e.remove();});
-    var gs=now.homes||(now.labels||[]).map(function(a){return {label:a,act:[],old:[]};});if(!gs.length)return;
+    var gs=now.homes||now.part||(now.labels||[]).map(function(a){return {label:a,act:[],old:[]};});if(!gs.length)return;
     var f=document.createDocumentFragment(),h=document.createElement('h6');h.className='isg-hx__lh';h.textContent='Listings';f.appendChild(h);
     gs.forEach(function(g){rowsOf(g).forEach(function(r){if(was&&r.getAttribute('href')===was)r.classList.add('on');f.appendChild(r);});});
     l.insertBefore(f,end);l.scrollTop=top;
@@ -178,6 +181,12 @@
     now.wait.then(function(h){var g=h.filter(function(x){return HOMES.same(x.label.split(',')[0])===k;})[0];busy=false;location.href=g&&g.act.length?g.act[0].detailUrl:url;});
     return true;
   }
+  /* past sales and MLS numbers need no suggestions: ask for them as soon as the typing rests */
+  var rest=0;
+  document.addEventListener('input',function(e){
+    if(!e.target.classList||!e.target.classList.contains('isg-hx__i'))return;var v=e.target.value.trim();
+    clearTimeout(rest);rest=setTimeout(function(){HOMES.prime(v);},200);
+  },true);
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('.isg-hx__l a.isg-hx__ls');
     if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&early(a)){e.preventDefault();e.stopImmediatePropagation();}
