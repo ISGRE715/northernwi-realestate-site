@@ -1,0 +1,20 @@
+/* ISG_HDRHOVER (2026-12-25, Alex: "make these nav text turn brand blue on hover and maybe have an animated underline. on search
+   the underline goes for the options not the search in nav itself"). Brand blue #283362. The home page's header is navy, where that
+   blue cannot be read (about 1.6 to 1), so its words stay white (the home header's own !important rule) with a white underline; once
+   that header turns white on scroll it goes blue like the rest. Computers only. */
+@media (hover:hover) and (min-width:992px){
+html body .sp-header .spark-menu--horizontal > li > a,
+html body .sp-header .spark-menu--horizontal > li > .sub-menu a{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:0 2px;background-position:0 calc(100% - 16px);transition:color .2s ease,background-size .28s ease}
+html body .sp-header .spark-menu--horizontal > li > .sub-menu a{width:fit-content;background-origin:content-box;background-position:0 100%}
+html body .sp-header .spark-menu--horizontal > li:not(.menu-item-has-children) > a:hover,
+html body .sp-header .spark-menu--horizontal > li:not(.menu-item-has-children) > a:focus-visible,
+html body .sp-header .spark-menu--horizontal > li > .sub-menu a:hover,
+html body .sp-header .spark-menu--horizontal > li > .sub-menu a:focus-visible{background-size:100% 2px}
+html body .sp-header--standard .spark-menu--horizontal > li:hover > a,
+html body .sp-header--standard .spark-menu--horizontal > li > a:focus-visible,
+html body .sp-header .spark-menu--horizontal > li > .sub-menu a:hover,
+html body .sp-header .spark-menu--horizontal > li > .sub-menu a:focus-visible{color:#283362;background-color:transparent}
+}
+@media (prefers-reduced-motion:reduce){
+html body .sp-header .spark-menu--horizontal a{transition:none}
+}
