@@ -29,3 +29,4 @@ Every listing of ours, for sale and sold, shows its own parcel. Off the water: a
 - Before anything is drawn, Land id's public record of the map is asked for (`isgLandidAlive`): 404 or a `deleted_at` day means the page is exactly as it would be without one. No answer: the frame's own checks decide, as before.
 - Check: `node src/lot-card/check-landid.js js/isg-lot-card-HASH.js OUTDIR`, 33 cases, before any save.
 - Check: `node src/lot-card/check-tabs.js js/isg-lot-card-HASH.js LAKEPACKAGE OUTDIR`, the buttons on the real lake card at six widths (LAKEPACKAGE: the unpacked commit the site loads `isg-depth` from).
+- "Tap for full screen" on a Land id map fades in once the whole map is on screen and goes after 4 seconds, as on every other map (`isgLotSay`, 2027-01-02). Check: `node src/lot-card/check-say.js js/isg-lot-card-HASH.js OUTDIR`.

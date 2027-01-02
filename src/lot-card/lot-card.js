@@ -158,7 +158,7 @@ function isgLotCard(host, d, o) {
     if (!live) {
       var at = 'https://id.land/maps/' + d.landid + '/embed/unbranded/minimal/1', clock = 0, tap = mk('isg-lt__tap', box, null, 'button');
       live = mk('isg-lt__live', null, null, 'iframe'); live.title = 'Map of this property, by Land id'; live.setAttribute('allowfullscreen', ''); box.insertBefore(live, tap);
-      tap.type = 'button'; mk('', tap, 'Tap for full screen', 'span'); el('path', { d: 'M2 8V2H8M20 2H26V8M26 20V26H20M8 26H2V20M14 10.5a3.5 3.5 0 1 0 .01 0', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5 }, tap.firstChild.insertBefore(el('svg', { viewBox: '0 0 28 28', 'aria-hidden': 'true' }, tap.firstChild), tap.firstChild.firstChild));
+      tap.type = 'button'; tap.setAttribute('aria-label', 'Open the map full screen'); tap.isgSay = isgLotSay(tap);
       isgLotFull(tap, at, o.place || d.name, o.root);
       /* a frame that was refused still says it loaded, so a refused fetch wins over it */
       var none = function (sure) { if (!live || (live.isgIn && !sure)) return; clearTimeout(clock); live.remove(); tap.remove(); live = null; sky.off = 1; draw(); if (o.off) o.off(); };
@@ -175,6 +175,7 @@ function isgLotCard(host, d, o) {
     }
     /* the picture's own height: the small print stands under it in the same box */
     [live, live.nextSibling].forEach(function (e) { e.style.height = svg.clientHeight + 'px'; });
+    setTimeout(live.nextSibling.isgSay, 60);
   }
   /* that service leaves about one ask in four hanging (12/30/2026): ask again, each time at a new address so the browser does not wait on the first, and take the first answer */
   function again(ask, all) {
@@ -640,6 +641,25 @@ function isgLotTabs(into, t) {
     b.onclick = function () { if (i !== t.on) t.pick(i); }; bar.appendChild(b);
   });
   into.insertBefore(bar, into.querySelector('.isg-dm-go,.isg-lt__go')); if (into.classList.contains('isg-lt__top')) { into.classList.add('has-tabs'); var nm = into.querySelector('.isg-lt__name'); if (nm && nm.textContent.length > 30) nm.classList.add('is-long'); } return bar;
+}
+
+/* "Tap for full screen", as every other map on the site says it (isg-pinch): it fades in once the whole map is on the screen, goes after 4 seconds or when the map opens, and comes once a visit
+   (Alex 2027-01-02: "This needs to dismiss itself after a moment like the others do"). The map still opens on a tap after it has gone */
+function isgLotSay(tap) {
+  var said = 0;
+  function look() {
+    if (said) return; var b = tap.getBoundingClientRect(); if (!b.width || !b.height) return;
+    var h = document.querySelector('.sp-header'), p = h && getComputedStyle(h).position, r = h && h.getBoundingClientRect(), t = r && (p === 'fixed' || p === 'sticky') && r.top <= 0 ? Math.max(0, r.bottom) : 0;
+    var from = Math.max(b.top, t), to = Math.min(b.bottom, window.innerHeight), room = window.innerHeight - t;
+    if (to - from < (b.height > room ? room * .9 : b.height * .95)) return;
+    said = 1; window.removeEventListener('scroll', look); window.removeEventListener('resize', look);
+    var s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.style.top = Math.round((from + to) / 2 - b.top) + 'px';
+    s.innerHTML = '<svg viewBox="0 0 28 28"><circle class="isg-lt-p0" cx="14" cy="14" r="3.5" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.5"><path class="isg-lt-p1" d="M2 8V2H8"/><path class="isg-lt-p2" d="M20 2H26V8"/><path class="isg-lt-p3" d="M26 20V26H20"/><path class="isg-lt-p4" d="M8 26H2V20"/></g></svg>Tap for full screen';
+    tap.appendChild(s); setTimeout(function () { s.classList.add('is-on'); }, 30);
+    function off() { s.classList.remove('is-on'); setTimeout(function () { s.remove(); }, 300); }
+    setTimeout(off, 4000); tap.addEventListener('click', off);
+  }
+  window.addEventListener('scroll', look, { passive: true }); window.addEventListener('resize', look); return look;
 }
 
 /* a phone or tablet: the map on the page only opens full screen, under the shared top bar (Alex 2026-12-26: "Any map on a scrollable page should behave that way"). An up or down swipe scrolls the page;
