@@ -1,0 +1,33 @@
+<script id="isg-ld-soldnames">
+/* Sold pages name a "Listing Agent" and a "Selling Agent", never "Listed by", the same as idx.inter-state.realestate (Alex 2026-12-22: "do a
+   consistency pass between active and sold on both sites"; wording is his 2026-11-28 ruling for that site). Every agent and brokerage the MLS
+   sends stays exactly as sent, "Nonmember" included (Alex 2026-12-22: "you cant fuck with mls data nonmember stays"). soldBy() in the listing module adds our own agents later as .isg-soldby: that line
+   takes the place of the MLS one. The print sheet (src/listing-more/sheet.js) reads these labels. Backslash-free. Rollback: delete the block. */
+(function(){
+  if (location.pathname.indexOf('/sold-listing/detail/') !== 0) return;
+  var NB = String.fromCharCode(160), t0 = Date.now();
+  function plain(s){ return s.split(NB).join(' ').replace(/ +/g, ' ').trim(); }
+  function line(label, parts){
+    var s = document.createElement('span'); s.className = 'isg-sold-agent';
+    s.textContent = label + ': ' + parts.join(' • '); return s;
+  }
+  function fix(n){
+    [].slice.call(n.childNodes).forEach(function (c) {
+      if (c.nodeType !== 3) return;
+      var t = plain(c.textContent), sell = t.indexOf('Bought with ') === 0; if (!sell && t.indexOf('Listed by ') !== 0) return;
+      var parts = c.textContent.split(NB).map(plain).filter(Boolean);
+      /* the label and the name may share one piece */
+      parts[0] = plain(parts[0].replace(/^(Listed by|Bought with)/, ''));
+      parts = parts.filter(Boolean);
+      if (parts.length) { var s = line(sell ? 'Selling Agent' : 'Listing Agent', parts); if (sell) s.className += ' isg-sold-mls'; n.replaceChild(s, c); }
+    });
+    var ours = n.querySelector('.isg-soldby'), mls = n.querySelector('.isg-sold-mls');
+    if (ours && ours.textContent.indexOf('Bought with ') === 0) ours.textContent = 'Selling Agent: ' + ours.textContent.slice(12);
+    if (ours && mls) { var p = mls.previousSibling; if (p && p.nodeName === 'BR') n.removeChild(p); n.removeChild(mls); }
+  }
+  (function loop(){
+    document.querySelectorAll('p.lofty-mls-info').forEach(fix); /* the page's own line; the listing cards below use a div */
+    var d = Date.now() - t0; if (d < 60000) setTimeout(loop, d < 12000 ? 40 : 500);
+  })();
+})();
+</script>
