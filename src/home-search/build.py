@@ -34,6 +34,7 @@ sub("      if(!a.length){plain();return;}\n","""      if(!a.length){
 # looks
 sub("P+'a:not(.isg-hx__gd)::before{","P+'a:not(.isg-hx__gd):not(.isg-hx__ls)::before{")
 sub("      P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+\n","""      P+'.isg-hx__gt{flex:1 1 auto;min-width:0}'+
+      P+'h6:not(.isg-hx__gh):not(.isg-hx__lh)::before{content:"Search by "}'+
       P+'a.isg-hx__ls.isg-hx__ls.isg-hx__ls{display:flex!important;align-items:center;gap:16px;padding-top:8px!important;padding-bottom:8px!important}'+
       P+'a.isg-hx__ls.isg-hx__ls.isg-hx__ls.on{background:#eeeeee!important}'+
       P+'a.isg-hx__ls>svg{position:absolute;left:var(--isg-hx-ic,18px);top:50%;width:20px;height:20px;margin-top:-10px;color:#283362}'+

@@ -66,7 +66,7 @@
     var WORD={'active under contract':'Contingent','offer bump':'Contingent','back on market':'Active','back+on+market':'Active','reactivated':'Active','price changed':'Active','offer show':'Active','coming+soon':'Coming Soon'};
     function status(l){var s=String(l.listingStatus||'').trim();return WORD[s.toLowerCase()]||s;}
     function search(labels,isSold,name){return '/listing/?condition='+encodeURIComponent(JSON.stringify({location:{streetAddress:labels}}))+'&address='+encodeURIComponent(name)+(isSold?'&status=sold':'');}
-    function soldUrl(g){return g.old.length===1?g.old[0].detailUrl:search(g.all.map(function(l){return l.address;}).filter(function(a,i,x){return x.indexOf(a)===i;}),true,g.label.split(',')[0]);}
+    function soldUrl(g){return g.old.length===1?g.old[0].detailUrl:search(g.all.map(function(l){return l.address;}).filter(function(a,i,x){return x.map(same).indexOf(same(a))===i;}),true,g.label.split(',')[0]);}
     return {find:find,mlsNo:mlsNo,same:same,wi:wi,status:status,search:search,soldUrl:soldUrl};
   })();
   function money(n){return +n>0?'$'+Math.round(+n).toLocaleString('en-US'):'';}
@@ -89,7 +89,7 @@
     if(g.old.length){
       var one=g.old.length===1,l=g.old[0],d=day(l.soldDateStr),p=money(l.soldPrice);
       out.push(row({label:l.address,url:HOMES.soldUrl(g),sold:1,k:'sold',tag:one?'Sold listing':'Sold listings',
-        facts:one?['Sold'+(d?' '+d:'')+(p?' for '+p:''),mls(l)]:[g.old.length+' sales'+(d?', last sold '+d:'')]}));
+        facts:one?['Sold'+(d?' '+d:'')+(p?' for '+p:''),mls(l)]:[g.old.length+' sales'+(d?', last sold '+d:''),g.hit&&g.all.indexOf(g.hit)>=0?mls(g.hit):'']}));
     }
     return out;
   }
